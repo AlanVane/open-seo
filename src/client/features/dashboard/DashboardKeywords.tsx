@@ -11,19 +11,21 @@ import {
 } from "@/serverFunctions/dashboard";
 import { ExternalPage, Freshness, PanelError, pathOf } from "./parts";
 import { SiteTable, type TableColumn, type TableFilter } from "./SiteTable";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const SOURCES = [
-  { value: "new", label: "New this week" },
-  { value: "top", label: "Top keywords" },
-  { value: "striking", label: "Striking distance" },
-] as const;
-type Source = (typeof SOURCES)[number]["value"];
+type Source = "new" | "top" | "striking";
 
-const DESCRIPTIONS: Record<Source, string> = {
-  new: "Searches where your website appeared in the latest week of Search Console data, but not in the previous four weeks.",
-  top: "Searches bringing the most clicks to your website over the last 28 days.",
-  striking:
-    "Keywords at positions 5–20 over the last 28 days. Improving the listed page could help them move higher.",
+const SOURCES: { value: Source; labelKey: MessageKey }[] = [
+  { value: "new", labelKey: "dashboard.keywords.source.new" },
+  { value: "top", labelKey: "dashboard.keywords.source.top" },
+  { value: "striking", labelKey: "dashboard.keywords.source.striking" },
+];
+
+const DESCRIPTIONS: Record<Source, MessageKey> = {
+  new: "dashboard.keywords.description.new",
+  top: "dashboard.keywords.description.top",
+  striking: "dashboard.keywords.description.striking",
 };
 
 type Keyword = {
@@ -48,6 +50,7 @@ export function DashboardKeywords({
   connected: boolean;
   siteUrl: string | null;
 }) {
+  const t = useT();
   const [source, setSource] = useState<Source>("new");
   const emerging = useQuery({
     queryKey: ["dashboardEmergingQueries", projectId, siteUrl],
@@ -106,7 +109,7 @@ export function DashboardKeywords({
   const columns: TableColumn<Keyword>[] = [
     {
       id: "query",
-      header: "Keyword",
+      header: t("dashboard.keywords.column.keyword"),
       width: showPages ? "minmax(180px, 1fr)" : "minmax(160px, 1fr)",
       cell: (row) => (
         <span className="o-kw" title={row.query}>
@@ -119,7 +122,7 @@ export function DashboardKeywords({
       ? [
           {
             id: "page",
-            header: "Page",
+            header: t("dashboard.keywords.column.page"),
             width: "minmax(180px, 1fr)",
             hideBelow: 720,
             cell: (row: Keyword) => (
@@ -131,7 +134,7 @@ export function DashboardKeywords({
       : []),
     {
       id: "impressions",
-      header: "Impressions",
+      header: t("dashboard.keywords.column.impressions"),
       width: "120px",
       align: "end",
       hideBelow: narrow("impressions"),
@@ -140,7 +143,7 @@ export function DashboardKeywords({
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: t("dashboard.keywords.column.clicks"),
       width: "96px",
       align: "end",
       hideBelow: narrow("clicks"),
@@ -149,7 +152,7 @@ export function DashboardKeywords({
     },
     {
       id: "position",
-      header: "Avg. position",
+      header: t("dashboard.keywords.column.position"),
       width: "120px",
       align: "end",
       hideBelow: narrow("position"),
@@ -160,52 +163,52 @@ export function DashboardKeywords({
   const filters: TableFilter<Keyword>[] = [
     {
       id: "query",
-      label: "Keyword",
+      label: t("dashboard.keywords.filter.keyword"),
       kind: "text",
       get: (row) => row.query,
-      placeholder: "pricing, near me",
+      placeholder: t("dashboard.keywords.filter.keywordPlaceholder"),
     },
     ...(showPages
       ? [
           {
             id: "page",
-            label: "Page",
+            label: t("dashboard.keywords.filter.page"),
             kind: "text" as const,
             get: (row: Keyword) => row.page ?? "",
-            placeholder: "/blog/",
+            placeholder: t("dashboard.keywords.filter.pagePlaceholder"),
           },
         ]
       : []),
     {
       id: "impressions",
-      label: "Impressions",
+      label: t("dashboard.keywords.filter.impressions"),
       kind: "range",
       get: (row) => row.impressions,
       stops: COUNT_STOPS,
       openEnded: true,
       format: (n) => fmtCompact(n),
       presets: [
-        { label: "100+", min: "100", max: "" },
-        { label: "1K+", min: "1000", max: "" },
+        { label: t("dashboard.keywords.preset.100plus"), min: "100", max: "" },
+        { label: t("dashboard.keywords.preset.1kplus"), min: "1000", max: "" },
       ],
     },
     {
       id: "clicks",
-      label: "Clicks",
+      label: t("dashboard.keywords.filter.clicks"),
       kind: "range",
       get: (row) => row.clicks,
       stops: CLICK_STOPS,
       openEnded: true,
       format: (n) => fmtCompact(n),
       presets: [
-        { label: "None", min: "", max: "0" },
-        { label: "1+", min: "1", max: "" },
-        { label: "10+", min: "10", max: "" },
+        { label: t("dashboard.keywords.preset.none"), min: "", max: "0" },
+        { label: t("dashboard.keywords.preset.1plus"), min: "1", max: "" },
+        { label: t("dashboard.keywords.preset.10plus"), min: "10", max: "" },
       ],
     },
     {
       id: "position",
-      label: "Average position",
+      label: t("dashboard.keywords.filter.position"),
       kind: "range",
       get: (row) => row.position,
       stops: POSITION_STOPS,
@@ -213,30 +216,36 @@ export function DashboardKeywords({
       step: "0.1",
       format: (n) => String(n),
       presets: [
-        { label: "Top 3", min: "", max: "3" },
-        { label: "Top 10", min: "", max: "10" },
-        { label: "11–20", min: "11", max: "20" },
+        { label: t("dashboard.keywords.preset.top3"), min: "", max: "3" },
+        { label: t("dashboard.keywords.preset.top10"), min: "", max: "10" },
+        { label: t("dashboard.keywords.preset.11to20"), min: "11", max: "20" },
       ],
     },
   ];
 
   return (
     <SiteTable
-      label="Search Console keywords"
-      noun={{ one: "keyword", many: "keywords" }}
+      label={t("dashboard.keywords.label")}
+      noun={{
+        one: t("dashboard.table.noun.keyword.one"),
+        many: t("dashboard.table.noun.keyword.many"),
+      }}
       resetKey={source}
       views={
         <Seg
           size="sm"
-          label="Keyword list"
+          label={t("dashboard.keywords.listLabel")}
           value={source}
           onChange={setSource}
-          options={[...SOURCES]}
+          options={SOURCES.map((item) => ({
+            value: item.value,
+            label: t(item.labelKey),
+          }))}
         />
       }
       description={
         <>
-          {DESCRIPTIONS[source]}
+          {t(DESCRIPTIONS[source])}
           {cached ? <Freshness {...cached} /> : null}
         </>
       }
@@ -246,7 +255,7 @@ export function DashboardKeywords({
           params={{ projectId }}
           className="o-btn o-btn-quiet o-sm o-dash-link"
         >
-          GSC insights
+          {t("dashboard.search.insights")}
           <CaretRightIcon aria-hidden />
         </Link>
       }
@@ -262,7 +271,7 @@ export function DashboardKeywords({
       error={
         query.isError ? (
           <PanelError
-            title="Couldn't load keywords"
+            title={t("dashboard.keywords.error")}
             error={query.error}
             retrying={query.isFetching}
             onRetry={() => void query.refetch()}
@@ -273,17 +282,16 @@ export function DashboardKeywords({
         source === "new"
           ? emerging.data?.value.hasSearchData === false
             ? {
-                title: "No search data yet",
-                description:
-                  "Google hasn't reported searches for your website yet.",
+                title: t("dashboard.keywords.empty.noData"),
+                description: t("dashboard.keywords.empty.noDataBody"),
               }
             : {
-                title: "No new keywords this week",
-                description: "See your existing searches under Top keywords.",
+                title: t("dashboard.keywords.empty.noNew"),
+                description: t("dashboard.keywords.empty.noNewBody"),
               }
           : source === "striking"
-            ? { title: "No keywords at positions 5–20 in this period" }
-            : { title: "No keywords yet" }
+            ? { title: t("dashboard.keywords.empty.noStriking") }
+            : { title: t("dashboard.keywords.empty.none") }
       }
     />
   );

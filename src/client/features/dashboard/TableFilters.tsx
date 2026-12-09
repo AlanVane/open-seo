@@ -6,6 +6,7 @@ import {
   PopoverTrigger,
 } from "@/client/components/ui/popover";
 import { fmtInt, RangeFilter, rangeText, Seg } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /* Filters for the dashboard's full lists: text that a column contains, a
    number range with a histogram, or one of a few choices. */
@@ -105,6 +106,7 @@ export function FilterControls<T>({
   disabled: boolean;
   onApply: (values: Values) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   // The sheet edits a draft, so rows don't move under it while you adjust.
   const [draft, setDraft] = useState<Values>(values);
@@ -138,7 +140,9 @@ export function FilterControls<T>({
         render={<button type="button" className="o-btn o-btn-quiet o-sm" />}
       >
         <FunnelSimpleIcon aria-hidden />
-        {count > 0 ? "Edit filters" : "Filter"}
+        {count > 0
+          ? t("dashboard.table.editFilters")
+          : t("dashboard.table.filter")}
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -146,8 +150,8 @@ export function FilterControls<T>({
         className="o-filter-pop o-dash-filter-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Filter {noun.many}</b>
-          <span>Applies when you close</span>
+          <b>{t("dashboard.table.filterTitle", { noun: noun.many })}</b>
+          <span>{t("dashboard.table.appliesOnClose")}</span>
         </div>
         <div className="o-filter-body">
           {text.length ? (
@@ -156,13 +160,19 @@ export function FilterControls<T>({
                 {text.map((filter) =>
                   filter.kind === "text" ? (
                     <label key={filter.id}>
-                      <span>{filter.label} contains</span>
+                      <span>
+                        {t("dashboard.table.contains", {
+                          label: filter.label,
+                        })}
+                      </span>
                       <span className="o-field">
                         <MagnifyingGlassIcon aria-hidden />
                         <input
                           value={draft[filter.id] ?? ""}
                           placeholder={filter.placeholder}
-                          aria-label={`${filter.label} contains`}
+                          aria-label={t("dashboard.table.contains", {
+                            label: filter.label,
+                          })}
                           onChange={(event) =>
                             set({ [filter.id]: event.target.value })
                           }
@@ -204,7 +214,10 @@ export function FilterControls<T>({
                   block
                   value={draft[filter.id] ?? ""}
                   onChange={(value) => set({ [filter.id]: value })}
-                  options={[{ value: "", label: "Any" }, ...filter.options]}
+                  options={[
+                    { value: "", label: t("dashboard.table.any") },
+                    ...filter.options,
+                  ]}
                 />
               </div>
             ) : null,
@@ -217,7 +230,7 @@ export function FilterControls<T>({
             disabled={!filters.some((filter) => isActive(filter, draft))}
             onClick={() => setDraft({})}
           >
-            Clear all
+            {t("dashboard.table.clearAllShort")}
           </button>
           <button
             type="button"
@@ -226,10 +239,17 @@ export function FilterControls<T>({
             onClick={apply}
           >
             {shown === 0
-              ? `No ${noun.many} match`
+              ? t("dashboard.table.noMatchShort", { noun: noun.many })
               : shown === rows.length
-                ? `Show all ${fmtInt(shown)} ${shown === 1 ? noun.one : noun.many}`
-                : `Show ${fmtInt(shown)} of ${fmtInt(rows.length)} ${noun.many}`}
+                ? t("dashboard.table.showAll", {
+                    count: fmtInt(shown),
+                    noun: shown === 1 ? noun.one : noun.many,
+                  })
+                : t("dashboard.table.showSome", {
+                    shown: fmtInt(shown),
+                    total: fmtInt(rows.length),
+                    noun: noun.many,
+                  })}
           </button>
         </div>
       </PopoverContent>

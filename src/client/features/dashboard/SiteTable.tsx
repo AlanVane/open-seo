@@ -14,6 +14,7 @@ import {
   type GridSort,
 } from "@/client/components/optic";
 import { Ghost } from "./parts";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   FilterControls,
   isActive,
@@ -71,6 +72,7 @@ export function SiteTable<T>({
   error: ReactNode;
   empty: { title: string; description?: string };
 }) {
+  const t = useT();
   const [sort, setSort] = useState(initialSort);
   const [values, setValues] = useState<Values>({});
   const [page, setPage] = useState(1);
@@ -146,7 +148,9 @@ export function SiteTable<T>({
               <button
                 type="button"
                 className="o-x"
-                aria-label={`Remove ${filter.label.toLowerCase()} filter`}
+                aria-label={t("dashboard.table.removeFilter", {
+                  label: filter.label,
+                })}
                 onClick={() => {
                   setValues(without(filter, values));
                   setPage(1);
@@ -189,8 +193,8 @@ export function SiteTable<T>({
           <span className="o-ic">
             <MagnifyingGlassMinusIcon aria-hidden />
           </span>
-          <h3>No {noun.many} match these filters</h3>
-          <p>Try a wider range, or fewer filters.</p>
+          <h3>{t("dashboard.table.noMatch", { noun: noun.many })}</h3>
+          <p>{t("dashboard.table.widen")}</p>
           <div className="o-actions">
             {active.map((filter) => (
               <button
@@ -199,7 +203,10 @@ export function SiteTable<T>({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => setValues(without(filter, values))}
               >
-                Remove {filter.label.toLowerCase()} {summary(filter, values)}
+                {t("dashboard.table.removeFilterValue", {
+                  label: filter.label,
+                  value: summary(filter, values),
+                })}
               </button>
             ))}
             <button
@@ -207,7 +214,7 @@ export function SiteTable<T>({
               className="o-btn o-btn-quiet o-sm"
               onClick={() => setValues({})}
             >
-              Clear all filters
+              {t("dashboard.table.clearAll")}
             </button>
           </div>
         </div>
@@ -227,8 +234,16 @@ export function SiteTable<T>({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {pageCount > 1
-                ? `${fmtInt((current - 1) * PAGE_SIZE + 1)}–${fmtInt(Math.min(current * PAGE_SIZE, sorted.length))} of ${fmtInt(sorted.length)} ${plural(sorted.length)}`
-                : `${fmtInt(sorted.length)} ${plural(sorted.length)}`}
+                ? t("dashboard.table.range", {
+                    from: fmtInt((current - 1) * PAGE_SIZE + 1),
+                    to: fmtInt(Math.min(current * PAGE_SIZE, sorted.length)),
+                    total: fmtInt(sorted.length),
+                    noun: plural(sorted.length),
+                  })
+                : t("dashboard.table.count", {
+                    count: fmtInt(sorted.length),
+                    noun: plural(sorted.length),
+                  })}
             </span>
             <Pager page={current} pageCount={pageCount} onPage={setPage} />
           </footer>
