@@ -8,10 +8,12 @@ import {
   isMonthlyPlan,
   SUBSCRIBE_ROUTE,
 } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Opens the plan picker from Billing. Yearly plans and plans granted by
  *  hand change by email, so they get no button. */
 export function ChangePlanButton({ planId }: { planId: string | null }) {
+  const t = useT();
   if (!isMonthlyPlan(planId)) return null;
   return (
     <Link
@@ -19,7 +21,7 @@ export function ChangePlanButton({ planId }: { planId: string | null }) {
       search={{ upgrade: true }}
       className="o-btn o-btn-secondary"
     >
-      Change plan
+      {t("billing.subscribe.changePlan")}
     </Link>
   );
 }
@@ -42,6 +44,7 @@ export function PlanChangeAction({
   onUpgrade: () => void;
   onSwitchToYearly: () => void;
 }) {
+  const t = useT();
   if (yearly) {
     return (
       <Btn
@@ -50,14 +53,14 @@ export function PlanChangeAction({
         variant={highlighted ? "primary" : "secondary"}
         onClick={onSwitchToYearly}
       >
-        Switch to yearly
+        {t("billing.subscribe.switchYearly")}
       </Btn>
     );
   }
   if (offer.planId === currentPlanId) {
     return (
       <Btn size="lg" className="w-full" disabled>
-        Current plan
+        {t("billing.subscribe.currentPlan")}
       </Btn>
     );
   }
@@ -69,7 +72,7 @@ export function PlanChangeAction({
         variant={highlighted ? "primary" : "secondary"}
         onClick={onUpgrade}
       >
-        Upgrade
+        {t("billing.subscribe.upgrade")}
       </Btn>
     );
   }
@@ -80,7 +83,7 @@ export function PlanChangeAction({
         `Switch to the ${offer.name}`,
       )}`}
     >
-      Email us to switch
+      {t("billing.subscribe.emailSwitch")}
     </a>
   );
 }

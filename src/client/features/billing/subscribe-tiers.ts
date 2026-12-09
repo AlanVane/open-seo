@@ -10,6 +10,7 @@ import {
   AUTUMN_PRO_ANNUAL_PLAN_ID,
   type CheckoutPlanId,
 } from "@/shared/billing";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 // The tiers on openseo.so/pricing, with the same copy. Its "Get started"
 // links highlight one with ?plan=. Each tier's yearly plan costs ten months
@@ -18,33 +19,33 @@ export const TIERS = {
   base: {
     offer: BASE_PLAN_OFFER,
     annual: { planId: AUTUMN_PAID_ANNUAL_PLAN_ID, priceUsd: 100 },
-    description: "For your own website.",
-    features: [
-      "Keyword research, backlinks, rank tracking, and site audits",
-      "AI visibility, prompt research, and tracking",
-      "Works inside Claude, Cursor, and ChatGPT",
-      "Free Google Search Console data",
+    descriptionKey: "billing.plan.baseDescription",
+    featureKeys: [
+      "billing.plan.baseFeature1",
+      "billing.plan.baseFeature2",
+      "billing.plan.baseFeature3",
+      "billing.plan.baseFeature4",
     ],
   },
   pro: {
     offer: PRO_PLAN_OFFER,
     annual: { planId: AUTUMN_PRO_ANNUAL_PLAN_ID, priceUsd: 300 },
-    description: "For freelancers and growing teams.",
-    features: [
-      "Everything in Base",
-      "20% more usage than you pay for",
-      "Priority email support",
+    descriptionKey: "billing.plan.proDescription",
+    featureKeys: [
+      "billing.plan.proFeature1",
+      "billing.plan.proFeature2",
+      "billing.plan.proFeature3",
     ],
   },
   max: {
     offer: MAX_PLAN_OFFER,
     annual: { planId: AUTUMN_MAX_ANNUAL_PLAN_ID, priceUsd: 1000 },
-    description: "For teams running SEO at scale.",
-    features: [
-      "Everything in Pro",
-      "20% more usage than you pay for",
-      "Dedicated Slack Connect channel",
-      "AI enablement: hands-on help setting up agents and workflows for your team",
+    descriptionKey: "billing.plan.maxDescription",
+    featureKeys: [
+      "billing.plan.maxFeature1",
+      "billing.plan.maxFeature2",
+      "billing.plan.maxFeature3",
+      "billing.plan.maxFeature4",
     ],
   },
 } satisfies Record<
@@ -52,8 +53,8 @@ export const TIERS = {
   {
     offer: PlanOffer;
     annual: { planId: CheckoutPlanId; priceUsd: number };
-    description: string;
-    features: string[];
+    descriptionKey: MessageKey;
+    featureKeys: MessageKey[];
   }
 >;
 export type Tier = keyof typeof TIERS;

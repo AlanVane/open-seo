@@ -4,6 +4,7 @@ import {
   AUTUMN_PRO_PLAN_ID,
   type CheckoutPlanId,
 } from "@/shared/billing";
+import { getClientT } from "@/client/i18n/getClientT";
 
 // What a checkout page advertises before the customer holds the plan. Once
 // they do, everything shown about it comes from the Autumn customer (see
@@ -37,5 +38,7 @@ export const MAX_PLAN_OFFER: PlanOffer = {
 };
 
 export function monthlyCreditsFeature(offer: PlanOffer) {
-  return `Includes $${offer.monthlyCreditsUsd.toFixed(2)} of Usage Credits each month`;
+  return getClientT()("billing.plan.credits", {
+    amount: offer.monthlyCreditsUsd.toFixed(2),
+  });
 }

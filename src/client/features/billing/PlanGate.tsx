@@ -5,6 +5,7 @@ import { PageFrame, PageHead } from "@/client/components/optic";
 import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { BASE_PLAN_OFFER } from "@/client/features/billing/plan-offers";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Stands in for a page that needs the paid plan, in the page's own frame. A UX
@@ -23,6 +24,7 @@ export function PlanGate({
   features: { icon: PhosphorIcon; title: string; body: string }[];
   children: ReactNode;
 }) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   if (planStatus === "paid") return children;
   return (
@@ -36,12 +38,14 @@ export function PlanGate({
             <span className="o-plan-gate-ic">
               <LockIcon aria-hidden />
             </span>
-            <h2 id="gate-title">Unlock {feature}</h2>
+            <h2 id="gate-title">{t("billing.planGate.unlock", { feature })}</h2>
             <p>{description}</p>
             <p>
-              It runs on costlier AI data, so it&apos;s part of the{" "}
-              {BASE_PLAN_OFFER.name}: ${BASE_PLAN_OFFER.priceUsd} a month, with
-              ${BASE_PLAN_OFFER.monthlyCreditsUsd} of usage credits included.
+              {t("billing.planGate.explain", {
+                plan: BASE_PLAN_OFFER.name,
+                price: BASE_PLAN_OFFER.priceUsd,
+                credits: BASE_PLAN_OFFER.monthlyCreditsUsd,
+              })}
             </p>
             <div className="o-plan-gate-actions">
               <Link
@@ -49,14 +53,14 @@ export function PlanGate({
                 to={SUBSCRIBE_ROUTE}
                 search={{ upgrade: true }}
               >
-                View plan
+                {t("billing.planGate.viewPlan")}
               </Link>
               <Link
                 className="o-btn o-btn-secondary"
                 to="/p/$projectId/ai-visibility"
                 params={{ projectId }}
               >
-                Use Prompt Tracking without upgrading
+                {t("billing.planGate.useWithout")}
               </Link>
             </div>
           </div>
