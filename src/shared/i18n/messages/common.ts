@@ -1,5 +1,8 @@
 export const en = {
+  "common.back": "Back",
   "common.cancel": "Cancel",
+  "common.continue": "Continue",
+  "common.skip": "Skip",
   "common.close": "Close",
   "common.dismiss": "Dismiss",
   "common.error": "Something went wrong.",
@@ -9,7 +12,10 @@ export const en = {
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
+  "common.back": "返回",
   "common.cancel": "取消",
+  "common.continue": "继续",
+  "common.skip": "跳过",
   "common.close": "关闭",
   "common.dismiss": "关闭",
   "common.error": "出了点问题。",
