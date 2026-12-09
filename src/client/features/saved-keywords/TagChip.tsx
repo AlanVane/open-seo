@@ -1,5 +1,6 @@
 import { resolveTagColor } from "@/shared/tag-colors";
 import type { SavedKeywordTag } from "@/types/keywords";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** A tag's colour dot. The colour comes from `data-tag` in saved-keywords.css. */
 export function TagDot({
@@ -20,6 +21,7 @@ export function TagChip({
   pressed: boolean;
   onClick: () => void;
 }) {
+  const t = useT();
   return (
     <button
       type="button"
@@ -28,8 +30,8 @@ export function TagChip({
       aria-pressed={pressed}
       title={
         pressed
-          ? `Stop filtering by “${tag.name}”`
-          : `Show keywords tagged “${tag.name}”`
+          ? t("saved.stopFiltering", { name: tag.name })
+          : t("saved.showTagged", { name: tag.name })
       }
       onClick={(event) => {
         event.stopPropagation();

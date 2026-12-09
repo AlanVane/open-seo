@@ -1,3 +1,4 @@
+import { getClientT } from "@/client/i18n/getClientT";
 import { fmtCompact, rangeText } from "@/client/components/optic";
 import type { SavedKeywordRow } from "@/types/keywords";
 
@@ -117,17 +118,27 @@ export function groupSummary(
   group: FilterGroup,
   values: SavedKeywordsFilterValues,
 ): [string, string] {
+  const t = getClientT();
   switch (group) {
     case "include":
-      return ["Includes", parseTerms(values.include).join(", ")];
+      return [t("saved.includes"), parseTerms(values.include).join(", ")];
     case "exclude":
-      return ["Excludes", parseTerms(values.exclude).join(", ")];
+      return [t("saved.excludes"), parseTerms(values.exclude).join(", ")];
     case "volume":
-      return ["Volume", rangeText(values.minVol, values.maxVol, fmtCompact)];
+      return [
+        t("saved.filterVolume"),
+        rangeText(values.minVol, values.maxVol, fmtCompact),
+      ];
     case "kd":
-      return ["Difficulty", rangeText(values.minKd, values.maxKd, String)];
+      return [
+        t("saved.filterDifficulty"),
+        rangeText(values.minKd, values.maxKd, String),
+      ];
     case "cpc":
-      return ["CPC", rangeText(values.minCpc, values.maxCpc, (n) => `$${n}`)];
+      return [
+        t("saved.filterCpc"),
+        rangeText(values.minCpc, values.maxCpc, (n) => `$${n}`),
+      ];
   }
 }
 

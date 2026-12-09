@@ -1,5 +1,6 @@
 import { WarningIcon } from "@phosphor-icons/react";
 import { ConfirmAction, fmtInt } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Confirms deleting the selected keywords; a failure shows inside it. */
 export function DeleteSavedKeywordsModal({
@@ -15,11 +16,20 @@ export function DeleteSavedKeywordsModal({
   onClose: () => void;
   onConfirm: () => void;
 }) {
-  const noun = selectedCount === 1 ? "keyword" : "keywords";
+  const t = useT();
+  const noun = t(
+    selectedCount === 1 ? "saved.keywordOne" : "saved.keywordMany",
+  );
   return (
     <ConfirmAction
-      title={`Delete ${fmtInt(selectedCount)} ${noun}?`}
-      confirmLabel={`Delete ${fmtInt(selectedCount)} ${noun}`}
+      title={t("saved.deleteTitle", {
+        count: fmtInt(selectedCount),
+        noun,
+      })}
+      confirmLabel={t("saved.deleteConfirm", {
+        count: fmtInt(selectedCount),
+        noun,
+      })}
       pending={isPending}
       onClose={onClose}
       onConfirm={onConfirm}
@@ -32,9 +42,7 @@ export function DeleteSavedKeywordsModal({
         ) : null
       }
     >
-      {selectedCount === 1 ? "It leaves" : "They leave"} this project’s saved
-      keywords, along with {selectedCount === 1 ? "its" : "their"} tags. You can
-      save {selectedCount === 1 ? "it" : "them"} again from Keyword Research.
+      {t(selectedCount === 1 ? "saved.deleteBodyOne" : "saved.deleteBodyMany")}
     </ConfirmAction>
   );
 }

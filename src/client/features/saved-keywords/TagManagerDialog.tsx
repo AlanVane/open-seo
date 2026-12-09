@@ -13,6 +13,7 @@ import {
 } from "@/shared/tag-colors";
 import type { SavedKeywordTagSummary } from "@/types/keywords";
 import { TagDot } from "./TagChip";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type TagUpdate = { name?: string; color?: TagColorKey | null };
 
@@ -30,6 +31,7 @@ export function TagManagerDialog({
   onDeleteTag: (tagId: string) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   const [editingId, setEditingId] = useState<string | null>(null);
   return (
     <Dialog
@@ -43,7 +45,9 @@ export function TagManagerDialog({
         showCloseButton={false}
       >
         <div className="o-sk-dialog-head">
-          <DialogTitle className="o-sk-dialog-title">Manage tags</DialogTitle>
+          <DialogTitle className="o-sk-dialog-title">
+            {t("saved.manageTagsTitle")}
+          </DialogTitle>
         </div>
         <ul className="o-sk-list o-sk-manage-list">
           {tags.map((tag) => {
@@ -54,14 +58,18 @@ export function TagManagerDialog({
                 <div className="o-sk-list-row">
                   <TagDot tag={tag} />
                   <span className="o-sk-list-name">{tag.name}</span>
-                  {busy ? <Spinner size="xs" label="Saving tag" /> : null}
+                  {busy ? (
+                    <Spinner size="xs" label={t("saved.savingTag")} />
+                  ) : null}
                   <span className="o-sk-list-n">
                     {fmtInt(tag.keywordCount)}
                   </span>
                   <button
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
-                    aria-label={`Edit ${tag.name}`}
+                    aria-label={t("saved.editTagAria", {
+                      name: tag.name,
+                    })}
                     aria-expanded={editing}
                     onClick={() => setEditingId(editing ? null : tag.id)}
                   >
@@ -93,7 +101,7 @@ export function TagManagerDialog({
             className="o-btn o-btn-secondary"
             onClick={onClose}
           >
-            Done
+            {t("saved.done")}
           </button>
         </div>
       </DialogContent>
@@ -114,6 +122,7 @@ function TagEditor({
   onDelete: () => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const nameId = useId();
   const [name, setName] = useState(tag.name);
   const currentColor = resolveTagColor(tag);
@@ -136,7 +145,7 @@ function TagEditor({
   return (
     <div ref={boxRef} className="o-sk-edit">
       <label className="o-sk-label" htmlFor={nameId}>
-        Name
+        {t("saved.name")}
       </label>
       <span className="o-field">
         <input
@@ -149,8 +158,12 @@ function TagEditor({
           }}
         />
       </span>
-      <span className="o-sk-label">Color</span>
-      <div className="o-sk-swatches" role="radiogroup" aria-label="Tag color">
+      <span className="o-sk-label">{t("saved.color")}</span>
+      <div
+        className="o-sk-swatches"
+        role="radiogroup"
+        aria-label={t("saved.tagColorAria")}
+      >
         {TAG_COLOR_KEYS.map((key) => (
           <button
             key={key}
@@ -167,10 +180,12 @@ function TagEditor({
       {confirmingDelete ? (
         <div className="o-sk-confirm" role="alert">
           <p>
-            Delete “{tag.name}”? It comes off{" "}
-            {tag.keywordCount === 1
-              ? "1 keyword, which stays saved."
-              : `${fmtInt(tag.keywordCount)} keywords, which stay saved.`}
+            {t(
+              tag.keywordCount === 1
+                ? "saved.deleteTagOne"
+                : "saved.deleteTagMany",
+              { name: tag.name, count: fmtInt(tag.keywordCount) },
+            )}
           </p>
           <div className="o-sk-edit-foot">
             <span className="o-grow" />
@@ -179,7 +194,7 @@ function TagEditor({
               className="o-btn o-btn-quiet o-sm"
               onClick={() => setConfirmingDelete(false)}
             >
-              Keep
+              {t("saved.keep")}
             </button>
             <button
               type="button"
@@ -187,7 +202,7 @@ function TagEditor({
               disabled={busy}
               onClick={onDelete}
             >
-              Delete tag
+              {t("saved.deleteTag")}
             </button>
           </div>
         </div>
@@ -200,7 +215,7 @@ function TagEditor({
             onClick={() => setConfirmingDelete(true)}
           >
             <TrashIcon aria-hidden />
-            Delete
+            {t("saved.delete")}
           </button>
           <span className="o-grow" />
           <button
@@ -208,7 +223,7 @@ function TagEditor({
             className="o-btn o-btn-quiet o-sm"
             onClick={onCancel}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -216,7 +231,7 @@ function TagEditor({
             disabled={!canSave}
             onClick={save}
           >
-            Save
+            {t("common.save")}
           </button>
         </div>
       )}
