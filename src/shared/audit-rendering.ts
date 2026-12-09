@@ -2,6 +2,8 @@ import {
   autumnSeoDataCreditsToUsd,
   creditsForProviderUsd,
 } from "@/shared/billing";
+import type { Locale } from "@/shared/i18n";
+import { translate } from "@/shared/i18n/messages";
 
 // Cloudflare Browser Run bills browser time at $0.09 an hour. Every attempt is
 // billed as its full timeout, not its measured time, so one attempt has one
@@ -72,17 +74,25 @@ function formatRenderingUsd(credits: number) {
 }
 
 /** Why a hosted account cannot start a rendered audit of `maxPages` pages. */
-export function renderingCreditsNeededText(maxPages: number) {
-  return `Rendering up to ${maxPages.toLocaleString("en-US")} pages needs ${formatRenderingUsd(renderingHoldCredits(maxPages))} of credits available. Lower the page limit or add credits.`;
+export function renderingCreditsNeededText(
+  maxPages: number,
+  locale: Locale = "en",
+) {
+  return translate(locale, "audit.render.creditsNeeded", {
+    pages: maxPages.toLocaleString(locale === "zh-CN" ? "zh-CN" : "en-US"),
+    cost: formatRenderingUsd(renderingHoldCredits(maxPages)),
+  });
 }
 
-export const RENDERING_COST_NOTE =
-  "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.";
-
-export function renderingCostText(maxPages: number) {
-  return `Costs up to ${formatRenderingUsd(renderingHoldCredits(maxPages))}.`;
+export function renderingCostText(maxPages: number, locale: Locale = "en") {
+  return translate(locale, "audit.render.cost", {
+    cost: formatRenderingUsd(renderingHoldCredits(maxPages)),
+  });
 }
 
-export function renderingEstimateText(maxPages: number) {
-  return `${renderingCostText(maxPages)} ${RENDERING_COST_NOTE}`;
+export function renderingEstimateText(maxPages: number, locale: Locale = "en") {
+  return `${renderingCostText(maxPages, locale)} ${translate(
+    locale,
+    "audit.render.note",
+  )}`;
 }

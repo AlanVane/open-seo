@@ -28,6 +28,8 @@ import {
   formatStartedAt,
 } from "@/client/features/audit/shared";
 import { AuditStatusLabel, errorText } from "@/client/features/audit/display";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type AuditHistory = Awaited<ReturnType<typeof getAuditHistory>>;
 type AuditRow = AuditHistory[number];
@@ -42,6 +44,7 @@ export function AuditsPanel({
   historyQuery: UseQueryResult<AuditHistory>;
   onDelete: (auditId: string) => void;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [deleting, setDeleting] = useState<AuditRow | null>(null);
 
@@ -53,7 +56,7 @@ export function AuditsPanel({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load your audits"
+          title={t("audit.launch.loadError")}
           actions={
             <button
               type="button"
@@ -66,14 +69,11 @@ export function AuditsPanel({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("common.retry")}
             </button>
           }
         >
-          {errorText(
-            historyQuery.error,
-            "Something went wrong. Try again in a moment.",
-          )}
+          {errorText(historyQuery.error, t("audit.launch.tryAgain"))}
         </SectionMessage>
       </section>
     );
@@ -85,7 +85,7 @@ export function AuditsPanel({
   const columns: GridColumn<AuditRow>[] = [
     {
       id: "site",
-      header: "Site",
+      header: t("audit.launch.colSite"),
       width: "minmax(160px, 1fr)",
       cell: (audit) => {
         const path = extractPathname(audit.startUrl);
@@ -99,13 +99,13 @@ export function AuditsPanel({
     },
     {
       id: "status",
-      header: "Status",
+      header: t("audit.launch.colStatus"),
       width: "120px",
       cell: (audit) => <AuditStatusLabel status={audit.status} />,
     },
     {
       id: "pages",
-      header: "Pages",
+      header: t("audit.launch.colPages"),
       width: "112px",
       align: "end",
       hideBelow: 460,
@@ -121,8 +121,8 @@ export function AuditsPanel({
     },
     {
       id: "lighthouse",
-      header: "Lighthouse",
-      help: "Whether the audit ran Lighthouse checks",
+      header: t("audit.launch.colLighthouse"),
+      help: t("audit.launch.lighthouseColHelp"),
       width: "112px",
       align: "end",
       hideBelow: 640,
@@ -130,8 +130,8 @@ export function AuditsPanel({
     },
     {
       id: "javascript",
-      header: "Render JavaScript",
-      help: "Whether the audit loaded pages in a browser to run their JavaScript",
+      header: t("audit.launch.colRender"),
+      help: t("audit.launch.renderColHelp"),
       width: "148px",
       align: "end",
       hideBelow: 720,
@@ -139,7 +139,7 @@ export function AuditsPanel({
     },
     {
       id: "started",
-      header: "Started",
+      header: t("audit.launch.colStarted"),
       width: "156px",
       align: "end",
       hideBelow: 520,
@@ -158,11 +158,11 @@ export function AuditsPanel({
     >
       <PanelHead
         id="audits-title"
-        title="Audits"
+        title={t("audit.launch.audits")}
         count={fmtInt(audits.length)}
       />
       <DataGrid
-        label="Audits"
+        label={t("audit.launch.audits")}
         columns={columns}
         rows={audits}
         getRowId={(audit) => audit.id}
@@ -178,8 +178,10 @@ export function AuditsPanel({
           <button
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label={`Delete the audit of ${extractHostname(audit.startUrl)}`}
-            title="Delete audit"
+            aria-label={t("audit.launch.deleteAria", {
+              host: extractHostname(audit.startUrl),
+            })}
+            title={t("audit.launch.deleteTitle")}
             onClick={() => setDeleting(audit)}
           >
             <TrashIcon aria-hidden />
@@ -207,51 +209,62 @@ function DeleteDialog({
   onClose: () => void;
   onConfirm: (audit: AuditRow) => void;
 }) {
+  const t = useT();
   if (!audit) return null;
   return (
     <ConfirmAction
-      title="Delete this audit?"
-      confirmLabel="Delete audit"
+      title={t("audit.launch.deleteConfirmTitle")}
+      confirmLabel={t("audit.launch.deleteConfirm")}
       onClose={onClose}
       onConfirm={() => onConfirm(audit)}
     >
       {audit.status === AuditStatus.Running
-        ? `The audit of ${extractHostname(audit.startUrl)} stops, and what it has found so far is deleted.`
-        : `The report for ${extractHostname(audit.startUrl)} from ${formatStartedAt(audit.startedAt)} is deleted for good.`}
+        ? t("audit.launch.deleteRunning", {
+            host: extractHostname(audit.startUrl),
+          })
+        : t("audit.launch.deleteBody", {
+            host: extractHostname(audit.startUrl),
+            date: formatStartedAt(audit.startedAt),
+          })}
     </ConfirmAction>
   );
 }
 
-const CHECKS = [
+const CHECKS: {
+  icon: typeof LinkBreakIcon;
+  title: MessageKey;
+  text: MessageKey;
+}[] = [
   {
     icon: LinkBreakIcon,
-    title: "Broken pages and links",
-    text: "Error pages, broken internal links, and redirect chains and loops.",
+    title: "audit.launch.checkBroken",
+    text: "audit.launch.checkBrokenBody",
   },
   {
     icon: TextTIcon,
-    title: "Titles and descriptions",
-    text: "Missing, duplicate, too long or too short, page by page.",
+    title: "audit.launch.checkTitles",
+    text: "audit.launch.checkTitlesBody",
   },
   {
     icon: FileMagnifyingGlassIcon,
-    title: "Indexing",
-    text: "Noindex pages, canonical conflicts, orphan pages and pages buried deep.",
+    title: "audit.launch.checkIndexing",
+    text: "audit.launch.checkIndexingBody",
   },
   {
     icon: ScanIcon,
-    title: "Content",
-    text: "Thin and duplicate pages, heading order, images without alt text.",
+    title: "audit.launch.checkContent",
+    text: "audit.launch.checkContentBody",
   },
   {
     icon: GaugeIcon,
-    title: "Speed",
-    text: "Slow responses, and Lighthouse scores when you turn them on.",
+    title: "audit.launch.checkSpeed",
+    text: "audit.launch.checkSpeedBody",
   },
 ];
 
 /** Before the first audit: what one finds. The bar above is the action. */
 function FirstAudit() {
+  const t = useT();
   return (
     <section
       className="o-panel o-thick o-cast o-first"
@@ -259,15 +272,15 @@ function FirstAudit() {
     >
       <div className="o-sub-head">
         <h2 className="o-sub-title" id="first-title">
-          What an audit checks
+          {t("audit.launch.firstTitle")}
         </h2>
       </div>
       <ul className="o-checks">
         {CHECKS.map((check) => (
           <li key={check.title}>
             <check.icon aria-hidden />
-            <b>{check.title}</b>
-            <span>{check.text}</span>
+            <b>{t(check.title)}</b>
+            <span>{t(check.text)}</span>
           </li>
         ))}
       </ul>
@@ -278,13 +291,14 @@ function FirstAudit() {
 const GHOST_WIDTHS = [46, 58, 38, 52];
 
 function AuditsLoading() {
+  const t = useT();
   return (
     <section
       className="o-panel o-results o-thick o-cast"
       aria-busy
-      aria-label="Loading audits"
+      aria-label={t("audit.launch.loadingAria")}
     >
-      <PanelHead title="Audits" />
+      <PanelHead title={t("audit.launch.audits")} />
       <div className="o-tbl o-skeleton o-audits-ghost" aria-hidden>
         {GHOST_WIDTHS.map((width, index) => (
           <div key={index} className="o-row">
@@ -316,5 +330,10 @@ function AuditsLoading() {
 }
 
 function YesNo({ value }: { value: boolean }) {
-  return value ? "Yes" : <span className="o-muted-cell">No</span>;
+  const t = useT();
+  return value ? (
+    t("audit.launch.yes")
+  ) : (
+    <span className="o-muted-cell">{t("audit.launch.no")}</span>
+  );
 }

@@ -24,6 +24,8 @@ import {
 } from "@/client/lib/error-messages";
 import { renderingCreditsNeededText } from "@/shared/audit-rendering";
 import { useAuditCapabilities } from "@/client/features/audit/shared";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import {
   excludePathsSchema,
   findExcludingPath,
@@ -34,18 +36,25 @@ function getLaunchValidationErrors(
   value: LaunchFormValues,
   // Untouched fields stay quiet until the form is submitted.
   validate: { url: boolean; excludePaths: boolean },
+  t: ReturnType<typeof useT>,
 ) {
   return createFormValidationErrors({
     fields: {
-      url: !value.url.trim() && validate.url ? "Please enter a URL." : null,
+      url:
+        !value.url.trim() && validate.url
+          ? t("audit.launch.urlRequired")
+          : null,
       excludePathsInput: validate.excludePaths
-        ? getExcludePathsError(value)
+        ? getExcludePathsError(value, t)
         : null,
     },
   });
 }
 
-function getExcludePathsError(value: LaunchFormValues) {
+function getExcludePathsError(
+  value: LaunchFormValues,
+  t: ReturnType<typeof useT>,
+) {
   const parsed = excludePathsSchema.safeParse(
     splitExcludePathsInput(value.excludePathsInput),
   );
@@ -57,7 +66,7 @@ function getExcludePathsError(value: LaunchFormValues) {
     /^https?:\/\//i.test(url) ? url : `https://${url}`,
   );
   return excludingPath
-    ? `"${excludingPath}" excludes the URL the audit starts from.`
+    ? t("audit.launch.excludeStarts", { path: excludingPath })
     : null;
 }
 
@@ -72,6 +81,7 @@ export function useLaunchController({
   isFreePlan: boolean;
   onAuditStarted: (auditId: string) => void;
 }) {
+  const t = useT();
   const capabilitiesQuery = useAuditCapabilities(projectId);
   const historyQuery = useQuery({
     queryKey: ["audit-history", projectId],
@@ -82,7 +92,10 @@ export function useLaunchController({
         ? 5000
         : false,
   });
-  const { startMutation, deleteMutation } = useLaunchMutations({ projectId });
+  const { startMutation, deleteMutation } = useLaunchMutations({
+    projectId,
+    t,
+  });
   // Pages of a large crawl waiting for the user to confirm it.
   const [largeCrawlPages, setLargeCrawlPages] = useState<number | null>(null);
   const [outOfCredits, setOutOfCredits] = useState(false);
@@ -92,15 +105,19 @@ export function useLaunchController({
     defaultValues: { ...DEFAULT_LAUNCH_FORM_VALUES, url: initialUrl },
     validators: {
       onChange: ({ formApi, value }) =>
-        getLaunchValidationErrors(value, {
-          url: shouldValidateFieldOnChange(formApi, "url"),
-          excludePaths: shouldValidateFieldOnChange(
-            formApi,
-            "excludePathsInput",
-          ),
-        }),
+        getLaunchValidationErrors(
+          value,
+          {
+            url: shouldValidateFieldOnChange(formApi, "url"),
+            excludePaths: shouldValidateFieldOnChange(
+              formApi,
+              "excludePathsInput",
+            ),
+          },
+          t,
+        ),
       onSubmit: ({ value }) =>
-        getLaunchValidationErrors(value, { url: true, excludePaths: true }),
+        getLaunchValidationErrors(value, { url: true, excludePaths: true }, t),
     },
     onSubmit: async ({ formApi, value }) => {
       const effectiveMaxPages = commitMaxPagesInput(
@@ -124,7 +141,7 @@ export function useLaunchController({
           renderJavaScript: value.renderJavaScript,
           excludePaths: splitExcludePathsInput(value.excludePathsInput),
         });
-        toast.success("Audit started!");
+        toast.success(t("audit.launch.started"));
         onAuditStarted(result.auditId);
       } catch (error) {
         // Starting an audit refuses for credits only when the rendering hold
@@ -134,8 +151,8 @@ export function useLaunchController({
           getErrorCode(error) === "INSUFFICIENT_CREDITS";
         setOutOfCredits(creditsShort);
         const message = creditsShort
-          ? renderingCreditsNeededText(effectiveMaxPages)
-          : getStandardErrorMessage(error, "Failed to start audit");
+          ? renderingCreditsNeededText(effectiveMaxPages, getClientLocale())
+          : getStandardErrorMessage(error, t("audit.launch.startFailed"));
         formApi.setErrorMap({
           onSubmit: createFormValidationErrors({ form: message }),
         });
@@ -168,7 +185,13 @@ export function useLaunchController({
   };
 }
 
-function useLaunchMutations({ projectId }: { projectId: string }) {
+function useLaunchMutations({
+  projectId,
+  t,
+}: {
+  projectId: string;
+  t: ReturnType<typeof useT>;
+}) {
   const queryClient = useQueryClient();
   // Invalidate rather than refetch: starting an audit navigates away from the
   // list, so the stale mark is what makes it reload when the user comes back.
@@ -195,7 +218,7 @@ function useLaunchMutations({ projectId }: { projectId: string }) {
       deleteAudit({ data: { projectId, auditId } }),
     onSuccess: () => {
       void invalidateHistory();
-      toast.success("Audit deleted");
+      toast.success(t("audit.launch.deleted"));
     },
   });
 

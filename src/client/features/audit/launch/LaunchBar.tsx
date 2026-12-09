@@ -9,6 +9,7 @@ import {
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import type { useLaunchController } from "@/client/features/audit/launch/useLaunchController";
 import { getFieldError, getFormError } from "@/client/lib/forms";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Controller = ReturnType<typeof useLaunchController>;
 
@@ -23,11 +24,12 @@ export function LaunchBar({
   controller: Controller;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const { launchForm } = controller;
   return (
     <form
       noValidate
-      aria-label="Start an audit"
+      aria-label={t("audit.launch.formAria")}
       onSubmit={(event) => {
         event.preventDefault();
         void launchForm.handleSubmit();
@@ -50,10 +52,10 @@ export function LaunchBar({
                   inputMode="url"
                   autoComplete="url"
                   spellCheck={false}
-                  aria-label="Site URL"
+                  aria-label={t("audit.launch.siteUrl")}
                   aria-invalid={urlError ? true : undefined}
                   aria-describedby="launch-note"
-                  placeholder="Website to audit, like example.com"
+                  placeholder={t("audit.launch.urlPlaceholder")}
                   value={field.state.value}
                   onBlur={field.handleBlur}
                   onChange={(event) => {
@@ -77,7 +79,9 @@ export function LaunchBar({
                       disabled={isSubmitting}
                     >
                       {isSubmitting ? <Spinner size="xs" /> : null}
-                      {isSubmitting ? "Starting" : "Start audit"}
+                      {isSubmitting
+                        ? t("audit.launch.starting")
+                        : t("audit.launch.start")}
                     </button>
                   )}
                 </launchForm.Subscribe>
@@ -93,6 +97,7 @@ export function LaunchBar({
 
 /** One line under the bar when something is wrong: the first problem. */
 function LaunchNote({ controller }: { controller: Controller }) {
+  const t = useT();
   const { launchForm, outOfCredits } = controller;
   const urlError = useStore(launchForm.store, (state) =>
     getFieldError(state.fieldMeta.url?.errors ?? []),
@@ -110,7 +115,9 @@ function LaunchNote({ controller }: { controller: Controller }) {
       <InfoIcon aria-hidden />
       <span>
         {urlError ??
-          (excludeError ? `Exclude paths: ${excludeError}` : submitError)}
+          (excludeError
+            ? t("audit.launch.excludePrefix", { error: excludeError })
+            : submitError)}
       </span>
       {submitError && outOfCredits && !urlError && !excludeError ? (
         <span className="o-note-action">

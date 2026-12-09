@@ -18,6 +18,7 @@ import { useRerunAudit } from "@/client/features/audit/results/useRerunAudit";
 import { extractHostname } from "@/client/features/audit/shared";
 import { Notice } from "@/client/features/audit/display";
 import { listCrawlerCredentials } from "@/serverFunctions/crawlerAccess";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import {
   SHOPIFY_CRAWLER_ACCESS_DOC_URL,
   isCrawlerAccessExpired,
@@ -42,6 +43,8 @@ export function ShopifyCrawlWarning({
   projectId: string;
   audit: AuditResultsData["audit"];
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const host = extractHostname(audit.startUrl);
   const usedCredentialId = audit.config.crawlerCredentialId;
 
@@ -92,7 +95,7 @@ export function ShopifyCrawlWarning({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Run again
+      {t("shopify.runAgain")}
     </button>
   );
 
@@ -105,19 +108,19 @@ export function ShopifyCrawlWarning({
     return signedAndStillLimited ? (
       <Notice
         icon={<ShieldWarningIcon />}
-        title="Shopify limited this crawl despite your signature"
+        title={t("shopify.limitedDespite")}
         actions={rerunButton}
       >
-        To check that it was created for <code>{host}</code>, paste it again in{" "}
+        {t("shopify.checkHostBefore")} <code>{host}</code>
+        {t("shopify.checkHostPaste")}{" "}
         <Link
           className="o-link"
           to="/p/$projectId/settings/integrations"
           params={{ projectId }}
         >
-          Project settings
+          {t("shopify.projectSettings")}
         </Link>
-        . If it was, Shopify is still throttling this store: run the audit again
-        later or with fewer pages.
+        {t("shopify.checkHostAfter")}
       </Notice>
     ) : (
       <Notice
@@ -125,20 +128,19 @@ export function ShopifyCrawlWarning({
         icon={<ShieldCheckIcon />}
         title={
           <>
-            Crawler access is saved for <code>{host}</code>
+            {t("shopify.savedFor")} <code>{host}</code>
           </>
         }
         actions={rerunButton}
       >
-        Run the audit again to crawl with it.
+        {t("shopify.runWithIt")}
       </Notice>
     );
   }
 
   const setupHint = canStoreCrawlerAccess ? null : (
     <p>
-      A signature can't be saved here until crawler access is set up.{" "}
-      <CrawlerAccessSetupHint />
+      {t("shopify.setupFirst")} <CrawlerAccessSetupHint />
     </p>
   );
 
@@ -147,8 +149,8 @@ export function ShopifyCrawlWarning({
       icon={<ShieldWarningIcon />}
       title={
         expiredCredential?.expiresAt
-          ? "Your Shopify signature for this store has expired"
-          : "Shopify limited this crawl"
+          ? t("shopify.expiredTitle")
+          : t("shopify.limitedTitle")
       }
       actions={
         <>
@@ -159,42 +161,33 @@ export function ShopifyCrawlWarning({
             target="_blank"
             rel="noreferrer"
           >
-            Shopify's crawler access guide
+            {t("shopify.guide")}
           </a>
         </>
       }
     >
       {expiredCredential?.expiresAt ? (
         <p>
-          It ran out on{" "}
-          {new Date(expiredCredential.expiresAt).toLocaleDateString()}, so
-          requests after that went out unsigned and Shopify limited them.
-          {canStoreCrawlerAccess
-            ? " Signatures can't be renewed: create a fresh one in Shopify admin and paste it below to replace the stored values."
-            : null}
+          {t("shopify.expiredBody", {
+            date: new Date(expiredCredential.expiresAt).toLocaleDateString(
+              locale === "zh-CN" ? "zh-CN" : "en-US",
+            ),
+          })}
+          {canStoreCrawlerAccess ? ` ${t("shopify.expiredRenew")}` : null}
         </p>
       ) : (
         <p>
-          Shopify rate-limits crawlers it hasn't authorized, so parts of this
-          report are missing.
-          {canStoreCrawlerAccess
-            ? " If you own this store, authorizing OpenSEO takes about a minute."
-            : null}
+          {t("shopify.limitedBody")}
+          {canStoreCrawlerAccess ? ` ${t("shopify.ownerHint")}` : null}
         </p>
       )}
       {setupHint}
       {canStoreCrawlerAccess ? (
         <>
           <ol className="o-steps-list">
-            <li>
-              In Shopify admin, go to Online Store → Preferences → Crawler
-              access and click Create signature.
-            </li>
-            <li>
-              Pick the domain <code>{host}</code> and an expiry (up to 3
-              months).
-            </li>
-            <li>Paste the two values below.</li>
+            <li>{t("shopify.step1")}</li>
+            <li>{t("shopify.step2", { host })}</li>
+            <li>{t("shopify.step3")}</li>
           </ol>
           <div className="o-crawler-form">
             {/* Keyed by host: the report stays mounted when the audit changes. */}
