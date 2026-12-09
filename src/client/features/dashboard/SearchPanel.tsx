@@ -25,23 +25,30 @@ import {
   Stat,
 } from "./parts";
 import { Legend, TrendLines } from "./TrendLines";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const RANGES: { value: SearchPerformanceDateRange; label: string }[] = [
-  { value: "last_7_days", label: "7 days" },
-  { value: "last_28_days", label: "28 days" },
-  { value: "last_3_months", label: "3 months" },
+const RANGES: { value: SearchPerformanceDateRange; labelKey: MessageKey }[] = [
+  { value: "last_7_days", labelKey: "dashboard.search.range.7d" },
+  { value: "last_28_days", labelKey: "dashboard.search.range.28d" },
+  { value: "last_3_months", labelKey: "dashboard.search.range.3m" },
 ];
 
-const SERIES = [
+const SERIES: {
+  key: string;
+  labelKey: MessageKey;
+  color: string;
+  format: typeof formatCount;
+}[] = [
   {
     key: "clicks",
-    label: "Clicks",
+    labelKey: "dashboard.search.series.clicks",
     color: "var(--o-dash-c1)",
     format: formatCount,
   },
   {
     key: "impressions",
-    label: "Impressions",
+    labelKey: "dashboard.search.series.impressions",
     color: "var(--o-dash-c2)",
     format: formatCount,
   },
@@ -61,6 +68,11 @@ export function SearchPanel({
   connected: boolean;
   siteUrl: string | null;
 }) {
+  const t = useT();
+  const series = SERIES.map((item) => ({
+    ...item,
+    label: t(item.labelKey),
+  }));
   const [dateRange, setDateRange] =
     useState<SearchPerformanceDateRange>("last_28_days");
   const reportQuery = useQuery({
@@ -83,29 +95,35 @@ export function SearchPanel({
     );
   }
 
-  const vs = `vs the previous ${RANGES.find((range) => range.value === dateRange)?.label ?? "period"}`;
+  const range = RANGES.find((item) => item.value === dateRange);
+  const vs = t("dashboard.search.vsPrevious", {
+    range: range ? t(range.labelKey) : "",
+  });
 
   return (
     <DashPanel
       id="search"
       wide
-      title="Google Search"
+      title={t("dashboard.search.title")}
       icon={<GoogleSearchConsoleLogo className="size-4" />}
       action={
         <>
           <Seg
             size="sm"
-            label="Date range"
+            label={t("dashboard.search.range")}
             value={dateRange}
             onChange={setDateRange}
-            options={RANGES}
+            options={RANGES.map((item) => ({
+              value: item.value,
+              label: t(item.labelKey),
+            }))}
           />
           <PanelLink
             to="/p/$projectId/search-performance"
             params={{ projectId }}
             search={{ range: dateRange }}
           >
-            GSC insights
+            {t("dashboard.search.insights")}
           </PanelLink>
         </>
       }
@@ -114,7 +132,7 @@ export function SearchPanel({
         <div className="o-dash-main">
           {reportQuery.isError && !report ? (
             <PanelError
-              title="Couldn't load Search Console data"
+              title={t("dashboard.search.error")}
               error={reportQuery.error}
               icon={WarningIcon}
               retrying={reportQuery.isFetching}
@@ -131,7 +149,10 @@ export function SearchPanel({
               aria-busy={reportQuery.isPlaceholderData || undefined}
             >
               <dl className="o-dash-stats">
-                <Stat label="Clicks" value={formatCount(report.totals.clicks)}>
+                <Stat
+                  label={t("dashboard.search.clicks")}
+                  value={formatCount(report.totals.clicks)}
+                >
                   <Delta
                     change={percentChange(
                       report.totals.clicks,
@@ -141,7 +162,7 @@ export function SearchPanel({
                   />
                 </Stat>
                 <Stat
-                  label="Impressions"
+                  label={t("dashboard.search.impressions")}
                   value={formatCount(report.totals.impressions)}
                 >
                   <Delta
@@ -153,7 +174,7 @@ export function SearchPanel({
                   />
                 </Stat>
                 <Stat
-                  label="Click-through rate"
+                  label={t("dashboard.search.ctr")}
                   value={formatCtr(report.totals.ctr)}
                 >
                   <Delta
@@ -169,7 +190,7 @@ export function SearchPanel({
                   />
                 </Stat>
                 <Stat
-                  label="Average position"
+                  label={t("dashboard.search.position")}
                   value={
                     report.totals.impressions > 0
                       ? formatPosition(report.totals.position)
@@ -193,18 +214,18 @@ export function SearchPanel({
                 </Stat>
               </dl>
               <div className="o-dash-chart-head">
-                <h3 className="o-sub-title">Daily</h3>
-                <Legend series={SERIES} />
+                <h3 className="o-sub-title">{t("dashboard.search.daily")}</h3>
+                <Legend series={series} />
               </div>
               {report.totals.impressions > 0 ? (
                 <TrendLines
-                  series={SERIES}
+                  series={series}
                   data={report.trend}
-                  label="Daily clicks and impressions from Google Search"
+                  label={t("dashboard.search.chartLabel")}
                 />
               ) : (
                 <div className="o-dash-chart-empty">
-                  No search data for this period yet.
+                  {t("dashboard.search.noData")}
                 </div>
               )}
             </div>
@@ -228,6 +249,7 @@ function NewQueries({
   projectId: string;
   siteUrl: string | null;
 }) {
+  const t = useT();
   const query = useQuery({
     queryKey: ["dashboardEmergingQueries", projectId, siteUrl],
     queryFn: () => getDashboardEmergingQueries({ data: { projectId } }),
@@ -241,17 +263,14 @@ function NewQueries({
     <aside className="o-dash-side" aria-labelledby="new-queries-title">
       <div className="o-sub-head">
         <h3 className="o-sub-title o-dash-side-title" id="new-queries-title">
-          New this week
+          {t("dashboard.search.newThisWeek")}
           {rows.length ? (
             <span className="o-count o-tnum">{fmtInt(rows.length)}</span>
           ) : null}
         </h3>
-        <InfoTip label="About new keywords">
-          <p>Searches where your website recently appeared on Google.</p>
-          <p>
-            We saw these in the latest week of Search Console data, but not in
-            the previous four weeks.
-          </p>
+        <InfoTip label={t("dashboard.search.aboutNewKeywords")}>
+          <p>{t("dashboard.search.aboutNewKeywordsBody")}</p>
+          <p>{t("dashboard.search.aboutNewKeywordsDetail")}</p>
         </InfoTip>
       </div>
       {query.isPending ? (
@@ -266,7 +285,7 @@ function NewQueries({
         </ul>
       ) : query.isError ? (
         <PanelError
-          title="Couldn't load new keywords"
+          title={t("dashboard.search.newKeywordsError")}
           error={query.error}
           retrying={query.isFetching}
           onRetry={() => void query.refetch()}
@@ -278,19 +297,19 @@ function NewQueries({
           </span>
           <h3>
             {data?.value.hasSearchData
-              ? "No new keywords this week"
-              : "No search data yet"}
+              ? t("dashboard.search.noNewKeywords")
+              : t("dashboard.search.noSearchData")}
           </h3>
           {data?.value.hasSearchData ? null : (
-            <p>Google hasn't reported searches for your website yet.</p>
+            <p>{t("dashboard.search.noSearchDataBody")}</p>
           )}
         </div>
       ) : (
         <>
           <div className="o-dash-list-head" aria-hidden>
-            <span>Keyword</span>
-            <span>Impr.</span>
-            <span>Clicks</span>
+            <span>{t("dashboard.search.keyword")}</span>
+            <span>{t("dashboard.search.impressionsShort")}</span>
+            <span>{t("dashboard.search.clicksShort")}</span>
           </div>
           <ul className="o-dash-list">
             {rows.slice(0, 6).map((row) => (
@@ -313,11 +332,13 @@ function NewQueries({
           to="/p/$projectId"
           params={{ projectId }}
           search={{ tab: "keywords" }}
-          aria-label="View all new keywords"
+          aria-label={t("dashboard.search.viewAllNew")}
         >
           {rows.length > 6
-            ? `All ${fmtInt(rows.length)} new keywords`
-            : "All keywords"}
+            ? t("dashboard.search.allNewKeywords", {
+                count: fmtInt(rows.length),
+              })
+            : t("dashboard.search.allKeywords")}
         </PanelLink>
       </div>
     </aside>
