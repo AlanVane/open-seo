@@ -1,25 +1,32 @@
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { MonthlySearch } from "@/types/keywords";
-import {
-  lastTwelveMonths,
-  MONTH_SHORT_LABELS,
-} from "@/client/features/keywords/utils";
+import { lastTwelveMonths } from "@/client/features/keywords/utils";
 import { fmtCompact, fmtInt } from "@/client/components/optic";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 type Point = { label: string; month: string; value: number };
 
-function toPoints(trend: MonthlySearch[]): Point[] {
-  return lastTwelveMonths(trend).map((entry) => ({
-    label: MONTH_SHORT_LABELS[entry.month - 1] ?? `M${entry.month}`,
-    month: `${MONTH_SHORT_LABELS[entry.month - 1] ?? ""} ${entry.year}`,
-    value: entry.searchVolume,
-  }));
+function monthLabel(month: number, locale: string) {
+  return new Intl.DateTimeFormat(locale === "zh-CN" ? "zh-CN" : "en", {
+    month: "short",
+  }).format(new Date(2020, month - 1, 1));
+}
+
+function toPoints(trend: MonthlySearch[], locale: string): Point[] {
+  return lastTwelveMonths(trend).map((entry) => {
+    const label = monthLabel(entry.month, locale);
+    return {
+      label,
+      month: `${label} ${entry.year}`,
+      value: entry.searchVolume,
+    };
+  });
 }
 
 /** "Nov 2025 – Oct 2026" */
-export function trendRange(trend: MonthlySearch[]) {
-  const points = toPoints(trend);
+export function trendRange(trend: MonthlySearch[], locale = "en") {
+  const points = toPoints(trend, locale);
   const first = points[0];
   const last = points.at(-1);
   if (!first || !last) return null;
@@ -39,7 +46,9 @@ export function TrendChart({
   trend: MonthlySearch[];
   label: string;
 }) {
-  const points = useMemo(() => toPoints(trend), [trend]);
+  const t = useT();
+  const { locale } = useI18n();
+  const points = useMemo(() => toPoints(trend, locale), [trend, locale]);
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -87,14 +96,9 @@ export function TrendChart({
   };
 
   if (points.length === 0) {
-    return (
-      <div className="o-chart-empty">
-        No monthly search data for this keyword.
-      </div>
-    );
+    return <div className="o-chart-empty">{t("keywords.trend.empty")}</div>;
   }
 
-  const peak = points.reduce((a, b) => (b.value > a.value ? b : a));
   const point = active >= 0 ? points[active] : undefined;
   const previous = active > 0 ? points[active - 1] : undefined;
   const previousLabel = previous?.label ?? "";
@@ -108,7 +112,7 @@ export function TrendChart({
       className="o-chart"
       tabIndex={0}
       role="img"
-      aria-label={`${label}, ${points[0]?.month} to ${points.at(-1)?.month}. Peak ${fmtInt(peak.value)} in ${peak.month}.`}
+      aria-label={`${label}, ${points[0]?.month} to ${points.at(-1)?.month}.`}
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
         if (!step) return;
@@ -160,14 +164,21 @@ export function TrendChart({
                   <span className="o-t-m">{point.month}</span>
                   <span className="o-t-v">
                     {fmtInt(point.value)}
-                    <small>searches</small>
+                    <small>{t("keywords.trend.searches")}</small>
                   </span>
                   <span className="o-t-d">
                     {change == null
-                      ? "First month shown"
+                      ? t("keywords.trend.first")
                       : change === 0
-                        ? `Same as ${previousLabel}`
-                        : `${change > 0 ? "+" : "−"}${fmtInt(Math.abs(change))}% vs ${previousLabel}`}
+                        ? t("keywords.trend.same", {
+                            month: previousLabel,
+                          })
+                        : t("keywords.trend.change", {
+                            change: `${change > 0 ? "+" : "−"}${fmtInt(
+                              Math.abs(change),
+                            )}`,
+                            month: previousLabel,
+                          })}
                   </span>
                 </>
               ) : null}

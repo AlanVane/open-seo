@@ -17,13 +17,15 @@ import {
   Spinner,
 } from "@/client/components/optic";
 import { copyLines } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const SORT_LABEL: Record<SortField, string> = {
-  keyword: "Keyword",
-  searchVolume: "Volume",
-  keywordDifficulty: "Difficulty",
-  cpc: "CPC",
-  competition: "Competition",
+const SORT_LABEL: Record<SortField, MessageKey> = {
+  keyword: "keywords.table.sort.keyword",
+  searchVolume: "keywords.table.sort.volume",
+  keywordDifficulty: "keywords.table.sort.difficulty",
+  cpc: "keywords.table.sort.cpc",
+  competition: "keywords.table.sort.competition",
 };
 
 export function KeywordTable({
@@ -35,6 +37,7 @@ export function KeywordTable({
   pageRows: KeywordResearchDisplayRow[];
   onResearch: (keyword: string) => void;
 }) {
+  const t = useT();
   const {
     selectedRows,
     setSelectedRows,
@@ -96,13 +99,13 @@ export function KeywordTable({
       >
         {field === "keyword" ? (
           <>
-            {SORT_LABEL[field]}
+            {t(SORT_LABEL[field])}
             <ArrowDownIcon aria-hidden />
           </>
         ) : (
           <>
             <ArrowDownIcon aria-hidden />
-            {SORT_LABEL[field]}
+            {t(SORT_LABEL[field])}
           </>
         )}
       </button>
@@ -113,7 +116,7 @@ export function KeywordTable({
     <div
       className="o-tbl"
       role="table"
-      aria-label="Keyword ideas"
+      aria-label={t("keywords.table.aria")}
       aria-rowcount={pageRows.length + 1}
     >
       <div className="o-thead" role="row">
@@ -121,8 +124,8 @@ export function KeywordTable({
           <Checkbox
             label={
               allOnPage
-                ? "Clear selection on this page"
-                : "Select all keywords on this page"
+                ? t("keywords.table.clearSelection")
+                : t("keywords.table.selectAll")
             }
             checked={allOnPage}
             indeterminate={selectedOnPage > 0 && !allOnPage}
@@ -138,30 +141,22 @@ export function KeywordTable({
         </span>
         <span role="columnheader">{header("keyword")}</span>
         <span role="columnheader">
-          {header("searchVolume", "", "Average monthly searches")}
+          {header("searchVolume", "", t("keywords.table.help.volume"))}
         </span>
         <span role="columnheader">
-          {header(
-            "keywordDifficulty",
-            "",
-            "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
-          )}
+          {header("keywordDifficulty", "", t("keywords.table.help.difficulty"))}
         </span>
         <span role="columnheader" className="o-c-cpc">
-          {header("cpc", "", "Cost per click in USD")}
+          {header("cpc", "", t("keywords.table.help.cpc"))}
         </span>
         <span role="columnheader" className="o-c-comp">
-          {header(
-            "competition",
-            "",
-            "Paid-search competition from Google Ads, 0–1. Higher means more advertisers bidding.",
-          )}
+          {header("competition", "", t("keywords.table.help.competition"))}
         </span>
         <span role="columnheader" className="o-c-intent">
-          <span className="o-th o-static">Intent</span>
+          <span className="o-th o-static">{t("keywords.table.intent")}</span>
         </span>
         <span role="columnheader" className="o-c-act">
-          <span className="o-sr">Actions</span>
+          <span className="o-sr">{t("keywords.table.actions")}</span>
         </span>
       </div>
       <div
@@ -239,6 +234,7 @@ function KeywordRow({
   onOpen: () => void;
   onResearch: () => void;
 }) {
+  const t = useT();
   const child = row.parentKeyword !== null;
   return (
     <div
@@ -261,7 +257,7 @@ function KeywordRow({
       <i className="o-row-lens" aria-hidden />
       <span className="o-cell o-cb" role="cell">
         <Checkbox
-          label={`Select ${row.keyword}`}
+          label={t("keywords.table.select", { keyword: row.keyword })}
           checked={checked}
           onChange={(next, event) => onToggle(next, event.shiftKey)}
         />
@@ -271,19 +267,22 @@ function KeywordRow({
           className={child ? "o-kw o-child" : "o-kw"}
           title={
             child
-              ? `${row.keyword}: shares its reported volume with “${row.parentKeyword}”. Shared volumes overlap.`
+              ? t("keywords.table.shared", {
+                  keyword: row.keyword,
+                  parent: row.parentKeyword ?? "",
+                })
               : row.keyword
           }
         >
           <span>{row.keyword}</span>
           {serpLoading ? (
-            <Spinner size="xs" label="Loading search results" />
+            <Spinner size="xs" label={t("keywords.table.loadingSerp")} />
           ) : null}
         </span>
       </span>
       <span className="o-cell o-num" role="cell">
         {child ? (
-          <span className="o-shared">shared</span>
+          <span className="o-shared">{t("keywords.table.sharedLabel")}</span>
         ) : (
           fmtInt(row.searchVolume)
         )}
@@ -316,8 +315,10 @@ function KeywordRow({
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label={`Research ${row.keyword}`}
-          title="Research this keyword in a new tab"
+          aria-label={t("keywords.table.researchAria", {
+            keyword: row.keyword,
+          })}
+          title={t("keywords.table.researchTitle")}
           tabIndex={-1}
           onClick={(event) => {
             event.stopPropagation();
@@ -329,8 +330,10 @@ function KeywordRow({
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label={`Copy ${row.keyword}`}
-          title="Copy keyword"
+          aria-label={t("keywords.table.copyAria", {
+            keyword: row.keyword,
+          })}
+          title={t("keywords.table.copyTitle")}
           tabIndex={-1}
           onClick={(event) => {
             event.stopPropagation();
