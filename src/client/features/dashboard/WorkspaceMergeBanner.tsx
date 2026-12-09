@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { WarningIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   getWorkspaceMergeStatus,
   mergeLegacyWorkspaces,
@@ -13,6 +14,7 @@ import {
 // visibility (AUTH_MODE is a runtime var there); hosted builds skip the query
 // entirely since the mode is known at build time.
 export function WorkspaceMergeBanner() {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const statusQuery = useQuery({
@@ -25,7 +27,12 @@ export function WorkspaceMergeBanner() {
     mutationFn: () => mergeLegacyWorkspaces(),
     onSuccess: ({ mergedWorkspaces }) => {
       toast.success(
-        `Migrated ${mergedWorkspaces} organization${mergedWorkspaces === 1 ? "" : "s"} into the shared organization.`,
+        t(
+          mergedWorkspaces === 1
+            ? "dashboard.merge.successOne"
+            : "dashboard.merge.successMany",
+          { count: mergedWorkspaces },
+        ),
       );
       // The merge changes projects, connections, and the banner's own status —
       // refetch everything rather than enumerating keys.
@@ -41,18 +48,13 @@ export function WorkspaceMergeBanner() {
     <section
       className="o-panel o-thick o-cast o-dash-merge"
       role="region"
-      aria-label="Shared workspace migration"
+      aria-label={t("dashboard.merge.aria")}
     >
       <span className="o-dash-merge-ic">
         <WarningIcon aria-hidden />
       </span>
       <div>
-        <p>
-          When self-hosting on Cloudflare, there was a bug where each user had
-          their own workspace. It was intended for all users to be in one
-          workspace. Clicking the button below will migrate everyone&apos;s
-          previous work into this shared workspace.
-        </p>
+        <p>{t("dashboard.merge.body")}</p>
         <button
           type="button"
           className="o-btn o-btn-primary o-sm"
@@ -60,7 +62,9 @@ export function WorkspaceMergeBanner() {
           onClick={() => mergeMutation.mutate()}
         >
           {mergeMutation.isPending ? <Spinner size="xs" /> : null}
-          {mergeMutation.isPending ? "Migrating…" : "Migrate organizations"}
+          {mergeMutation.isPending
+            ? t("dashboard.merge.migrating")
+            : t("dashboard.merge.migrate")}
         </button>
       </div>
     </section>

@@ -18,11 +18,18 @@ import {
   Stat,
 } from "./parts";
 import { TrendLines } from "./TrendLines";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const SERIES = [
+const SERIES: {
+  key: string;
+  labelKey: MessageKey;
+  color: string;
+  format: typeof formatCount;
+}[] = [
   {
     key: "sessions",
-    label: "Sessions",
+    labelKey: "dashboard.ga4.series.sessions",
     color: "var(--o-dash-c1)",
     format: formatCount,
   },
@@ -40,6 +47,11 @@ export function Ga4Card({
   projectId: string;
   connected: boolean;
 }) {
+  const t = useT();
+  const series = SERIES.map((item) => ({
+    ...item,
+    label: t(item.labelKey),
+  }));
   const reportQuery = useQuery({
     queryKey: ["dashboardGa4Report", projectId],
     queryFn: () => getGa4DashboardReport({ data: { projectId } }),
@@ -53,26 +65,30 @@ export function Ga4Card({
     return <Ga4ConnectCard projectId={projectId} connected={connected} />;
   }
 
-  const vs = "vs the previous 28 days";
+  const vs = t("dashboard.ga4.vs");
   return (
     <DashPanel
       id="traffic"
-      title="Organic traffic"
+      title={t("dashboard.ga4.title")}
       icon={<GoogleAnalyticsLogo className="size-4" />}
-      meta={<MetaParts parts={["Google Analytics", "last 28 days"]} />}
+      meta={
+        <MetaParts
+          parts={[t("dashboard.ga4.analytics"), t("dashboard.ga4.last28")]}
+        />
+      }
       action={
         <PanelLink
           to="/p/$projectId/settings"
           params={{ projectId }}
           hash="google-analytics"
         >
-          Manage
+          {t("dashboard.ga4.manage")}
         </PanelLink>
       }
     >
       {reportQuery.isError ? (
         <PanelError
-          title="Couldn't load Google Analytics data"
+          title={t("dashboard.ga4.error")}
           error={reportQuery.error}
           icon={WarningIcon}
           retrying={reportQuery.isFetching}
@@ -95,14 +111,14 @@ export function Ga4Card({
         // period would otherwise draw a flat line in an empty box.
         <div className="o-dash-body">
           <div className="o-dash-chart-empty o-dash-fill">
-            No organic search traffic recorded in the last 28 days yet.
+            {t("dashboard.ga4.noTraffic")}
           </div>
         </div>
       ) : (
         <div className="o-dash-body">
           <dl className="o-dash-stats">
             <Stat
-              label="Sessions"
+              label={t("dashboard.ga4.sessions")}
               value={statValue(report.totals.sessions, formatCount)}
             >
               <Delta
@@ -114,7 +130,7 @@ export function Ga4Card({
               />
             </Stat>
             <Stat
-              label="Active users"
+              label={t("dashboard.ga4.activeUsers")}
               value={statValue(report.totals.activeUsers, formatCount)}
             >
               <Delta
@@ -126,7 +142,7 @@ export function Ga4Card({
               />
             </Stat>
             <Stat
-              label="Engagement rate"
+              label={t("dashboard.ga4.engagementRate")}
               value={statValue(report.totals.engagementRate, formatCtr)}
             >
               <Delta
@@ -146,7 +162,7 @@ export function Ga4Card({
               />
             </Stat>
             <Stat
-              label="Key events"
+              label={t("dashboard.ga4.keyEvents")}
               value={statValue(report.totals.keyEvents, formatCount)}
             >
               <Delta
@@ -159,9 +175,9 @@ export function Ga4Card({
             </Stat>
           </dl>
           <TrendLines
-            series={SERIES}
+            series={series}
             data={report.trend}
-            label="Daily organic sessions"
+            label={t("dashboard.ga4.chartLabel")}
           />
         </div>
       )}

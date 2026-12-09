@@ -5,6 +5,7 @@ import { fmtInt } from "@/client/components/optic";
 import { getErrorCode } from "@/client/lib/error-messages";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { getDashboardLinkActivity } from "@/serverFunctions/dashboard";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   DashPanel,
   ExternalPage,
@@ -26,6 +27,7 @@ export function DashboardLinkActivity({
   projectId: string;
   domain: string;
 }) {
+  const t = useT();
   const query = useQuery({
     queryKey: ["dashboardLinkActivity", projectId, domain],
     queryFn: () => getDashboardLinkActivity({ data: { projectId } }),
@@ -38,14 +40,14 @@ export function DashboardLinkActivity({
   return (
     <DashPanel
       id="links"
-      title="New backlinks"
+      title={t("dashboard.links.title")}
       icon={<LinkIcon className="o-dash-src-ic" aria-hidden />}
       meta={
         <>
-          Found in the past week
-          <InfoTip label="About new links">
-            <p>We show new linking sites first.</p>
-            <p>A link may be older than the date it was found.</p>
+          {t("dashboard.links.foundPastWeek")}
+          <InfoTip label={t("dashboard.links.about")}>
+            <p>{t("dashboard.links.aboutBody")}</p>
+            <p>{t("dashboard.links.aboutDetail")}</p>
           </InfoTip>
         </>
       }
@@ -54,9 +56,9 @@ export function DashboardLinkActivity({
           to="/p/$projectId"
           params={{ projectId }}
           search={{ tab: "backlinks" }}
-          aria-label="View all new backlinks"
+          aria-label={t("dashboard.links.viewAllAria")}
         >
-          All backlinks
+          {t("dashboard.links.allBacklinks")}
         </PanelLink>
       }
     >
@@ -66,15 +68,15 @@ export function DashboardLinkActivity({
             <span className="o-ic o-warn">
               <WarningIcon aria-hidden />
             </span>
-            <h3>You're out of credits</h3>
-            <p>New backlinks are checked once a day, using a few credits.</p>
+            <h3>{t("dashboard.links.outOfCreditsTitle")}</h3>
+            <p>{t("dashboard.links.outOfCreditsBody")}</p>
             <div className="o-actions">
               <GetCreditsButton />
             </div>
           </div>
         ) : (
           <PanelError
-            title="Couldn't load new links"
+            title={t("dashboard.links.error")}
             error={query.error}
             icon={WarningIcon}
             retrying={query.isFetching}
@@ -95,8 +97,8 @@ export function DashboardLinkActivity({
       ) : data.value.length ? (
         <div className="o-dash-body">
           <div className="o-dash-list-head" aria-hidden>
-            <span>Referring domain</span>
-            <span>Backlinks</span>
+            <span>{t("dashboard.links.referringDomain")}</span>
+            <span>{t("dashboard.links.backlinks")}</span>
           </div>
           <ul className="o-dash-list">
             {data.value.slice(0, 5).map((row, index) => (
@@ -118,8 +120,8 @@ export function DashboardLinkActivity({
       ) : data.links.length ? (
         <div className="o-dash-body">
           <div className="o-dash-list-head" aria-hidden>
-            <span>Referring page</span>
-            <span>Anchor</span>
+            <span>{t("dashboard.links.referringPage")}</span>
+            <span>{t("dashboard.links.anchor")}</span>
           </div>
           <ul className="o-dash-list o-dash-pairs">
             {data.links.slice(0, 5).map((row, index) => (
@@ -140,8 +142,8 @@ export function DashboardLinkActivity({
           <span className="o-ic">
             <LinkIcon aria-hidden />
           </span>
-          <h3>No new links this week</h3>
-          <p>Explore the sites already linking to you.</p>
+          <h3>{t("dashboard.links.noneTitle")}</h3>
+          <p>{t("dashboard.links.noneBody")}</p>
           <div className="o-actions">
             <Link
               to="/p/$projectId"
@@ -149,7 +151,7 @@ export function DashboardLinkActivity({
               search={{ tab: "backlinks" }}
               className="o-btn o-btn-secondary o-sm"
             >
-              View backlinks
+              {t("dashboard.links.view")}
             </Link>
           </div>
           <Freshness {...data} />
