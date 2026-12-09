@@ -6,6 +6,7 @@ import {
   fmtInt,
   SelectionDock as Dock,
 } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** The selection bar for keyword ideas: save, export or copy what's selected. */
 export function SelectionDock({
@@ -13,12 +14,17 @@ export function SelectionDock({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const selected = controller.selectedKeywordRows;
   const count = selected.length;
   return (
     <Dock
       count={count}
       total={controller.filteredRows.length}
+      noun={{
+        one: t("keywords.selection.one"),
+        many: t("keywords.selection.many"),
+      }}
       onSelectAll={() =>
         controller.setSelectedRows(
           new Set(controller.filteredRows.map((row) => row.keyword)),
@@ -32,11 +38,17 @@ export function SelectionDock({
         onClick={controller.handleSaveKeywords}
       >
         <BookmarkSimpleIcon aria-hidden />
-        <span className="o-t">Save</span>
+        <span className="o-t">{t("keywords.selection.save")}</span>
       </button>
       <ExportMenu
         trigger="dock"
-        label={`Export ${fmtInt(count)} selected ${count === 1 ? "keyword" : "keywords"}`}
+        label={t("keywords.selection.export", {
+          count: fmtInt(count),
+          noun:
+            count === 1
+              ? t("keywords.selection.one")
+              : t("keywords.selection.many"),
+        })}
         onExport={controller.exportSelection}
       />
       <button
@@ -45,7 +57,7 @@ export function SelectionDock({
         onClick={() => void copyLines(selected.map((row) => row.keyword))}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("keywords.selection.copy")}</span>
       </button>
     </Dock>
   );

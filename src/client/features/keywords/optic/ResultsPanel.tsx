@@ -135,8 +135,8 @@ function NoMatches({
   const t = useT();
   const values = useFilterValues(controller);
   const best = useMemo(
-    () => bestFilterToRemove(controller.rows, values),
-    [controller.rows, values],
+    () => bestFilterToRemove(controller.rows, values, t),
+    [controller.rows, values, t],
   );
   return (
     <div className="o-msg o-msg-divider">

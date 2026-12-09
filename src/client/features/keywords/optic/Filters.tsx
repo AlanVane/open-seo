@@ -18,9 +18,10 @@ import {
   FilterChip,
   FilterSheet,
   fmtCompact,
-  INTENT_LABEL,
+  INTENT_LABEL_KEYS,
 } from "@/client/components/optic";
 import { rangeText } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function useFilterValues(controller: KeywordResearchControllerState) {
   return useStore(controller.filtersForm.store, (state) => state.values);
@@ -49,31 +50,35 @@ export function clearGroup(
 function groupSummary(
   group: FilterGroup,
   values: KeywordFilterValues,
+  t: ReturnType<typeof useT>,
 ): [string, string] {
   switch (group) {
     case "include":
-      return ["Includes", values.include];
+      return [t("keywords.filters.includes"), values.include];
     case "exclude":
-      return ["Excludes", values.exclude];
+      return [t("keywords.filters.excludes"), values.exclude];
     case "volume":
       return [
-        "Volume",
+        t("keywords.filters.volume"),
         rangeText(values.minVol, values.maxVol, (n) => fmtCompact(n)),
       ];
     case "kd":
       return [
-        "Difficulty",
+        t("keywords.filters.difficulty"),
         rangeText(values.minKd, values.maxKd, (n) => String(n)),
       ];
     case "cpc":
-      return ["CPC", rangeText(values.minCpc, values.maxCpc, (n) => `$${n}`)];
+      return [
+        t("keywords.filters.cpc"),
+        rangeText(values.minCpc, values.maxCpc, (n) => `$${n}`),
+      ];
     case "intent": {
       const intents = parseIntentFilter(values.intents);
       return [
-        "Intent",
+        t("keywords.filters.intent"),
         intents.length > 2
-          ? `${intents.length} types`
-          : intents.map((intent) => INTENT_LABEL[intent]).join(", "),
+          ? t("keywords.filters.types", { count: intents.length })
+          : intents.map((intent) => t(INTENT_LABEL_KEYS[intent])).join(", "),
       ];
     }
   }
@@ -86,6 +91,7 @@ function groupSummary(
 export function bestFilterToRemove(
   rows: KeywordResearchRow[],
   values: KeywordFilterValues,
+  t: ReturnType<typeof useT>,
 ): { group: FilterGroup; label: string; gain: number } | null {
   let best: { group: FilterGroup; label: string; gain: number } | null = null;
   for (const group of activeGroups(values)) {
@@ -100,7 +106,7 @@ export function bestFilterToRemove(
       sortDir: "desc",
     }).length;
     if (gain > 0 && (!best || gain > best.gain)) {
-      const [name, value] = groupSummary(group, values);
+      const [name, value] = groupSummary(group, values, t);
       best = { group, label: `${name} ${value}`, gain };
     }
   }
@@ -113,6 +119,7 @@ export function FilterControls({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const values = useFilterValues(controller);
   const [open, setOpen] = useState(false);
   // The sheet edits a draft. The table only changes when the sheet closes, so
@@ -137,7 +144,7 @@ export function FilterControls({
   return (
     <div className="o-filters">
       {groups.map((group) => {
-        const [name, value] = groupSummary(group, values);
+        const [name, value] = groupSummary(group, values, t);
         return (
           <FilterChip
             key={group}

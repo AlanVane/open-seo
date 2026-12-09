@@ -19,7 +19,7 @@ export {
   competitionLabel,
   Difficulty,
   difficultyBand,
-  INTENT_LABEL,
+  INTENT_LABEL_KEYS,
   intentColor,
   IntentLabel,
 } from "./seo";

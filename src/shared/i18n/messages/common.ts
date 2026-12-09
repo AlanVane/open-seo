@@ -12,6 +12,16 @@ export const en = {
   "common.selection": "Selection",
   "common.selectAll": "Select all {count}",
   "common.clearSelection": "Clear selection",
+  "common.clear": "Clear",
+  "common.filter": "Filter",
+  "common.editFilters": "Edit filters",
+  "common.removeFilter": "Remove {name} filter",
+  "common.min": "Min",
+  "common.max": "Max",
+  "common.minimum": "Minimum {name}",
+  "common.maximum": "Maximum {name}",
+  "common.noMinimum": "No minimum",
+  "common.noMaximum": "No maximum",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -28,4 +38,14 @@ export const zhCN: Record<keyof typeof en, string> = {
   "common.selection": "已选",
   "common.selectAll": "全选 {count}",
   "common.clearSelection": "清除选择",
+  "common.clear": "清除",
+  "common.filter": "筛选",
+  "common.editFilters": "编辑筛选",
+  "common.removeFilter": "移除{name}筛选",
+  "common.min": "最小",
+  "common.max": "最大",
+  "common.minimum": "{name}最小值",
+  "common.maximum": "{name}最大值",
+  "common.noMinimum": "无最小值",
+  "common.noMaximum": "无最大值",
 };

@@ -20,6 +20,7 @@ import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsE
 import type { SerpResultItem } from "@/types/keywords";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import { Spinner, Favicon } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** The top organic results for the keyword in the overview. */
 export function SerpColumn({
@@ -27,6 +28,7 @@ export function SerpColumn({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const {
     serpResults: items,
     activeSerpKeyword: keyword,
@@ -71,9 +73,11 @@ export function SerpColumn({
     >
       <div className="o-sub-head">
         <h3 className="o-sub-title" id="serp-title">
-          Top results
+          {t("keywords.serp.topResults")}
           {hasItems ? (
-            <span className="o-hint o-tnum">{items.length} organic</span>
+            <span className="o-hint o-tnum">
+              {t("keywords.serp.organic", { count: items.length })}
+            </span>
           ) : null}
         </h3>
         {hasItems ? (
@@ -83,7 +87,7 @@ export function SerpColumn({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label="Export top results"
+                  aria-label={t("keywords.serp.exportAria")}
                 />
               }
             >
@@ -92,7 +96,10 @@ export function SerpColumn({
             <DropdownMenuContent align="end" className="w-56 p-1.5">
               <DropdownMenuGroup>
                 <DropdownMenuLabel>
-                  Export {items.length} results for “{keyword}”
+                  {t("keywords.serp.exportLabel", {
+                    count: items.length,
+                    keyword: keyword ?? "",
+                  })}
                 </DropdownMenuLabel>
                 {(["csv", "sheets"] as const).map((format) => (
                   <DropdownMenuItem
@@ -101,7 +108,12 @@ export function SerpColumn({
                       void exportRows({
                         format,
                         feature: "serp_analysis",
-                        headers: ["Rank", "Title", "URL", "Domain"],
+                        headers: [
+                          t("keywords.serp.rank"),
+                          t("keywords.serp.title"),
+                          t("keywords.serp.url"),
+                          t("keywords.serp.domain"),
+                        ],
                         rows: items.map((item) => [
                           item.rank,
                           item.title ?? "",
@@ -113,8 +125,8 @@ export function SerpColumn({
                     }
                   >
                     {format === "csv"
-                      ? "Download CSV"
-                      : "Open in Google Sheets"}
+                      ? t("keywords.serp.downloadCsv")
+                      : t("keywords.serp.openSheets")}
                   </DropdownMenuItem>
                 ))}
               </DropdownMenuGroup>
@@ -142,11 +154,11 @@ export function SerpColumn({
           <SerpWaiting deep={loadingMore} />
         ) : items.length === 0 ? (
           <div className="o-msg o-compact">
-            <h3>No results to show yet</h3>
+            <h3>{t("keywords.serp.noResults")}</h3>
             <p>
               {keyword
-                ? "Google returned no organic results for this keyword."
-                : "Pick a keyword to see who ranks for it."}
+                ? t("keywords.serp.googleNoOrganic")
+                : t("keywords.serp.pickKeyword")}
             </p>
           </div>
         ) : (
@@ -161,7 +173,9 @@ export function SerpColumn({
                   onClick={retrySerp}
                   disabled={retrying}
                 >
-                  {deepFetchFailed ? "Show top results" : "Retry"}
+                  {deepFetchFailed
+                    ? t("keywords.serp.showTop")
+                    : t("keywords.serp.retry")}
                 </button>
               </div>
             ) : null}
@@ -187,7 +201,7 @@ export function SerpColumn({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Previous results"
+                aria-label={t("keywords.serp.previous")}
                 disabled={page === 0}
                 onClick={() => setSerpPage(page - 1)}
               >
@@ -198,7 +212,7 @@ export function SerpColumn({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Next results"
+                aria-label={t("keywords.serp.next")}
                 onClick={() => setSerpPage(page + 1)}
               >
                 <CaretRightIcon aria-hidden />
@@ -210,16 +224,16 @@ export function SerpColumn({
                 className="o-btn o-btn-secondary o-sm"
                 disabled={loadingMore}
                 onClick={() => setSerpPage(page + 1)}
-                title="Fetches the top 100 results: a new, larger request that uses more credits."
+                title={t("keywords.serp.loadTitle")}
               >
                 {loadingMore ? <Spinner size="xs" /> : null}
-                Load top 100
+                {t("keywords.serp.loadTop")}
               </button>
             ) : (
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Next results"
+                aria-label={t("keywords.serp.next")}
                 disabled
               >
                 <CaretRightIcon aria-hidden />
@@ -270,14 +284,15 @@ function SerpRow({ item }: { item: SerpResultItem }) {
 
 /** The site's favicon over its first letter, which shows if the icon can't load. */
 function SerpWaiting({ deep }: { deep: boolean }) {
+  const t = useT();
   return (
     <div role="status">
       <div className="o-serp-wait">
         <Spinner />
         <p>
           {deep
-            ? "Fetching the top 100 results. This can take up to a minute."
-            : "Fetching live search results. This can take up to a minute."}
+            ? t("keywords.serp.fetchingDeep")
+            : t("keywords.serp.fetchingLive")}
         </p>
       </div>
       {[64, 48, 72, 40, 56, 68, 44, 60].map((width, index) => (
@@ -304,6 +319,7 @@ function SerpProblem({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-msg o-compact" role="alert">
       <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
@@ -311,8 +327,8 @@ function SerpProblem({
       </span>
       <h3>
         {outOfCredits
-          ? "You're out of credits"
-          : "Couldn't load search results"}
+          ? t("keywords.serp.outOfCredits")
+          : t("keywords.serp.error")}
       </h3>
       <p>{error}</p>
       <div className="o-actions">
@@ -325,7 +341,9 @@ function SerpProblem({
             disabled={retrying}
           >
             {retrying ? <Spinner size="xs" /> : null}
-            {deepFetchFailed ? "Show top results" : "Try again"}
+            {deepFetchFailed
+              ? t("keywords.serp.showTop")
+              : t("keywords.serp.tryAgain")}
           </button>
         ) : null}
       </div>
