@@ -4,6 +4,7 @@ import {
   localeFromAcceptLanguage,
   normalizeLocale,
   readLocaleCookie,
+  resolveRequestLocale,
 } from "./i18n";
 import { en, messages, translate } from "./i18n/messages";
 
@@ -30,6 +31,31 @@ describe("localeFromAcceptLanguage", () => {
   it("ignores unsupported languages", () => {
     expect(localeFromAcceptLanguage("fr-FR, de;q=0.8")).toBeNull();
     expect(localeFromAcceptLanguage(null)).toBeNull();
+  });
+});
+
+describe("resolveRequestLocale", () => {
+  it("prefers the cookie, then the browser's languages", () => {
+    expect(
+      resolveRequestLocale(
+        new Request("https://app.example.com", {
+          headers: {
+            cookie: "openseo_locale=zh-CN",
+            "accept-language": "en-US,en;q=0.9",
+          },
+        }),
+      ),
+    ).toBe("zh-CN");
+    expect(
+      resolveRequestLocale(
+        new Request("https://app.example.com", {
+          headers: { "accept-language": "zh-TW,zh;q=0.9" },
+        }),
+      ),
+    ).toBe("zh-CN");
+    expect(resolveRequestLocale(new Request("https://app.example.com"))).toBe(
+      "en",
+    );
   });
 });
 

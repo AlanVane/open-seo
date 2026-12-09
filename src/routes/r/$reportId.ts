@@ -8,6 +8,8 @@ import { ReportRepository } from "@/server/features/reports/repositories/ReportR
 import { asAppError } from "@/server/lib/errors";
 import { createReportMapGrants } from "@/server/features/reports/reportMapGrant";
 import { reportDocumentResponse, textResponse } from "@/shared/report-sandbox";
+import { resolveRequestLocale } from "@/shared/i18n";
+import { translate } from "@/shared/i18n/messages";
 
 // The report viewer: the stored document, served byte for byte from the app's
 // own origin and locked down by REPORT_CSP. A raw-Response route, so no React
@@ -20,12 +22,20 @@ import { reportDocumentResponse, textResponse } from "@/shared/report-sandbox";
 const NOT_FOUND_BODY =
   "This report does not exist or you do not have access to it.";
 
-const reportNotFound = () => textResponse(NOT_FOUND_BODY, 404);
+type Translate = (
+  key: Parameters<typeof translate>[1],
+  params?: Record<string, string | number>,
+) => string;
+
+const reportNotFound = (t: Translate) =>
+  textResponse(t("share.memberNotFound"), 404);
 
 async function handleReportRequest(
   reportId: string,
   request: Request,
 ): Promise<Response> {
+  const locale = resolveRequestLocale(request);
+  const t: Translate = (key, params) => translate(locale, key, params);
   let context;
   try {
     context = await resolveUserContextFromHeaders(request.headers);
@@ -36,7 +46,7 @@ async function handleReportRequest(
     // have no sign-in page to complete.
     if (asAppError(error)?.code !== "UNAUTHENTICATED") throw error;
     if (!usesBetterAuth(env.AUTH_MODE)) {
-      return textResponse("Sign in to read this report.", 401);
+      return textResponse(t("share.signIn"), 401);
     }
     // The most likely real entry: someone opening a report link in a browser
     // whose session expired.
@@ -56,7 +66,7 @@ async function handleReportRequest(
   // the `html` column, so an unauthorized request never pulls a document onto
   // the worker's heap.
   const projectId = await ReportRepository.getReportProjectId(reportId);
-  if (!projectId) return reportNotFound();
+  if (!projectId) return reportNotFound(t);
 
   // The canonical project-access check — org ownership, a member's picked
   // projects, and "not archived" — the same one ensureUserMiddleware uses for
@@ -73,15 +83,15 @@ async function handleReportRequest(
           projectId,
           context.organizationId,
         );
-    if (!archived) return reportNotFound();
+    if (!archived) return reportNotFound(t);
     return textResponse(
-      `This project is archived, so its reports are hidden. Restore ${archived.name} to read them.`,
+      t("share.memberArchived", { name: archived.name }),
       404,
     );
   }
 
   const html = await ReportRepository.getReportHtml(projectId, reportId);
-  if (html === null) return reportNotFound();
+  if (html === null) return reportNotFound(t);
 
   // Print mode. "Export" in the app opens `/r/<id>?print=1`, and the appended
   // script is the only thing that makes that a one-click path: the tab opens
