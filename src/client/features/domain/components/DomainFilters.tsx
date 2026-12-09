@@ -11,6 +11,8 @@ import {
   PopoverTrigger,
 } from "@/client/components/ui/popover";
 import { FilterChip, fmtInt, rangeText } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type FilterValues = Record<string, string>;
 type Key<T extends FilterValues> = Extract<keyof T, string>;
@@ -18,21 +20,21 @@ type Key<T extends FilterValues> = Extract<keyof T, string>;
 export type TextFilter<T extends FilterValues> = {
   key: Key<T>;
   /** Also the chip's name: "Includes", "Excludes". */
-  chip: string;
-  label: string;
-  placeholder: string;
+  chip: MessageKey;
+  label: MessageKey;
+  placeholder: MessageKey;
   exclude?: boolean;
 };
 
 export type RangeFilterDef<T extends FilterValues> = {
-  title: string;
+  title: MessageKey;
   /** Shorter name for the chip. */
-  chip: string;
+  chip: MessageKey;
   min: Key<T>;
   max: Key<T>;
   format: (value: number) => string;
   unit?: string;
-  presets: { label: string; min: string; max: string }[];
+  presets: { label: MessageKey; min: string; max: string }[];
 };
 
 type Props<T extends FilterValues> = {
@@ -69,6 +71,7 @@ export function DomainFilters<T extends FilterValues>({
   onApply,
   onClear,
 }: Props<T>) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<T>(values);
   const applied = overBudget ? null : values;
@@ -83,7 +86,7 @@ export function DomainFilters<T extends FilterValues>({
     setOpen(true);
   };
 
-  const chips = applied ? chipList(applied, text, ranges) : [];
+  const chips = applied ? chipList(applied, text, ranges, t) : [];
 
   return (
     <div className="o-filters">
@@ -101,9 +104,11 @@ export function DomainFilters<T extends FilterValues>({
           }
         >
           <FunnelSimpleIcon aria-hidden />
-          Filters
+          {t("domain.filters.button")}
           {chips.length > 0 ? (
-            <span className="o-sr">, {chips.length} active</span>
+            <span className="o-sr">
+              {t("domain.filters.active", { count: chips.length })}
+            </span>
           ) : (
             <span className="o-kbd" aria-hidden>
               F
@@ -158,16 +163,21 @@ function chipList<T extends FilterValues>(
   values: T,
   text: readonly TextFilter<T>[],
   ranges: readonly RangeFilterDef<T>[],
+  t: ReturnType<typeof useT>,
 ) {
   const chips: { name: string; value: string; keys: Key<T>[] }[] = [];
   for (const field of text) {
     const value = values[field.key].trim();
-    if (value) chips.push({ name: field.chip, value, keys: [field.key] });
+    if (value) chips.push({ name: t(field.chip), value, keys: [field.key] });
   }
   for (const range of ranges) {
     const value = rangeText(values[range.min], values[range.max], range.format);
     if (value)
-      chips.push({ name: range.chip, value, keys: [range.min, range.max] });
+      chips.push({
+        name: t(range.chip),
+        value,
+        keys: [range.min, range.max],
+      });
   }
   return chips;
 }
@@ -195,6 +205,7 @@ function FilterSheet<T extends FilterValues>({
   onApply: () => void;
   onClear: () => void;
 }) {
+  const t = useT();
   const conditions = countConditions(draft);
   const overLimit = conditions > maxConditions;
   // A range is one change however many of its ends moved.
@@ -219,12 +230,15 @@ function FilterSheet<T extends FilterValues>({
   return (
     <>
       <div className="o-pop-h">
-        <b>Refine table results</b>
+        <b>{t("domain.filters.refine")}</b>
         <span
           className={overLimit ? "o-dom-budget o-over" : "o-dom-budget"}
-          title="Each word, and each minimum or maximum, is one condition."
+          title={t("domain.filters.conditionHint")}
         >
-          {conditions} of {maxConditions} conditions
+          {t("domain.filters.conditions", {
+            count: conditions,
+            max: maxConditions,
+          })}
         </span>
       </div>
       <div className="o-filter-body" onKeyDown={onKeyDown}>
@@ -232,7 +246,7 @@ function FilterSheet<T extends FilterValues>({
           <div className="o-terms">
             {text.map((field) => (
               <label key={field.key}>
-                <span>{field.label}</span>
+                <span>{t(field.label)}</span>
                 <span className="o-field">
                   {field.exclude ? (
                     <MinusIcon aria-hidden />
@@ -241,8 +255,10 @@ function FilterSheet<T extends FilterValues>({
                   )}
                   <input
                     value={draft[field.key]}
-                    placeholder={field.placeholder}
-                    aria-label={`${field.label}, separated by commas`}
+                    placeholder={t(field.placeholder)}
+                    aria-label={t("domain.filters.containsAria", {
+                      label: t(field.label),
+                    })}
                     onChange={(event) =>
                       onChange({ [field.key]: event.target.value })
                     }
@@ -268,9 +284,10 @@ function FilterSheet<T extends FilterValues>({
         <p className="o-notice o-dom-over-note" role="status">
           <WarningIcon aria-hidden />
           <span>
-            That's {conditions} conditions; this scope allows {maxConditions}.
-            Each word, and each minimum or maximum, counts as one. Remove some
-            before applying.
+            {t("domain.filters.overLimit", {
+              count: conditions,
+              max: maxConditions,
+            })}
           </span>
         </p>
       ) : null}
@@ -281,13 +298,17 @@ function FilterSheet<T extends FilterValues>({
           disabled={!anything}
           onClick={onClear}
         >
-          Clear all
+          {t("domain.filters.clearAll")}
         </button>
         <span className="o-grow" />
         {unapplied > 0 ? (
           <span className="o-dom-unapplied" aria-live="polite">
-            {fmtInt(unapplied)} unapplied{" "}
-            {unapplied === 1 ? "change" : "changes"}
+            {t(
+              unapplied === 1
+                ? "domain.filters.unappliedOne"
+                : "domain.filters.unappliedMany",
+              { count: fmtInt(unapplied) },
+            )}
           </span>
         ) : null}
         <button
@@ -296,7 +317,7 @@ function FilterSheet<T extends FilterValues>({
           disabled={!canApply}
           onClick={onApply}
         >
-          Apply filters
+          {t("domain.filters.apply")}
         </button>
       </div>
     </>
@@ -319,18 +340,19 @@ function RangeFields<T extends FilterValues>({
   max: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const t = useT();
   const active = min.trim() !== "" || max.trim() !== "";
-  const name = range.title.toLowerCase();
+  const name = t(range.title);
   return (
     <div className="o-fgroup">
       <div className="o-fgroup-h">
-        <b>{range.title}</b>
+        <b>{t(range.title)}</b>
         <span className="o-hint o-tnum">
-          {active ? rangeText(min, max, range.format) : "Any"}
+          {active ? rangeText(min, max, range.format) : t("domain.filters.any")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("domain.filters.clear")}
           </button>
         ) : null}
       </div>
@@ -340,8 +362,8 @@ function RangeFields<T extends FilterValues>({
           <input
             inputMode="decimal"
             value={min}
-            placeholder="Min"
-            aria-label={`Minimum ${name}`}
+            placeholder={t("domain.filters.min")}
+            aria-label={t("domain.filters.minAria", { name })}
             onChange={(event) => onChange(clean(event.target.value), max)}
           />
         </span>
@@ -351,8 +373,8 @@ function RangeFields<T extends FilterValues>({
           <input
             inputMode="decimal"
             value={max}
-            placeholder="Max"
-            aria-label={`Maximum ${name}`}
+            placeholder={t("domain.filters.max")}
+            aria-label={t("domain.filters.maxAria", { name })}
             onChange={(event) => onChange(min, clean(event.target.value))}
           />
         </span>
@@ -371,7 +393,7 @@ function RangeFields<T extends FilterValues>({
                 on ? onChange("", "") : onChange(preset.min, preset.max)
               }
             >
-              {preset.label}
+              {t(preset.label)}
             </button>
           );
         })}

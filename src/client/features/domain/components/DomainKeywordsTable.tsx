@@ -13,6 +13,7 @@ import type {
 } from "@/client/features/domain/types";
 import { toSortMode } from "@/client/features/domain/utils";
 import { ResultUrl } from "./ResultUrl";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Props = {
   /** Hostname, for resolving relative result URLs. */
@@ -41,10 +42,11 @@ export function DomainKeywordsTable({
   selection,
   rowActions,
 }: Props) {
+  const t = useT();
   const columns: GridColumn<KeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("domain.table.keyword"),
       width: "minmax(180px, 1.5fr)",
       cell: (row) => (
         <span className="o-kw" title={row.keyword}>
@@ -54,7 +56,7 @@ export function DomainKeywordsTable({
     },
     {
       id: "rank",
-      header: "Rank",
+      header: t("domain.table.rank"),
       width: "72px",
       align: "end",
       sortable: true,
@@ -62,46 +64,46 @@ export function DomainKeywordsTable({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("domain.table.traffic"),
       width: "92px",
       align: "end",
       sortable: true,
-      help: "Estimated visits a month from this keyword",
+      help: t("domain.table.help.traffic"),
       cell: (row) => nil(row.traffic, fmtInt(Math.round(row.traffic ?? 0))),
     },
     {
       id: "volume",
-      header: "Volume",
+      header: t("domain.table.volume"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Average monthly searches",
+      help: t("domain.table.help.volume"),
       hideBelow: 640,
       cell: (row) => nil(row.searchVolume, fmtInt(row.searchVolume)),
     },
     {
       id: "score",
-      header: "Difficulty",
+      header: t("domain.table.difficulty"),
       width: "112px",
       align: "end",
       sortable: true,
-      help: "Organic ranking difficulty, 0–100. Higher means harder to reach Google's top 10.",
+      help: t("domain.table.help.difficulty"),
       hideBelow: 760,
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("domain.table.cpc"),
       width: "84px",
       align: "end",
       sortable: true,
-      help: "Cost per click in USD",
+      help: t("domain.table.help.cpc"),
       hideBelow: 900,
       cell: (row) => nil(row.cpc, fmtMoney(row.cpc)),
     },
     {
       id: "url",
-      header: "Ranking page",
+      header: t("domain.table.rankingPage"),
       width: "minmax(140px, 1fr)",
       hideBelow: 560,
       cell: (row) => (
@@ -116,7 +118,7 @@ export function DomainKeywordsTable({
 
   return (
     <DataGrid
-      label="Top keywords"
+      label={t("domain.table.label.keywords")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.keyword}

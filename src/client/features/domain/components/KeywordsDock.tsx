@@ -12,6 +12,7 @@ import { useSaveKeywordsMutation } from "@/client/features/domain/mutations";
 import type { KeywordRow } from "@/client/features/domain/types";
 import { keywordsToTable } from "@/client/features/domain/utils";
 import { exportRows } from "@/client/lib/exportRows";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** The selection bar for Top keywords: save, export or copy what's selected. */
 export function KeywordsDock({
@@ -30,6 +31,7 @@ export function KeywordsDock({
   selected: Map<string, KeywordRow>;
   onChange: (next: Map<string, KeywordRow>) => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const saveMutation = useSaveKeywordsMutation({ projectId, queryClient });
   const rows = [...selected.values()];
@@ -38,6 +40,10 @@ export function KeywordsDock({
   return (
     <SelectionDock
       count={count}
+      noun={{
+        one: t("domain.noun.keyword.one"),
+        many: t("domain.noun.keyword.many"),
+      }}
       // The table's header checkbox selects the whole page.
       total={count}
       onClear={() => onChange(new Map())}
@@ -46,7 +52,7 @@ export function KeywordsDock({
         type="button"
         className="o-btn o-btn-quiet"
         disabled={!canSave || saveMutation.isPending}
-        title={canSave ? undefined : "Nothing to save for this lookup"}
+        title={canSave ? undefined : t("domain.dock.nothingToSave")}
         onClick={() =>
           saveSelectedKeywords({
             selectedKeywords: new Set(selected.keys()),
@@ -62,11 +68,17 @@ export function KeywordsDock({
         ) : (
           <BookmarkSimpleIcon aria-hidden />
         )}
-        <span className="o-t">Save</span>
+        <span className="o-t">{t("domain.dock.save")}</span>
       </button>
       <ExportMenu
         trigger="dock"
-        label={`Export ${fmtInt(count)} selected ${count === 1 ? "keyword" : "keywords"}`}
+        label={t("domain.dock.exportSelected", {
+          count: fmtInt(count),
+          noun:
+            count === 1
+              ? t("domain.noun.keyword.one")
+              : t("domain.noun.keyword.many"),
+        })}
         onExport={(format) =>
           void exportRows({
             format,
@@ -83,7 +95,7 @@ export function KeywordsDock({
         onClick={() => void copyLines(rows.map((row) => row.keyword))}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("domain.dock.copy")}</span>
       </button>
     </SelectionDock>
   );

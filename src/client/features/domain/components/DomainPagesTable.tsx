@@ -7,6 +7,7 @@ import type {
 } from "@/client/features/domain/types";
 import { toPageSortMode } from "@/client/features/domain/utils";
 import { ResultUrl } from "./ResultUrl";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Props = {
   /** Hostname, for resolving relative result URLs. */
@@ -30,10 +31,11 @@ export function DomainPagesTable({
   onSort,
   rowActions,
 }: Props) {
+  const t = useT();
   const columns: GridColumn<PageRow>[] = [
     {
       id: "page",
-      header: "Page",
+      header: t("domain.pages.page"),
       // The path stops growing, so wide screens leave no gap before Traffic.
       width: "minmax(140px, 640px)",
       cell: (row) => (
@@ -46,11 +48,11 @@ export function DomainPagesTable({
     },
     {
       id: "traffic",
-      header: "Traffic",
+      header: t("domain.pages.traffic"),
       width: "88px",
       align: "end",
       sortable: true,
-      help: "Estimated organic visits a month to this page",
+      help: t("domain.pages.help.traffic"),
       cell: (row) =>
         row.organicTraffic == null ? (
           <span className="o-nil">–</span>
@@ -62,10 +64,10 @@ export function DomainPagesTable({
       ? [
           {
             id: "share",
-            header: "Share",
+            header: t("domain.pages.share"),
             width: "80px",
             align: "end" as const,
-            help: "The page's share of the site's estimated organic traffic",
+            help: t("domain.pages.help.share"),
             hideBelow: 520,
             cell: (row: PageRow) => (
               <span className="o-dom-pct">
@@ -77,7 +79,7 @@ export function DomainPagesTable({
       : []),
     {
       id: "keywords",
-      header: "Keywords",
+      header: t("domain.pages.keywords"),
       width: "96px",
       align: "end",
       sortable: true,
@@ -92,7 +94,7 @@ export function DomainPagesTable({
 
   return (
     <DataGrid
-      label="Top pages"
+      label={t("domain.table.label.pages")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.page}

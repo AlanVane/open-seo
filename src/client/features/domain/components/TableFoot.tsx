@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { fmtInt, Seg } from "@/client/components/optic";
 import { DOMAIN_KEYWORDS_PAGE_SIZES } from "@/types/schemas/domain";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Under a server-paged table: which rows these are, rows per page, and
@@ -28,6 +29,7 @@ export function TableFoot({
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
+  const t = useT();
   const pageCount =
     totalCount != null ? Math.max(1, Math.ceil(totalCount / pageSize)) : null;
   const outOfRange = pageCount != null && page > pageCount;
@@ -67,18 +69,26 @@ export function TableFoot({
     <footer className="o-res-foot">
       <span className="o-tnum">
         {totalCount == null
-          ? `Page ${fmtInt(current)}`
+          ? t("domain.foot.page", { page: fmtInt(current) })
           : pageCount === 1
-            ? `${fmtInt(totalCount)} ${totalCount === 1 ? noun.one : noun.many}`
-            : `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(totalCount)} ${noun.many}`}
+            ? t("domain.foot.count", {
+                count: fmtInt(totalCount),
+                noun: totalCount === 1 ? noun.one : noun.many,
+              })
+            : t("domain.foot.range", {
+                from: fmtInt(start),
+                to: fmtInt(end),
+                total: fmtInt(totalCount),
+                noun: noun.many,
+              })}
       </span>
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("domain.foot.rows")}</span>
             <Seg<number>
               size="sm"
-              label="Rows per page"
+              label={t("domain.foot.rowsPerPage")}
               value={pageSize}
               onChange={onPageSizeChange}
               options={DOMAIN_KEYWORDS_PAGE_SIZES.map((size) => ({
@@ -93,7 +103,7 @@ export function TableFoot({
             <PageLink
               page={current - 1}
               disabled={current <= 1 || loading}
-              label="Previous page"
+              label={t("domain.foot.previous")}
               onPageChange={goTo}
             >
               <CaretLeftIcon aria-hidden />
@@ -105,7 +115,7 @@ export function TableFoot({
             <PageLink
               page={current + 1}
               disabled={!canNext || loading}
-              label="Next page"
+              label={t("domain.foot.next")}
               onPageChange={goTo}
             >
               <CaretRightIcon aria-hidden />

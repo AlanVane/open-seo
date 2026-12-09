@@ -39,6 +39,7 @@ import {
 } from "@/shared/researchScope";
 import { PAGE_RANGE_FILTERS, PAGE_TEXT_FILTERS } from "./filterFields";
 import { OverBudgetNote } from "./OverBudgetNote";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type SearchUpdate = Partial<DomainSearchParams>;
 
@@ -78,6 +79,7 @@ export function PagesTab({
   onPageChange,
   onPageSizeChange,
 }: Props) {
+  const t = useT();
   // Scope filters consume part of DataForSEO's fixed filter budget.
   const maxConditions =
     MAX_DATAFORSEO_FILTER_CONDITIONS - RESEARCH_SCOPE_FILTER_SLOTS.pages[scope];
@@ -157,13 +159,16 @@ export function PagesTab({
     body = query.isError ? (
       <FailedMessage
         error={query.error}
-        title="Couldn't load pages"
-        fallback="Failed to load pages."
+        title={t("domain.pages.error")}
+        fallback={t("domain.pages.failed")}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
       />
     ) : (
-      <TableLoading variant="pages" message={`Loading ${target}'s top pages`} />
+      <TableLoading
+        variant="pages"
+        message={t("domain.pages.loadingMessage", { target })}
+      />
     );
   } else if (rows.length === 0) {
     body = (
@@ -172,14 +177,10 @@ export function PagesTab({
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
         <h3>
-          {filtered
-            ? "No pages match these filters"
-            : "No pages with organic traffic found"}
+          {filtered ? t("domain.pages.noMatch") : t("domain.pages.noTraffic")}
         </h3>
         <p>
-          {filtered
-            ? "Try a wider range, or fewer words to include."
-            : "Try a broader scope or another country."}
+          {filtered ? t("domain.keywords.widen") : t("domain.keywords.broader")}
         </p>
         {filtered ? (
           <div className="o-actions">
@@ -188,7 +189,7 @@ export function PagesTab({
               className="o-btn o-btn-secondary o-sm"
               onClick={resetFilters}
             >
-              Clear filters
+              {t("domain.clearFilters")}
             </button>
           </div>
         ) : null}
@@ -201,8 +202,8 @@ export function PagesTab({
           <FailedMessage
             inline
             error={query.error}
-            title="Couldn't load pages"
-            fallback="Failed to load pages."
+            title={t("domain.pages.error")}
+            fallback={t("domain.pages.failed")}
             onRetry={() => void query.refetch()}
             retrying={query.isFetching}
           />
@@ -225,8 +226,10 @@ export function PagesTab({
                     <button
                       type="button"
                       className="o-btn o-btn-quiet o-sm o-icon-btn"
-                      aria-label={`Keywords for ${row.relativePath ?? row.page}`}
-                      title="Look up this page's keywords"
+                      aria-label={t("domain.pages.lookupAria", {
+                        page: row.relativePath ?? row.page,
+                      })}
+                      title={t("domain.pages.lookupTitle")}
                       tabIndex={-1}
                       onClick={() => onLookUpPage(row.page)}
                     >
@@ -237,7 +240,10 @@ export function PagesTab({
           />
         </div>
         <TableFoot
-          noun={{ one: "page", many: "pages" }}
+          noun={{
+            one: t("domain.noun.page.one"),
+            many: t("domain.noun.page.many"),
+          }}
           page={routeState.page}
           pageSize={routeState.pageSize}
           totalCount={totalCount}
@@ -253,7 +259,7 @@ export function PagesTab({
   return (
     <section
       className="o-panel o-results o-thick o-cast"
-      aria-label="Top pages"
+      aria-label={t("domain.table.label.pages")}
       aria-busy={query.isFetching || undefined}
     >
       <header className="o-res-head">
@@ -270,13 +276,21 @@ export function PagesTab({
           onClear={resetFilters}
         />
         <span className="o-grow" />
-        {refetching ? <Spinner size="xs" label="Loading pages" /> : null}
+        {refetching ? (
+          <Spinner size="xs" label={t("domain.pages.loading")} />
+        ) : null}
         <ExportMenu
           disabled={rows.length === 0}
-          label={`Export ${fmtInt(rows.length)} ${rows.length === 1 ? "page" : "pages"} on this page`}
+          label={t("domain.pages.export", {
+            count: fmtInt(rows.length),
+            noun:
+              rows.length === 1
+                ? t("domain.noun.page.one")
+                : t("domain.noun.page.many"),
+          })}
           onExport={exportAll}
           onCopy={() => exportAll("copy-json")}
-          copyLabel="Copy as JSON"
+          copyLabel={t("domain.copyAsJson")}
         />
       </header>
       {filtersOverBudget ? (
