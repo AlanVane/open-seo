@@ -8,20 +8,22 @@ import {
 import { toast } from "sonner";
 import { Panel, PanelHead, Spinner } from "@/client/components/optic";
 import { copyText } from "@/client/lib/clipboard";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /** Prompts that make an agent write and save a report. */
-const PROMPTS = [
+const PROMPTS: { text: MessageKey; note: MessageKey }[] = [
   {
-    text: "Audit my site and save the findings as a report",
-    note: "SEO audit",
+    text: "reports.start.promptAudit",
+    note: "reports.start.noteAudit",
   },
   {
-    text: "Compare my site with my biggest competitor and save a report",
-    note: "Competitor analysis",
+    text: "reports.start.promptCompetitor",
+    note: "reports.start.noteCompetitor",
   },
   {
-    text: "Find keywords I could rank for and save a report",
-    note: "Keyword research",
+    text: "reports.start.promptKeywords",
+    note: "reports.start.noteKeywords",
   },
 ];
 
@@ -29,12 +31,13 @@ const GHOST_TITLES = [58, 44, 66, 38, 52];
 
 /** The list's shape while it loads, so nothing jumps when it arrives. */
 export function ReportsLoading() {
+  const t = useT();
   return (
     <Panel className="o-results">
-      <PanelHead title="All reports" />
+      <PanelHead title={t("reports.allTitle")} />
       <div className="o-load-line o-rp-load" role="status">
         <Spinner />
-        <span>Loading reports</span>
+        <span>{t("reports.loading")}</span>
       </div>
       <div className="o-tbl o-skeleton o-rp-ghost" aria-hidden>
         {GHOST_TITLES.map((width, index) => (
@@ -64,12 +67,13 @@ export function ReportsLoading() {
 
 /** No reports yet: how they get here, and the prompts that make one. */
 export function ReportsStart({ projectId }: { projectId: string }) {
+  const t = useT();
   const copy = async (text: string) => {
     try {
       await copyText(text);
-      toast.success("Prompt copied. Paste it into your agent.");
+      toast.success(t("reports.promptCopied"));
     } catch {
-      toast.error("Couldn't copy to the clipboard");
+      toast.error(t("common.copyError"));
     }
   };
   return (
@@ -77,7 +81,7 @@ export function ReportsStart({ projectId }: { projectId: string }) {
       <section className="o-panel o-thick o-cast" aria-labelledby="ask-title">
         <div className="o-sub-head">
           <h2 className="o-sub-title o-rp-sub" id="ask-title">
-            Ask your agent for a report
+            {t("reports.startTitle")}
           </h2>
         </div>
         <ul className="o-tiles">
@@ -86,13 +90,13 @@ export function ReportsStart({ projectId }: { projectId: string }) {
               <button
                 type="button"
                 className="o-tile o-rp-prompt"
-                title="Copy this prompt"
-                onClick={() => void copy(prompt.text)}
+                title={t("reports.copyPromptTitle")}
+                onClick={() => void copy(t(prompt.text))}
               >
                 <ChatCenteredTextIcon aria-hidden />
                 <span className="o-tile-main">
-                  <b>{prompt.text}</b>
-                  <small>{prompt.note}</small>
+                  <b>{t(prompt.text)}</b>
+                  <small>{t(prompt.note)}</small>
                 </span>
                 <CopyIcon className="o-rp-copy" aria-hidden />
               </button>
@@ -107,34 +111,28 @@ export function ReportsStart({ projectId }: { projectId: string }) {
         <div className="o-sub-head">
           <h2 className="o-sub-title o-rp-sub" id="connect-title">
             <PlugIcon aria-hidden />
-            Connect your agent
+            {t("reports.connectTitle")}
           </h2>
         </div>
-        <p className="o-rp-lede">
-          Reports come from the agent you already use, like Claude Code, Codex
-          or ChatGPT, once it is connected to OpenSEO.
-        </p>
+        <p className="o-rp-lede">{t("reports.connectBody")}</p>
         <div className="o-rp-actions">
           <Link className="o-btn o-btn-primary" to="/ai">
-            Set up your agent
+            {t("reports.setupAgent")}
           </Link>
         </div>
         <div className="o-rp-aside">
           <h3 className="o-sub-title o-rp-sub">
             <LayoutIcon aria-hidden />
-            Templates
+            {t("reports.templatesTitle")}
           </h3>
-          <p className="o-rp-lede">
-            For reports you send often, a template tells the agent who it is
-            for, which sections it has and how it sounds.
-          </p>
+          <p className="o-rp-lede">{t("reports.templatesBody")}</p>
           <div className="o-rp-actions">
             <Link
               className="o-btn o-btn-secondary o-sm"
               to="/p/$projectId/reports/templates"
               params={{ projectId }}
             >
-              Create a template
+              {t("reports.createTemplate")}
             </Link>
           </div>
         </div>

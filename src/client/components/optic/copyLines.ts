@@ -1,16 +1,6 @@
 import { toast } from "sonner";
 import { copyText } from "@/client/lib/clipboard";
-import { DEFAULT_LOCALE, readLocaleCookie } from "@/shared/i18n";
-import { translate, type MessageKey } from "@/shared/i18n/messages";
-
-function currentT() {
-  const locale =
-    typeof document === "undefined"
-      ? DEFAULT_LOCALE
-      : (readLocaleCookie(document.cookie) ?? DEFAULT_LOCALE);
-  return (key: MessageKey, params?: Record<string, string | number>) =>
-    translate(locale, key, params);
-}
+import { getClientT } from "@/client/i18n/getClientT";
 
 /**
  * Copies one item per line and confirms with a toast: the item itself when
@@ -20,7 +10,7 @@ export async function copyLines(
   lines: string[],
   noun?: { one: string; many: string },
 ) {
-  const t = currentT();
+  const t = getClientT();
   const resolvedNoun = noun ?? {
     one: t("keywords.noun.keyword.one"),
     many: t("keywords.noun.keyword.many"),

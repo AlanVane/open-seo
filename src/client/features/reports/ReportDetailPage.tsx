@@ -37,6 +37,7 @@ import {
 } from "@/client/lib/error-messages";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { formatRelativeTime } from "@/client/lib/relative-time";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
 import { getReport, type ReportListItem } from "@/serverFunctions/reports";
 import { DeleteReportDialog, ShareReportDialog } from "./dialogs";
@@ -67,6 +68,7 @@ export function ReportDetailPage({
   full: boolean;
   onFullChange: (full: boolean) => void;
 }) {
+  const t = useT();
   // Share links need Better Auth accounts (see shareAccess.ts), so an Access
   // or no-auth self-hosted deployment keeps Export as its primary action
   // rather than a button the server refuses.
@@ -142,7 +144,7 @@ export function ReportDetailPage({
     return (
       <Frame
         projectId={projectId}
-        title={notFound ? "Report not found" : "Report"}
+        title={notFound ? t("reports.notFoundTitle") : t("reports.pageTitle")}
       >
         <Panel>
           {/* A deleted report and another project's report are the same
@@ -151,24 +153,24 @@ export function ReportDetailPage({
           {notFound ? (
             <SectionMessage
               icon={FileXIcon}
-              title="This report isn't here"
+              title={t("reports.notHereTitle")}
               actions={
                 <Link
                   className="o-btn o-btn-secondary o-sm"
                   to="/p/$projectId/reports"
                   params={{ projectId }}
                 >
-                  Back to reports
+                  {t("reports.backToReports")}
                 </Link>
               }
             >
-              It was deleted, or it belongs to a project you can't open.
+              {t("reports.notHereBody")}
             </SectionMessage>
           ) : (
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load the report"
+              title={t("reports.loadReportError")}
               actions={
                 <RetryButton
                   pending={reportQuery.isFetching}
@@ -176,10 +178,7 @@ export function ReportDetailPage({
                 />
               }
             >
-              {getStandardErrorMessage(
-                reportQuery.error,
-                "Something went wrong.",
-              )}
+              {getStandardErrorMessage(reportQuery.error, t("common.error"))}
             </SectionMessage>
           )}
         </Panel>
@@ -228,7 +227,7 @@ export function ReportDetailPage({
               ) : (
                 <LockIcon aria-hidden />
               )}
-              Share
+              {t("reports.share")}
             </button>
           ) : null}
           <button
@@ -239,12 +238,12 @@ export function ReportDetailPage({
             onClick={exportPdf}
           >
             <FileArrowDownIcon aria-hidden />
-            <span className="o-rd-label">Export PDF</span>
+            <span className="o-rd-label">{t("reports.exportPdf")}</span>
           </button>
           <DropdownMenu>
             <DropdownMenuTrigger
               className="o-btn o-btn-quiet o-icon-btn"
-              aria-label="Report actions"
+              aria-label={t("reports.actionsAria")}
             >
               <DotsThreeIcon aria-hidden />
             </DropdownMenuTrigger>
@@ -254,7 +253,7 @@ export function ReportDetailPage({
                 onClick={() => setShowDelete(true)}
               >
                 <TrashIcon />
-                Delete report
+                {t("reports.deleteMenu")}
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
@@ -271,8 +270,8 @@ export function ReportDetailPage({
           <button
             type="button"
             className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label="Full screen"
-            title="Full screen (F)"
+            aria-label={t("reports.fullScreen")}
+            title={t("reports.fullScreenTitle")}
             onClick={() => onFullChange(true)}
           >
             <ArrowsOutIcon aria-hidden />
@@ -282,8 +281,8 @@ export function ReportDetailPage({
             href={`/r/${report.id}`}
             target="_blank"
             rel="noreferrer"
-            aria-label="Open in a new tab"
-            title="Open in a new tab"
+            aria-label={t("reports.openNewTab")}
+            title={t("reports.openNewTab")}
           >
             <ArrowSquareOutIcon aria-hidden />
           </a>
@@ -293,10 +292,7 @@ export function ReportDetailPage({
             <WarningIcon aria-hidden />
             <span>
               Couldn't refresh this report.{" "}
-              {getStandardErrorMessage(
-                reportQuery.error,
-                "Something went wrong.",
-              )}
+              {getStandardErrorMessage(reportQuery.error, t("common.error"))}
             </span>
             <RetryButton
               pending={reportQuery.isFetching}
@@ -368,41 +364,48 @@ function ReportMeta({
   report: ReportListItem;
   onShare?: () => void;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const kind = reportKind(report);
   return (
     <dl className="o-rd-meta">
       <div>
-        <dt className="o-sr">Type</dt>
+        <dt className="o-sr">{t("reports.typeAria")}</dt>
         <dd className="o-rp-kind">
           {kind?.template ? <LayoutIcon aria-hidden /> : null}
-          {kind?.label ?? "No type"}
+          {kind?.label ?? t("reports.noType")}
         </dd>
       </div>
       <div>
-        <dt>By</dt>
+        <dt>{t("reports.by")}</dt>
         <dd>{formatCreatedBy(report)}</dd>
       </div>
       <div>
-        <dt className="o-sr">Updated</dt>
+        <dt className="o-sr">{t("reports.updatedAria")}</dt>
         <dd>
-          <time dateTime={report.updatedAt} title={fullDate(report.updatedAt)}>
-            Updated {formatRelativeTime(report.updatedAt)}
+          <time
+            dateTime={report.updatedAt}
+            title={fullDate(report.updatedAt, locale)}
+          >
+            {t("reports.updatedRelative", {
+              when: formatRelativeTime(report.updatedAt),
+            })}
           </time>
         </dd>
       </div>
       {report.shareToken ? (
         <div>
-          <dt className="o-sr">Sharing</dt>
+          <dt className="o-sr">{t("reports.sharingAria")}</dt>
           <dd>
             {onShare ? (
               <button type="button" className="o-rp-public" onClick={onShare}>
                 <GlobeIcon aria-hidden />
-                Public link
+                {t("reports.publicLink")}
               </button>
             ) : (
               <span className="o-rp-public">
                 <GlobeIcon aria-hidden />
-                Public link
+                {t("reports.publicLink")}
               </span>
             )}
           </dd>
