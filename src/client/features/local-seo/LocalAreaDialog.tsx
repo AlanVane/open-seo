@@ -6,7 +6,7 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { updateLocalArea } from "@/serverFunctions/local-seo";
 import { AreaPicker, CenterField } from "./LocalFields";
 import type { LocalCenter } from "./LocalCenterMap";
-import { plural } from "./LocalParts";
+import { useT } from "@/client/i18n/I18nProvider";
 import { LOCAL_AREAS, localAreaOf, type LocalArea } from "./localAreas";
 
 export function LocalAreaDialog({
@@ -26,6 +26,7 @@ export function LocalAreaDialog({
   keywordCount: number;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const current = {
     area: localAreaOf(tracker),
@@ -64,15 +65,17 @@ export function LocalAreaDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Change area"
-      description="New checks search this area. Earlier results keep the points they searched."
+      title={t("ls.areaDialog.title")}
+      description={t("ls.areaDialog.body")}
       onClose={onClose}
       busy={save.isPending}
       note={
         <form.Subscribe selector={(state) => state.values.area}>
           {(area) =>
             area && keywordCount
-              ? `Each check: ${plural(keywordCount * LOCAL_AREAS[area].gridSize ** 2, "search", "searches")}.`
+              ? t("ls.areaDialog.note", {
+                  count: keywordCount * LOCAL_AREAS[area].gridSize ** 2,
+                })
               : null
           }
         </form.Subscribe>
@@ -85,7 +88,7 @@ export function LocalAreaDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <form.Subscribe
             selector={(state) => !state.values.area || state.isDefaultValue}
@@ -98,7 +101,7 @@ export function LocalAreaDialog({
                 disabled={disabled || save.isPending}
               >
                 {save.isPending ? <Spinner size="xs" /> : null}
-                Save area
+                {t("ls.areaDialog.save")}
               </button>
             )}
           </form.Subscribe>
@@ -137,7 +140,7 @@ export function LocalAreaDialog({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(save.error, "Could not save this area.")}
+            {getStandardErrorMessage(save.error, t("ls.areaDialog.saveError"))}
           </span>
         </p>
       ) : null}

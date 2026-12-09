@@ -10,7 +10,7 @@ import {
 } from "@/types/schemas/local-seo";
 import { updateLocalKeywords } from "@/serverFunctions/local-seo";
 import { KeywordList } from "./LocalFields";
-import { plural } from "./LocalParts";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function LocalKeywordsDialog({
   projectId,
@@ -26,6 +26,7 @@ export function LocalKeywordsDialog({
   points: number;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const save = useMutation({
     mutationFn: (terms: string[]) =>
@@ -52,8 +53,10 @@ export function LocalKeywordsDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title={keywords.length ? "Edit keywords" : "Add keywords"}
-      description="Each check searches every keyword at every point. Results for removed keywords are kept."
+      title={t(
+        keywords.length ? "ls.keywords.editTitle" : "ls.keywords.addTitle",
+      )}
+      description={t("ls.keywords.dialogBody")}
       onClose={onClose}
       busy={save.isPending}
       note={
@@ -61,9 +64,7 @@ export function LocalKeywordsDialog({
           selector={(state) => cleanKeywords(state.values.keywords).length}
         >
           {(count) =>
-            count
-              ? `Each check: ${plural(count * points, "search", "searches")}.`
-              : null
+            count ? t("ls.areaDialog.note", { count: count * points }) : null
           }
         </form.Subscribe>
       }
@@ -75,7 +76,7 @@ export function LocalKeywordsDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -84,7 +85,7 @@ export function LocalKeywordsDialog({
             disabled={save.isPending}
           >
             {save.isPending ? <Spinner size="xs" /> : null}
-            Save keywords
+            {t("common.save")}
           </button>
         </>
       }
@@ -94,8 +95,8 @@ export function LocalKeywordsDialog({
           <form.Field name="keywords">
             {(field) => (
               <KeywordList
-                label="Keywords to track"
-                placeholder="e.g. pizza delivery"
+                label={t("ls.keywordsLabel")}
+                placeholder={t("ls.keywordPlaceholder")}
                 max={MAX_LOCAL_KEYWORDS}
                 maxLength={MAX_LOCAL_KEYWORD_LENGTH}
                 value={field.state.value}
@@ -109,10 +110,7 @@ export function LocalKeywordsDialog({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(
-              save.error,
-              "Could not save these keywords.",
-            )}
+            {getStandardErrorMessage(save.error, t("ls.keywords.saveError"))}
           </span>
         </p>
       ) : null}

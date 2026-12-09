@@ -16,6 +16,7 @@ import {
 } from "@/shared/local-seo";
 import type { LocalGridDisplayPoint } from "./LocalRankGrid";
 import { useDistanceUnit } from "./useDistanceUnit";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type PointResult = Awaited<ReturnType<typeof getLocalScan>>["results"][number];
 
@@ -40,6 +41,7 @@ export function LocalPointResults({
   center: { latitude: number; longitude: number };
   businessTitle: string;
 }) {
+  const t = useT();
   const unit = useDistanceUnit();
   // Fade the last row while more of the list is below, so it reads as
   // scrollable, like Keyword Research's top results.
@@ -62,18 +64,17 @@ export function LocalPointResults({
     (placeId != null && result.placeId === placeId);
   const ownListed = results.some(isOwn);
   return (
-    <PointColumn hint={searchedFrom(point, center, unit)}>
+    <PointColumn hint={searchedFrom(point, center, unit, t)}>
       {point.status === LocalPointStatus.Pending ? (
-        <PointMessage title="Not searched yet">
-          Who Google Maps lists from this point appears here when its search
-          finishes.
+        <PointMessage title={t("ls.point.notSearched")}>
+          {t("ls.point.notSearchedBody")}
         </PointMessage>
       ) : point.status === LocalPointStatus.Failed ? (
-        <PointMessage title="This search failed">
-          No ranking was saved for this point.
+        <PointMessage title={t("ls.point.searchFailed")}>
+          {t("ls.point.searchFailedBody")}
         </PointMessage>
       ) : results.length === 0 ? (
-        <PointMessage title="No businesses listed here" />
+        <PointMessage title={t("ls.point.noBusinesses")} />
       ) : (
         <div
           ref={scroller}
@@ -81,7 +82,7 @@ export function LocalPointResults({
           data-more={more ? "" : undefined}
           onScroll={syncMore}
         >
-          <ol className="o-ls-results" aria-label="Google Maps results">
+          <ol className="o-ls-results" aria-label={t("ls.point.mapsResults")}>
             {results.map((result) => {
               const own = isOwn(result);
               return (
@@ -107,8 +108,8 @@ export function LocalPointResults({
             <p className="o-ls-results-end">
               <b>{businessTitle}</b>{" "}
               {results.length >= LOCAL_RANK_DEPTH
-                ? `isn't in the top ${LOCAL_RANK_DEPTH} here.`
-                : `isn't among the ${results.length} listings returned here.`}
+                ? t("ls.point.notInTop", { depth: LOCAL_RANK_DEPTH })
+                : t("ls.point.notAmong", { count: results.length })}
             </p>
           )}
         </div>
@@ -125,11 +126,12 @@ export function PointColumn({
   hint?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <aside className="o-serp o-ls-point" aria-labelledby="ls-point-title">
       <div className="o-sub-head">
         <h3 className="o-sub-title" id="ls-point-title">
-          Results here
+          {t("ls.point.results")}
           {hint ? <span className="o-hint">{hint}</span> : null}
         </h3>
       </div>
@@ -190,11 +192,15 @@ function Rating({
   rating: number | null;
   reviews: number | null;
 }) {
+  const t = useT();
   if (rating == null) return <span className="o-ls-rating o-nil">–</span>;
   return (
     <span
       className="o-ls-rating"
-      title={`Rated ${rating} from ${fmtInt(reviews ?? 0)} reviews`}
+      title={t("ls.point.rating", {
+        rating,
+        count: fmtInt(reviews ?? 0),
+      })}
     >
       <StarIcon aria-hidden />
       <b className="o-tnum">{rating.toFixed(1)}</b>
@@ -208,13 +214,18 @@ function searchedFrom(
   point: LocalGridDisplayPoint,
   center: { latitude: number; longitude: number },
   unit: DistanceUnit,
+  t: ReturnType<typeof useT>,
 ) {
   const { north, east } = localPointOffsetKm(center, point);
   const parts = [
     north &&
-      `${formatDistance(Math.abs(north), unit)} ${north > 0 ? "north" : "south"}`,
+      `${formatDistance(Math.abs(north), unit)} ${t(
+        north > 0 ? "ls.point.north" : "ls.point.south",
+      )}`,
     east &&
-      `${formatDistance(Math.abs(east), unit)} ${east > 0 ? "east" : "west"}`,
+      `${formatDistance(Math.abs(east), unit)} ${t(
+        east > 0 ? "ls.point.east" : "ls.point.west",
+      )}`,
   ].filter(Boolean);
-  return parts.length ? parts.join(", ") : "At the center";
+  return parts.length ? parts.join(", ") : t("ls.point.atCenter");
 }

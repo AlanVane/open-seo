@@ -5,6 +5,7 @@ import { cssVars } from "@/client/components/optic";
 import { isLocalScanActive, LocalScanStatus } from "@/shared/local-seo";
 import type { getLocalTracker } from "@/serverFunctions/local-seo";
 import { checkDay, checkTime, rankBand } from "./LocalParts";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 
@@ -26,6 +27,7 @@ export function HistoryMatrix({
   selectedScanId?: string;
   onSelect: (keywordId: string, scanId?: string) => void;
 }) {
+  const t = useT();
   const scroller = useRef<HTMLDivElement>(null);
   const checks = sort(
     data.checks.filter((check) => !isLocalScanActive(check.status)),
@@ -52,14 +54,14 @@ export function HistoryMatrix({
       ref={scroller}
       className="o-ls-hist"
       role="table"
-      aria-label="Average rank per check"
+      aria-label={t("ls.history.aria")}
       style={cssVars({
         "--hist-cols": `minmax(220px, 360px) repeat(${checks.length}, minmax(96px, 1fr))`,
       })}
     >
       <div className="o-ls-hist-row o-ls-hist-head" role="row">
         <span className="o-ls-hist-kw" role="columnheader">
-          Keyword
+          {t("ls.history.keyword")}
         </span>
         {checks.map((check) => (
           <span
@@ -110,11 +112,14 @@ export function HistoryMatrix({
                   type="button"
                   aria-pressed={scan.id === selectedScanId}
                   className={cn(failed && "o-ls-hist-failed")}
-                  title={`${row.keyword}, ${checkTime(check.createdAt)}: open on the map`}
+                  title={t("ls.history.open", {
+                    keyword: row.keyword,
+                    date: checkTime(check.createdAt),
+                  })}
                   onClick={() => onSelect(row.id, scan.id)}
                 >
                   {failed ? (
-                    "Failed"
+                    t("ls.history.failed")
                   ) : rank == null ? (
                     <span className="o-nil">–</span>
                   ) : (
