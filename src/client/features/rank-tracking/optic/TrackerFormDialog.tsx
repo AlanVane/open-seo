@@ -98,7 +98,7 @@ export function TrackerFormDialog(props: Props) {
                   disabled={projectsQuery.isFetching}
                   onClick={() => void projectsQuery.refetch()}
                 >
-                  Try again
+                  {t("common.retry")}
                 </button>
               </>
             )}
@@ -353,7 +353,7 @@ function TrackerForm({
                             value: "desktop",
                             label: t("rank.form.devicesDesktop"),
                           },
-                          { value: "both", label: "Both" },
+                          { value: "both", label: t("rank.form.both") },
                         ]}
                       />
                     </FieldRow>
@@ -415,7 +415,7 @@ function TrackerForm({
                   onClick={onClose}
                   disabled={isSubmitting}
                 >
-                  Cancel
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="submit"
@@ -424,10 +424,10 @@ function TrackerForm({
                 >
                   {isSubmitting ? <Spinner size="xs" /> : null}
                   {isEdit
-                    ? "Save changes"
+                    ? t("rank.form.saveChanges")
                     : isAddLocation
-                      ? "Add location"
-                      : "Add domain"}
+                      ? t("rank.form.addLocation")
+                      : t("rank.form.addDomain")}
                 </button>
               </footer>
             </form.Form>

@@ -40,6 +40,18 @@ import {
   en as rankTrackingDetailEn,
   zhCN as rankTrackingDetailZh,
 } from "./messages/rank-tracking-detail";
+import {
+  en as rankTrackingKeywordsEn,
+  zhCN as rankTrackingKeywordsZh,
+} from "./messages/rank-tracking-keywords";
+import {
+  en as rankTrackingNoticesEn,
+  zhCN as rankTrackingNoticesZh,
+} from "./messages/rank-tracking-notices";
+import {
+  en as rankTrackingColumnsEn,
+  zhCN as rankTrackingColumnsZh,
+} from "./messages/rank-tracking-columns";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -70,6 +82,9 @@ export const en = {
   ...rankTrackingEn,
   ...rankTrackingFormEn,
   ...rankTrackingDetailEn,
+  ...rankTrackingKeywordsEn,
+  ...rankTrackingNoticesEn,
+  ...rankTrackingColumnsEn,
   ...authEn,
 } as const;
 
@@ -93,6 +108,9 @@ const zhCN: Record<MessageKey, string> = {
   ...rankTrackingZh,
   ...rankTrackingFormZh,
   ...rankTrackingDetailZh,
+  ...rankTrackingKeywordsZh,
+  ...rankTrackingNoticesZh,
+  ...rankTrackingColumnsZh,
   ...authZh,
 };
 

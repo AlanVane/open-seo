@@ -40,7 +40,7 @@ import {
   ScheduledChecksPausedNotice,
 } from "./notices";
 import { OverviewPanel } from "./OverviewPanel";
-import { COMPARE_LABEL, type Device } from "./positions";
+import { COMPARE_LABEL_KEYS, type Device } from "./positions";
 import { ControlBar, OverviewSkeleton, TrackerHead } from "./TrackerChrome";
 import {
   useKeywordsAdded,
@@ -89,7 +89,7 @@ export function TrackerPage({
 
   const comparePeriod =
     search.compare ?? defaultComparePeriod(config.scheduleInterval);
-  const since = COMPARE_LABEL[comparePeriod];
+  const since = t(COMPARE_LABEL_KEYS[comparePeriod]);
   const bothDevices = config.devices === "both";
   // A single-device config has only one device to show.
   const device: Device = bothDevices

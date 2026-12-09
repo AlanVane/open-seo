@@ -18,18 +18,14 @@ import type {
 import { MoveBadge, PositionValue } from "./cells";
 import { PositionChart, type PositionPoint } from "./PositionChart";
 import { buildHistoryRows, CheckList, type HistoryRow } from "./HistoryChecks";
-import {
-  deviceLabel,
-  longDate,
-  marketLabel,
-  movement,
-  type Device,
-} from "./positions";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { longDate, marketLabel, movement, type Device } from "./positions";
 
-const RANGES = [
-  { value: 30, label: "30 days" },
-  { value: 90, label: "90 days" },
-  { value: 730, label: "All" },
+const RANGES: { value: number; labelKey: MessageKey }[] = [
+  { value: 30, labelKey: "rank.overview.range.30d" },
+  { value: 90, labelKey: "rank.overview.range.90d" },
+  { value: 730, labelKey: "rank.overview.range.all" },
 ];
 
 /**
@@ -83,6 +79,8 @@ function HistoryBody({
   projectId: string;
   onClose: () => void;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const [sinceDays, setSinceDays] = useState(730);
   const historyQuery = useQuery({
     queryKey: [
@@ -150,15 +148,15 @@ function HistoryBody({
           })}
           target="_blank"
           rel="noopener noreferrer"
-          title="Search this keyword on Google with the tracked language, country and city"
+          title={t("rank.history.searchTitle")}
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open on Google
+          {t("rank.history.openOnGoogle")}
         </a>
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Close"
+          aria-label={t("rank.history.close")}
           onClick={onClose}
         >
           <XIcon aria-hidden />
@@ -170,8 +168,14 @@ function HistoryBody({
           <div key={device} className="o-metric">
             <dt>
               {trackedDevices.length > 1
-                ? `${deviceLabel(device)} now`
-                : "Position now"}
+                ? t("rank.history.deviceNow", {
+                    device: t(
+                      device === "desktop"
+                        ? "rank.device.desktop"
+                        : "rank.device.mobile",
+                    ),
+                  })
+                : t("rank.history.positionNow")}
             </dt>
             <dd>
               <span className="o-v">
@@ -182,16 +186,22 @@ function HistoryBody({
           </div>
         ))}
         <div className="o-metric">
-          <dt>Best in this range</dt>
+          <dt>{t("rank.history.best")}</dt>
           <dd>
             {best ? (
               <>
                 <span className="o-v">{best.position}</span>
                 <span className="o-u">
                   {trackedDevices.length > 1
-                    ? `${deviceLabel(best.device)}, `
-                    : ""}
-                  {longDate(best.checkedAt)}
+                    ? t("rank.history.bestDevice", {
+                        device: t(
+                          best.device === "desktop"
+                            ? "rank.device.desktop"
+                            : "rank.device.mobile",
+                        ),
+                        date: longDate(best.checkedAt, locale),
+                      })
+                    : longDate(best.checkedAt, locale)}
                 </span>
               </>
             ) : (
@@ -204,13 +214,17 @@ function HistoryBody({
       <section className="rt-history-chart">
         <div className="o-sub-head">
           <h3 className="o-sub-title">
-            Position over time
+            {t("rank.history.positionOverTime")}
             {trackedDevices.length > 1 ? (
               <span className="rt-key">
                 {trackedDevices.map((device) => (
                   <span key={device}>
                     <i data-device={device} />
-                    {deviceLabel(device)}
+                    {t(
+                      device === "desktop"
+                        ? "rank.device.desktop"
+                        : "rank.device.mobile",
+                    )}
                   </span>
                 ))}
               </span>
@@ -218,10 +232,13 @@ function HistoryBody({
           </h3>
           <Seg
             size="sm"
-            label="Time range"
+            label={t("rank.history.timeRange")}
             value={sinceDays}
             onChange={setSinceDays}
-            options={RANGES}
+            options={RANGES.map((item) => ({
+              value: item.value,
+              label: t(item.labelKey),
+            }))}
           />
         </div>
         {historyQuery.isPending ? (
@@ -232,13 +249,13 @@ function HistoryBody({
           <div className="o-chart-empty rt-chart-msg rt-pc-msg" role="alert">
             <span>
               <WarningIcon aria-hidden />
-              Couldn't load this keyword's history.{" "}
+              {t("rank.history.historyError")}{" "}
               <button
                 type="button"
                 className="rt-link"
                 onClick={() => void historyQuery.refetch()}
               >
-                Try again
+                {t("rank.tryAgain")}
               </button>
             </span>
           </div>
@@ -247,9 +264,9 @@ function HistoryBody({
             <span>
               {perDevice === 0
                 ? sinceDays < 730
-                  ? "No checks in this range."
-                  : "Not checked yet. The chart starts after the first check."
-                : "One check so far. The line fills in after the next one."}
+                  ? t("rank.history.noChecks")
+                  : t("rank.history.notChecked")
+                : t("rank.history.oneCheck")}
             </span>
           </div>
         ) : (
@@ -257,7 +274,7 @@ function HistoryBody({
             points={chartPoints}
             depth={config.serpDepth}
             devices={trackedDevices}
-            label={`Google position for ${row.keyword} over time`}
+            label={t("rank.history.chartLabel", { keyword: row.keyword })}
           />
         )}
       </section>

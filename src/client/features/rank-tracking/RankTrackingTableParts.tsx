@@ -14,34 +14,54 @@ import type {
   RankTrackingRow,
 } from "@/types/schemas/rank-tracking";
 import { formatExportTimestamp } from "@/client/lib/db-timestamp";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-export const FEATURE_SHORT_LABELS: Record<string, string> = {
-  featured_snippet: "FS",
-  people_also_ask: "PAA",
-  ai_overview: "AI",
-  local_pack: "Local",
-  knowledge_panel: "KP",
-  video: "Video",
-  images: "Img",
-  shopping: "Shop",
-  top_stories: "News",
-};
-
-export const FEATURE_TOOLTIPS: Record<string, string> = {
-  featured_snippet:
-    "Featured Snippet — highlighted answer box at top of results",
-  people_also_ask: "People Also Ask — expandable related questions",
-  ai_overview: "AI Overview — AI-generated summary at top of search",
-  local_pack: "Local Pack — map with local business listings",
-  knowledge_panel: "Knowledge Panel — info box about an entity",
-  video: "Video — video results shown in the SERP",
-  images: "Images — image results shown in the SERP",
-  shopping: "Shopping — product listings with prices",
-  top_stories: "Top Stories — news articles carousel",
+export const FEATURE_LABELS: Record<
+  string,
+  { short: MessageKey; title: MessageKey }
+> = {
+  featured_snippet: {
+    short: "rank.feature.featuredSnippet.short",
+    title: "rank.feature.featuredSnippet.title",
+  },
+  people_also_ask: {
+    short: "rank.feature.peopleAlsoAsk.short",
+    title: "rank.feature.peopleAlsoAsk.title",
+  },
+  ai_overview: {
+    short: "rank.feature.aiOverview.short",
+    title: "rank.feature.aiOverview.title",
+  },
+  local_pack: {
+    short: "rank.feature.localPack.short",
+    title: "rank.feature.localPack.title",
+  },
+  knowledge_panel: {
+    short: "rank.feature.knowledgePanel.short",
+    title: "rank.feature.knowledgePanel.title",
+  },
+  video: {
+    short: "rank.feature.video.short",
+    title: "rank.feature.video.title",
+  },
+  images: {
+    short: "rank.feature.images.short",
+    title: "rank.feature.images.title",
+  },
+  shopping: {
+    short: "rank.feature.shopping.short",
+    title: "rank.feature.shopping.title",
+  },
+  top_stories: {
+    short: "rank.feature.topStories.short",
+    title: "rank.feature.topStories.title",
+  },
 };
 
 export function SerpFeatureTags({ features }: { features: string[] }) {
-  const notable = features.filter((f) => f in FEATURE_SHORT_LABELS);
+  const t = useT();
+  const notable = features.filter((f) => f in FEATURE_LABELS);
   if (notable.length === 0) return null;
   return (
     <div className="flex gap-1 flex-wrap">
@@ -51,10 +71,10 @@ export function SerpFeatureTags({ features }: { features: string[] }) {
           variant="secondary"
           size="sm"
           className="cursor-help"
-          title={FEATURE_TOOLTIPS[f] ?? f}
+          title={t(FEATURE_LABELS[f].title)}
         >
           {f === "ai_overview" && <SparkleIcon />}
-          {FEATURE_SHORT_LABELS[f]}
+          {t(FEATURE_LABELS[f].short)}
         </Badge>
       ))}
     </div>
@@ -66,6 +86,7 @@ export function DeviceRankCell({
 }: {
   result: RankTrackingDeviceResult;
 }) {
+  const t = useT();
   const { position, previousPosition } = result;
 
   // Nothing at all
@@ -82,7 +103,7 @@ export function DeviceRankCell({
         </span>
         <span className="text-muted-foreground/60">→</span>
         <span className="font-mono rounded px-1.5 py-0.5 text-xs font-semibold bg-destructive/15 text-destructive">
-          lost
+          {t("rank.column.lost")}
         </span>
       </span>
     );
@@ -121,6 +142,7 @@ export function DeviceUrlCell({
   result: RankTrackingDeviceResult;
   domain: string;
 }) {
+  const t = useT();
   if (!result.rankingUrl) {
     return <span className="text-xs text-muted-foreground">-</span>;
   }
@@ -139,9 +161,9 @@ export function DeviceUrlCell({
             />
           }
         >
-          View page
+          {t("rank.feature.viewPage")}
         </TooltipTrigger>
-        <TooltipContent>Google hid this page's address.</TooltipContent>
+        <TooltipContent>{t("rank.feature.hiddenTitle")}</TooltipContent>
       </Tooltip>
     );
   }

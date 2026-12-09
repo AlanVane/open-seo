@@ -1,7 +1,12 @@
 import { rangeText } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
-export function positionText(min: string, max: string) {
-  if (max.trim() === "0") return "Not ranking";
+export function positionText(
+  min: string,
+  max: string,
+  t: ReturnType<typeof useT>,
+) {
+  if (max.trim() === "0") return t("rank.position.notRanking");
   return rangeText(min, max, (n) => String(n));
 }
 
@@ -28,19 +33,32 @@ export function PositionFilter({
   max: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const t = useT();
   const ranked = positions.filter((p): p is number => p !== null);
   const count = (lo: number, hi: number) =>
     ranked.filter((p) => p >= lo && p <= hi).length;
   const bands = [
-    { label: "Top 3", min: "", max: "3", n: count(1, 3) },
-    { label: "Top 10", min: "", max: "10", n: count(1, 10) },
-    { label: "11–20", min: "11", max: "20", n: count(11, 20) },
+    { label: t("rank.position.top3"), min: "", max: "3", n: count(1, 3) },
+    { label: t("rank.position.top10"), min: "", max: "10", n: count(1, 10) },
+    {
+      label: t("rank.position.11to20"),
+      min: "11",
+      max: "20",
+      n: count(11, 20),
+    },
     // A tracker that looks at the top 20 can't see below it.
     ...(depth > 20
-      ? [{ label: "Below 20", min: "21", max: "", n: count(21, Infinity) }]
+      ? [
+          {
+            label: t("rank.position.below20"),
+            min: "21",
+            max: "",
+            n: count(21, Infinity),
+          },
+        ]
       : []),
     {
-      label: "Not ranking",
+      label: t("rank.position.notRanking"),
       min: "",
       max: "0",
       n: Math.max(0, checked - ranked.length),
@@ -54,11 +72,11 @@ export function PositionFilter({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? positionText(min, max) : "Any"}
+          {active ? positionText(min, max, t) : t("rank.position.any")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("rank.position.clear")}
           </button>
         ) : null}
       </div>
@@ -87,8 +105,8 @@ export function PositionFilter({
           <input
             inputMode="numeric"
             value={notRanking ? "" : min}
-            placeholder="From"
-            aria-label={`${title}, from`}
+            placeholder={t("rank.position.from")}
+            aria-label={t("rank.position.fromAria", { title })}
             onChange={(event) =>
               onChange(
                 event.target.value.replace(/\D/g, ""),
@@ -102,8 +120,8 @@ export function PositionFilter({
           <input
             inputMode="numeric"
             value={notRanking ? "" : max}
-            placeholder="To"
-            aria-label={`${title}, to`}
+            placeholder={t("rank.position.to")}
+            aria-label={t("rank.position.toAria", { title })}
             onChange={(event) =>
               onChange(
                 notRanking ? "" : min,

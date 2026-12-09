@@ -22,6 +22,15 @@ export const en = {
   "common.maximum": "Maximum {name}",
   "common.noMinimum": "No minimum",
   "common.noMaximum": "No maximum",
+  "common.export": "Export",
+  "common.downloadCsv": "Download CSV",
+  "common.downloadExcel": "Download for Excel",
+  "common.openSheets": "Open in Google Sheets",
+  "common.copy": "Copy",
+  "common.copiedToClipboard": "Copied to clipboard",
+  "common.copiedOne": "Copied “{item}”",
+  "common.copiedMany": "Copied {count} {noun}",
+  "common.copyError": "Couldn't copy to the clipboard",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -48,4 +57,13 @@ export const zhCN: Record<keyof typeof en, string> = {
   "common.maximum": "{name}最大值",
   "common.noMinimum": "无最小值",
   "common.noMaximum": "无最大值",
+  "common.export": "导出",
+  "common.downloadCsv": "下载 CSV",
+  "common.downloadExcel": "下载 Excel 文件",
+  "common.openSheets": "在 Google 表格中打开",
+  "common.copy": "复制",
+  "common.copiedToClipboard": "已复制到剪贴板",
+  "common.copiedOne": "已复制“{item}”",
+  "common.copiedMany": "已复制 {count} {noun}",
+  "common.copyError": "无法复制到剪贴板",
 };

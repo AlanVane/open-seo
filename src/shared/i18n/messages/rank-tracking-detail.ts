@@ -16,6 +16,10 @@ export const en = {
   "rank.chrome.notChecked": "Not checked yet",
   "rank.chrome.addKeywordsFirst": "Add keywords first",
   "rank.chrome.checkNow": "Check now",
+  "rank.chrome.checking": "Checking {count} keywords",
+  "rank.chrome.checkingOne": "Checking 1 keyword",
+  "rank.chrome.checkingAll": "Checking the keywords",
+  "rank.chrome.checked": "Checked {date}",
   "rank.chrome.compare.1d": "1 day",
   "rank.chrome.compare.7d": "7 days",
   "rank.chrome.compare.30d": "30 days",
@@ -69,6 +73,10 @@ export const en = {
   "rank.chart.bucket.top11to20": "11\u201320",
   "rank.chart.bucket.below20": "Below 20",
   "rank.chart.bucket.notChecked": "Not checked",
+  "rank.compare.1d": "yesterday",
+  "rank.compare.7d": "last week",
+  "rank.compare.30d": "last month",
+  "rank.compare.90d": "90 days ago",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -89,6 +97,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.chrome.notChecked": "尚未检查",
   "rank.chrome.addKeywordsFirst": "请先添加关键词",
   "rank.chrome.checkNow": "立即检查",
+  "rank.chrome.checking": "正在检查 {count} 个关键词",
+  "rank.chrome.checkingOne": "正在检查 1 个关键词",
+  "rank.chrome.checkingAll": "正在检查关键词",
+  "rank.chrome.checked": "检查于 {date}",
   "rank.chrome.compare.1d": "1 天",
   "rank.chrome.compare.7d": "7 天",
   "rank.chrome.compare.30d": "30 天",
@@ -138,4 +150,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.chart.bucket.top11to20": "11\u201320",
   "rank.chart.bucket.below20": "20 名以后",
   "rank.chart.bucket.notChecked": "未检查",
+  "rank.compare.1d": "昨天",
+  "rank.compare.7d": "上周",
+  "rank.compare.30d": "上个月",
+  "rank.compare.90d": "90 天前",
 };

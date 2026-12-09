@@ -1,4 +1,6 @@
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
+import type { Locale } from "@/shared/i18n";
+import type { MessageKey } from "@/shared/i18n/messages";
 import type {
   RankCheckScheduleTime,
   RankTrackingConfig,
@@ -69,15 +71,30 @@ export function browserTimeZoneLabel(): string {
   return `${city.replaceAll("_", " ")} (UTC${offset})`;
 }
 
+type Translate = (
+  key: MessageKey,
+  params?: Record<string, string | number>,
+) => string;
+
+function weekdayName(weekday: number, locale: Locale, style: "long" | "short") {
+  // 7 January 2024 was a Sunday.
+  return new Date(2024, 0, 7 + weekday).toLocaleDateString(
+    locale === "zh-CN" ? "zh-CN" : "en-US",
+    { weekday: style },
+  );
+}
+
 export function describeSchedule(
   interval: Exclude<RankTrackingConfig["scheduleInterval"], "manual">,
   time: LocalScheduleTime,
+  t: Translate,
+  locale: Locale,
 ): string {
   const date = nextLocalOccurrence(time);
-  const localTime = date.toLocaleTimeString([], {
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  const localTime = date.toLocaleTimeString(
+    locale === "zh-CN" ? "zh-CN" : "en-US",
+    { hour: "numeric", minute: "2-digit" },
+  );
   const utcTime = date.toLocaleTimeString("en-GB", {
     timeZone: "UTC",
     hour: "2-digit",
@@ -85,15 +102,25 @@ export function describeSchedule(
   });
   const utcWeekday =
     interval === "weekly" && date.getUTCDay() !== date.getDay()
-      ? `${WEEKDAYS[date.getUTCDay()].slice(0, 3)} `
+      ? `${weekdayName(date.getUTCDay(), locale, "short")} `
       : "";
-  const when =
-    interval === "daily"
-      ? "daily"
-      : interval === "weekly"
-        ? `weekly on ${WEEKDAYS[time.weekday]}s`
-        : "on the last day of each month";
-  return `Runs ${when} at ${localTime} (${utcWeekday}${utcTime} UTC)`;
+  const utc = `${utcWeekday}${utcTime}`;
+  if (interval === "daily") {
+    return t("rank.form.runsDaily", { time: localTime, utc });
+  }
+  if (interval === "weekly") {
+    const weekday = weekdayName(
+      time.weekday,
+      locale,
+      locale === "zh-CN" ? "short" : "long",
+    );
+    return t("rank.form.runsWeekly", {
+      weekday: locale === "zh-CN" ? weekday.replace(/^周/, "") : weekday,
+      time: localTime,
+      utc,
+    });
+  }
+  return t("rank.form.runsMonthly", { time: localTime, utc });
 }
 
 export function formatNextCheck(nextCheckAt: string): string {

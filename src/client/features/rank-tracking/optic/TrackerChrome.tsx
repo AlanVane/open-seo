@@ -25,7 +25,7 @@ import { formatNextCheck } from "../scheduleTime";
 import type { useRankRunPolling } from "../useRankRunPolling";
 import { type Device } from "./positions";
 import { LocationSwitcher } from "./LocationSwitcher";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 const COMPARE_OPTIONS: { value: ComparePeriod; labelKey: MessageKey }[] = [
@@ -164,6 +164,7 @@ export function ControlBar({
   hasKeywords: boolean;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   return (
     <div className="o-search o-lens o-thick o-cast rt-bar" data-glass="search">
       {config.devices === "both" ? (
@@ -209,7 +210,7 @@ export function ControlBar({
       )}
       <span className="o-vsep" aria-hidden />
       <span className="rt-bar-label" aria-hidden>
-        Change over
+        {t("rank.chrome.changeOver")}
       </span>
       <Seg
         label={t("rank.chrome.changeOver")}
@@ -233,8 +234,14 @@ export function ControlBar({
             {run.status === "pending" ? <Spinner size="xs" /> : null}
             <span>
               {run.status === "pending"
-                ? "Preparing the check"
-                : `Checking ${run.keywordsTotal || "the"} ${run.keywordsTotal === 1 ? "keyword" : "keywords"}`}
+                ? t("rank.chrome.preparing")
+                : run.keywordsTotal === 0
+                  ? t("rank.chrome.checkingAll")
+                  : run.keywordsTotal === 1
+                    ? t("rank.chrome.checkingOne")
+                    : t("rank.chrome.checking", {
+                        count: run.keywordsTotal,
+                      })}
             </span>
             {run.status === "running" ? (
               <CheckProgress startedAt={run.startedAt} />
@@ -244,12 +251,17 @@ export function ControlBar({
           <>
             <span>
               {lastCheckedAt
-                ? `Checked ${shortDate(lastCheckedAt)}`
-                : "Not checked yet"}
+                ? t("rank.chrome.checked", {
+                    date: shortDate(lastCheckedAt, locale),
+                  })
+                : t("rank.chrome.notChecked")}
             </span>
             {config.scheduleInterval !== "manual" && config.nextCheckAt ? (
               <span className="rt-run-next">
-                · next {formatNextCheck(config.nextCheckAt)}
+                ·{" "}
+                {t("rank.next", {
+                  date: formatNextCheck(config.nextCheckAt),
+                })}
               </span>
             ) : null}
           </>

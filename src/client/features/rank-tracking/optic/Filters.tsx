@@ -10,6 +10,7 @@ import {
 } from "../RankTrackingFilters";
 import type { Device } from "./positions";
 import { PositionFilter, positionText } from "./PositionFilter";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GROUPS = {
   include: ["include"],
@@ -46,32 +47,55 @@ export function clearedGroup(values: Filters, group: Group): Filters {
   };
 }
 
-function groupSummary(group: Group, v: Filters): [string, string] {
+function groupSummary(
+  group: Group,
+  v: Filters,
+  t: ReturnType<typeof useT>,
+): [string, string] {
   switch (group) {
     case "include":
-      return ["Includes", v.include];
+      return [t("rank.filters.includes"), v.include];
     case "exclude":
-      return ["Excludes", v.exclude];
+      return [t("rank.filters.excludes"), v.exclude];
     case "desktop":
-      return ["Desktop", positionText(v.minDesktopPos, v.maxDesktopPos)];
+      return [
+        t("rank.filters.desktop"),
+        positionText(v.minDesktopPos, v.maxDesktopPos, t),
+      ];
     case "mobile":
-      return ["Mobile", positionText(v.minMobilePos, v.maxMobilePos)];
+      return [
+        t("rank.filters.mobile"),
+        positionText(v.minMobilePos, v.maxMobilePos, t),
+      ];
     case "volume":
-      return ["Volume", rangeText(v.minVolume, v.maxVolume, fmtCompact)];
+      return [
+        t("rank.filters.volume"),
+        rangeText(v.minVolume, v.maxVolume, fmtCompact),
+      ];
     case "kd":
-      return ["Difficulty", rangeText(v.minKd, v.maxKd, String)];
+      return [
+        t("rank.filters.difficulty"),
+        rangeText(v.minKd, v.maxKd, String),
+      ];
     case "cpc":
-      return ["CPC", rangeText(v.minCpc, v.maxCpc, (n) => `$${n}`)];
+      return [
+        t("rank.filters.cpc"),
+        rangeText(v.minCpc, v.maxCpc, (n) => `$${n}`),
+      ];
   }
 }
 
 /** For an empty filtered table: the one filter whose removal brings back the most keywords. */
-export function bestFilterToRemove(rows: RankTrackingRow[], values: Filters) {
+export function bestFilterToRemove(
+  rows: RankTrackingRow[],
+  values: Filters,
+  t: ReturnType<typeof useT>,
+) {
   let best: { group: Group; label: string; gain: number } | null = null;
   for (const group of activeGroups(values)) {
     const gain = applyFilters(rows, clearedGroup(values, group)).length;
     if (gain > 0 && (!best || gain > best.gain)) {
-      const [name, value] = groupSummary(group, values);
+      const [name, value] = groupSummary(group, values, t);
       best = { group, label: `${name} ${value}`, gain };
     }
   }
@@ -94,6 +118,7 @@ export function FilterControls({
   devices: Device[];
   onApply: (values: Filters) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   // The sheet edits a draft. The table changes when it closes, so rows don't
   // jump around under it while you adjust.
@@ -117,7 +142,7 @@ export function FilterControls({
   return (
     <div className="o-filters">
       {groups.map((group) => {
-        const [name, value] = groupSummary(group, values);
+        const [name, value] = groupSummary(group, values, t);
         return (
           <FilterChip
             key={group}
@@ -171,6 +196,7 @@ function FilterPanel({
   onChange: (patch: Partial<Filters>) => void;
   onApply: () => void;
 }) {
+  const t = useT();
   // How many keywords the draft would show, before it's applied.
   const shown = useMemo(
     () => applyFilters(rows, values).length,
@@ -181,20 +207,20 @@ function FilterPanel({
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter keywords</b>
-        <span>Applies when you close</span>
+        <b>{t("rank.filters.title")}</b>
+        <span>{t("rank.filters.applies")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
           <div className="o-terms">
             <label>
-              <span>Include words</span>
+              <span>{t("rank.filters.includeWords")}</span>
               <span className="o-field">
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={values.include}
                   placeholder="audit, checker"
-                  aria-label="Include words, separated by commas"
+                  aria-label={t("rank.filters.includeAria")}
                   onChange={(event) =>
                     onChange({ include: event.target.value })
                   }
@@ -202,13 +228,13 @@ function FilterPanel({
               </span>
             </label>
             <label>
-              <span>Exclude words</span>
+              <span>{t("rank.filters.excludeWords")}</span>
               <span className="o-field">
                 <MinusIcon aria-hidden />
                 <input
                   value={values.exclude}
                   placeholder="free, jobs"
-                  aria-label="Exclude words, separated by commas"
+                  aria-label={t("rank.filters.excludeAria")}
                   onChange={(event) =>
                     onChange({ exclude: event.target.value })
                   }
@@ -220,7 +246,11 @@ function FilterPanel({
 
         {devices.includes("desktop") ? (
           <PositionFilter
-            title={devices.length > 1 ? "Desktop position" : "Position"}
+            title={
+              devices.length > 1
+                ? t("rank.filters.desktopPosition")
+                : t("rank.filters.position")
+            }
             positions={rows.map((row) => row.desktop.position)}
             checked={rows.filter((row) => row.desktop.checkedAt).length}
             depth={depth}
@@ -233,7 +263,11 @@ function FilterPanel({
         ) : null}
         {devices.includes("mobile") ? (
           <PositionFilter
-            title={devices.length > 1 ? "Mobile position" : "Position"}
+            title={
+              devices.length > 1
+                ? t("rank.filters.mobilePosition")
+                : t("rank.filters.position")
+            }
             positions={rows.map((row) => row.mobile.position)}
             checked={rows.filter((row) => row.mobile.checkedAt).length}
             depth={depth}
@@ -246,7 +280,7 @@ function FilterPanel({
         ) : null}
 
         <RangeFilter
-          title="Search volume"
+          title={t("rank.filters.searchVolume")}
           stops={VOLUME_STOPS}
           openEnded
           data={rows.map((row) => row.searchVolume)}
@@ -255,14 +289,14 @@ function FilterPanel({
           format={(n) => fmtCompact(n)}
           onChange={(min, max) => onChange({ minVolume: min, maxVolume: max })}
           presets={[
-            { label: "Under 1K", min: "", max: "999" },
-            { label: "100+", min: "100", max: "" },
-            { label: "1K+", min: "1000", max: "" },
-            { label: "10K+", min: "10000", max: "" },
+            { label: t("rank.filters.preset.under1k"), min: "", max: "999" },
+            { label: t("rank.filters.preset.100plus"), min: "100", max: "" },
+            { label: t("rank.filters.preset.1kplus"), min: "1000", max: "" },
+            { label: t("rank.filters.preset.10kplus"), min: "10000", max: "" },
           ]}
         />
         <RangeFilter
-          title="Keyword difficulty"
+          title={t("rank.filters.keywordDifficulty")}
           stops={KD_STOPS}
           data={rows.map((row) => row.keywordDifficulty)}
           min={values.minKd}
@@ -270,14 +304,14 @@ function FilterPanel({
           format={(n) => String(n)}
           onChange={(min, max) => onChange({ minKd: min, maxKd: max })}
           presets={[
-            { label: "Easy", min: "", max: "29" },
-            { label: "Medium", min: "30", max: "49" },
-            { label: "Hard", min: "50", max: "69" },
-            { label: "Very hard", min: "70", max: "" },
+            { label: t("rank.filters.preset.easy"), min: "", max: "29" },
+            { label: t("rank.filters.preset.medium"), min: "30", max: "49" },
+            { label: t("rank.filters.preset.hard"), min: "50", max: "69" },
+            { label: t("rank.filters.preset.veryHard"), min: "70", max: "" },
           ]}
         />
         <RangeFilter
-          title="Cost per click"
+          title={t("rank.filters.costPerClick")}
           unit="$"
           stops={CPC_STOPS}
           openEnded
@@ -288,9 +322,9 @@ function FilterPanel({
           format={(n) => `$${n}`}
           onChange={(min, max) => onChange({ minCpc: min, maxCpc: max })}
           presets={[
-            { label: "Under $1", min: "", max: "0.99" },
-            { label: "$1–$5", min: "1", max: "5" },
-            { label: "$5+", min: "5", max: "" },
+            { label: t("rank.filters.preset.under1"), min: "", max: "0.99" },
+            { label: t("rank.filters.preset.1to5"), min: "1", max: "5" },
+            { label: t("rank.filters.preset.5plus"), min: "5", max: "" },
           ]}
         />
       </div>
@@ -301,7 +335,7 @@ function FilterPanel({
           disabled={!hasAny}
           onClick={() => onChange(EMPTY_FILTERS)}
         >
-          Clear all
+          {t("rank.filters.clearAll")}
         </button>
         <button
           type="button"
@@ -310,10 +344,13 @@ function FilterPanel({
           onClick={onApply}
         >
           {shown === 0
-            ? "No keywords match"
+            ? t("rank.filters.noMatch")
             : shown === rows.length
-              ? `Show all ${fmtInt(shown)} keywords`
-              : `Show ${fmtInt(shown)} of ${fmtInt(rows.length)} keywords`}
+              ? t("rank.filters.showAll", { count: fmtInt(shown) })
+              : t("rank.filters.showSome", {
+                  shown: fmtInt(shown),
+                  total: fmtInt(rows.length),
+                })}
         </button>
       </div>
     </>

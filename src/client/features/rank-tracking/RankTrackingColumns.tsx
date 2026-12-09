@@ -16,6 +16,7 @@ import {
   VolumeCell,
 } from "./RankTrackingTableParts";
 import type { SelectionAnchor } from "@/client/components/table/tableSelection";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const RANK_TRACKING_HEADER_CLASS =
   "text-xs uppercase tracking-wide text-muted-foreground";
@@ -25,34 +26,26 @@ const RIGHT_ALIGNED = {
   cellClassName: "text-right tabular-nums",
 } as const;
 
-const HEADER_TOOLTIPS: Record<string, string> = {
-  keyword: "The search term being tracked in Google",
-  volume: "Estimated monthly search volume from Google",
-  kd: "Keyword difficulty score (0-100) — higher means harder to rank",
-  cpc: "Average cost per click in Google Ads (USD)",
-  desktopPosition:
-    "Current Google ranking position, showing change from the comparison period",
-  mobilePosition:
-    "Current Google ranking position, showing change from the comparison period",
-  url: "The page on your site that ranks for this keyword",
-  serp: "Special result features appearing on the search results page (e.g. AI Overview, People Also Ask)",
-};
-
 // Local configs fetch volume scoped to the tracked city, so the header must
 // say which number the user is looking at — national volume can overstate
 // local demand by orders of magnitude.
-function makeVolumeColumn(locationLabel?: string): ColumnDef<RankTrackingRow> {
+function makeVolumeColumn(
+  t: ReturnType<typeof useT>,
+  locationLabel?: string,
+): ColumnDef<RankTrackingRow> {
   return {
     id: "volume",
     accessorFn: (row) => row.searchVolume ?? undefined,
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label={locationLabel ? "Local volume" : "Volume"}
+        label={
+          locationLabel ? t("rank.column.localVolume") : t("rank.column.volume")
+        }
         title={
           locationLabel
-            ? `Estimated monthly searches in ${locationLabel} from Google Ads`
-            : HEADER_TOOLTIPS.volume
+            ? t("rank.column.localVolumeHelp", { location: locationLabel })
+            : t("rank.column.volumeHelp")
         }
         className={RANK_TRACKING_HEADER_CLASS}
         align="right"
@@ -67,45 +60,49 @@ function makeVolumeColumn(locationLabel?: string): ColumnDef<RankTrackingRow> {
   };
 }
 
-const kdColumn: ColumnDef<RankTrackingRow> = {
-  id: "kd",
-  accessorFn: (row) => row.keywordDifficulty ?? undefined,
-  header: ({ column }) => (
-    <SortableHeader
-      column={column}
-      label="KD"
-      title={HEADER_TOOLTIPS.kd}
-      className={RANK_TRACKING_HEADER_CLASS}
-      align="right"
-    />
-  ),
-  size: 70,
-  cell: ({ getValue }) => (
-    <ScoreBadge value={getValue<number | undefined>() ?? null} />
-  ),
-  sortUndefined: "last",
-  meta: { headerClassName: "text-right", cellClassName: "text-right" },
-};
+function makeKdColumn(t: ReturnType<typeof useT>): ColumnDef<RankTrackingRow> {
+  return {
+    id: "kd",
+    accessorFn: (row) => row.keywordDifficulty ?? undefined,
+    header: ({ column }) => (
+      <SortableHeader
+        column={column}
+        label={t("rank.column.kd")}
+        title={t("rank.column.kdHelp")}
+        className={RANK_TRACKING_HEADER_CLASS}
+        align="right"
+      />
+    ),
+    size: 70,
+    cell: ({ getValue }) => (
+      <ScoreBadge value={getValue<number | undefined>() ?? null} />
+    ),
+    sortUndefined: "last",
+    meta: { headerClassName: "text-right", cellClassName: "text-right" },
+  };
+}
 
-const cpcColumn: ColumnDef<RankTrackingRow> = {
-  id: "cpc",
-  accessorFn: (row) => row.cpc ?? undefined,
-  header: ({ column }) => (
-    <SortableHeader
-      column={column}
-      label="CPC"
-      title={HEADER_TOOLTIPS.cpc}
-      className={RANK_TRACKING_HEADER_CLASS}
-      align="right"
-    />
-  ),
-  size: 80,
-  cell: ({ getValue }) => (
-    <CpcCell value={getValue<number | undefined>() ?? null} />
-  ),
-  sortUndefined: "last",
-  meta: RIGHT_ALIGNED,
-};
+function makeCpcColumn(t: ReturnType<typeof useT>): ColumnDef<RankTrackingRow> {
+  return {
+    id: "cpc",
+    accessorFn: (row) => row.cpc ?? undefined,
+    header: ({ column }) => (
+      <SortableHeader
+        column={column}
+        label={t("rank.column.cpc")}
+        title={t("rank.column.cpcHelp")}
+        className={RANK_TRACKING_HEADER_CLASS}
+        align="right"
+      />
+    ),
+    size: 80,
+    cell: ({ getValue }) => (
+      <CpcCell value={getValue<number | undefined>() ?? null} />
+    ),
+    sortUndefined: "last",
+    meta: RIGHT_ALIGNED,
+  };
+}
 
 // Hidden column. The table always sorts by it first, so pinned keywords stay
 // on top and each group keeps the sort the user picked.
@@ -124,6 +121,7 @@ type RankTrackingActions = {
 
 function makeKeywordColumn(
   actions: RankTrackingActions | undefined,
+  t: ReturnType<typeof useT>,
 ): ColumnDef<RankTrackingRow> {
   return {
     id: "keyword",
@@ -131,8 +129,8 @@ function makeKeywordColumn(
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Keyword"
-        title={HEADER_TOOLTIPS.keyword}
+        label={t("rank.column.keyword")}
+        title={t("rank.column.keywordHelp")}
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
@@ -153,7 +151,7 @@ function makeKeywordColumn(
               type="button"
               className="text-left font-medium decoration-dotted underline-offset-2 hover:underline"
               onClick={() => actions.onKeywordClick(row.original)}
-              title="View position history"
+              title={t("rank.column.viewHistory")}
             >
               {row.original.keyword}
             </button>
@@ -166,7 +164,7 @@ function makeKeywordColumn(
             variant="secondary"
             size="sm"
             className="cursor-help"
-            title="Tracked exactly as typed, not lowercased"
+            title={t("rank.column.caseTitle")}
           >
             Aa
           </Badge>
@@ -184,7 +182,8 @@ function PinButton({
   pinned: boolean;
   onClick: () => void;
 }) {
-  const label = pinned ? "Unpin keyword" : "Pin keyword to top";
+  const t = useT();
+  const label = pinned ? t("rank.column.unpin") : t("rank.column.pin");
   return (
     <Button
       variant="ghost"
@@ -204,6 +203,7 @@ function PinButton({
 
 function makeDeviceColumn(
   device: "desktop" | "mobile",
+  t: ReturnType<typeof useT>,
 ): ColumnDef<RankTrackingRow> {
   const id = device === "desktop" ? "desktopPosition" : "mobilePosition";
   return {
@@ -212,8 +212,8 @@ function makeDeviceColumn(
     header: ({ column }) => (
       <SortableHeader
         column={column}
-        label="Position"
-        title={HEADER_TOOLTIPS[id]}
+        label={t("rank.column.position")}
+        title={t("rank.column.positionHelp")}
         className={RANK_TRACKING_HEADER_CLASS}
       />
     ),
@@ -227,6 +227,7 @@ function makeDeviceColumn(
 function makeUrlColumn(
   device: "desktop" | "mobile",
   domain: string,
+  t: ReturnType<typeof useT>,
 ): ColumnDef<RankTrackingRow> {
   return {
     id: device === "desktop" ? "desktopUrl" : "mobileUrl",
@@ -234,9 +235,9 @@ function makeUrlColumn(
     header: () => (
       <span
         className="cursor-help text-xs font-medium tracking-wide uppercase text-muted-foreground"
-        title={HEADER_TOOLTIPS.url}
+        title={t("rank.column.urlHelp")}
       >
-        URL
+        {t("rank.column.url")}
       </span>
     ),
     size: 240,
@@ -248,6 +249,7 @@ function makeUrlColumn(
 
 function makeSerpColumn(
   device: "desktop" | "mobile",
+  t: ReturnType<typeof useT>,
 ): ColumnDef<RankTrackingRow> {
   return {
     id: device === "desktop" ? "desktopSerp" : "mobileSerp",
@@ -255,9 +257,9 @@ function makeSerpColumn(
     header: () => (
       <span
         className="cursor-help text-xs font-medium tracking-wide uppercase text-muted-foreground"
-        title={HEADER_TOOLTIPS.serp}
+        title={t("rank.column.serpHelp")}
       >
-        SERP Features
+        {t("rank.column.serp")}
       </span>
     ),
     cell: ({ row }) => {
@@ -276,6 +278,7 @@ export function useRankTrackingColumns(options: {
   actions?: RankTrackingActions;
   locationName?: string | null;
 }): ColumnDef<RankTrackingRow>[] {
+  const t = useT();
   const { showDesktop, showMobile, domain, actions, locationName } = options;
   const locationLabel = locationName
     ? formatLocationLabel(locationName, 2)
@@ -285,22 +288,26 @@ export function useRankTrackingColumns(options: {
     if (actions) {
       cols.push(makeSelectionColumn<RankTrackingRow>(actions.selectAnchorRef));
     }
-    cols.push(makeKeywordColumn(actions));
+    cols.push(makeKeywordColumn(actions, t));
     if (showDesktop) {
-      cols.push(makeDeviceColumn("desktop"));
-      cols.push(makeUrlColumn("desktop", domain));
+      cols.push(makeDeviceColumn("desktop", t));
+      cols.push(makeUrlColumn("desktop", domain, t));
     }
     if (showMobile) {
-      cols.push(makeDeviceColumn("mobile"));
-      cols.push(makeUrlColumn("mobile", domain));
+      cols.push(makeDeviceColumn("mobile", t));
+      cols.push(makeUrlColumn("mobile", domain, t));
     }
-    cols.push(makeVolumeColumn(locationLabel), kdColumn, cpcColumn);
+    cols.push(
+      makeVolumeColumn(t, locationLabel),
+      makeKdColumn(t),
+      makeCpcColumn(t),
+    );
     if (showDesktop) {
-      cols.push(makeSerpColumn("desktop"));
+      cols.push(makeSerpColumn("desktop", t));
     }
     if (showMobile) {
-      cols.push(makeSerpColumn("mobile"));
+      cols.push(makeSerpColumn("mobile", t));
     }
     return cols;
-  }, [showDesktop, showMobile, domain, actions, locationLabel]);
+  }, [showDesktop, showMobile, domain, actions, locationLabel, t]);
 }

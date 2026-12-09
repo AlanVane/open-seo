@@ -1,4 +1,5 @@
 import { ExportMenu, SelectionDock } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
 import { useState } from "react";
 import {
@@ -27,6 +28,7 @@ export function MoreMenu({
   refreshing: boolean;
   keywordCount: number;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
   return (
     <>
@@ -36,8 +38,8 @@ export function MoreMenu({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label="More actions"
-              title="More actions"
+              aria-label={t("rank.parts.more")}
+              title={t("rank.parts.more")}
             />
           }
         >
@@ -60,11 +62,9 @@ export function MoreMenu({
             )}
             <span className="rt-menu-text">
               <span>
-                {refreshing
-                  ? "Updating keyword stats…"
-                  : "Update keyword stats"}
+                {refreshing ? t("rank.parts.updating") : t("rank.parts.update")}
               </span>
-              <small>Volume, difficulty and CPC. Not positions.</small>
+              <small>{t("rank.parts.updateHelp")}</small>
             </span>
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -160,6 +160,7 @@ export function KeywordDock({
   onExport: (format: "csv" | "sheets") => void;
   onRemove: () => void;
 }) {
+  const t = useT();
   const count = selectedRows.length;
   return (
     <SelectionDock
@@ -185,7 +186,7 @@ export function KeywordDock({
         onClick={onRemove}
       >
         <TrashIcon aria-hidden />
-        <span className="o-t">Remove</span>
+        <span className="o-t">{t("rank.parts.remove")}</span>
       </button>
     </SelectionDock>
   );

@@ -1,7 +1,9 @@
 import { sort } from "remeda";
 import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { deviceLabel, longDate, type Device } from "./positions";
+import { longDate, type Device } from "./positions";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { Locale } from "@/shared/i18n";
 
 export type PositionPoint = {
   device: Device;
@@ -30,9 +32,9 @@ function ticksFor(max: number) {
   return [1, 20, 40, 60, 80, 100].filter((t) => t <= max);
 }
 
-function dateTick(ms: number, spanDays: number) {
+function dateTick(ms: number, spanDays: number, locale: Locale) {
   return new Date(ms).toLocaleDateString(
-    "en-US",
+    locale === "zh-CN" ? "zh-CN" : "en-US",
     spanDays > 330
       ? { month: "short", year: "2-digit" }
       : { month: "short", day: "numeric" },
@@ -56,6 +58,8 @@ export function PositionChart({
   devices: Device[];
   label: string;
 }) {
+  const tr = useT();
+  const { locale } = useI18n();
   const boxRef = useRef<HTMLDivElement>(null);
   const [hoverT, setHoverT] = useState<number | null>(null);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
@@ -240,7 +244,7 @@ export function PositionChart({
               i === 0 ? "start" : i === xTicks.length - 1 ? "end" : undefined
             }
           >
-            {dateTick(t, spanDays)}
+            {dateTick(t, spanDays, locale)}
           </span>
         ))}
       </div>
@@ -259,14 +263,20 @@ export function PositionChart({
             >
               {hoverT !== null ? (
                 <>
-                  <span className="o-t-m">{longDate(hoverT)}</span>
+                  <span className="o-t-m">{longDate(hoverT, locale)}</span>
                   <ul>
                     {devices.map((device) => {
                       const p = hovered.find((h) => h.device === device);
                       return (
                         <li key={device}>
                           <i data-device={device} />
-                          <span>{deviceLabel(device)}</span>
+                          <span>
+                            {tr(
+                              device === "desktop"
+                                ? "rank.device.desktop"
+                                : "rank.device.mobile",
+                            )}
+                          </span>
                           <b>
                             {!p
                               ? "–"
