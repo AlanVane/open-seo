@@ -8,7 +8,9 @@ import {
 } from "@/client/components/optic";
 import type { ReferringDomainRow } from "../backlinksPageTypes";
 import { Authority, Count, SeenDate, SpamScore } from "./cells";
-import { AUTHORITY_HELP, OpenLink, SPAM_HELP } from "./shared";
+import { OpenLink } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
+import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
 
 function siteUrl(domain: string) {
   return /^https?:\/\//.test(domain) ? domain : `https://${domain}`;
@@ -26,10 +28,11 @@ export function DomainsTable({
   onSort: (field: string) => void;
   onLookUp: (domain: string) => void;
 }) {
+  const t = useT();
   const columns: GridColumn<ReferringDomainRow>[] = [
     {
       id: "domain",
-      header: "Domain",
+      header: t("bl.domain"),
       width: "minmax(140px, 2fr)",
       sortable: true,
       cell: (row) =>
@@ -46,7 +49,7 @@ export function DomainsTable({
     },
     {
       id: "backlinks",
-      header: "Backlinks",
+      header: t("bl.backlinks"),
       width: "108px",
       align: "end",
       sortable: true,
@@ -54,7 +57,7 @@ export function DomainsTable({
     },
     {
       id: "referringPages",
-      header: "Linking pages",
+      header: t("bl.linkingPages"),
       width: "124px",
       align: "end",
       sortable: true,
@@ -63,18 +66,22 @@ export function DomainsTable({
     },
     {
       id: "rank",
-      header: "Domain authority",
-      help: `Authority of this site. ${AUTHORITY_HELP}`,
+      header: t("bl.domainAuthority"),
+      help: t("bl.help.domainAuthority"),
       width: "136px",
       align: "end",
       sortable: true,
       hideBelow: 480,
-      cell: (row) => <Authority value={row.rank} label="Domain authority" />,
+      cell: (row) => (
+        <Authority value={row.rank} label={t("bl.domainAuthority")} />
+      ),
     },
     {
       id: "spamScore",
-      header: "Spam",
-      help: `Spam score of this site's links, 0–100. ${SPAM_HELP}`,
+      header: t("bl.spam"),
+      help: t("bl.help.domainSpam", {
+        threshold: DEFAULT_BACKLINKS_SPAM_THRESHOLD,
+      }),
       width: "72px",
       align: "end",
       sortable: true,
@@ -83,8 +90,8 @@ export function DomainsTable({
     },
     {
       id: "firstSeen",
-      header: "First seen",
-      help: "When the crawler first found a link from this site",
+      header: t("bl.firstSeen"),
+      help: t("bl.help.domainFirstSeen"),
       width: "104px",
       align: "end",
       sortable: true,
@@ -93,8 +100,8 @@ export function DomainsTable({
     },
     {
       id: "brokenBacklinks",
-      header: "Broken links",
-      help: "Links from this site that point to broken pages here",
+      header: t("bl.brokenLinks"),
+      help: t("bl.help.domainBrokenLinks"),
       width: "116px",
       align: "end",
       sortable: true,
@@ -104,7 +111,15 @@ export function DomainsTable({
           value={row.brokenBacklinks}
           title={
             row.brokenPages
-              ? `${fmtInt(row.brokenBacklinks)} broken links to ${fmtInt(row.brokenPages)} broken ${row.brokenPages === 1 ? "page" : "pages"}`
+              ? t("bl.brokenLinksTo", {
+                  links: fmtInt(row.brokenBacklinks),
+                  pages: fmtInt(row.brokenPages),
+                  noun: t(
+                    row.brokenPages === 1
+                      ? "bl.noun.page.one"
+                      : "bl.noun.page.many",
+                  ),
+                })
               : undefined
           }
         />
@@ -115,7 +130,7 @@ export function DomainsTable({
   return (
     <DataGrid
       actionsWidth="72px"
-      label="Referring domains"
+      label={t("bl.referringDomains")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.domain ?? ""}
@@ -127,14 +142,17 @@ export function DomainsTable({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label={`Look up links to ${row.domain}`}
-              title="Look up this site's backlinks in a new tab"
+              aria-label={t("bl.lookUpSiteLinks", { domain: row.domain })}
+              title={t("bl.lookUpSiteTitle")}
               tabIndex={-1}
               onClick={() => onLookUp(row.domain ?? "")}
             >
               <MagnifyingGlassIcon aria-hidden />
             </button>
-            <OpenLink url={siteUrl(row.domain)} label={`Open ${row.domain}`} />
+            <OpenLink
+              url={siteUrl(row.domain)}
+              label={t("bl.openDomain", { domain: row.domain })}
+            />
           </>
         ) : null
       }

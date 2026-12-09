@@ -107,10 +107,7 @@ export function BacklinksLayout({
               }
             />
           ) : (
-            <PageHead
-              title={t("bl.title")}
-              description="See who links to a site, the links it won and lost, and which of its pages earn them."
-            />
+            <PageHead title={t("bl.title")} description={t("bl.description")} />
           )
         }
         band={

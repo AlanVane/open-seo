@@ -4,23 +4,38 @@ import { cssVars, fmtCompact, fmtInt } from "@/client/components/optic";
 import type { BacklinksOverviewData } from "../backlinksPageTypes";
 import { useT } from "@/client/i18n/I18nProvider";
 import { getClientLocale } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const monthShort = new Intl.DateTimeFormat(
-  getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
-  { month: "short" },
-);
-const monthLong = new Intl.DateTimeFormat(
-  getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
-  { month: "short", year: "numeric" },
-);
+const monthFormats = new Map<
+  string,
+  { short: Intl.DateTimeFormat; long: Intl.DateTimeFormat }
+>();
+
+function formatsFor(locale: string) {
+  const cached = monthFormats.get(locale);
+  if (cached) return cached;
+  const formats = {
+    short: new Intl.DateTimeFormat(locale, { month: "short" }),
+    long: new Intl.DateTimeFormat(locale, { month: "short", year: "numeric" }),
+  };
+  monthFormats.set(locale, formats);
+  return formats;
+}
+
+function monthFormat(kind: "short" | "long") {
+  const locale = getClientLocale() === "zh-CN" ? "zh-CN" : "en-US";
+  return formatsFor(locale)[kind];
+}
 
 /** History dates are calendar dates ("2026-10-31"), read as local dates. */
 function toDate(value: string) {
   const [year, month, day] = value.slice(0, 10).split("-").map(Number);
   return new Date(year, (month ?? 1) - 1, day ?? 1);
 }
-export const monthOf = (value: string) => monthShort.format(toDate(value));
-export const monthYearOf = (value: string) => monthLong.format(toDate(value));
+export const monthOf = (value: string) =>
+  monthFormat("short").format(toDate(value));
+export const monthYearOf = (value: string) =>
+  monthFormat("long").format(toDate(value));
 
 /** "Apr – Nov 2026" */
 export function monthRange(dates: string[]) {
@@ -111,10 +126,10 @@ function keyStep(
 
 export type GrowthMetric = "referringDomains" | "backlinks" | "rank";
 
-const GROWTH_UNIT: Record<GrowthMetric, string> = {
-  referringDomains: "referring domains",
-  backlinks: "backlinks",
-  rank: "of 100",
+const GROWTH_UNIT: Record<GrowthMetric, MessageKey> = {
+  referringDomains: "bl.referringDomains",
+  backlinks: "bl.backlinks",
+  rank: "bl.of100",
 };
 
 /** A total at the end of each month, as bars with the value over each. */
@@ -155,7 +170,12 @@ export function GrowthChart({
       data-metric={metric}
       tabIndex={0}
       role="img"
-      aria-label={`${label}, ${monthYearOf(points[0].date)} to ${last ? monthYearOf(last.date) : ""}. Now ${fmtInt(last?.value)}.`}
+      aria-label={t("bl.growthAria", {
+        label,
+        from: monthYearOf(points[0].date),
+        to: last ? monthYearOf(last.date) : "",
+        value: fmtInt(last?.value),
+      })}
       onKeyDown={(event) => keyStep(event, active, points.length, place)}
       onBlur={clear}
       onMouseLeave={clear}
@@ -193,7 +213,7 @@ export function GrowthChart({
             </span>
             <span className="o-t-v">
               {fmtInt(point.value)}
-              <small>{GROWTH_UNIT[metric]}</small>
+              <small>{t(GROWTH_UNIT[metric])}</small>
             </span>
             <span className="o-t-d">
               {change == null
@@ -253,7 +273,9 @@ export function NewLostChart({
   const total = Math.max(1, maxWon + maxLost);
   // Keep a sliver on each side, so a side with no bars still reads as zero.
   const wonShare = Math.min(0.9, Math.max(0.1, maxWon / total));
-  const noun = grain === "links" ? "links" : "domains";
+  const noun = t(
+    grain === "links" ? "bl.noun.link.many" : "bl.noun.referringDomain.many",
+  );
   const point = active >= 0 ? points[active] : undefined;
 
   return (
@@ -261,7 +283,11 @@ export function NewLostChart({
       className="o-chart bl-nl"
       tabIndex={0}
       role="img"
-      aria-label={`${noun} won and lost each month, ${monthYearOf(points[0].date)} to ${monthYearOf(points.at(-1)?.date ?? points[0].date)}.`}
+      aria-label={t("bl.wonLostAria", {
+        noun,
+        from: monthYearOf(points[0].date),
+        to: monthYearOf(points.at(-1)?.date ?? points[0].date),
+      })}
       onKeyDown={(event) => keyStep(event, active, points.length, place)}
       onBlur={clear}
       onMouseLeave={clear}
@@ -306,11 +332,11 @@ export function NewLostChart({
             <span className="o-t-m">{monthYearOf(point.date)}</span>
             <span className="o-t-v bl-t-won">
               +{fmtInt(point.won)}
-              <small>won</small>
+              <small>{t("bl.won")}</small>
             </span>
             <span className="o-t-v bl-t-lost">
               −{fmtInt(point.lost)}
-              <small>lost</small>
+              <small>{t("bl.lost")}</small>
             </span>
           </>
         ) : null}

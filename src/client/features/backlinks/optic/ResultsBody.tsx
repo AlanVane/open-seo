@@ -14,6 +14,7 @@ import {
 } from "@/types/schemas/backlinks";
 import { plural } from "./shared";
 import { GhostRows } from "./States";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export type ResultsStatus = {
   /** No rows for this view yet: the first load of a view. */
@@ -59,11 +60,12 @@ export function ResultsBody({
   onClearFilters: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   if (status.budgetError) {
     return (
       <Message
         tone="warn"
-        title="Too many filters for one request"
+        title={t("bl.tooManyFilters")}
         text={status.budgetError}
         actions={
           <button
@@ -71,14 +73,16 @@ export function ResultsBody({
             className="o-btn o-btn-secondary o-sm"
             onClick={openFilters}
           >
-            Edit filters
+            {t("common.editFilters")}
           </button>
         }
       />
     );
   }
   if (status.loading) {
-    return <GhostRows tab={tab} label={`Loading ${noun.many}`} />;
+    return (
+      <GhostRows tab={tab} label={t("bl.loadingRows", { noun: noun.many })} />
+    );
   }
   const outOfCredits = getErrorCode(status.error) === "INSUFFICIENT_CREDITS";
   const retry = status.onRetry ? (
@@ -93,7 +97,7 @@ export function ResultsBody({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Try again
+      {t("common.retry")}
     </button>
   ) : null;
 
@@ -103,8 +107,8 @@ export function ResultsBody({
         tone={outOfCredits ? "warn" : "bad"}
         title={
           outOfCredits
-            ? "You're out of credits"
-            : `Couldn't load the ${noun.many}`
+            ? t("bl.outOfCredits")
+            : t("bl.errorLoadRows", { noun: noun.many })
         }
         text={status.errorMessage}
         actions={outOfCredits ? <GetCreditsButton /> : retry}
@@ -115,8 +119,8 @@ export function ResultsBody({
     return filtered ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={`No ${noun.many} match these filters`}
-        text="Try a wider range or fewer words."
+        title={t("bl.noMatch", { noun: noun.many })}
+        text={t("bl.widen")}
         actions={
           <>
             <button
@@ -124,14 +128,14 @@ export function ResultsBody({
               className="o-btn o-btn-secondary o-sm"
               onClick={openFilters}
             >
-              Edit filters
+              {t("common.editFilters")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm"
               onClick={onClearFilters}
             >
-              Clear all filters
+              {t("bl.clearAllFilters")}
             </button>
           </>
         }
@@ -139,27 +143,25 @@ export function ResultsBody({
     ) : spamHidden ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={`No ${noun.many} without likely spam`}
-        text={`Links with a spam score of ${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or more are hidden.`}
+        title={t("bl.noWithoutSpam", { noun: noun.many })}
+        text={t("bl.spamNote", {
+          threshold: DEFAULT_BACKLINKS_SPAM_THRESHOLD,
+        })}
         actions={
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={onShowSpam}
           >
-            Show likely spam
+            {t("bl.showSpam")}
           </button>
         }
       />
     ) : (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={`No ${noun.many} found`}
-        text={
-          tab === "pages"
-            ? "No page on this site has links from other sites yet."
-            : "The crawler hasn't found links to this site yet. New sites can take a few weeks to show up."
-        }
+        title={t("bl.noFound", { noun: noun.many })}
+        text={t(tab === "pages" ? "bl.noPagesYet" : "bl.noLinksYet")}
       />
     );
   }
@@ -235,6 +237,7 @@ export function ResultsFooter({
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
 }) {
+  const t = useT();
   const { page, pageSize, totalCount, hasMore } = pagination;
   const start = (page - 1) * pageSize + 1;
   const end = start + shown - 1;
@@ -250,24 +253,39 @@ export function ResultsFooter({
   return (
     <footer className="o-res-foot">
       <span className="bl-foot-count o-tnum">
-        {refreshing ? <Spinner size="xs" label="Updating" /> : null}
+        {refreshing ? <Spinner size="xs" label={t("bl.updating")} /> : null}
         {shown === 0
           ? totalCount != null
-            ? `${fmtInt(totalCount)} ${plural(totalCount, noun)}`
+            ? t("bl.foot.total", {
+                count: fmtInt(totalCount),
+                noun: plural(totalCount, noun),
+              })
             : ""
           : totalCount != null && totalCount > shown
-            ? `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(totalCount)} ${noun.many}`
+            ? t("bl.foot.range", {
+                from: fmtInt(start),
+                to: fmtInt(end),
+                total: fmtInt(totalCount),
+                noun: plural(totalCount, noun),
+              })
             : totalCount == null && (hasMore || page > 1)
-              ? `${fmtInt(start)}–${fmtInt(end)} ${noun.many}`
-              : `${fmtInt(shown)} ${plural(shown, noun)}`}
+              ? t("bl.foot.rangeShort", {
+                  from: fmtInt(start),
+                  to: fmtInt(end),
+                  noun: noun.many,
+                })
+              : t("bl.foot.total", {
+                  count: fmtInt(shown),
+                  noun: plural(shown, noun),
+                })}
       </span>
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("bl.rows")}</span>
             <Seg
               size="sm"
-              label="Rows per page"
+              label={t("bl.rowsPerPage")}
               value={pageSize}
               onChange={onPageSizeChange}
               options={BACKLINKS_PAGE_SIZES.map((size) => ({

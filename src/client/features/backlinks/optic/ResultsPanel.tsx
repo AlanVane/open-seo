@@ -29,11 +29,13 @@ import { LinksTable } from "./LinksTable";
 import { PagesTable } from "./PagesTable";
 import { plural, rowNoun } from "./shared";
 import { ResultsBody, ResultsFooter, type ResultsStatus } from "./ResultsBody";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const VIEW_LABEL: Record<BacklinksTab, string> = {
-  backlinks: "Links",
-  domains: "Referring domains",
-  pages: "Top pages",
+const VIEW_LABEL: Record<BacklinksTab, MessageKey> = {
+  backlinks: "bl.links",
+  domains: "bl.referringDomains",
+  pages: "bl.topPages",
 };
 
 /**
@@ -94,7 +96,8 @@ export function ResultsPanel({
   /** Opens a new lookup of a linking site. */
   onLookUp: (domain: string) => void;
 }) {
-  const noun = rowNoun(tab, allLinks);
+  const t = useT();
+  const noun = rowNoun(tab, allLinks, t);
   const filtered = filters[tab].activeFilterCount > 0;
 
   const exportTable = useMemo(
@@ -114,16 +117,16 @@ export function ResultsPanel({
     <>
       <header className="o-res-head bl-res-head">
         <h2 className="o-sr" id="bl-res-title">
-          {VIEW_LABEL[tab]}
+          {t(VIEW_LABEL[tab])}
         </h2>
         <div className="bl-head-main">
           <Seg
-            label="Show"
+            label={t("bl.show")}
             value={tab}
             onChange={onTabChange}
             options={views.map((view) => ({
               value: view,
-              label: VIEW_LABEL[view],
+              label: t(VIEW_LABEL[view]),
             }))}
           />
           <span className="bl-head-sep" aria-hidden />
@@ -133,18 +136,21 @@ export function ResultsPanel({
           {tab === "backlinks" ? (
             <Seg
               size="sm"
-              label="Links per domain"
+              label={t("bl.linksPerDomain")}
               value={allLinks ? "all" : "one"}
               onChange={(value) => onAllLinksChange(value === "all")}
               options={[
-                { value: "one", label: "One per domain" },
-                { value: "all", label: "All links" },
+                { value: "one", label: t("bl.onePerDomain") },
+                { value: "all", label: t("bl.allLinks") },
               ]}
             />
           ) : null}
           <ExportMenu
             disabled={shown === 0}
-            label={`Export ${fmtInt(shown)} ${plural(shown, noun)} on this page`}
+            label={t("bl.exportPage", {
+              count: fmtInt(shown),
+              noun: plural(shown, noun),
+            })}
             onExport={(format) =>
               void exportRows({
                 format,
@@ -161,11 +167,17 @@ export function ResultsPanel({
                     (value): value is string => typeof value === "string",
                   ),
                 tab === "pages"
-                  ? { one: "URL", many: "URLs" }
-                  : { one: "domain", many: "domains" },
+                  ? {
+                      one: t("bl.noun.url.one"),
+                      many: t("bl.noun.url.many"),
+                    }
+                  : {
+                      one: t("bl.noun.referringDomain.one"),
+                      many: t("bl.noun.referringDomain.many"),
+                    },
               )
             }
-            copyLabel={tab === "pages" ? "Copy URLs" : "Copy domains"}
+            copyLabel={t(tab === "pages" ? "bl.copyUrls" : "bl.copyDomains")}
           />
         </div>
       </header>
@@ -182,7 +194,7 @@ export function ResultsPanel({
       {tab === "backlinks" ? (
         <FilterControls
           key="backlinks"
-          noun="links"
+          nounKey="bl.filterNoun.links"
           groups={LINK_GROUPS}
           values={filters.backlinks.values}
           empty={EMPTY_BACKLINKS_FILTERS}
@@ -197,7 +209,7 @@ export function ResultsPanel({
       ) : tab === "domains" ? (
         <FilterControls
           key="domains"
-          noun="referring domains"
+          nounKey="bl.filterNoun.domains"
           groups={DOMAIN_GROUPS}
           values={filters.domains.values}
           empty={EMPTY_REFERRING_DOMAINS_FILTERS}
@@ -211,7 +223,7 @@ export function ResultsPanel({
       ) : (
         <FilterControls
           key="pages"
-          noun="top pages"
+          nounKey="bl.filterNoun.pages"
           groups={PAGE_GROUPS}
           values={filters.pages.values}
           empty={EMPTY_TOP_PAGES_FILTERS}

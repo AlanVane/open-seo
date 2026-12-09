@@ -29,6 +29,7 @@ import {
 } from "./backlinksFilterTypes";
 import type { BacklinksFiltersState } from "./useBacklinksFilters";
 import { toScopeSearchParam } from "@/shared/researchScope";
+import { getClientT } from "@/client/i18n/getClientT";
 
 type UseBacklinksPageDataArgs = {
   projectId: string;
@@ -46,7 +47,7 @@ function getBacklinksErrorMessage(
 ): string | null {
   if (!error) return null;
   if (getErrorCode(error) === "VALIDATION_ERROR") {
-    return "Enter a valid domain or page URL.";
+    return getClientT()("bl.invalidTarget");
   }
 
   return getStandardErrorMessage(error, fallback);
@@ -223,7 +224,7 @@ export function useBacklinksPageData({
 
   const overviewErrorMessage = getBacklinksErrorMessage(
     overviewQuery.error,
-    "Could not load backlinks data.",
+    getClientT()("bl.loadError"),
   );
   const activeTabQuery =
     tab === "backlinks"
@@ -234,7 +235,10 @@ export function useBacklinksPageData({
   const activeTabFilterError = tab === "backlinks" ? rowsFilterError : null;
   const activeTabErrorMessage =
     activeTabFilterError ??
-    getBacklinksErrorMessage(activeTabQuery.error, "Could not load this tab.");
+    getBacklinksErrorMessage(
+      activeTabQuery.error,
+      getClientT()("bl.tabLoadError"),
+    );
 
   return {
     activeTabErrorMessage,

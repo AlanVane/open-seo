@@ -7,7 +7,8 @@ import {
 } from "@/client/components/optic";
 import type { TopPageRow } from "../backlinksPageTypes";
 import { Authority, Count, PageText } from "./cells";
-import { AUTHORITY_HELP, OpenLink } from "./shared";
+import { OpenLink } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Top pages: the pages on the looked-up site that earn the most links. */
 export function PagesTable({
@@ -21,10 +22,11 @@ export function PagesTable({
   sort: GridSort;
   onSort: (field: string) => void;
 }) {
+  const t = useT();
   const columns: GridColumn<TopPageRow>[] = [
     {
       id: "page",
-      header: "Page",
+      header: t("bl.page"),
       width: "minmax(160px, 3fr)",
       cell: (row) =>
         row.page ? (
@@ -37,7 +39,7 @@ export function PagesTable({
     },
     {
       id: "backlinks",
-      header: "Backlinks",
+      header: t("bl.backlinks"),
       width: "108px",
       align: "end",
       sortable: true,
@@ -45,7 +47,7 @@ export function PagesTable({
     },
     {
       id: "referringDomains",
-      header: "Referring domains",
+      header: t("bl.referringDomains"),
       width: "148px",
       align: "end",
       sortable: true,
@@ -54,18 +56,20 @@ export function PagesTable({
     },
     {
       id: "rank",
-      header: "Page authority",
-      help: `Authority of this page. ${AUTHORITY_HELP}`,
+      header: t("bl.pageAuthority"),
+      help: t("bl.help.pageAuthority"),
       width: "136px",
       align: "end",
       sortable: true,
       hideBelow: 560,
-      cell: (row) => <Authority value={row.rank} label="Page authority" />,
+      cell: (row) => (
+        <Authority value={row.rank} label={t("bl.pageAuthority")} />
+      ),
     },
     {
       id: "brokenBacklinks",
-      header: "Broken links",
-      help: "Links pointing to this page while it's broken",
+      header: t("bl.brokenLinks"),
+      help: t("bl.help.pageBrokenLinks"),
       width: "116px",
       align: "end",
       sortable: true,
@@ -77,7 +81,7 @@ export function PagesTable({
   return (
     <DataGrid
       actionsWidth="72px"
-      label="Top pages"
+      label={t("bl.topPages")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.page ?? ""}
@@ -89,16 +93,19 @@ export function PagesTable({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label="Copy URL"
-              title="Copy URL"
+              aria-label={t("bl.copyUrl")}
+              title={t("bl.copyUrl")}
               tabIndex={-1}
               onClick={() =>
-                void copyLines([row.page ?? ""], { one: "URL", many: "URLs" })
+                void copyLines([row.page ?? ""], {
+                  one: t("bl.noun.url.one"),
+                  many: t("bl.noun.url.many"),
+                })
               }
             >
               <CopyIcon aria-hidden />
             </button>
-            <OpenLink url={row.page} label="Open this page" />
+            <OpenLink url={row.page} label={t("bl.openPage")} />
           </>
         ) : null
       }

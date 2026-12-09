@@ -1,4 +1,5 @@
 import { useT } from "@/client/i18n/I18nProvider";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "./scopeLabels";
 import { useEffect, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -22,9 +23,7 @@ import {
   defaultScopeForInput,
   parseBacklinksTarget,
   RESEARCH_SCOPES,
-  RESEARCH_SCOPE_DESCRIPTIONS,
   RESEARCH_SCOPE_EXAMPLES,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
 
@@ -181,13 +180,13 @@ function ScopeMenu({
             type="button"
             className="o-btn o-btn-quiet bl-scope-btn"
             aria-label={t("bl.scopeAria", {
-              scope: RESEARCH_SCOPE_LABELS[value],
+              scope: t(SCOPE_LABELS[value]),
             })}
           />
         }
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {t(SCOPE_LABELS[value])}
         <CaretDownIcon aria-hidden />
       </PopoverTrigger>
       <PopoverContent
@@ -220,9 +219,9 @@ function ScopeMenu({
               >
                 <ItemIcon className="bl-scope-ic" aria-hidden />
                 <span>
-                  <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
+                  <b>{t(SCOPE_LABELS[scope])}</b>
                   <small>
-                    {RESEARCH_SCOPE_DESCRIPTIONS[scope]}
+                    {t(SCOPE_DESCRIPTIONS[scope])}
                     <span className="bl-example">
                       {RESEARCH_SCOPE_EXAMPLES[scope]}
                     </span>

@@ -1,10 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { InfoIcon } from "@phosphor-icons/react";
-import {
-  RESEARCH_SCOPE_DESCRIPTIONS,
-  RESEARCH_SCOPE_LABELS,
-  type ResearchScope,
-} from "@/shared/researchScope";
+import type { ResearchScope } from "@/shared/researchScope";
 import { fmtInt, Seg, Favicon } from "@/client/components/optic";
 import type { BacklinksOverviewData } from "../backlinksPageTypes";
 import { formatRelativeTimestamp } from "../backlinksPageUtils";
@@ -17,8 +13,8 @@ import {
   type ChangeGrain,
   type GrowthMetric,
 } from "./Charts";
-import { AUTHORITY_HELP } from "./shared";
 import { useT } from "@/client/i18n/I18nProvider";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "./scopeLabels";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 const GROWTH_LABEL: Record<GrowthMetric, MessageKey> = {
@@ -67,8 +63,8 @@ export function OverviewPanel({
             <h2 id="bl-ov-title" title={data.displayTarget}>
               {data.displayTarget}
             </h2>
-            <span className="o-tag" title={RESEARCH_SCOPE_DESCRIPTIONS[scope]}>
-              {RESEARCH_SCOPE_LABELS[scope]}
+            <span className="o-tag" title={t(SCOPE_DESCRIPTIONS[scope])}>
+              {t(SCOPE_LABELS[scope])}
             </span>
             <span className="o-grow" />
             <span className="o-hint bl-updated">
@@ -93,7 +89,7 @@ export function OverviewPanel({
               help={
                 summary.rank == null && scope === "subfolder"
                   ? t("bl.subfolderAuthority")
-                  : AUTHORITY_HELP
+                  : t("bl.authorityHelp")
               }
             >
               <Score value={summary.rank} />

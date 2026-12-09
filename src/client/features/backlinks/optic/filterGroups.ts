@@ -1,11 +1,12 @@
 import { fmtCompact, rangeText } from "@/client/components/optic";
+import type { MessageKey } from "@/shared/i18n/messages";
 import type {
   BacklinksTabFilterValues,
   ReferringDomainsFilterValues,
   TopPagesFilterValues,
 } from "../backlinksFilterTypes";
 
-type Preset = { label: string; min: string; max: string };
+type Preset = { label: MessageKey; min: string; max: string };
 
 /** One section of a filter sheet, over the keys of one tab's filter values. */
 export type FilterGroup<T> =
@@ -13,15 +14,15 @@ export type FilterGroup<T> =
       kind: "terms";
       include: keyof T & string;
       exclude: keyof T & string;
-      what: string;
-      includePlaceholder: string;
-      excludePlaceholder: string;
+      what: MessageKey;
+      includePlaceholder: MessageKey;
+      excludePlaceholder: MessageKey;
     }
   | {
       kind: "range";
       min: keyof T & string;
       max: keyof T & string;
-      title: string;
+      title: MessageKey;
       scale: "score" | "count";
       presets: Preset[];
     }
@@ -46,19 +47,19 @@ export function scaleProps(scale: "score" | "count") {
 }
 
 const AUTHORITY_PRESETS: Preset[] = [
-  { label: "20+", min: "20", max: "" },
-  { label: "40+", min: "40", max: "" },
-  { label: "60+", min: "60", max: "" },
+  { label: "bl.preset.20plus", min: "20", max: "" },
+  { label: "bl.preset.40plus", min: "40", max: "" },
+  { label: "bl.preset.60plus", min: "60", max: "" },
 ];
 const SPAM_PRESETS: Preset[] = [
-  { label: "Under 10", min: "", max: "9" },
-  { label: "Under 40", min: "", max: "39" },
-  { label: "40+", min: "40", max: "" },
+  { label: "bl.preset.under10", min: "", max: "9" },
+  { label: "bl.preset.under40", min: "", max: "39" },
+  { label: "bl.preset.40plus", min: "40", max: "" },
 ];
 const COUNT_PRESETS: Preset[] = [
-  { label: "2+", min: "2", max: "" },
-  { label: "10+", min: "10", max: "" },
-  { label: "100+", min: "100", max: "" },
+  { label: "bl.preset.2plus", min: "2", max: "" },
+  { label: "bl.preset.10plus", min: "10", max: "" },
+  { label: "bl.preset.100plus", min: "100", max: "" },
 ];
 
 export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
@@ -66,15 +67,15 @@ export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
     kind: "terms",
     include: "include",
     exclude: "exclude",
-    what: "Linking page URL",
-    includePlaceholder: "blog, news",
-    excludePlaceholder: "forum, directory",
+    what: "bl.linkingPage",
+    includePlaceholder: "bl.placeholder.linkingPageInclude",
+    excludePlaceholder: "bl.placeholder.termsExclude",
   },
   {
     kind: "range",
     min: "minDomainRank",
     max: "maxDomainRank",
-    title: "Domain authority",
+    title: "bl.domainAuthority",
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -82,7 +83,7 @@ export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
     kind: "range",
     min: "minLinkAuthority",
     max: "maxLinkAuthority",
-    title: "Link authority",
+    title: "bl.authority",
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -90,7 +91,7 @@ export const LINK_GROUPS: FilterGroup<BacklinksTabFilterValues>[] = [
     kind: "range",
     min: "minSpamScore",
     max: "maxSpamScore",
-    title: "Spam score",
+    title: "bl.spam",
     scale: "score",
     presets: SPAM_PRESETS,
   },
@@ -107,15 +108,15 @@ export const DOMAIN_GROUPS: FilterGroup<ReferringDomainsFilterValues>[] = [
     kind: "terms",
     include: "include",
     exclude: "exclude",
-    what: "Domain",
-    includePlaceholder: "blog, .edu",
-    excludePlaceholder: "forum, directory",
+    what: "bl.domain",
+    includePlaceholder: "bl.placeholder.domainInclude",
+    excludePlaceholder: "bl.placeholder.termsExclude",
   },
   {
     kind: "range",
     min: "minBacklinks",
     max: "maxBacklinks",
-    title: "Backlinks",
+    title: "bl.backlinks",
     scale: "count",
     presets: COUNT_PRESETS,
   },
@@ -123,7 +124,7 @@ export const DOMAIN_GROUPS: FilterGroup<ReferringDomainsFilterValues>[] = [
     kind: "range",
     min: "minRank",
     max: "maxRank",
-    title: "Domain authority",
+    title: "bl.domainAuthority",
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -131,7 +132,7 @@ export const DOMAIN_GROUPS: FilterGroup<ReferringDomainsFilterValues>[] = [
     kind: "range",
     min: "minSpamScore",
     max: "maxSpamScore",
-    title: "Spam score",
+    title: "bl.spam",
     scale: "score",
     presets: SPAM_PRESETS,
   },
@@ -142,15 +143,15 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "terms",
     include: "include",
     exclude: "exclude",
-    what: "Page URL",
-    includePlaceholder: "/blog, /docs",
-    excludePlaceholder: "/tag, /author",
+    what: "bl.page",
+    includePlaceholder: "bl.placeholder.pageInclude",
+    excludePlaceholder: "bl.placeholder.pageExclude",
   },
   {
     kind: "range",
     min: "minBacklinks",
     max: "maxBacklinks",
-    title: "Backlinks",
+    title: "bl.backlinks",
     scale: "count",
     presets: COUNT_PRESETS,
   },
@@ -158,7 +159,7 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "range",
     min: "minReferringDomains",
     max: "maxReferringDomains",
-    title: "Referring domains",
+    title: "bl.referringDomains",
     scale: "count",
     presets: COUNT_PRESETS,
   },
@@ -166,7 +167,7 @@ export const PAGE_GROUPS: FilterGroup<TopPagesFilterValues>[] = [
     kind: "range",
     min: "minRank",
     max: "maxRank",
-    title: "Page authority",
+    title: "bl.pageAuthority",
     scale: "score",
     presets: AUTHORITY_PRESETS,
   },
@@ -183,6 +184,7 @@ export type FilterChip<T> = {
 export function filterChips<T extends Record<string, string>>(
   groups: FilterGroup<T>[],
   values: T,
+  t: (key: MessageKey) => string,
 ): FilterChip<T>[] {
   const chips: FilterChip<T>[] = [];
   const set = (key: keyof T & string) => values[key].trim() !== "";
@@ -191,14 +193,14 @@ export function filterChips<T extends Record<string, string>>(
       if (set(group.include))
         chips.push({
           id: group.include,
-          name: "Contains",
+          name: t("bl.contains"),
           value: values[group.include],
           keys: [group.include],
         });
       if (set(group.exclude))
         chips.push({
           id: group.exclude,
-          name: "Excludes",
+          name: t("bl.excludes"),
           value: values[group.exclude],
           keys: [group.exclude],
         });
@@ -206,7 +208,7 @@ export function filterChips<T extends Record<string, string>>(
       if (set(group.min) || set(group.max))
         chips.push({
           id: group.min,
-          name: group.title,
+          name: t(group.title),
           value: rangeText(
             values[group.min],
             values[group.max],
@@ -220,22 +222,21 @@ export function filterChips<T extends Record<string, string>>(
         chips.push({
           id: group.linkType,
           name: "",
-          value:
-            type === "dofollow" ? "Follow links only" : "Nofollow links only",
+          value: t(type === "dofollow" ? "bl.followOnly" : "bl.nofollowOnly"),
           keys: [group.linkType],
         });
       if (values[group.hideLost] === "true")
         chips.push({
           id: group.hideLost,
           name: "",
-          value: "Lost links hidden",
+          value: t("bl.lostHidden"),
           keys: [group.hideLost],
         });
       if (values[group.hideBroken] === "true")
         chips.push({
           id: group.hideBroken,
           name: "",
-          value: "Broken links hidden",
+          value: t("bl.brokenHidden"),
           keys: [group.hideBroken],
         });
     }

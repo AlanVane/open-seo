@@ -1,3 +1,4 @@
+import { getClientT } from "@/client/i18n/getClientT";
 import type {
   BacklinksRowsFilters,
   ReferringDomainsFilters,
@@ -98,7 +99,9 @@ export function backlinksFilterBudgetError(
 ): string | null {
   const limit = backlinksFilterConditionLimit(scope, hideSpam);
   if (countFilterConditions(values) <= limit) return null;
-  return `These filters need more than the ${limit} conditions one request allows. Each word and each range counts as one. Remove some in Filters${hideSpam ? ", or turn off Hide likely spam" : ""}.`;
+  return getClientT()(hideSpam ? "bl.budgetErrorSpam" : "bl.budgetError", {
+    limit,
+  });
 }
 
 /**
