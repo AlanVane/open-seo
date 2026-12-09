@@ -54,6 +54,15 @@ export function localeFromAcceptLanguage(
   return best?.locale ?? null;
 }
 
+/** Cookie first, then the browser's languages, then English. */
+export function resolveRequestLocale(request: Request): Locale {
+  return (
+    readLocaleCookie(request.headers.get("cookie")) ??
+    localeFromAcceptLanguage(request.headers.get("accept-language")) ??
+    DEFAULT_LOCALE
+  );
+}
+
 export function readLocaleCookie(
   cookie: string | null | undefined,
 ): Locale | null {

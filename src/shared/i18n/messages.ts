@@ -61,6 +61,7 @@ import {
   en as reportsContextEn,
   zhCN as reportsContextZh,
 } from "./messages/reports-context";
+import { en as shareEn, zhCN as shareZh } from "./messages/share";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -97,6 +98,7 @@ export const en = {
   ...reportsEn,
   ...reportsTemplatesEn,
   ...reportsContextEn,
+  ...shareEn,
   ...authEn,
 } as const;
 
@@ -126,6 +128,7 @@ const zhCN: Record<MessageKey, string> = {
   ...reportsZh,
   ...reportsTemplatesZh,
   ...reportsContextZh,
+  ...shareZh,
   ...authZh,
 };
 

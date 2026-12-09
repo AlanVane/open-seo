@@ -6,6 +6,8 @@ import {
   sharesEnabled,
 } from "@/server/features/reports/shareAccess";
 import { REPORT_IFRAME_SANDBOX } from "@/shared/report-sandbox";
+import { resolveRequestLocale, type Locale } from "@/shared/i18n";
+import { translate, type MessageKey } from "@/shared/i18n/messages";
 import { sharePath } from "@/shared/report-share";
 import { domainField } from "@/types/schemas/domain";
 
@@ -68,19 +70,30 @@ main p{max-width:28rem;margin:0;color:var(--muted)}
 
 // Share sheet on touch devices; the clipboard elsewhere (desktop macOS anchors
 // the sheet to the window, not the button). The label is the feedback.
-const SHARE_SCRIPT = `
+function shareScript(labels: {
+  copied: string;
+  failed: string;
+  share: string;
+}) {
+  return `
 document.getElementById("share").addEventListener("click",async function(){
   var url=location.href,label=this.querySelector("span");
   if(matchMedia("(pointer: coarse)").matches&&navigator.share){
     try{await navigator.share({title:document.title,url:url})}catch(e){}
     return;
   }
-  try{await navigator.clipboard.writeText(url);label.textContent="Link copied"}
-  catch(e){label.textContent="Copy failed"}
-  setTimeout(function(){label.textContent="Share"},2000);
+  try{await navigator.clipboard.writeText(url);label.textContent=${JSON.stringify(labels.copied)}}
+  catch(e){label.textContent=${JSON.stringify(labels.failed)}}
+  setTimeout(function(){label.textContent=${JSON.stringify(labels.share)}},2000);
 });`;
+}
 
-function TryButton() {
+type Translate = (
+  key: MessageKey,
+  params?: Record<string, string | number>,
+) => string;
+
+function TryButton({ label }: { label: string }) {
   return (
     <a
       className="btn primary"
@@ -88,22 +101,24 @@ function TryButton() {
       target="_blank"
       rel="noreferrer"
     >
-      Try OpenSEO
+      {label}
     </a>
   );
 }
 
 function Document({
+  lang,
   title,
   head,
   children,
 }: {
+  lang: Locale;
   title: string;
   head?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang={lang}>
       <head>
         <meta charSet="utf-8" />
         <meta
@@ -134,28 +149,30 @@ function htmlResponse(page: React.ReactElement, status: number): Response {
 }
 
 /** The two dead ends — a link that was never shared or was revoked, and an archived project. */
-function unavailable(heading: string, detail: string): Response {
+function unavailable(
+  t: Translate,
+  locale: Locale,
+  heading: string,
+  detail: string,
+): Response {
   // Every dead end answers 404, so a crawler, a monitor or a browser's history
   // sees a page that is not there rather than a 200 with an apology. The
   // generic title keeps the report's own title out of it: that is content the
   // link no longer grants access to.
   return htmlResponse(
-    <Document title="Report unavailable">
+    <Document lang={locale} title={t("share.unavailableTitle")}>
       <main>
         <h1>{heading}</h1>
         <p>{detail}</p>
-        <TryButton />
+        <TryButton label={t("share.try")} />
       </main>
     </Document>,
     404,
   );
 }
 
-const missing = () =>
-  unavailable(
-    "This report isn't shared.",
-    "The link may have been turned off, or the report may have been deleted.",
-  );
+const missing = (t: Translate, locale: Locale) =>
+  unavailable(t, locale, t("share.missingTitle"), t("share.missingBody"));
 
 /**
  * The public page. Reads the same row the raw endpoint reads and puts the frame
@@ -168,15 +185,19 @@ export async function renderSharePage(
   request: Request,
   nonce: string,
 ): Promise<Response> {
-  if (!(await sharesEnabled())) return missing();
-  if (!SHARE_TOKEN_PATTERN.test(token)) return missing();
+  const locale = resolveRequestLocale(request);
+  const t: Translate = (key, params) => translate(locale, key, params);
+  if (!(await sharesEnabled())) return missing(t, locale);
+  if (!SHARE_TOKEN_PATTERN.test(token)) return missing(t, locale);
 
   const report = await ReportRepository.getSharedReportByToken(token);
-  if (!report) return missing();
+  if (!report) return missing(t, locale);
   if (report.archived) {
     return unavailable(
-      "This project has been archived.",
-      "Its reports are hidden until the owner restores it.",
+      t,
+      locale,
+      t("share.archivedTitle"),
+      t("share.archivedBody"),
     );
   }
 
@@ -193,6 +214,7 @@ export async function renderSharePage(
 
   return htmlResponse(
     <Document
+      lang={locale}
       title={report.title}
       head={
         <>
@@ -224,7 +246,9 @@ export async function renderSharePage(
         <div className="title">
           <h1>{report.title}</h1>
           <p className="meta">
-            Made with OpenSEO · Updated {formatRelativeTime(report.updatedAt)}
+            {t("share.madeWith", {
+              when: formatRelativeTime(report.updatedAt, locale),
+            })}
           </p>
         </div>
         <div className="actions">
@@ -244,9 +268,9 @@ export async function renderSharePage(
               <line x1="8.59" x2="15.42" y1="13.51" y2="17.49" />
               <line x1="15.41" x2="8.59" y1="6.51" y2="10.49" />
             </svg>
-            <span>Share</span>
+            <span>{t("share.share")}</span>
           </button>
-          <TryButton />
+          <TryButton label={t("share.try")} />
         </div>
       </header>
       <iframe
@@ -257,7 +281,13 @@ export async function renderSharePage(
       />
       <script
         nonce={nonce}
-        dangerouslySetInnerHTML={{ __html: SHARE_SCRIPT }}
+        dangerouslySetInnerHTML={{
+          __html: shareScript({
+            copied: t("share.linkCopied"),
+            failed: t("share.copyFailed"),
+            share: t("share.share"),
+          }),
+        }}
       />
     </Document>,
     200,

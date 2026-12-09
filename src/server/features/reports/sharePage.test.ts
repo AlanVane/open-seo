@@ -17,7 +17,8 @@ vi.mock("@/server/features/reports/repositories/ReportRepository", () => ({
 
 const TOKEN = "a".repeat(32);
 const NONCE = "test-nonce";
-const request = () => new Request(`https://app.example.com/s/${TOKEN}`);
+const request = (headers?: HeadersInit) =>
+  new Request(`https://app.example.com/s/${TOKEN}`, { headers });
 
 // Only what the page reads off the row. The title and summary carry the
 // characters that must not reach the HTML unescaped.
@@ -35,6 +36,17 @@ beforeEach(() => {
 });
 
 describe("renderSharePage", () => {
+  it("follows the reader's language", async () => {
+    const response = await renderSharePage(
+      TOKEN,
+      request({ "accept-language": "zh-CN" }),
+      NONCE,
+    );
+    const html = await response.text();
+    expect(html).toContain('<html lang="zh-CN">');
+    expect(html).toContain("由 OpenSEO 生成");
+  });
+
   it("puts the framed document, the escaped title and the preview tags in the first response", async () => {
     const response = await renderSharePage(TOKEN, request(), NONCE);
     const html = await response.text();
