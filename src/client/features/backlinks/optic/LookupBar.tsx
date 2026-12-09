@@ -1,3 +1,4 @@
+import { useT } from "@/client/i18n/I18nProvider";
 import { useEffect, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import {
@@ -33,11 +34,12 @@ function validate(
   value: Draft,
   validateUntouched: boolean,
   validateFormat = false,
+  t: ReturnType<typeof useT>,
 ) {
   if (!value.target.trim()) {
     if (!validateUntouched) return null;
     return createFormValidationErrors({
-      fields: { target: "Enter a domain or URL to analyze." },
+      fields: { target: t("bl.targetRequired") },
     });
   }
   if (validateFormat) {
@@ -63,13 +65,19 @@ export function LookupBar({
   onSubmit: (values: Draft) => void;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const [scopePicked, setScopePicked] = useState(false);
   const form = useForm({
     defaultValues: initialValues,
     validators: {
       onChange: ({ formApi, value }) =>
-        validate(value, shouldValidateFieldOnChange(formApi, "target")),
-      onSubmit: ({ value }) => validate(value, true, true),
+        validate(
+          value,
+          shouldValidateFieldOnChange(formApi, "target"),
+          false,
+          t,
+        ),
+      onSubmit: ({ value }) => validate(value, true, true, t),
     },
     onSubmit: ({ value }) =>
       onSubmit({ ...value, target: value.target.trim() }),
@@ -88,7 +96,7 @@ export function LookupBar({
     <form
       noValidate
       role="search"
-      aria-label="Backlinks lookup"
+      aria-label={t("bl.lookupAria")}
       onSubmit={(event) => {
         event.preventDefault();
         void form.handleSubmit();
@@ -107,8 +115,8 @@ export function LookupBar({
                 ref={inputRef}
                 className="bl-q-input"
                 value={field.state.value}
-                placeholder="Enter a domain or page URL, like example.com"
-                aria-label="Domain or URL"
+                placeholder={t("bl.targetPlaceholder")}
+                aria-label={t("bl.targetAria")}
                 aria-invalid={error ? true : undefined}
                 aria-describedby={error ? "bl-target-error" : undefined}
                 autoComplete="off"
@@ -140,7 +148,7 @@ export function LookupBar({
             )}
           </form.Field>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("bl.search")}
           </button>
         </div>
       </div>
@@ -162,6 +170,7 @@ function ScopeMenu({
   value: ResearchScope;
   onChange: (scope: ResearchScope) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const Icon = SCOPE_ICONS[value];
   return (
@@ -171,7 +180,9 @@ function ScopeMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet bl-scope-btn"
-            aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
+            aria-label={t("bl.scopeAria", {
+              scope: RESEARCH_SCOPE_LABELS[value],
+            })}
           />
         }
       >
@@ -185,10 +196,14 @@ function ScopeMenu({
         className="o-pop o-area-backlinks bl-scope-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Which links count</b>
-          <span>Applies to your next search</span>
+          <b>{t("bl.whichLinks")}</b>
+          <span>{t("bl.appliesNext")}</span>
         </div>
-        <div className="o-radio-list" role="radiogroup" aria-label="Scope">
+        <div
+          className="o-radio-list"
+          role="radiogroup"
+          aria-label={t("bl.scopeGroupAria")}
+        >
           {RESEARCH_SCOPES.map((scope) => {
             const ItemIcon = SCOPE_ICONS[scope];
             return (

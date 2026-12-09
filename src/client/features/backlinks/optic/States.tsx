@@ -3,6 +3,7 @@ import { getErrorCode } from "@/client/lib/error-messages";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { cssVars, Spinner } from "@/client/components/optic";
 import type { BacklinksTab } from "@/types/schemas/backlinks";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GHOST_WIDTHS = [62, 48, 70, 40, 56, 66, 44, 58, 50, 64];
 
@@ -57,6 +58,7 @@ export function GhostRows({
 
 /** A lookup on its way: both panels keep their shape. */
 export function LoadingPanels({ target }: { target: string }) {
+  const t = useT();
   return (
     <>
       <section
@@ -123,7 +125,7 @@ export function LoadingPanels({ target }: { target: string }) {
         <header className="o-res-head">
           <span className="o-ghost" style={{ width: 280, height: 14 }} />
         </header>
-        <GhostRows tab="backlinks" label={`Looking up ${target}`} />
+        <GhostRows tab="backlinks" label={t("bl.loadingLookup", { target })} />
       </section>
     </>
   );
@@ -141,6 +143,7 @@ export function LookupError({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   return (
     <section className="o-panel o-thick o-cast" role="alert">
@@ -148,11 +151,7 @@ export function LookupError({
         <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
           <WarningIcon aria-hidden />
         </span>
-        <h3>
-          {outOfCredits
-            ? "You're out of credits"
-            : "This lookup didn't go through"}
-        </h3>
+        <h3>{outOfCredits ? t("bl.outOfCredits") : t("bl.lookupFailed")}</h3>
         <p>{message}</p>
         <div className="o-actions">
           {outOfCredits ? (
@@ -169,7 +168,7 @@ export function LookupError({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("common.retry")}
             </button>
           )}
         </div>

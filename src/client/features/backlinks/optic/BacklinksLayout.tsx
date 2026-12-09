@@ -14,6 +14,7 @@ import { LookupBar } from "./LookupBar";
 import { OverviewPanel } from "./OverviewPanel";
 import { StartPanels } from "./StartPanels";
 import { LoadingPanels, LookupError } from "./States";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Lookup = { target: string; scope: ResearchScope };
 
@@ -62,6 +63,7 @@ export function BacklinksLayout({
   /** The results panel, once the overview is in. */
   results: ReactNode;
 }) {
+  const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   usePageShortcuts({
     "/": () => {
@@ -82,7 +84,7 @@ export function BacklinksLayout({
         head={
           looking ? (
             <PageHead
-              title="Backlinks"
+              title={t("bl.title")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -100,13 +102,13 @@ export function BacklinksLayout({
                   onClick={onShowRecent}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent lookups
+                  {t("bl.recentLookups")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Backlinks"
+              title={t("bl.title")}
               description="See who links to a site, the links it won and lost, and which of its pages earn them."
             />
           )
@@ -132,7 +134,7 @@ export function BacklinksLayout({
         ) : !overview.data ? (
           <LookupError
             error={overview.error}
-            message={overview.errorMessage ?? "Please try again in a moment."}
+            message={overview.errorMessage ?? t("bl.tryAgainMoment")}
             onRetry={overview.onRetry}
             retrying={overview.retrying}
           />

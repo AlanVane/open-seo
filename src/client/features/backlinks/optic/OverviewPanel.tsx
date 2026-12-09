@@ -18,11 +18,13 @@ import {
   type GrowthMetric,
 } from "./Charts";
 import { AUTHORITY_HELP } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const GROWTH_LABEL: Record<GrowthMetric, string> = {
-  referringDomains: "Referring domains",
-  backlinks: "Backlinks",
-  rank: "Authority",
+const GROWTH_LABEL: Record<GrowthMetric, MessageKey> = {
+  referringDomains: "bl.referringDomains",
+  backlinks: "bl.backlinks",
+  rank: "bl.authority",
 };
 
 /**
@@ -40,6 +42,7 @@ export function OverviewPanel({
   /** Opens the top pages with the most broken links first. */
   onShowBroken: () => void;
 }) {
+  const t = useT();
   const [metric, setMetric] = useState<GrowthMetric>("referringDomains");
   const [grain, setGrain] = useState<ChangeGrain>("links");
   const { summary, scope } = data;
@@ -69,43 +72,46 @@ export function OverviewPanel({
             </span>
             <span className="o-grow" />
             <span className="o-hint bl-updated">
-              Updated {formatRelativeTimestamp(data.fetchedAt)}
+              {t("bl.updated", {
+                when: formatRelativeTimestamp(data.fetchedAt),
+              })}
             </span>
           </div>
           <dl className="o-metrics">
-            <Metric label="Referring domains">
+            <Metric label={t("bl.referringDomains")}>
               <span className="o-v">{fmtInt(summary.referringDomains)}</span>
             </Metric>
-            <Metric label="Backlinks">
+            <Metric label={t("bl.backlinks")}>
               <span className="o-v">{fmtInt(summary.backlinks)}</span>
             </Metric>
             <Metric
-              label={
-                scope === "exact_url" ? "Page authority" : "Domain authority"
-              }
+              label={t(
+                scope === "exact_url"
+                  ? "bl.pageAuthority"
+                  : "bl.domainAuthority",
+              )}
               help={
                 summary.rank == null && scope === "subfolder"
-                  ? "Not available for a subfolder. Look up the whole site for it."
+                  ? t("bl.subfolderAuthority")
                   : AUTHORITY_HELP
               }
             >
               <Score value={summary.rank} />
             </Metric>
-            <Metric
-              label="Link spam score"
-              help="How spammy the links pointing here look, 0–100. Lower is better."
-            >
+            <Metric label={t("bl.linkSpam")} help={t("bl.linkSpamHelp")}>
               <Score value={summary.backlinksSpamScore} />
             </Metric>
           </dl>
           <dl className="bl-facts">
-            <Fact label="Linking pages">{fmtInt(summary.referringPages)}</Fact>
-            <Fact label="Broken links">
+            <Fact label={t("bl.linkingPages")}>
+              {fmtInt(summary.referringPages)}
+            </Fact>
+            <Fact label={t("bl.brokenLinks")}>
               {summary.brokenBacklinks ? (
                 <button
                   type="button"
                   className="bl-fact-link"
-                  title="Show the pages with broken links first"
+                  title={t("bl.brokenLinksTitle")}
                   onClick={onShowBroken}
                 >
                   {fmtInt(summary.brokenBacklinks)}
@@ -114,14 +120,16 @@ export function OverviewPanel({
                 fmtInt(summary.brokenBacklinks)
               )}
             </Fact>
-            <Fact label="Broken pages">{fmtInt(summary.brokenPages)}</Fact>
-            <Fact label="Site spam score">
+            <Fact label={t("bl.brokenPages")}>
+              {fmtInt(summary.brokenPages)}
+            </Fact>
+            <Fact label={t("bl.siteSpam")}>
               {summary.targetSpamScore == null ? (
                 "–"
               ) : (
                 <>
                   {Math.round(summary.targetSpamScore)}
-                  <span className="bl-of"> of 100</span>
+                  <span className="bl-of">{t("bl.of100")}</span>
                 </>
               )}
             </Fact>
@@ -131,8 +139,12 @@ export function OverviewPanel({
               <InfoIcon aria-hidden />
               <span>
                 {wholeSite
-                  ? "No history for this site yet. Growth and links won and lost show once the crawler has tracked it for a month."
-                  : `${scope === "exact_url" ? "Counts are for this one page." : "Counts are for links into this subfolder."} Growth and links won and lost are tracked for whole sites.`}
+                  ? t("bl.noHistory")
+                  : `${t(
+                      scope === "exact_url"
+                        ? "bl.onePageCounts"
+                        : "bl.subfolderCounts",
+                    )} ${t("bl.wholeSiteHistory")}`}
               </span>
               {wholeSite ? null : (
                 <button
@@ -140,7 +152,7 @@ export function OverviewPanel({
                   className="o-btn o-btn-secondary o-sm"
                   onClick={() => onLookUpSite(host, "subdomains")}
                 >
-                  Look up {host}
+                  {t("bl.lookUpHost", { host })}
                 </button>
               )}
             </p>
@@ -150,25 +162,30 @@ export function OverviewPanel({
           <div className="o-trend-wrap">
             <div className="o-sub-head">
               <h3 className="o-sub-title">
-                Growth
+                {t("bl.growth")}
                 {range ? <span className="o-hint">{range}</span> : null}
               </h3>
               {data.trends.length > 0 ? (
                 <Seg
                   size="sm"
-                  label="Growth of"
+                  label={t("bl.growthOf")}
                   value={metric}
                   onChange={setMetric}
                   options={(
                     ["referringDomains", "backlinks", "rank"] as const
-                  ).map((value) => ({ value, label: GROWTH_LABEL[value] }))}
+                  ).map((value) => ({
+                    value,
+                    label: t(GROWTH_LABEL[value]),
+                  }))}
                 />
               ) : null}
             </div>
             <GrowthChart
               trends={data.trends}
               metric={metric}
-              label={`${GROWTH_LABEL[metric]} at the end of each month`}
+              label={t("bl.growthLabel", {
+                metric: t(GROWTH_LABEL[metric]),
+              })}
             />
           </div>
         ) : null}
@@ -176,16 +193,16 @@ export function OverviewPanel({
       {charts ? (
         <div className="o-serp bl-changes">
           <div className="o-sub-head">
-            <h3 className="o-sub-title">Won and lost</h3>
+            <h3 className="o-sub-title">{t("bl.wonLost")}</h3>
             {data.newLostTrends.length > 0 ? (
               <Seg
                 size="sm"
-                label="Count"
+                label={t("bl.count")}
                 value={grain}
                 onChange={setGrain}
                 options={[
-                  { value: "links", label: "Links" },
-                  { value: "domains", label: "Domains" },
+                  { value: "links", label: t("bl.links") },
+                  { value: "domains", label: t("bl.domains") },
                 ]}
               />
             ) : null}
@@ -200,7 +217,7 @@ export function OverviewPanel({
                     ? latest.newBacklinks
                     : latest.newReferringDomains) ?? 0,
                 )}{" "}
-                won
+                {t("bl.won")}
               </span>
               <span className="bl-lost-text">
                 <i className="bl-key bl-lost" aria-hidden />−
@@ -209,7 +226,7 @@ export function OverviewPanel({
                     ? latest.lostBacklinks
                     : latest.lostReferringDomains) ?? 0,
                 )}{" "}
-                lost
+                {t("bl.lost")}
               </span>
             </p>
           ) : null}

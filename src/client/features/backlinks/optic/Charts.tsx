@@ -2,12 +2,17 @@ import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtCompact, fmtInt } from "@/client/components/optic";
 import type { BacklinksOverviewData } from "../backlinksPageTypes";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
-const monthShort = new Intl.DateTimeFormat("en-US", { month: "short" });
-const monthLong = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  year: "numeric",
-});
+const monthShort = new Intl.DateTimeFormat(
+  getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+  { month: "short" },
+);
+const monthLong = new Intl.DateTimeFormat(
+  getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+  { month: "short", year: "numeric" },
+);
 
 /** History dates are calendar dates ("2026-10-31"), read as local dates. */
 function toDate(value: string) {
@@ -122,6 +127,7 @@ export function GrowthChart({
   metric: GrowthMetric;
   label: string;
 }) {
+  const t = useT();
   const plotRef = useRef<HTMLDivElement>(null);
   const { active, at, place, clear } = useTip(plotRef);
   const points = trends.slice(-12).map((entry) => ({
@@ -131,7 +137,7 @@ export function GrowthChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty bl-chart-empty">
-        No history for this site yet.
+        {t("bl.noHistoryShort")}
       </div>
     );
   }
@@ -182,17 +188,26 @@ export function GrowthChart({
       <Tip on={Boolean(point)} at={at}>
         {point ? (
           <>
-            <span className="o-t-m">End of {monthYearOf(point.date)}</span>
+            <span className="o-t-m">
+              {t("bl.endOf", { month: monthYearOf(point.date) })}
+            </span>
             <span className="o-t-v">
               {fmtInt(point.value)}
               <small>{GROWTH_UNIT[metric]}</small>
             </span>
             <span className="o-t-d">
               {change == null
-                ? "First month shown"
+                ? t("bl.firstMonth")
                 : change === 0
-                  ? `Same as ${monthOf(previous?.date ?? "")}`
-                  : `${change > 0 ? "+" : "−"}${fmtInt(Math.abs(change))} vs ${monthOf(previous?.date ?? "")}`}
+                  ? t("bl.sameAsMonth", {
+                      month: monthOf(previous?.date ?? ""),
+                    })
+                  : t("bl.changeVs", {
+                      change: `${change > 0 ? "+" : "−"}${fmtInt(
+                        Math.abs(change),
+                      )}`,
+                      month: monthOf(previous?.date ?? ""),
+                    })}
             </span>
           </>
         ) : null}
@@ -215,6 +230,7 @@ export function NewLostChart({
   rows: BacklinksOverviewData["newLostTrends"];
   grain: ChangeGrain;
 }) {
+  const t = useT();
   const plotRef = useRef<HTMLDivElement>(null);
   const { active, at, place, clear } = useTip(plotRef);
   const points = rows.slice(-12).map((entry) => ({
@@ -228,7 +244,7 @@ export function NewLostChart({
   if (points.length === 0) {
     return (
       <div className="o-chart-empty bl-chart-empty">
-        No history for this site yet.
+        {t("bl.noHistoryShort")}
       </div>
     );
   }

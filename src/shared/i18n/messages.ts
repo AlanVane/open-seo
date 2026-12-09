@@ -1,5 +1,6 @@
 import type { Locale } from "../i18n";
 import { en as authEn, zhCN as authZh } from "./messages/auth";
+import { en as backlinksEn, zhCN as backlinksZh } from "./messages/backlinks";
 import {
   en as searchPerformanceEn,
   zhCN as searchPerformanceZh,
@@ -166,6 +167,7 @@ export const en = {
   ...billingPlansEn,
   ...localSeoEn,
   ...searchPerformanceEn,
+  ...backlinksEn,
   ...authEn,
 } as const;
 
@@ -213,6 +215,7 @@ const zhCN: Record<MessageKey, string> = {
   ...billingPlansZh,
   ...localSeoZh,
   ...searchPerformanceZh,
+  ...backlinksZh,
   ...authZh,
 };
 
