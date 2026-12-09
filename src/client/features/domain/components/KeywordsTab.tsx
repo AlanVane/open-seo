@@ -45,6 +45,7 @@ import {
 } from "@/shared/researchScope";
 import { KEYWORD_RANGE_FILTERS, KEYWORD_TEXT_FILTERS } from "./filterFields";
 import { OverBudgetNote } from "./OverBudgetNote";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type SearchUpdate = Partial<DomainSearchParams>;
 
@@ -83,6 +84,7 @@ export function KeywordsTab({
   onPageChange,
   onPageSizeChange,
 }: Props) {
+  const t = useT();
   // Scope filters consume part of DataForSEO's fixed filter budget.
   const maxConditions =
     MAX_DATAFORSEO_FILTER_CONDITIONS -
@@ -192,13 +194,21 @@ export function KeywordsTab({
         onClear={resetFilters}
       />
       <span className="o-grow" />
-      {refetching ? <Spinner size="xs" label="Loading keywords" /> : null}
+      {refetching ? (
+        <Spinner size="xs" label={t("domain.keywords.loading")} />
+      ) : null}
       <ExportMenu
         disabled={rows.length === 0}
-        label={`Export ${fmtInt(rows.length)} ${rows.length === 1 ? "keyword" : "keywords"} on this page`}
+        label={t("domain.keywords.export", {
+          count: fmtInt(rows.length),
+          noun:
+            rows.length === 1
+              ? t("domain.noun.keyword.one")
+              : t("domain.noun.keyword.many"),
+        })}
         onExport={exportAll}
         onCopy={() => exportAll("copy-json")}
-        copyLabel="Copy as JSON"
+        copyLabel={t("domain.copyAsJson")}
       />
     </header>
   );
@@ -208,15 +218,15 @@ export function KeywordsTab({
     body = query.isError ? (
       <FailedMessage
         error={query.error}
-        title="Couldn't load keywords"
-        fallback="Failed to load keywords."
+        title={t("domain.keywords.error")}
+        fallback={t("domain.keywords.failed")}
         onRetry={() => void query.refetch()}
         retrying={query.isFetching}
       />
     ) : (
       <TableLoading
         variant="keywords"
-        message={`Loading the keywords ${target} ranks for`}
+        message={t("domain.keywords.loadingMessage", { target })}
       />
     );
   } else if (rows.length === 0) {
@@ -225,15 +235,15 @@ export function KeywordsTab({
         <span className="o-ic">
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
-        <h3>No keywords match these filters</h3>
-        <p>Try a wider range, or fewer words to include.</p>
+        <h3>{t("domain.keywords.noMatch")}</h3>
+        <p>{t("domain.keywords.widen")}</p>
         <div className="o-actions">
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={resetFilters}
           >
-            Clear filters
+            {t("domain.clearFilters")}
           </button>
         </div>
       </div>
@@ -242,8 +252,8 @@ export function KeywordsTab({
         <span className="o-ic">
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
-        <h3>No ranking keywords found</h3>
-        <p>Try a broader scope or another country.</p>
+        <h3>{t("domain.keywords.noRanking")}</h3>
+        <p>{t("domain.keywords.broader")}</p>
       </div>
     );
   } else {
@@ -253,8 +263,8 @@ export function KeywordsTab({
           <FailedMessage
             inline
             error={query.error}
-            title="Couldn't load keywords"
-            fallback="Failed to load keywords."
+            title={t("domain.keywords.error")}
+            fallback={t("domain.keywords.failed")}
             onRetry={() => void query.refetch()}
             retrying={query.isFetching}
           />
@@ -283,8 +293,10 @@ export function KeywordsTab({
                           loc: routeState.sentLocationCode,
                         }}
                         className="o-btn o-btn-quiet o-sm o-icon-btn"
-                        aria-label={`Research ${row.keyword}`}
-                        title="Research this keyword"
+                        aria-label={t("domain.keywords.researchAria", {
+                          keyword: row.keyword,
+                        })}
+                        title={t("domain.keywords.researchTitle")}
                         tabIndex={-1}
                       >
                         <MagnifyingGlassIcon aria-hidden />
@@ -292,8 +304,10 @@ export function KeywordsTab({
                       <button
                         type="button"
                         className="o-btn o-btn-quiet o-sm o-icon-btn"
-                        aria-label={`Copy ${row.keyword}`}
-                        title="Copy keyword"
+                        aria-label={t("domain.keywords.copyAria", {
+                          keyword: row.keyword,
+                        })}
+                        title={t("domain.keywords.copyTitle")}
                         tabIndex={-1}
                         onClick={() => void copyLines([row.keyword])}
                       >
@@ -305,7 +319,10 @@ export function KeywordsTab({
           />
         </div>
         <TableFoot
-          noun={{ one: "keyword", many: "keywords" }}
+          noun={{
+            one: t("domain.noun.keyword.one"),
+            many: t("domain.noun.keyword.many"),
+          }}
           page={routeState.page}
           pageSize={routeState.pageSize}
           totalCount={totalCount}
@@ -321,7 +338,7 @@ export function KeywordsTab({
   return (
     <section
       className="o-panel o-results o-thick o-cast"
-      aria-label="Top keywords"
+      aria-label={t("domain.table.label.keywords")}
       aria-busy={query.isFetching || undefined}
     >
       {head}

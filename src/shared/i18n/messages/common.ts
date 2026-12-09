@@ -9,6 +9,9 @@ export const en = {
   "common.loading": "Loading...",
   "common.retry": "Retry",
   "common.save": "Save",
+  "common.selection": "Selection",
+  "common.selectAll": "Select all {count}",
+  "common.clearSelection": "Clear selection",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -22,4 +25,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "common.loading": "加载中...",
   "common.retry": "重试",
   "common.save": "保存",
+  "common.selection": "已选",
+  "common.selectAll": "全选 {count}",
+  "common.clearSelection": "清除选择",
 };

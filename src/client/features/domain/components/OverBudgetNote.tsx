@@ -1,4 +1,5 @@
 import { WarningIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Saved or linked filters that this scope can't send: the table shows
@@ -11,12 +12,15 @@ export function OverBudgetNote({
   conditions: number;
   maxConditions: number;
 }) {
+  const t = useT();
   return (
     <p className="o-notice o-dom-budget-note" role="status">
       <WarningIcon aria-hidden />
       <span>
-        Your saved filters need {conditions} conditions and this scope allows{" "}
-        {maxConditions}, so they aren't applied. Open Filters to trim them.
+        {t("domain.overBudget.note", {
+          conditions,
+          max: maxConditions,
+        })}
       </span>
     </p>
   );

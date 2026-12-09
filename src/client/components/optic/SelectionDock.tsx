@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { XIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 import { fmtInt } from "./format";
 
 /**
@@ -24,6 +25,7 @@ export function SelectionDock({
   onClear: () => void;
   children: ReactNode;
 }) {
+  const t = useT();
   const selecting = count > 0;
   return (
     <div className="o-dock" data-selecting={selecting ? "" : undefined}>
@@ -32,7 +34,7 @@ export function SelectionDock({
         data-glass="bar"
         data-off={selecting ? undefined : ""}
         role="toolbar"
-        aria-label="Selection"
+        aria-label={t("common.selection")}
         aria-hidden={selecting ? undefined : true}
       >
         <span className="o-count" aria-live="polite">
@@ -40,7 +42,7 @@ export function SelectionDock({
         </span>
         {onSelectAll && count < total ? (
           <button type="button" className="o-link" onClick={onSelectAll}>
-            Select all {fmtInt(total)}
+            {t("common.selectAll", { count: fmtInt(total) })}
           </button>
         ) : null}
         <span className="o-bar-sep" aria-hidden />
@@ -49,7 +51,7 @@ export function SelectionDock({
         <button
           type="button"
           className="o-btn o-btn-quiet o-icon-btn"
-          aria-label="Clear selection"
+          aria-label={t("common.clearSelection")}
           onClick={onClear}
         >
           <XIcon aria-hidden />
