@@ -15,6 +15,7 @@ import {
   type GridSort,
 } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 import { SEARCH_PERFORMANCE_PAGE_SIZES } from "@/types/schemas/search-performance";
 
 /* Pieces the Opportunities, Queries and Pages tables share. */
@@ -52,13 +53,14 @@ export function OpenPager({
   hasNext: boolean;
   onPage: (page: number) => void;
 }) {
+  const t = useT();
   if (page <= 1 && !hasNext) return null;
   return (
     <div className="o-pager">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Previous page"
+        aria-label={t("sp.previousPage")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
@@ -68,7 +70,7 @@ export function OpenPager({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Next page"
+        aria-label={t("sp.nextPage")}
         disabled={!hasNext}
         onClick={() => onPage(page + 1)}
       >
@@ -93,19 +95,20 @@ export function Footer({
   pager: ReactNode;
   busy: boolean;
 }) {
+  const t = useT();
   return (
     <footer className="o-res-foot">
       <span className="o-tnum sp-foot-range">
         {range}
-        {busy ? <Spinner size="xs" label="Loading" /> : null}
+        {busy ? <Spinner size="xs" label={t("sp.loading")} /> : null}
       </span>
       <div className="o-right">
         {showSizes ? (
           <>
-            <span>Rows</span>
+            <span>{t("sp.rows")}</span>
             <Seg
               size="sm"
-              label="Rows per page"
+              label={t("sp.rowsPerPage")}
               value={pageSize}
               onChange={onPageSize}
               options={SEARCH_PERFORMANCE_PAGE_SIZES.map((size) => ({
@@ -153,12 +156,11 @@ export function ErrorStrip({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
-      <span>
-        {getStandardErrorMessage(error, "Couldn't load Search Console data.")}
-      </span>
+      <span>{getStandardErrorMessage(error, t("sp.loadDataError"))}</span>
       <button
         type="button"
         className="o-btn o-btn-secondary o-sm"
@@ -166,7 +168,7 @@ export function ErrorStrip({
         onClick={onRetry}
       >
         {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-        Try again
+        {t("common.retry")}
       </button>
     </div>
   );

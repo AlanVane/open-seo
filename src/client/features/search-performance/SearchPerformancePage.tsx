@@ -41,6 +41,7 @@ import {
 import { LoadingPanels, NoData, ReportError } from "./States";
 import { OpportunityDock } from "./OpportunityDock";
 import { WhatMoved } from "./WhatMoved";
+import { useT } from "@/client/i18n/I18nProvider";
 
 function buildFilterInput(search: SearchPerformanceSearch): FilterInput {
   const type = search.type ?? "web";
@@ -97,6 +98,7 @@ export function SearchPerformancePage({
   search: SearchPerformanceSearch;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const isWeb = (search.type ?? "web") === "web";
   const tab: SearchPerformanceTab = isWeb
@@ -212,7 +214,7 @@ export function SearchPerformancePage({
         isWeb,
       );
     } catch (error) {
-      toast.error(getStandardErrorMessage(error, "Export failed"));
+      toast.error(getStandardErrorMessage(error, t("sp.exportFailed")));
     } finally {
       setExporting(false);
     }
@@ -243,21 +245,21 @@ export function SearchPerformancePage({
       <PageFrame
         head={
           <PageHead
-            title="GSC Insights"
-            description="How people find this site on Google: clicks, impressions and rankings from Search Console."
+            title={t("sp.title")}
+            description={t("sp.description")}
             actions={
               property ? (
                 <Link
                   className="o-btn o-btn-quiet o-sm sp-property"
                   to="/p/$projectId/settings/integrations"
                   params={{ projectId }}
-                  title={`${property}: change the Search Console property`}
+                  title={t("sp.propertyChange", { property })}
                 >
                   <GoogleGlyph className="sp-glyph" />
                   <span className="sp-property-name">
                     {propertyLabel(property)}
                   </span>
-                  <span className="sp-property-change">Change</span>
+                  <span className="sp-property-change">{t("sp.change")}</span>
                 </Link>
               ) : null
             }
@@ -328,7 +330,7 @@ export function SearchPerformancePage({
               <>
                 <section
                   className="o-panel o-thick o-cast sp-summary"
-                  aria-label="Performance"
+                  aria-label={t("sp.performanceAria")}
                   data-stale={stale ? "" : undefined}
                 >
                   <Performance
@@ -359,7 +361,7 @@ export function SearchPerformancePage({
                   tab={tab}
                   onTab={(next) => {
                     const valid = SEARCH_PERFORMANCE_TABS.find(
-                      (t) => t === next,
+                      (candidate) => candidate === next,
                     );
                     if (valid) onSearchChange({ tab: valid, page: undefined });
                   }}

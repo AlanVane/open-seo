@@ -2,6 +2,7 @@ import { createPortal } from "react-dom";
 import { cssVars } from "@/client/components/optic";
 import { formatDay } from "./chartMath";
 import type { Metric, MetricKey } from "./metrics";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export type Day = { date: string } & Record<MetricKey, number | null>;
 
@@ -22,6 +23,7 @@ export function ChartTip({
   metrics: Metric[];
   compare: boolean;
 }) {
+  const t = useT();
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
@@ -53,7 +55,7 @@ export function ChartTip({
                 style={cssVars({ "--c": metric.color })}
               >
                 <i className="o-dot" />
-                <span className="sp-tip-k">{metric.short}</span>
+                <span className="sp-tip-k">{t(metric.shortKey)}</span>
                 <b>{value == null ? "–" : metric.format(value)}</b>
                 {compare ? (
                   <span className="sp-tip-prev">

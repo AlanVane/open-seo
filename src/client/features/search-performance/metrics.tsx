@@ -5,6 +5,8 @@ import {
 } from "@phosphor-icons/react";
 import { fmtCompact } from "@/client/components/optic";
 import { formatCount, formatCtr, formatPosition } from "./format";
+import { getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export type MetricKey = "clicks" | "impressions" | "ctr" | "position";
 
@@ -12,11 +14,11 @@ export type Totals = Record<MetricKey, number>;
 
 export type Metric = {
   key: MetricKey;
-  label: string;
+  labelKey: MessageKey;
   /** For tight places: the chart's tooltip. */
-  short: string;
+  shortKey: MessageKey;
   /** For the chart title: "Daily clicks", "Daily CTR". */
-  noun: string;
+  nounKey: MessageKey;
   color: string;
   format: (value: number) => string;
   axis: (value: number) => string;
@@ -25,36 +27,36 @@ export type Metric = {
 export const METRICS: Metric[] = [
   {
     key: "clicks",
-    label: "Clicks",
-    short: "Clicks",
-    noun: "clicks",
+    labelKey: "sp.metric.clicks",
+    shortKey: "sp.metric.clicks",
+    nounKey: "sp.metric.clicksNoun",
     color: "var(--sp-clicks)",
     format: formatCount,
     axis: (value) => fmtCompact(value),
   },
   {
     key: "impressions",
-    label: "Impressions",
-    short: "Impressions",
-    noun: "impressions",
+    labelKey: "sp.metric.impressions",
+    shortKey: "sp.metric.impressions",
+    nounKey: "sp.metric.impressionsNoun",
     color: "var(--sp-impressions)",
     format: formatCount,
     axis: (value) => fmtCompact(value),
   },
   {
     key: "ctr",
-    label: "Click-through rate",
-    short: "CTR",
-    noun: "CTR",
+    labelKey: "sp.metric.ctr",
+    shortKey: "sp.metric.ctrShort",
+    nounKey: "sp.metric.ctrNoun",
     color: "var(--sp-ctr)",
     format: formatCtr,
     axis: (value) => `${(value * 100).toFixed(value * 100 < 10 ? 1 : 0)}%`,
   },
   {
     key: "position",
-    label: "Average position",
-    short: "Position",
-    noun: "position",
+    labelKey: "sp.metric.position",
+    shortKey: "sp.metric.positionShort",
+    nounKey: "sp.metric.positionNoun",
     color: "var(--sp-position)",
     format: formatPosition,
     axis: (value) => String(Math.round(value)),
@@ -83,6 +85,7 @@ export function metricChange(
   totals: Totals,
   prevTotals: Totals,
 ): Change | null {
+  const t = getClientT();
   const current = totals[key];
   const previous = prevTotals[key];
   if (!hasValue(key, totals) || !hasValue(key, prevTotals) || previous <= 0)
@@ -94,13 +97,18 @@ export function metricChange(
     if (rounded === "0.0")
       return {
         better: null,
-        text: "Same",
-        title: `Same average position as the previous period (${formatPosition(previous)})`,
+        text: t("sp.same"),
+        title: t("sp.samePosition", {
+          value: formatPosition(previous),
+        }),
       };
     return {
       better: places > 0,
       text: rounded,
-      title: `${places > 0 ? "Up" : "Down"} ${rounded} places from ${formatPosition(previous)}. Lower positions rank higher.`,
+      title: t(places > 0 ? "sp.positionUp" : "sp.positionDown", {
+        places: rounded,
+        previous: formatPosition(previous),
+      }),
     };
   }
   const percent = ((current - previous) / previous) * 100;
@@ -110,12 +118,15 @@ export function metricChange(
     return {
       better: null,
       text: "0%",
-      title: `Same as the previous period (${was})`,
+      title: t("sp.sameAs", { value: was ?? "" }),
     };
   return {
     better: percent > 0,
     text: `${rounded}%`,
-    title: `${percent > 0 ? "Up" : "Down"} ${rounded}% from ${was} in the previous period`,
+    title: t(percent > 0 ? "sp.upFrom" : "sp.downFrom", {
+      percent: `${rounded}%`,
+      value: was ?? "",
+    }),
   };
 }
 
@@ -138,12 +149,10 @@ export function Delta({ change }: { change: Change | null }) {
 
 /** A change in clicks with its sign: +137, −21. */
 export function ClickChange({ change }: { change: number | null }) {
+  const t = getClientT();
   if (change === null)
     return (
-      <span
-        className="o-nil"
-        title="Not among the previous period's top rows, so its change is unknown"
-      >
+      <span className="o-nil" title={t("sp.unknownChange")}>
         –
       </span>
     );
@@ -176,18 +185,22 @@ export function PositionMove({
       ? null
       : to < from;
   const tone = better === null ? "flat" : better ? "good" : "bad";
+  const t = getClientT();
   const title =
     from === null
-      ? `New: now at ${formatPosition(to ?? 0)}`
+      ? t("sp.newAt", { position: formatPosition(to ?? 0) })
       : to === null
-        ? `Was at ${formatPosition(from)}, no impressions now`
+        ? t("sp.wasAt", { position: formatPosition(from) })
         : better === null
-          ? `Steady at ${formatPosition(to)}`
-          : `${better ? "Up" : "Down"} from ${formatPosition(from)} to ${formatPosition(to)}`;
+          ? t("sp.steady", { position: formatPosition(to) })
+          : t(better ? "sp.moveUp" : "sp.moveDown", {
+              from: formatPosition(from),
+              to: formatPosition(to ?? 0),
+            });
   return (
     <span className="sp-move" data-tone={tone} title={title}>
       <span className="sp-was">
-        {from === null ? "new" : formatPosition(from)}
+        {from === null ? t("sp.new") : formatPosition(from)}
       </span>
       <ArrowRightIcon aria-hidden />
       <span className="sp-now">{to === null ? "–" : formatPosition(to)}</span>
