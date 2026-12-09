@@ -5,6 +5,7 @@ import {
   SecretHelpPage,
 } from "@/client/features/help/SecretHelpPage";
 import { pageHead } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const DATAFORSEO_API_ACCESS_URL = "https://app.dataforseo.com/api-access";
 const TREG_URL = "https://treg.to";
@@ -15,44 +16,45 @@ export const Route = createFileRoute("/_app/help/dataforseo-api-key")({
 });
 
 function DataforseoApiKeyHelpPage() {
+  const t = useT();
   const requestStep = (
     <li>
-      Go to{" "}
+      {t("help.dataforseo.requestBefore")}{" "}
       <a
         className={helpLinkClassName}
         href={DATAFORSEO_API_ACCESS_URL}
         target="_blank"
         rel="noreferrer"
       >
-        DataForSEO API Access
+        {t("help.dataforseo.requestLink")}
       </a>{" "}
-      and request API credentials by email.
+      {t("help.dataforseo.requestAfter")}
     </li>
   );
   const encodeStep = (
     <li>
-      Base64 encode your DataForSEO login and API password in this format:
+      {t("help.dataforseo.encode")}
       <CommandBlock command="printf '%s' 'YOUR_LOGIN:YOUR_PASSWORD' | base64" />
     </li>
   );
   return (
     <SecretHelpPage
-      title="Set up your DataForSEO API key"
+      title={t("help.dataforseo.title")}
       intro={
         <>
-          OpenSEO needs the <code>DATAFORSEO_API_KEY</code> secret before
-          keyword, domain, and SEO data workflows can run.
+          {t("help.dataforseo.introBefore")} <code>DATAFORSEO_API_KEY</code>{" "}
+          {t("help.dataforseo.introAfter")}
         </>
       }
-      everyAppIntro="OpenSEO's keyword, domain, backlink and rank data comes from DataForSEO. On Every App the gateway holds the key once, for every app."
+      everyAppIntro={t("help.dataforseo.everyAppIntro")}
       secretName="DATAFORSEO_API_KEY"
       steps={
         <>
           {requestStep}
           {encodeStep}
           <li>
-            Save the output as the <code>DATAFORSEO_API_KEY</code> secret in
-            your environment.
+            {t("help.dataforseo.saveBefore")} <code>DATAFORSEO_API_KEY</code>{" "}
+            {t("help.dataforseo.saveAfter")}
           </li>
         </>
       }
@@ -61,31 +63,30 @@ function DataforseoApiKeyHelpPage() {
           {requestStep}
           {encodeStep}
           <li>
-            An owner or admin runs this from the Every App checkout and pastes
-            the value:
+            {t("help.dataforseo.ownerRuns")}
             <CommandBlock command="pnpm everyapp secret set DATAFORSEO_API_KEY" />
           </li>
-          <li>Reload OpenSEO: it uses the key on its next request.</li>
+          <li>{t("help.dataforseo.reload")}</li>
           <li>
-            No DataForSEO account? Create a team at{" "}
+            {t("help.dataforseo.noAccountBefore")}{" "}
             <a
               className={helpLinkClassName}
               href={TREG_URL}
               target="_blank"
               rel="noreferrer"
             >
-              treg
+              {t("help.dataforseo.noAccountLink")}
             </a>
-            , which sells DataForSEO calls from a prepaid balance, and set its
-            API token instead:
+            {t("help.dataforseo.noAccountAfter")}
             <CommandBlock command="pnpm everyapp secret set TREG_API_TOKEN" />
           </li>
         </>
       }
-      dashboardPasteStep="Paste the base64 value from the terminal command above and save."
+      dashboardPasteStep={t("help.dataforseo.dashboardPaste")}
       terminalPromptHint={
         <>
-          Use the base64 value of <code>login:password</code> when prompted.
+          {t("help.dataforseo.terminalBefore")} <code>login:password</code>{" "}
+          {t("help.dataforseo.terminalAfter")}
         </>
       }
     />

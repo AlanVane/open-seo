@@ -90,6 +90,8 @@ import {
   en as auditCrawlerEn,
   zhCN as auditCrawlerZh,
 } from "./messages/audit-crawler";
+import { en as embedsEn, zhCN as embedsZh } from "./messages/embeds";
+import { en as helpEn, zhCN as helpZh } from "./messages/help";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -134,6 +136,8 @@ export const en = {
   ...auditLaunchEn,
   ...auditRunningEn,
   ...auditCrawlerEn,
+  ...embedsEn,
+  ...helpEn,
   ...authEn,
 } as const;
 
@@ -171,6 +175,8 @@ const zhCN: Record<MessageKey, string> = {
   ...auditLaunchZh,
   ...auditRunningZh,
   ...auditCrawlerZh,
+  ...embedsZh,
+  ...helpZh,
   ...authZh,
 };
 

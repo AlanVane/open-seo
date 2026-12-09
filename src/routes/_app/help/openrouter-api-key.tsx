@@ -5,6 +5,7 @@ import {
   SecretHelpPage,
 } from "@/client/features/help/SecretHelpPage";
 import { pageHead } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const OPENROUTER_KEYS_URL = "https://openrouter.ai/settings/keys";
 
@@ -14,9 +15,10 @@ export const Route = createFileRoute("/_app/help/openrouter-api-key")({
 });
 
 function OpenrouterApiKeyHelpPage() {
+  const t = useT();
   const accountStep = (
     <li>
-      Create an account at{" "}
+      {t("help.openrouter.accountBefore")}{" "}
       <a
         className={helpLinkClassName}
         href="https://openrouter.ai"
@@ -25,53 +27,52 @@ function OpenrouterApiKeyHelpPage() {
       >
         openrouter.ai
       </a>{" "}
-      and add credits (pay-as-you-go, like DataForSEO).
+      {t("help.openrouter.accountAfter")}
     </li>
   );
   const keyStep = (
     <li>
-      Go to{" "}
+      {t("help.openrouter.keyBefore")}{" "}
       <a
         className={helpLinkClassName}
         href={OPENROUTER_KEYS_URL}
         target="_blank"
         rel="noreferrer"
       >
-        OpenRouter API Keys
+        {t("help.openrouter.keyLink")}
       </a>{" "}
-      and click "Create API Key".
+      {t("help.openrouter.keyAfter")}
     </li>
   );
   return (
     <SecretHelpPage
-      title="Set up your OpenRouter API key"
+      title={t("help.openrouter.title")}
       intro={
         <>
-          OpenSEO needs the <code>OPENROUTER_API_KEY</code> secret before AI
-          features like SAM, the in-app SEO agent, can run. It is optional —
-          everything else in OpenSEO works without it.
+          {t("help.openrouter.introBefore")} <code>OPENROUTER_API_KEY</code>{" "}
+          {t("help.openrouter.introAfter")}
         </>
       }
-      everyAppIntro="SAM, prompt suggestions and website research run on OpenRouter. On Every App the gateway holds the key once, for every app."
+      everyAppIntro={t("help.openrouter.everyAppIntro")}
       secretName="OPENROUTER_API_KEY"
       steps={
         <>
           {accountStep}
           {keyStep}
           <li>
-            Save the key as the <code>OPENROUTER_API_KEY</code> secret in your
-            environment:
+            {t("help.openrouter.saveBefore")} <code>OPENROUTER_API_KEY</code>{" "}
+            {t("help.openrouter.saveAfter")}
             <ul className="mt-2 list-disc space-y-1 pl-5">
               <li>
-                Docker self-hosting: <code>.env</code>
+                {t("help.openrouter.docker")} <code>.env</code>
               </li>
-              <li>Cloudflare: set it in the Workers UI (see below)</li>
+              <li>{t("help.openrouter.cloudflare")}</li>
               <li>
-                Local development: <code>.env.local</code>
+                {t("help.openrouter.local")} <code>.env.local</code>
               </li>
             </ul>
           </li>
-          <li>Restart OpenSEO.</li>
+          <li>{t("help.openrouter.restart")}</li>
         </>
       }
       everyAppSteps={
@@ -79,15 +80,14 @@ function OpenrouterApiKeyHelpPage() {
           {accountStep}
           {keyStep}
           <li>
-            An owner or admin runs this from the Every App checkout and pastes
-            the key:
+            {t("help.openrouter.ownerRuns")}
             <CommandBlock command="pnpm everyapp secret set OPENROUTER_API_KEY" />
           </li>
-          <li>Reload OpenSEO.</li>
+          <li>{t("help.openrouter.reload")}</li>
         </>
       }
-      dashboardPasteStep="Paste your OpenRouter API key and save."
-      terminalPromptHint="Paste your OpenRouter API key when prompted."
+      dashboardPasteStep={t("help.openrouter.dashboardPaste")}
+      terminalPromptHint={t("help.openrouter.terminalPrompt")}
     />
   );
 }
