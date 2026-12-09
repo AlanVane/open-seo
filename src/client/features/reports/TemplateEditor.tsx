@@ -19,52 +19,57 @@ import {
 } from "@/types/schemas/report-templates";
 import { Field, TextArea, TextInput } from "./fields";
 import { fullDate } from "./format";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 // Shape, plus the one rule the page can check itself: names are unique in a
 // project, ignoring case, as the service enforces. Any other refusal comes back
 // from the service and shows under the form.
-function formSchema(takenNames: Set<string>) {
+function formSchema(takenNames: Set<string>, t: ReturnType<typeof useT>) {
   return z.object({
     name: z
       .string()
       .trim()
-      .min(1, "Give the template a name.")
+      .min(1, t("templates.nameRequired"))
       .refine(
         (name) => !takenNames.has(name.toLowerCase()),
-        "Another template in this project has this name.",
+        t("templates.nameTaken"),
       ),
-    description: z
-      .string()
-      .trim()
-      .min(1, "Say in one line when to use this template."),
-    instructions: z
-      .string()
-      .trim()
-      .min(1, "Say who the report is for and which sections it has."),
+    description: z.string().trim().min(1, t("templates.descriptionRequired")),
+    instructions: z.string().trim().min(1, t("templates.instructionsRequired")),
   });
 }
 type Values = z.infer<ReturnType<typeof formSchema>>;
-
-const INSTRUCTIONS_PLACEHOLDER = `Audience: the client's marketing lead, not technical.
-Sections, in order: Where we are / What we did this month / What moved / What to expect next.
-Tone: plain and confident. Gloss every SEO term. No exclamation points.
-Sign off as: Acme SEO
-Accent: #1C4ED8`;
 
 /**
  * The lines a good brief has, from the placeholder above. Each one the
  * instructions lack is offered as a chip that starts the line.
  */
-const OUTLINE = [
-  { label: "Audience", start: "Audience: " },
-  { label: "Sections", start: "Sections, in order: " },
-  { label: "Tone", start: "Tone: " },
-  { label: "Sign-off", start: "Sign off as: " },
-  { label: "Accent colour", start: "Accent: #" },
+const OUTLINE: { label: MessageKey; start: MessageKey }[] = [
+  {
+    label: "templates.outline.audience.label",
+    start: "templates.outline.audience.start",
+  },
+  {
+    label: "templates.outline.sections.label",
+    start: "templates.outline.sections.start",
+  },
+  {
+    label: "templates.outline.tone.label",
+    start: "templates.outline.tone.start",
+  },
+  {
+    label: "templates.outline.signoff.label",
+    start: "templates.outline.signoff.start",
+  },
+  {
+    label: "templates.outline.accent.label",
+    start: "templates.outline.accent.start",
+  },
 ];
 
 const hasLine = (text: string, start: string) => {
-  const key = start.split(/[,:]/)[0].toLowerCase();
+  const key = start.split(/[：,:]/)[0]?.toLowerCase() ?? "";
   return text
     .split("\n")
     .some((line) => line.trim().toLowerCase().startsWith(key));
@@ -90,8 +95,13 @@ export function TemplateEditor({
   onCancelNew?: () => void;
   onDelete?: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const instructionsRef = useRef<HTMLTextAreaElement>(null);
+  const outline = OUTLINE.map((item) => ({
+    label: t(item.label),
+    start: t(item.start),
+  }));
   const initial: Values = {
     name: template?.name ?? "",
     description: template?.description ?? "",
@@ -117,7 +127,9 @@ export function TemplateEditor({
         is_update: !result.created,
         source: "app",
       });
-      toast.success(result.created ? "Template created" : "Template saved");
+      toast.success(
+        result.created ? t("templates.created") : t("templates.saved"),
+      );
       await onSaved(result.templateId);
     },
   });
@@ -128,6 +140,7 @@ export function TemplateEditor({
     validators: {
       onDynamic: formSchema(
         new Set(otherNames.map((name) => name.toLowerCase())),
+        t,
       ),
     },
     onSubmit: ({ value }) =>
@@ -145,7 +158,7 @@ export function TemplateEditor({
     values.instructions.trim() !== initial.instructions;
   useEffect(() => onDirtyChange(dirty), [dirty, onDirtyChange]);
 
-  const missing = OUTLINE.filter(
+  const missing = outline.filter(
     (item) => !hasLine(values.instructions, item.start),
   );
   const addLine = (start: string) => {
@@ -164,7 +177,7 @@ export function TemplateEditor({
   const errorMessage = saveMutation.isError
     ? saveMutation.error instanceof Error && saveMutation.error.message
       ? saveMutation.error.message
-      : "Couldn't save the template. Try again."
+      : t("templates.saveError")
     : null;
 
   return (
@@ -173,7 +186,7 @@ export function TemplateEditor({
         <form.Form className="o-tp-form">
           <PanelHead
             id={`${id}-title`}
-            title={isNew ? "New template" : template.name}
+            title={isNew ? t("templates.newTitle") : template.name}
             actions={
               onDelete ? (
                 <button
@@ -182,14 +195,16 @@ export function TemplateEditor({
                   onClick={onDelete}
                 >
                   <TrashIcon aria-hidden />
-                  Delete
+                  {t("templates.deleteAction")}
                 </button>
               ) : null
             }
           >
             {template ? (
               <span className="o-tp-when" title={fullDate(template.updatedAt)}>
-                Updated {formatRelativeTime(template.updatedAt)}
+                {t("templates.updated", {
+                  when: formatRelativeTime(template.updatedAt),
+                })}
               </span>
             ) : null}
           </PanelHead>
@@ -201,7 +216,7 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-name`}
-                    label="Name"
+                    label={t("templates.nameLabel")}
                     error={error}
                     count={{
                       value: field.state.value.length,
@@ -212,7 +227,7 @@ export function TemplateEditor({
                       id={`${id}-name`}
                       name={field.name}
                       value={field.state.value}
-                      placeholder="e.g. Monthly client check-in"
+                      placeholder={t("templates.namePlaceholder")}
                       maxLength={REPORT_TEMPLATE_MAX_NAME_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={error ? `${id}-name-hint` : undefined}
@@ -232,8 +247,8 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-description`}
-                    label="When to use it"
-                    hint="One line. This is what an agent reads to decide whether this template fits."
+                    label={t("templates.whenLabel")}
+                    hint={t("templates.whenHint")}
                     error={error}
                     count={{
                       value: field.state.value.length,
@@ -244,7 +259,7 @@ export function TemplateEditor({
                       id={`${id}-description`}
                       name={field.name}
                       value={field.state.value}
-                      placeholder="e.g. The monthly update we send retainer clients."
+                      placeholder={t("templates.whenPlaceholder")}
                       maxLength={REPORT_TEMPLATE_MAX_DESCRIPTION_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={`${id}-description-hint`}
@@ -264,11 +279,11 @@ export function TemplateEditor({
                 return (
                   <Field
                     id={`${id}-instructions`}
-                    label="Instructions"
+                    label={t("templates.instructionsLabel")}
                     meta={
                       missing.length > 0 ? (
                         <span className="o-tp-outline">
-                          <span>Add a line</span>
+                          <span>{t("templates.addLine")}</span>
                           {missing.map((item) => (
                             <button
                               key={item.label}
@@ -285,16 +300,17 @@ export function TemplateEditor({
                     }
                     hint={
                       <>
-                        Brand voice for the whole project lives in{" "}
+                        {t("templates.voiceBefore")}{" "}
                         <Link
                           className="o-tp-link"
                           to="/p/$projectId/context"
                           params={{ projectId }}
                           hash="writing_preferences"
                         >
-                          Context › Writing preferences
+                          {t("context.title")} ›{" "}
+                          {t("context.section.writingPreferences")}
                         </Link>
-                        .
+                        {t("templates.voiceAfter")}
                       </>
                     }
                     error={error}
@@ -309,7 +325,7 @@ export function TemplateEditor({
                       name={field.name}
                       className="o-tp-brief"
                       value={field.state.value}
-                      placeholder={INSTRUCTIONS_PLACEHOLDER}
+                      placeholder={t("templates.instructionsPlaceholder")}
                       maxLength={REPORT_TEMPLATE_MAX_INSTRUCTIONS_CHARS}
                       aria-invalid={error ? true : undefined}
                       aria-describedby={`${id}-instructions-hint`}
@@ -334,7 +350,7 @@ export function TemplateEditor({
                 ) : dirty ? (
                   <p className="o-tp-unsaved">
                     <i aria-hidden />
-                    Unsaved changes
+                    {t("templates.unsaved")}
                   </p>
                 ) : null}
                 <span className="o-grow" />
@@ -345,7 +361,7 @@ export function TemplateEditor({
                     disabled={submitting}
                     onClick={onCancelNew}
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </button>
                 ) : !isNew && dirty ? (
                   <button
@@ -357,7 +373,7 @@ export function TemplateEditor({
                       form.reset(initial);
                     }}
                   >
-                    Discard changes
+                    {t("templates.discardConfirm")}
                   </button>
                 ) : null}
                 <button
@@ -366,7 +382,7 @@ export function TemplateEditor({
                   disabled={submitting || !dirty}
                 >
                   {submitting ? <Spinner size="xs" /> : null}
-                  {isNew ? "Create template" : "Save changes"}
+                  {isNew ? t("templates.create") : t("templates.save")}
                 </button>
               </footer>
             )}

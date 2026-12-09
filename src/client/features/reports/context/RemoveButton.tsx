@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { TrashIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Two-step remove for a row: the trash icon swaps to Cancel and Remove in
@@ -7,7 +8,7 @@ import { TrashIcon } from "@phosphor-icons/react";
  */
 export function RemoveButton({
   label,
-  confirmLabel = "Remove",
+  confirmLabel,
   pending,
   onConfirm,
 }: {
@@ -17,7 +18,9 @@ export function RemoveButton({
   pending: boolean;
   onConfirm: () => void;
 }) {
+  const t = useT();
   const [confirming, setConfirming] = useState(false);
+  const confirmText = confirmLabel ?? t("common.remove");
 
   if (confirming) {
     return (
@@ -27,7 +30,7 @@ export function RemoveButton({
           className="o-btn o-btn-quiet o-sm"
           onClick={() => setConfirming(false)}
         >
-          Cancel
+          {t("common.cancel")}
         </button>
         <button
           type="button"
@@ -41,7 +44,7 @@ export function RemoveButton({
             onConfirm();
           }}
         >
-          {confirmLabel}
+          {confirmText}
         </button>
       </span>
     );
@@ -53,7 +56,7 @@ export function RemoveButton({
       className="o-btn o-btn-quiet o-sm o-icon-btn"
       disabled={pending}
       aria-label={label}
-      title={confirmLabel}
+      title={confirmText}
       onClick={() => setConfirming(true)}
     >
       <TrashIcon aria-hidden />

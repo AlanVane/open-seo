@@ -6,12 +6,13 @@ import type { ProjectContextData } from "@/client/features/projects/project-cont
 import { isDefaultProjectName } from "@/shared/ai-visibility";
 import {
   PROJECT_CONTEXT_SECTION_KEYS,
-  PROJECT_CONTEXT_SECTION_LABELS,
   PROSE_MAX_CHARS,
   type ProjectContextSectionKey,
 } from "@/types/schemas/projectContext";
 import { Field, TextArea, TextInput } from "../fields";
 import { provenance } from "./provenance";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /** The brand name and the four prose sections: what a draft can hold. */
 export type BusinessKey = "brand" | ProjectContextSectionKey;
@@ -19,15 +20,18 @@ export type BusinessDrafts = Partial<Record<BusinessKey, string>>;
 
 const BRAND_MAX_CHARS = 120;
 
-const SECTION_PLACEHOLDERS: Record<ProjectContextSectionKey, string> = {
-  business_overview:
-    "e.g. Booking software for independent restaurants in the US and Canada. Buyers are owner-operators, not marketers.",
-  current_goal:
-    "e.g. Double organic signups by Q4. Comparison pages are the current bet.",
-  positioning:
-    "e.g. The only booking tool that sets up in an afternoon. Cheaper than the incumbents, simpler than the DIY stack.",
-  writing_preferences:
-    "e.g. Plain and direct, no hype. Never say 'seamless' or 'game-changing'. Don't write about competitor pricing.",
+const SECTION_LABEL_KEYS: Record<ProjectContextSectionKey, MessageKey> = {
+  business_overview: "context.section.businessOverview",
+  current_goal: "context.section.currentGoal",
+  positioning: "context.section.positioning",
+  writing_preferences: "context.section.writingPreferences",
+};
+
+const SECTION_PLACEHOLDER_KEYS: Record<ProjectContextSectionKey, MessageKey> = {
+  business_overview: "context.placeholder.businessOverview",
+  current_goal: "context.placeholder.currentGoal",
+  positioning: "context.placeholder.positioning",
+  writing_preferences: "context.placeholder.writingPreferences",
 };
 
 /** What is stored for each field, trimmed server-side. */
@@ -63,6 +67,7 @@ export function BusinessPanel({
   drafts: BusinessDrafts;
   onDraft: (key: BusinessKey, value: string) => void;
 }) {
+  const t = useT();
   const projects = useQuery(projectsQueryOptions());
   const project = projects.data?.find((row) => row.id === projectId);
   const usesDomain = !!project && isDefaultProjectName(project.name);
@@ -80,14 +85,14 @@ export function BusinessPanel({
   return (
     <Panel className="o-cx-panel" labelledBy="cx-business-title">
       <div id="cx-business" className="o-cx-anchor" />
-      <PanelHead id="cx-business-title" title="The business" />
+      <PanelHead id="cx-business-title" title={t("context.businessTitle")} />
       <div className="o-cx-fields">
         {nothingYet ? (
           <div className="o-cx-notice">
             <SparkleIcon aria-hidden />
             <p>
-              <b>Nothing written down yet.</b> Fill in what you can, or ask your
-              agent to draft it from your site.
+              <b>{t("context.nothingYetTitle")}</b>{" "}
+              {t("context.nothingYetBody")}
             </p>
           </div>
         ) : null}
@@ -95,9 +100,9 @@ export function BusinessPanel({
         <div id="brand" className="o-cx-field">
           <Field
             id="context-brand-name"
-            label="Brand name"
+            label={t("context.brandName")}
             meta={unsaved("brand") ? <Unsaved /> : null}
-            hint="We look for this name in AI answers."
+            hint={t("context.brandHint")}
             count={{ value: brand.length, max: BRAND_MAX_CHARS }}
           >
             <TextInput
@@ -120,7 +125,7 @@ export function BusinessPanel({
             <div key={key} id={key} className="o-cx-field">
               <Field
                 id={`context-${key}`}
-                label={PROJECT_CONTEXT_SECTION_LABELS[key]}
+                label={t(SECTION_LABEL_KEYS[key])}
                 meta={
                   unsaved(key) ? (
                     <Unsaved />
@@ -135,7 +140,7 @@ export function BusinessPanel({
                   value={value}
                   rows={3}
                   maxLength={PROSE_MAX_CHARS}
-                  placeholder={SECTION_PLACEHOLDERS[key]}
+                  placeholder={t(SECTION_PLACEHOLDER_KEYS[key])}
                   onChange={(event) => onDraft(key, event.target.value)}
                 />
               </Field>
@@ -148,10 +153,11 @@ export function BusinessPanel({
 }
 
 function Unsaved() {
+  const t = useT();
   return (
     <span className="o-cx-unsaved">
       <i aria-hidden />
-      Unsaved
+      {t("context.unsaved")}
     </span>
   );
 }

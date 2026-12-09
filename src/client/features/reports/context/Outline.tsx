@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLozenge } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export type OutlineItem = {
   /** The id of the element the link scrolls to. */
@@ -14,10 +16,10 @@ export type OutlineItem = {
   }[];
 };
 
-const FIELD_STATE_LABEL = {
-  filled: "Filled in",
-  empty: "Empty",
-  unsaved: "Unsaved changes",
+const FIELD_STATE_KEYS: Record<"filled" | "empty" | "unsaved", MessageKey> = {
+  filled: "context.outline.filled",
+  empty: "context.outline.empty",
+  unsaved: "context.outline.unsaved",
 };
 
 function scrollTo(anchor: string) {
@@ -33,6 +35,7 @@ function scrollTo(anchor: string) {
  * edits. A long form stays navigable without scrolling past everything.
  */
 export function Outline({ items }: { items: OutlineItem[] }) {
+  const t = useT();
   const navRef = useRef<HTMLElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
   const lozengeRef = useRef<HTMLSpanElement>(null);
@@ -66,7 +69,11 @@ export function Outline({ items }: { items: OutlineItem[] }) {
   }, [anchors]);
 
   return (
-    <nav ref={navRef} className="o-cx-rail" aria-label="On this page">
+    <nav
+      ref={navRef}
+      className="o-cx-rail"
+      aria-label={t("context.onThisPage")}
+    >
       <div ref={boxRef} className="o-cx-rail-box">
         <span ref={lozengeRef} className="o-lz o-thick o-cast" aria-hidden />
         <ul className="o-cx-rail-list">
@@ -102,7 +109,7 @@ export function Outline({ items }: { items: OutlineItem[] }) {
                         <i data-state={field.state} aria-hidden />
                         <span>{field.label}</span>
                         <span className="o-sr">
-                          {FIELD_STATE_LABEL[field.state]}
+                          {t(FIELD_STATE_KEYS[field.state])}
                         </span>
                       </a>
                     </li>

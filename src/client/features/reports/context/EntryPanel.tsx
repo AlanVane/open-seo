@@ -7,6 +7,7 @@ import {
   Spinner,
 } from "@/client/components/optic";
 import { RemoveButton } from "./RemoveButton";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A panel of context entries with the same add, edit and remove interaction
@@ -42,6 +43,7 @@ export function EntryPanel<T>({
   onRemove: (item: T) => void;
   pending: boolean;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState<string | null>(null);
   const close = () => setEditing(null);
   const titleId = `${anchor}-title`;
@@ -91,14 +93,14 @@ export function EntryPanel<T>({
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
                     disabled={pending}
-                    aria-label={`Edit ${label}`}
-                    title="Edit"
+                    aria-label={t("context.editAria", { label })}
+                    title={t("context.editAria", { label })}
                     onClick={() => setEditing(id)}
                   >
                     <PencilSimpleIcon aria-hidden />
                   </button>
                   <RemoveButton
-                    label={`Remove ${label}`}
+                    label={t("context.removeAria", { label })}
                     pending={pending}
                     onConfirm={() => onRemove(item)}
                   />
@@ -122,6 +124,7 @@ export function FormActions({
   disabled: boolean;
   onCancel: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-cx-form-acts">
       <button
@@ -130,7 +133,7 @@ export function FormActions({
         disabled={pending}
         onClick={onCancel}
       >
-        Cancel
+        {t("common.cancel")}
       </button>
       <button
         type="submit"
@@ -138,7 +141,7 @@ export function FormActions({
         disabled={pending || disabled}
       >
         {pending ? <Spinner size="xs" /> : null}
-        Save
+        {t("common.save")}
       </button>
     </div>
   );
