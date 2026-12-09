@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { Slider } from "@base-ui/react/slider";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function rangeText(
   min: string,
@@ -52,6 +53,7 @@ export function RangeFilter({
   unit?: string;
   step?: string;
 }) {
+  const t = useT();
   const last = stops.length - 1;
   const lo = min.trim() === "" ? 0 : nearestStop(stops, Number(min));
   const hi = max.trim() === "" ? last : nearestStop(stops, Number(max));
@@ -85,7 +87,7 @@ export function RangeFilter({
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("common.clear")}
           </button>
         ) : null}
       </div>
@@ -117,18 +119,18 @@ export function RangeFilter({
             <Slider.Thumb
               index={0}
               className="o-range-thumb"
-              getAriaLabel={() => `Minimum ${title.toLowerCase()}`}
+              getAriaLabel={() => t("common.minimum", { name: title })}
               getAriaValueText={(_, value) =>
-                value === 0 ? "No minimum" : format(stops[value])
+                value === 0 ? t("common.noMinimum") : format(stops[value])
               }
             />
             <Slider.Thumb
               index={1}
               className="o-range-thumb"
-              getAriaLabel={() => `Maximum ${title.toLowerCase()}`}
+              getAriaLabel={() => t("common.maximum", { name: title })}
               getAriaValueText={(_, value) =>
                 value === last && openEnded
-                  ? "No maximum"
+                  ? t("common.noMaximum")
                   : format(stops[value])
               }
             />
@@ -142,8 +144,8 @@ export function RangeFilter({
             inputMode="decimal"
             value={min}
             step={step}
-            placeholder="Min"
-            aria-label={`Minimum ${title.toLowerCase()}`}
+            placeholder={t("common.min")}
+            aria-label={t("common.minimum", { name: title })}
             onChange={(event) =>
               onChange(event.target.value.replace(/[^\d.]/g, ""), max)
             }
@@ -156,8 +158,8 @@ export function RangeFilter({
             inputMode="decimal"
             value={max}
             step={step}
-            placeholder="Max"
-            aria-label={`Maximum ${title.toLowerCase()}`}
+            placeholder={t("common.max")}
+            aria-label={t("common.maximum", { name: title })}
             onChange={(event) =>
               onChange(min, event.target.value.replace(/[^\d.]/g, ""))
             }

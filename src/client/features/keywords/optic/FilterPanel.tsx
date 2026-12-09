@@ -15,9 +15,10 @@ import {
   fmtCompact,
   fmtInt,
   intentColor,
-  INTENT_LABEL,
+  INTENT_LABEL_KEYS,
 } from "@/client/components/optic";
 import { RangeFilter } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const VOLUME_STOPS = [
   0, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000,
@@ -37,6 +38,7 @@ export function FilterPanel({
   onChange: (patch: Partial<KeywordFilterValues>) => void;
   onApply: () => void;
 }) {
+  const t = useT();
   // How many keywords the draft would show, before it's applied.
   const shown = useMemo(
     () =>
@@ -60,20 +62,20 @@ export function FilterPanel({
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter keyword ideas</b>
-        <span>Applies when you close</span>
+        <b>{t("keywords.filters.title")}</b>
+        <span>{t("keywords.filters.applies")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
           <div className="o-terms">
             <label>
-              <span>Include words</span>
+              <span>{t("keywords.filters.includeWords")}</span>
               <span className="o-field">
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={values.include}
-                  placeholder="audit, checker"
-                  aria-label="Include words, separated by commas"
+                  placeholder={t("keywords.filters.includePlaceholder")}
+                  aria-label={t("keywords.filters.includeAria")}
                   onChange={(event) =>
                     onChange({ include: event.target.value })
                   }
@@ -81,13 +83,13 @@ export function FilterPanel({
               </span>
             </label>
             <label>
-              <span>Exclude words</span>
+              <span>{t("keywords.filters.excludeWords")}</span>
               <span className="o-field">
                 <MinusIcon aria-hidden />
                 <input
                   value={values.exclude}
-                  placeholder="jobs, free"
-                  aria-label="Exclude words, separated by commas"
+                  placeholder={t("keywords.filters.excludePlaceholder")}
+                  aria-label={t("keywords.filters.excludeAria")}
                   onChange={(event) =>
                     onChange({ exclude: event.target.value })
                   }
@@ -98,7 +100,7 @@ export function FilterPanel({
         </div>
 
         <RangeFilter
-          title="Search volume"
+          title={t("keywords.filters.searchVolume")}
           stops={VOLUME_STOPS}
           openEnded
           data={rows.map((row) => row.searchVolume)}
@@ -107,14 +109,18 @@ export function FilterPanel({
           format={(n) => fmtCompact(n)}
           onChange={(min, max) => onChange({ minVol: min, maxVol: max })}
           presets={[
-            { label: "Under 1K", min: "", max: "999" },
-            { label: "100+", min: "100", max: "" },
-            { label: "1K+", min: "1000", max: "" },
-            { label: "10K+", min: "10000", max: "" },
+            { label: t("keywords.filter.preset.under1k"), min: "", max: "999" },
+            { label: t("keywords.filter.preset.100plus"), min: "100", max: "" },
+            { label: t("keywords.filter.preset.1kplus"), min: "1000", max: "" },
+            {
+              label: t("keywords.filter.preset.10kplus"),
+              min: "10000",
+              max: "",
+            },
           ]}
         />
         <RangeFilter
-          title="Keyword difficulty"
+          title={t("keywords.filters.keywordDifficulty")}
           stops={KD_STOPS}
           data={rows.map((row) => row.keywordDifficulty)}
           min={values.minKd}
@@ -122,14 +128,14 @@ export function FilterPanel({
           format={(n) => String(n)}
           onChange={(min, max) => onChange({ minKd: min, maxKd: max })}
           presets={[
-            { label: "Easy", min: "", max: "29" },
-            { label: "Medium", min: "30", max: "49" },
-            { label: "Hard", min: "50", max: "69" },
-            { label: "Very hard", min: "70", max: "" },
+            { label: t("keywords.difficulty.easy"), min: "", max: "29" },
+            { label: t("keywords.difficulty.medium"), min: "30", max: "49" },
+            { label: t("keywords.difficulty.hard"), min: "50", max: "69" },
+            { label: t("keywords.difficulty.veryHard"), min: "70", max: "" },
           ]}
         />
         <RangeFilter
-          title="Cost per click"
+          title={t("keywords.filters.costPerClick")}
           unit="$"
           stops={CPC_STOPS}
           openEnded
@@ -140,23 +146,25 @@ export function FilterPanel({
           format={(n) => `$${n}`}
           onChange={(min, max) => onChange({ minCpc: min, maxCpc: max })}
           presets={[
-            { label: "Under $1", min: "", max: "0.99" },
-            { label: "$1–$5", min: "1", max: "5" },
-            { label: "$5+", min: "5", max: "" },
+            { label: t("keywords.filter.preset.under1"), min: "", max: "0.99" },
+            { label: t("keywords.filter.preset.1to5"), min: "1", max: "5" },
+            { label: t("keywords.filter.preset.5plus"), min: "5", max: "" },
           ]}
         />
 
         <div className="o-fgroup">
           <div className="o-fgroup-h">
-            <b>Search intent</b>
+            <b>{t("keywords.filters.searchIntent")}</b>
             <span className="o-hint">
               {selectedIntents.length > 0
-                ? `${selectedIntents.length} selected`
-                : "Any"}
+                ? t("keywords.filters.selected", {
+                    count: selectedIntents.length,
+                  })
+                : t("keywords.filters.any")}
             </span>
             {selectedIntents.length > 0 ? (
               <button type="button" onClick={() => onChange({ intents: "" })}>
-                Clear
+                {t("keywords.filters.clear")}
               </button>
             ) : null}
           </div>
@@ -184,7 +192,7 @@ export function FilterPanel({
                     className="o-dot"
                     style={cssVars({ "--c": intentColor(intent) })}
                   />
-                  {INTENT_LABEL[intent]}
+                  {t(INTENT_LABEL_KEYS[intent])}
                   <span className="o-n">{count}</span>
                 </button>
               );
@@ -199,7 +207,7 @@ export function FilterPanel({
           disabled={!hasAny}
           onClick={() => onChange(EMPTY_FILTERS)}
         >
-          Clear all
+          {t("keywords.filters.clearAll")}
         </button>
         <button
           type="button"
@@ -208,10 +216,13 @@ export function FilterPanel({
           onClick={onApply}
         >
           {shown === 0
-            ? "No keywords match"
+            ? t("keywords.filters.noMatch")
             : shown === rows.length
-              ? `Show all ${fmtInt(shown)} keywords`
-              : `Show ${fmtInt(shown)} of ${fmtInt(rows.length)} keywords`}
+              ? t("keywords.filters.showAll", { count: fmtInt(shown) })
+              : t("keywords.filters.showSome", {
+                  shown: fmtInt(shown),
+                  total: fmtInt(rows.length),
+                })}
         </button>
       </div>
     </>

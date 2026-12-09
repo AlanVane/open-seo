@@ -10,7 +10,7 @@ import {
   fmtInt,
   fmtMoney,
   intentColor,
-  INTENT_LABEL,
+  INTENT_LABEL_KEYS,
 } from "@/client/components/optic";
 import { SerpColumn } from "./SerpColumn";
 import { TrendChart, trendRange } from "./TrendChart";
@@ -59,7 +59,7 @@ export function OverviewPanel({
                   className="o-dot"
                   style={cssVars({ "--c": intentColor(keyword.intent) })}
                 />
-                {INTENT_LABEL[keyword.intent]}
+                {t(INTENT_LABEL_KEYS[keyword.intent])}
               </span>
             ) : null}
             <span className="o-grow" />
@@ -114,7 +114,7 @@ export function OverviewPanel({
                       "--c-text": band.text,
                     })}
                   >
-                    {band.label}
+                    {t(band.labelKey)}
                   </span>
                 </>
               )}
@@ -130,7 +130,9 @@ export function OverviewPanel({
               >
                 {fmtDecimal(keyword.competition)}
               </span>
-              {competition ? <span className="o-u">{competition}</span> : null}
+              {competition ? (
+                <span className="o-u">{t(competition)}</span>
+              ) : null}
             </Metric>
           </dl>
         </div>
