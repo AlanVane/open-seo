@@ -2,6 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cssVars, fmtInt } from "@/client/components/optic";
 import { longDate } from "./positions";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export type DistributionPoint = {
   checkedAt: number;
@@ -13,13 +15,13 @@ export type DistributionPoint = {
 };
 
 const BUCKETS = [
-  { key: "top3", label: "Top 3" },
-  { key: "top4to10", label: "4–10" },
-  { key: "top11to20", label: "11–20" },
-  { key: "notRanking", label: "Below 20" },
+  { key: "top3", labelKey: "rank.chart.bucket.top3" },
+  { key: "top4to10", labelKey: "rank.chart.bucket.top4to10" },
+  { key: "top11to20", labelKey: "rank.chart.bucket.top11to20" },
+  { key: "notRanking", labelKey: "rank.chart.bucket.below20" },
   // Missing data, not a ranking: hatched, so it never reads as lost positions.
-  { key: "notChecked", label: "Not checked" },
-] as const;
+  { key: "notChecked", labelKey: "rank.chart.bucket.notChecked" },
+] as const satisfies readonly { key: string; labelKey: MessageKey }[];
 
 type BucketKey = (typeof BUCKETS)[number]["key"];
 
@@ -37,8 +39,8 @@ function labelIndexes(count: number) {
   return set;
 }
 
-function tick(ms: number) {
-  return new Date(ms).toLocaleDateString("en-US", {
+function tick(ms: number, locale: string) {
+  return new Date(ms).toLocaleDateString(locale === "zh-CN" ? "zh-CN" : "en", {
     month: "short",
     day: "numeric",
   });
@@ -57,6 +59,8 @@ export function DistributionChart({
   points: DistributionPoint[];
   label: string;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const [active, setActive] = useState(-1);
   const [tipAt, setTipAt] = useState<{ x: number; y: number } | null>(null);
   const plotRef = useRef<HTMLDivElement>(null);
@@ -93,7 +97,9 @@ export function DistributionChart({
       role="img"
       aria-label={
         last
-          ? `${label}. Latest check, ${longDate(last.checkedAt)}: ${BUCKETS.map((b) => `${b.label} ${last[b.key]}`).join(", ")}.`
+          ? `${label}. Latest check, ${longDate(last.checkedAt)}: ${BUCKETS.map(
+              (b) => `${t(b.labelKey)} ${last[b.key]}`,
+            ).join(", ")}.`
           : label
       }
       data-dense={dense ? "" : undefined}
@@ -141,7 +147,7 @@ export function DistributionChart({
       <div className="rt-dist-x" aria-hidden>
         {points.map((p, index) => (
           <span key={p.checkedAt} data-on={index === active ? "" : undefined}>
-            {labels.has(index) ? tick(p.checkedAt) : ""}
+            {labels.has(index) ? tick(p.checkedAt, locale) : ""}
           </span>
         ))}
       </div>
@@ -168,7 +174,7 @@ export function DistributionChart({
                         data-zero={point[bucket.key] === 0 ? "" : undefined}
                       >
                         <i data-b={bucket.key} />
-                        <span>{bucket.label}</span>
+                        <span>{t(bucket.labelKey)}</span>
                         <b>{fmtInt(point[bucket.key])}</b>
                       </li>
                     ))}
@@ -184,21 +190,22 @@ export function DistributionChart({
 }
 
 export function BucketLegend() {
+  const t = useT();
   return (
-    <ul className="rt-legend" aria-label="Position bands">
+    <ul className="rt-legend" aria-label={t("rank.chart.positionBands")}>
       {BUCKETS.map((bucket) => (
         <li
           key={bucket.key}
           title={
             bucket.key === "notChecked"
-              ? "No result from Google on this check"
+              ? t("rank.chart.notCheckedTitle")
               : bucket.key === "notRanking"
-                ? "Ranking below 20, or not in the results"
+                ? t("rank.chart.notRankingTitle")
                 : undefined
           }
         >
           <i data-b={bucket.key satisfies BucketKey} />
-          {bucket.label}
+          {t(bucket.labelKey)}
         </li>
       ))}
     </ul>

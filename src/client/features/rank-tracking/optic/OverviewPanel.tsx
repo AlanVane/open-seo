@@ -1,5 +1,4 @@
 import { formatNextCheck } from "../scheduleTime";
-import { scheduleLabel } from "@/shared/rank-tracking";
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon, ClockIcon, TrendUpIcon } from "@phosphor-icons/react";
@@ -8,7 +7,6 @@ import { CountryFlag } from "@/client/components/CountryFlag";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import { getRankConfigTrend } from "@/serverFunctions/rank-tracking";
 import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
-import { devicesLabel } from "@/shared/rank-tracking";
 import type {
   RankTrackingConfig,
   RankTrackingRow,
@@ -18,19 +16,15 @@ import {
   DistributionChart,
   type DistributionPoint,
 } from "./DistributionChart";
-import {
-  marketLabel,
-  plural,
-  signed,
-  summarize,
-  type Device,
-} from "./positions";
+import { marketLabel, signed, summarize, type Device } from "./positions";
 import { MoversColumn } from "./Movers";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const RANGES = [
-  { value: 30, label: "30 days" },
-  { value: 90, label: "90 days" },
-  { value: 730, label: "All" },
+const RANGES: { value: number; labelKey: MessageKey }[] = [
+  { value: 30, labelKey: "rank.overview.range.30d" },
+  { value: 90, labelKey: "rank.overview.range.90d" },
+  { value: 730, labelKey: "rank.overview.range.all" },
 ];
 
 /**
@@ -58,6 +52,7 @@ export function OverviewPanel({
   hasHistory: boolean;
   onOpenKeyword: (row: RankTrackingRow) => void;
 }) {
+  const t = useT();
   const summary = useMemo(() => summarize(rows, device), [rows, device]);
   const depth = config.serpDepth;
   // With one check there is nothing to compare: the previous position is the
@@ -81,47 +76,57 @@ export function OverviewPanel({
             <p className="rt-first-check">
               <ClockIcon aria-hidden />
               <span>
-                No positions yet. They show here after the first check
-                {config.scheduleInterval !== "manual" && config.nextCheckAt
-                  ? `, due ${formatNextCheck(config.nextCheckAt)}.`
-                  : "."}
+                {t("rank.overview.noPositions", {
+                  due:
+                    config.scheduleInterval !== "manual" && config.nextCheckAt
+                      ? t("rank.overview.due", {
+                          date: formatNextCheck(config.nextCheckAt),
+                        })
+                      : ".",
+                })}
               </span>
             </p>
           ) : (
             <dl className="o-metrics rt-metrics">
               <Metric
-                label="Top 3"
+                label={t("rank.overview.top3")}
                 value={summary.top3}
                 change={compared ? summary.top3 - summary.prevTop3 : null}
                 since={since}
               />
               <Metric
-                label="Top 10"
+                label={t("rank.overview.top10")}
                 value={summary.top10}
                 change={compared ? summary.top10 - summary.prevTop10 : null}
                 since={since}
               />
               <Metric
-                label={`In the top ${depth}`}
+                label={t("rank.overview.inTop", { depth })}
                 value={summary.ranking}
                 of={summary.checked}
                 change={compared ? summary.ranking - summary.prevRanking : null}
                 since={since}
               />
               <div className="o-metric">
-                <dt>Moved since {since}</dt>
+                <dt>{t("rank.overview.movedSince", { since })}</dt>
                 <dd>
                   {compared ? (
                     <span className="rt-moved">
                       <span
                         data-dir="up"
-                        title={`${summary.up} up, ${summary.entered} new`}
+                        title={t("rank.overview.upTitle", {
+                          up: summary.up,
+                          entered: summary.entered,
+                        })}
                       >
                         ↑ {summary.up + summary.entered}
                       </span>
                       <span
                         data-dir="down"
-                        title={`${summary.down} down, ${summary.lost} lost`}
+                        title={t("rank.overview.downTitle", {
+                          down: summary.down,
+                          lost: summary.lost,
+                        })}
                       >
                         ↓ {summary.down + summary.lost}
                       </span>
@@ -160,6 +165,7 @@ function TrackerMeta({
   config: RankTrackingConfig;
   costUsd: number | undefined;
 }) {
+  const t = useT();
   const market = marketLabel(config);
   const language =
     SERP_LANGUAGE_OPTIONS.find((option) => option.code === config.languageCode)
@@ -177,22 +183,41 @@ function TrackerMeta({
     <span
       key="devices"
       title={
-        config.devices === "desktop"
-          ? undefined
-          : "Mobile results often differ from desktop. Search Console averages both, so its positions may not match."
+        config.devices === "desktop" ? undefined : t("rank.overview.mobileNote")
       }
     >
-      {devicesLabel(config.devices)}
+      {t(
+        config.devices === "both"
+          ? "rank.device.both"
+          : config.devices === "desktop"
+            ? "rank.device.desktop"
+            : "rank.device.mobile",
+      )}
     </span>,
     <span key="schedule">
       {config.scheduleInterval === "manual"
-        ? "Checked by hand"
-        : `${scheduleLabel(config.scheduleInterval)} checks`}
+        ? t("rank.overview.checkedByHand")
+        : t("rank.overview.checks", {
+            schedule:
+              config.scheduleInterval === "daily"
+                ? t("rank.schedule.daily")
+                : config.scheduleInterval === "weekly"
+                  ? t("rank.schedule.weekly")
+                  : config.scheduleInterval === "monthly"
+                    ? t("rank.schedule.monthly")
+                    : t("rank.schedule.manual"),
+          })}
     </span>,
-    <span key="depth">Top {config.serpDepth} results</span>,
+    <span key="depth">
+      {t("rank.overview.topResults", { depth: config.serpDepth })}
+    </span>,
   ];
   if (costUsd != null && costUsd > 0) {
-    items.push(<span key="cost">Up to ${costUsd.toFixed(2)} a check</span>);
+    items.push(
+      <span key="cost">
+        {t("rank.overview.upToCheck", { cost: costUsd.toFixed(2) })}
+      </span>,
+    );
   }
   return <p className="rt-meta">{items}</p>;
 }
@@ -210,20 +235,26 @@ function Metric({
   change: number | null;
   since: string;
 }) {
+  const t = useT();
   return (
     <div className="o-metric">
       <dt>{label}</dt>
       <dd>
         <span className="o-v">{value}</span>
-        {of != null ? <span className="o-u">of {of}</span> : null}
+        {of != null ? (
+          <span className="o-u">{t("rank.overview.of", { count: of })}</span>
+        ) : null}
         {change != null ? (
           <span
             className="rt-delta"
             data-dir={change > 0 ? "up" : change < 0 ? "down" : "same"}
             title={
               change === 0
-                ? `No change since ${since}`
-                : `${signed(change)} since ${since}`
+                ? t("rank.overview.noChangeSince", { since })
+                : t("rank.overview.changeSince", {
+                    change: signed(change),
+                    since,
+                  })
             }
           >
             {change === 0 ? "±0" : signed(change)}
@@ -243,6 +274,8 @@ function TrendSection({
   configId: string;
   device: Device;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const [sinceDays, setSinceDays] = useState(730);
   const trendQuery = useQuery({
     queryKey: ["rankConfigTrend", projectId, configId, device, sinceDays],
@@ -268,28 +301,31 @@ function TrendSection({
     <div className="o-trend-wrap">
       <div className="o-sub-head">
         <h3 className="o-sub-title">
-          Positions over time
+          {t("rank.overview.positionsOverTime")}
           {points.length > 1 && first && last ? (
             <span className="o-hint">
-              {plural(points.length, "check")} ·{" "}
-              {new Date(first.checkedAt).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              })}{" "}
+              {t("rank.overview.checksCount", { count: points.length })} ·{" "}
+              {new Date(first.checkedAt).toLocaleDateString(
+                locale === "zh-CN" ? "zh-CN" : "en",
+                { month: "short", day: "numeric" },
+              )}{" "}
               –{" "}
-              {new Date(last.checkedAt).toLocaleDateString("en-US", {
-                month: "short",
-                day: "numeric",
-              })}
+              {new Date(last.checkedAt).toLocaleDateString(
+                locale === "zh-CN" ? "zh-CN" : "en",
+                { month: "short", day: "numeric" },
+              )}
             </span>
           ) : null}
         </h3>
         <Seg
           size="sm"
-          label="Time range"
+          label={t("rank.overview.timeRange")}
           value={sinceDays}
           onChange={setSinceDays}
-          options={RANGES}
+          options={RANGES.map((item) => ({
+            value: item.value,
+            label: t(item.labelKey),
+          }))}
         />
       </div>
       <BucketLegend />
@@ -310,13 +346,13 @@ function TrendSection({
         <div className="o-chart-empty rt-chart-msg" role="alert">
           <span>
             <WarningIcon aria-hidden />
-            Couldn't load the position history.{" "}
+            {t("rank.overview.historyError")}{" "}
             <button
               type="button"
               className="rt-link"
               onClick={() => void trendQuery.refetch()}
             >
-              Try again
+              {t("rank.overview.tryAgain")}
             </button>
           </span>
         </div>
@@ -326,15 +362,15 @@ function TrendSection({
             <TrendUpIcon aria-hidden />
             {points.length === 0
               ? sinceDays < 730
-                ? "No checks in this range."
-                : "The chart starts after the first check."
-              : "One check so far. The trend fills in after the next one."}
+                ? t("rank.overview.noChecksRange")
+                : t("rank.overview.startsAfterFirst")
+              : t("rank.overview.oneCheck")}
           </span>
         </div>
       ) : (
         <DistributionChart
           points={points}
-          label="Keywords in each band of positions, per check"
+          label={t("rank.overview.trendLabel")}
         />
       )}
     </div>

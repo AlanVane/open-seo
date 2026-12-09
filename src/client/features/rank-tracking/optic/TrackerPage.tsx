@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { useT } from "@/client/i18n/I18nProvider";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import {
@@ -79,6 +80,7 @@ export function TrackerPage({
   onEdit: (keywordCount: number) => void;
   onAddLocation: (keywordCount: number) => void;
 }) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   const [addOpen, setAddOpen] = useState(false);
   const [historyRow, setHistoryRow] = useState<RankTrackingRow | null>(null);
@@ -260,7 +262,7 @@ export function TrackerPage({
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load the rankings"
+              title={t("rank.detail.loadError")}
               actions={
                 <button
                   type="button"
@@ -279,7 +281,7 @@ export function TrackerPage({
             >
               {getStandardErrorMessage(
                 resultsQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t("rank.detail.genericError"),
               )}
             </SectionMessage>
           </section>
@@ -337,7 +339,10 @@ export function TrackerPage({
               refetchError={
                 resultsQuery.isError && resultsQuery.data ? (
                   <RefetchErrorStrip
-                    message={`${getStandardErrorMessage(resultsQuery.error, "Couldn't refresh the rankings.")} Showing the last loaded results.`}
+                    message={`${getStandardErrorMessage(
+                      resultsQuery.error,
+                      t("rank.detail.refreshError"),
+                    )} ${t("rank.detail.showingLast")}`}
                     retrying={resultsQuery.isFetching}
                     onRetry={() => void resultsQuery.refetch()}
                   />
