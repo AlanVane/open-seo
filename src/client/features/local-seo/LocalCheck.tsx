@@ -13,16 +13,24 @@ import {
   type getLocalTracker,
 } from "@/serverFunctions/local-seo";
 import { plural } from "./LocalParts";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 
 // The workflow runs a keyword's points in waves of six live searches, each
 // wave ~3-5 s, so a check takes about five seconds per wave.
-function checkDurationLabel(keywords: number, points: number) {
+function checkDurationLabel(
+  keywords: number,
+  points: number,
+  t: ReturnType<typeof useT>,
+) {
   const seconds = keywords * Math.ceil(points / 6) * 5;
-  return seconds < 60
-    ? "under a minute"
-    : `about ${Math.ceil(seconds / 60)} minute${seconds > 60 ? "s" : ""}`;
+  if (seconds < 60) return t("ls.durationUnder");
+  const minutes = Math.ceil(seconds / 60);
+  return minutes === 1
+    ? t("ls.durationAboutOne")
+    : t("ls.durationAbout", { count: minutes });
 }
 
 /** A check in progress, where "Check rankings" was. */
@@ -33,17 +41,22 @@ export function CheckMeter({
   data: TrackerData;
   checkId: string;
 }) {
+  const t = useT();
   const { estimate, scans } = data;
   const done = scans
     .filter((scan) => scan.checkId === checkId)
     .reduce((total, scan) => total + (scan.summary?.completed ?? 0), 0);
   return (
     <JobMeter
-      label="Checking"
+      label={t("ls.checking")}
       done={done}
       total={estimate.searches}
-      unit="searches"
-      title={`Checking ${plural(estimate.keywords, "keyword")} from ${plural(estimate.points, "point")}. Usually takes ${checkDurationLabel(estimate.keywords, estimate.points)}.`}
+      unit={t("ls.searchesUnit")}
+      title={t("ls.checkingTitle", {
+        keywords: plural(estimate.keywords, "keyword"),
+        points: plural(estimate.points, "point"),
+        duration: checkDurationLabel(estimate.keywords, estimate.points, t),
+      })}
     />
   );
 }
@@ -60,6 +73,7 @@ export function CheckDialog({
   onClose: () => void;
   onStarted: () => void;
 }) {
+  const t = useT();
   const { tracker, estimate } = data;
   const queryClient = useQueryClient();
   // One id per dialog, so a double click can't start two checks.
@@ -85,17 +99,22 @@ export function CheckDialog({
   });
   const outOfCredits = getErrorCode(start.error) === "INSUFFICIENT_CREDITS";
   // Credits are $0.001, so three decimals show the exact maximum.
-  const cost = estimate.costUsd.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 3,
-  });
+  const cost = estimate.costUsd.toLocaleString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    {
+      style: "currency",
+      currency: "USD",
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 3,
+    },
+  );
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title={`Check ${plural(estimate.keywords, "keyword")}?`}
-      description={`We search Google Maps on mobile from every point of ${tracker.title}'s area.`}
+      title={t("ls.checkTitle", {
+        keywords: plural(estimate.keywords, "keyword"),
+      })}
+      description={t("ls.checkDescription", { name: tracker.title })}
       onClose={onClose}
       busy={start.isPending}
       actions={
@@ -106,7 +125,7 @@ export function CheckDialog({
             disabled={start.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           {outOfCredits ? (
             <GetCreditsButton />
@@ -122,7 +141,7 @@ export function CheckDialog({
               ) : (
                 <PlayIcon aria-hidden />
               )}
-              Run check
+              {t("ls.runCheck")}
             </button>
           )}
         </>
@@ -130,18 +149,18 @@ export function CheckDialog({
     >
       <dl className="o-ls-sum">
         <div>
-          <dt>Searches</dt>
+          <dt>{t("ls.searches")}</dt>
           <dd className="o-tnum">
             {estimate.keywords} keywords × {estimate.points} points ={" "}
             <b>{estimate.searches.toLocaleString()}</b>
           </dd>
         </div>
         <div>
-          <dt>Takes</dt>
-          <dd>{checkDurationLabel(estimate.keywords, estimate.points)}</dd>
+          <dt>{t("ls.takes")}</dt>
+          <dd>{checkDurationLabel(estimate.keywords, estimate.points, t)}</dd>
         </div>
         <div>
-          <dt>Costs up to</dt>
+          <dt>{t("ls.costsUpTo")}</dt>
           <dd>
             <b className="o-tnum">{cost}</b>
           </dd>
@@ -151,10 +170,7 @@ export function CheckDialog({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(
-              start.error,
-              "The check couldn't start. Please try again.",
-            )}
+            {getStandardErrorMessage(start.error, t("ls.checkStartError"))}
           </span>
         </p>
       ) : null}

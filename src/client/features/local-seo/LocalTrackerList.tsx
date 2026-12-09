@@ -24,11 +24,9 @@ import { localAreaLabel } from "@/shared/local-seo";
 import { LOCAL_AREAS, localAreaOf } from "./localAreas";
 import { GridGlyph, rankBand } from "./LocalParts";
 import { useDistanceUnit } from "./useDistanceUnit";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Tracker = Awaited<ReturnType<typeof listLocalTrackers>>[number];
-
-const DESCRIPTION =
-  "See where each business shows up on Google Maps, point by point across the area around it.";
 
 /** The tracked businesses, or how to start when there are none. */
 export function LocalTrackerList({
@@ -38,6 +36,7 @@ export function LocalTrackerList({
   projectId: string;
   onAdd: () => void;
 }) {
+  const t = useT();
   const query = useQuery({
     queryKey: ["localSeo", projectId, "trackers"],
     queryFn: () => listLocalTrackers({ data: { projectId } }),
@@ -49,8 +48,8 @@ export function LocalTrackerList({
     <PageFrame
       head={
         <PageHead
-          title="Local SEO"
-          description={DESCRIPTION}
+          title={t("ls.title")}
+          description={t("ls.description")}
           actions={
             firstVisit ? null : (
               <button
@@ -59,7 +58,7 @@ export function LocalTrackerList({
                 onClick={onAdd}
               >
                 <PlusIcon aria-hidden />
-                Add business
+                {t("ls.addBusiness")}
               </button>
             )
           }
@@ -75,7 +74,7 @@ export function LocalTrackerList({
         >
           <header className="o-res-head">
             <h2 className="o-panel-title" id="ls-list-title">
-              Tracked businesses
+              {t("ls.trackedBusinesses")}
               {query.data ? (
                 <span className="o-count">{query.data.length}</span>
               ) : null}
@@ -87,7 +86,7 @@ export function LocalTrackerList({
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load your businesses"
+              title={t("ls.loadError")}
               divider
               actions={
                 <button
@@ -97,11 +96,11 @@ export function LocalTrackerList({
                   onClick={() => void query.refetch()}
                 >
                   {query.isFetching ? <Spinner size="xs" /> : null}
-                  Try again
+                  {t("common.retry")}
                 </button>
               }
             >
-              {getStandardErrorMessage(query.error, "Something went wrong.")}
+              {getStandardErrorMessage(query.error, t("common.error"))}
             </SectionMessage>
           ) : (
             <ul className="o-ls-list">
@@ -137,6 +136,7 @@ function TrackerRow({
   tracker: Tracker;
   onDelete: () => void;
 }) {
+  const t = useT();
   const unit = useDistanceUnit();
   const area = localAreaOf(tracker);
   return (
@@ -146,17 +146,17 @@ function TrackerRow({
         params={{ projectId, trackerId: tracker.id }}
         search={{}}
         className="o-ls-biz-link"
-        aria-label={`Open ${tracker.title}`}
+        aria-label={t("ls.openAria", { name: tracker.title })}
       >
         <span className="o-ls-biz-art">
           <GridGlyph size={tracker.gridSize} />
         </span>
         <span className="o-ls-biz-main">
           <b title={tracker.title}>{tracker.title}</b>
-          <small>{tracker.address ?? "No public address"}</small>
+          <small>{tracker.address ?? t("ls.noAddress")}</small>
         </span>
         <span className="o-ls-biz-area">
-          {area ? <b>{LOCAL_AREAS[area].name}</b> : null}
+          {area ? <b>{t(LOCAL_AREAS[area].nameKey)}</b> : null}
           <small>{localAreaLabel(tracker, unit)}</small>
         </span>
         {/* Room for the delete button, which can't sit inside the link. */}
@@ -166,8 +166,8 @@ function TrackerRow({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn o-ls-biz-del"
-        aria-label={`Delete ${tracker.title}`}
-        title="Delete business"
+        aria-label={t("ls.deleteAria", { name: tracker.title })}
+        title={t("ls.deleteBusiness")}
         onClick={onDelete}
       >
         <TrashIcon aria-hidden />
@@ -177,8 +177,9 @@ function TrackerRow({
 }
 
 function ListGhost() {
+  const t = useT();
   return (
-    <ul className="o-ls-list" aria-busy aria-label="Loading businesses">
+    <ul className="o-ls-list" aria-busy aria-label={t("ls.loadingBusinesses")}>
       {[180, 240, 150].map((width) => (
         <li key={width} className="o-ls-biz o-ls-biz-ghost">
           <span className="o-ls-biz-link">
@@ -229,6 +230,7 @@ const SAMPLE_RANKS = [
 ];
 
 function StartPanel({ onAdd }: { onAdd: () => void }) {
+  const t = useT();
   return (
     <section
       className="o-panel o-thick o-cast o-ls-start"
@@ -244,24 +246,24 @@ function StartPanel({ onAdd }: { onAdd: () => void }) {
         </div>
       </div>
       <div className="o-ls-start-head">
-        <h2 id="ls-start-title">Track where you rank on Google Maps</h2>
+        <h2 id="ls-start-title">{t("ls.startTitle")}</h2>
         <button type="button" className="o-btn o-btn-primary" onClick={onAdd}>
           <PlusIcon aria-hidden />
-          Add business
+          {t("ls.addBusiness")}
         </button>
       </div>
       <ol className="o-ls-steps">
         <li>
-          <b>Find the listing</b>
-          <small>Search the business name and its city.</small>
+          <b>{t("ls.step1Title")}</b>
+          <small>{t("ls.step1Body")}</small>
         </li>
         <li>
-          <b>Choose keywords and an area</b>
-          <small>From a neighborhood to a whole metro area.</small>
+          <b>{t("ls.step2Title")}</b>
+          <small>{t("ls.step2Body")}</small>
         </li>
         <li>
-          <b>Check rankings</b>
-          <small>Each check runs one search per keyword at every point.</small>
+          <b>{t("ls.step3Title")}</b>
+          <small>{t("ls.step3Body")}</small>
         </li>
       </ol>
     </section>
@@ -277,15 +279,14 @@ function DeleteDialog({
   tracker: Tracker;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const remove = useMutation({
     mutationFn: () =>
       deleteLocalTracker({ data: { projectId, trackerId: tracker.id } }),
     onSuccess: async ({ deleted }) => {
       if (!deleted) {
-        toast.error(
-          "Wait for the current check to finish, then delete this business.",
-        );
+        toast.error(t("ls.deleteWait"));
         return;
       }
       // Drop the detail entry too, or a later visit to that URL renders the
@@ -297,18 +298,18 @@ function DeleteDialog({
         queryKey: ["localSeo", projectId, "trackers"],
       });
       onClose();
-      toast.success("Business deleted");
+      toast.success(t("ls.deleted"));
     },
   });
   return (
     <ConfirmAction
-      title={`Delete ${tracker.title}?`}
-      confirmLabel="Delete business"
+      title={t("ls.deleteTitle", { name: tracker.title })}
+      confirmLabel={t("ls.deleteBusiness")}
       pending={remove.isPending}
       onClose={onClose}
       onConfirm={() => remove.mutate()}
     >
-      Its keywords and ranking history are deleted too. This can't be undone.
+      {t("ls.deleteBody")}
     </ConfirmAction>
   );
 }

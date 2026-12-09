@@ -107,6 +107,7 @@ import {
   en as billingPlansEn,
   zhCN as billingPlansZh,
 } from "./messages/billing-plans";
+import { en as localSeoEn, zhCN as localSeoZh } from "./messages/local-seo";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -159,6 +160,7 @@ export const en = {
   ...savedKeywordsEn,
   ...billingEn,
   ...billingPlansEn,
+  ...localSeoEn,
   ...authEn,
 } as const;
 
@@ -204,6 +206,7 @@ const zhCN: Record<MessageKey, string> = {
   ...savedKeywordsZh,
   ...billingZh,
   ...billingPlansZh,
+  ...localSeoZh,
   ...authZh,
 };
 

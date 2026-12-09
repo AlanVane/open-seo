@@ -3,6 +3,7 @@ import { divIcon, type LatLngBoundsExpression } from "leaflet";
 import { MapContainer, Marker } from "react-leaflet";
 import { GoogleMapsTiles } from "./GoogleMapsTiles";
 import type { Listing } from "./LocalListingChoices";
+import { useT } from "@/client/i18n/I18nProvider";
 
 function listingIcon(number: number, on: boolean) {
   return divIcon({
@@ -24,6 +25,7 @@ export default function LocalListingMap({
   selected: number;
   onSelectedChange: (index: number) => void;
 }) {
+  const t = useT();
   const bounds = useMemo<LatLngBoundsExpression>(
     () =>
       listings.map(({ business }) => [business.latitude, business.longitude]),
@@ -36,7 +38,7 @@ export default function LocalListingMap({
       scrollWheelZoom={false}
       attributionControl={false}
       className="o-ls-leaflet"
-      aria-label="Matching listings on a Google Maps basemap"
+      aria-label={t("ls.listingMapAria")}
     >
       <GoogleMapsTiles projectId={projectId} />
       {listings.map(({ business }, index) => (
