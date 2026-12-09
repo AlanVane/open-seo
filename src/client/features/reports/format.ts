@@ -1,4 +1,7 @@
 import type { ReportListItem } from "@/serverFunctions/reports";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
+import type { Locale } from "@/shared/i18n";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const ACRONYMS: Record<string, string> = {
   ai: "AI",
@@ -8,8 +11,23 @@ const ACRONYMS: Record<string, string> = {
   serp: "SERP",
 };
 
+const SKILL_LABEL_KEYS: Record<string, MessageKey> = {
+  "seo-audit": "reports.skill.seoAudit",
+  "keyword-research": "reports.skill.keywordResearch",
+  "competitor-analysis": "reports.skill.competitorAnalysis",
+  "ai-visibility-audit": "reports.skill.aiVisibility",
+  "rank-tracking": "reports.skill.rankTracking",
+  "local-seo": "reports.skill.localSeo",
+  "competitive-landscape": "reports.skill.competitiveLandscape",
+  "keyword-clustering": "reports.skill.keywordClustering",
+  "link-prospecting": "reports.skill.linkProspecting",
+  "ai-prompt-research": "reports.skill.aiPromptResearch",
+};
+
 /** "seo-audit" reads as "SEO audit", "ai-visibility-audit" as "AI visibility audit". */
 function skillLabel(skill: string): string {
+  const key = SKILL_LABEL_KEYS[skill];
+  if (key) return getClientT()(key);
   const words = skill
     .split(/[-_\s]+/)
     .filter(Boolean)
@@ -31,13 +49,12 @@ export function reportKind(
   return null;
 }
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
-
 /** "Nov 28, 2026, 3:04 PM", for a tooltip beside a relative time. */
-export function fullDate(iso: string): string {
+export function fullDate(iso: string, locale?: Locale): string {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : dateTime.format(date);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(
+    (locale ?? getClientLocale()) === "zh-CN" ? "zh-CN" : "en-US",
+    { dateStyle: "medium", timeStyle: "short" },
+  ).format(date);
 }
