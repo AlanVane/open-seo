@@ -11,6 +11,8 @@ import { AUDIT_ISSUE_TYPES } from "@/shared/audit-issues";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { cssVars, fmtInt, Spinner } from "@/client/components/optic";
 import { startAudit } from "@/serverFunctions/audit";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import type { DashboardAuditSummary } from "@/server/features/dashboard/services/DashboardService";
 import {
   DashPanel,
@@ -26,11 +28,14 @@ const issueTitles: Record<string, string | undefined> = Object.fromEntries(
   Object.entries(AUDIT_ISSUE_TYPES).map(([key, value]) => [key, value.title]),
 );
 
-const SEVERITY = {
-  critical: { label: "Critical", color: "var(--o-bad)" },
-  warning: { label: "Warning", color: "var(--o-warn)" },
-  info: { label: "Info", color: "var(--o-info)" },
-} as const;
+const SEVERITY: Record<
+  "critical" | "warning" | "info",
+  { labelKey: MessageKey; color: string }
+> = {
+  critical: { labelKey: "dashboard.health.critical", color: "var(--o-bad)" },
+  warning: { labelKey: "dashboard.health.warning", color: "var(--o-warn)" },
+  info: { labelKey: "dashboard.health.info", color: "var(--o-info)" },
+};
 
 const icon = <GlobeIcon className="o-dash-src-ic" aria-hidden />;
 
@@ -54,6 +59,7 @@ export function SiteHealthPanel({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const scan = useMutation({
     mutationFn: () =>
@@ -74,9 +80,9 @@ export function SiteHealthPanel({
 
   if (error && !audit)
     return (
-      <DashPanel id="health" title="Site health" icon={icon}>
+      <DashPanel id="health" title={t("dashboard.health.title")} icon={icon}>
         <PanelError
-          title="Couldn't load site health"
+          title={t("dashboard.health.error")}
           error={error}
           icon={WarningIcon}
           retrying={retrying}
@@ -87,21 +93,18 @@ export function SiteHealthPanel({
 
   if (!audit)
     return (
-      <DashPanel id="health" title="Site health" icon={icon}>
+      <DashPanel id="health" title={t("dashboard.health.title")} icon={icon}>
         <div className="o-msg o-dash-fill">
           <span className="o-ic">
             <ScanIcon aria-hidden />
           </span>
-          <h3>Find what's holding your website back</h3>
-          <p>
-            Scan up to 50 pages for broken links, missing titles and pages
-            Google can't index.
-          </p>
+          <h3>{t("dashboard.health.emptyTitle")}</h3>
+          <p>{t("dashboard.health.emptyBody")}</p>
           {scan.isError ? (
             <p className="o-dash-error" role="alert">
               {getStandardErrorMessage(
                 scan.error,
-                "Could not start your scan.",
+                t("dashboard.health.scanError"),
               )}
             </p>
           ) : null}
@@ -114,7 +117,9 @@ export function SiteHealthPanel({
                 onClick={() => scan.mutate()}
               >
                 {scan.isPending ? <Spinner size="xs" /> : null}
-                {scan.isPending ? "Starting scan" : "Scan my website"}
+                {scan.isPending
+                  ? t("dashboard.health.starting")
+                  : t("dashboard.health.scan")}
               </button>
             ) : (
               <Link
@@ -122,7 +127,7 @@ export function SiteHealthPanel({
                 params={{ projectId }}
                 className="o-btn o-btn-primary o-sm"
               >
-                Add your website
+                {t("dashboard.noWebsiteAction")}
               </Link>
             )}
           </div>
@@ -142,16 +147,18 @@ export function SiteHealthPanel({
     return (
       <DashPanel
         id="health"
-        title="Site health"
+        title={t("dashboard.health.title")}
         icon={icon}
-        meta={`Started ${formatDay(audit.startedAt)}`}
+        meta={t("dashboard.health.started", {
+          date: formatDay(audit.startedAt),
+        })}
         action={
           <PanelLink
             to="/p/$projectId/audit"
             params={{ projectId }}
             search={{ auditId: audit.id }}
           >
-            View progress
+            {t("dashboard.health.viewProgress")}
           </PanelLink>
         }
       >
@@ -160,19 +167,23 @@ export function SiteHealthPanel({
             <Spinner />
             <b>
               {isLighthouse
-                ? "Running Lighthouse checks"
+                ? t("dashboard.health.lighthouse")
                 : isFinalizing
-                  ? "Preparing your results"
+                  ? t("dashboard.health.preparing")
                   : audit.currentPhase === "discovery"
-                    ? "Finding pages to scan"
-                    : "Scanning your website"}
+                    ? t("dashboard.health.discovery")
+                    : t("dashboard.health.scanning")}
             </b>
           </div>
           {!isFinalizing ? (
             <div
               className="o-dash-bar"
               role="progressbar"
-              aria-label={isLighthouse ? "Lighthouse checks" : "Pages crawled"}
+              aria-label={
+                isLighthouse
+                  ? t("dashboard.health.lighthouseAria")
+                  : t("dashboard.health.pagesAria")
+              }
               aria-valuemin={0}
               aria-valuemax={total || 1}
               aria-valuenow={checked}
@@ -186,10 +197,24 @@ export function SiteHealthPanel({
           ) : null}
           <p className="o-dash-quiet o-tnum">
             {isLighthouse
-              ? `${fmtInt(checked)} of ${fmtInt(total)} checks${audit.lighthouseFailed > 0 ? ` (${fmtInt(audit.lighthouseFailed)} failed)` : ""}`
+              ? `${t("dashboard.health.checksProgress", {
+                  checked: fmtInt(checked),
+                  total: fmtInt(total),
+                })}${
+                  audit.lighthouseFailed > 0
+                    ? t("dashboard.health.checksFailed", {
+                        count: fmtInt(audit.lighthouseFailed),
+                      })
+                    : ""
+                }`
               : isFinalizing
-                ? `${fmtInt(audit.pagesCrawled)} pages crawled. Finishing your report.`
-                : `${fmtInt(checked)} of up to ${fmtInt(total)} pages crawled`}
+                ? t("dashboard.health.pagesFinishing", {
+                    count: fmtInt(audit.pagesCrawled),
+                  })
+                : t("dashboard.health.pagesProgress", {
+                    checked: fmtInt(checked),
+                    total: fmtInt(total),
+                  })}
           </p>
         </div>
       </DashPanel>
@@ -202,13 +227,19 @@ export function SiteHealthPanel({
   return (
     <DashPanel
       id="health"
-      title="Site health"
+      title={t("dashboard.health.title")}
       icon={icon}
       meta={
         <MetaParts
           parts={[
-            `${fmtInt(audit.pagesCrawled)} ${audit.pagesCrawled === 1 ? "page" : "pages"}`,
-            `scanned ${formatDay(audit.startedAt)}`,
+            `${fmtInt(audit.pagesCrawled)} ${
+              audit.pagesCrawled === 1
+                ? t("dashboard.health.page")
+                : t("dashboard.health.pages")
+            }`,
+            t("dashboard.health.scanned", {
+              date: formatDay(audit.startedAt),
+            }),
           ]}
         />
       }
@@ -218,7 +249,7 @@ export function SiteHealthPanel({
           params={{ projectId }}
           search={{ auditId: audit.id, tab: "issues" }}
         >
-          Review issues
+          {t("dashboard.health.review")}
         </PanelLink>
       }
     >
@@ -228,8 +259,8 @@ export function SiteHealthPanel({
             <WarningIcon aria-hidden />
             <span>
               {refused
-                ? "Your site refused our crawler, so the latest scan couldn't reach any pages."
-                : "The latest scan didn't finish. Review the results or try again."}
+                ? t("dashboard.health.refused")
+                : t("dashboard.health.failed")}
             </span>
           </p>
         ) : null}
@@ -237,30 +268,32 @@ export function SiteHealthPanel({
           completed ? (
             <p className="o-dash-healthy">
               <CheckCircleIcon aria-hidden />
-              No issues found. Your site looks healthy.
+              {t("dashboard.health.healthy")}
             </p>
           ) : (
-            <p className="o-dash-quiet">Run the audit again to see issues.</p>
+            <p className="o-dash-quiet">{t("dashboard.health.rerun")}</p>
           )
         ) : (
           <>
             <div className="o-dash-chart-head">
-              <h3 className="o-sub-title">Top issues</h3>
-              <span className="o-hint">Pages affected</span>
+              <h3 className="o-sub-title">{t("dashboard.health.topIssues")}</h3>
+              <span className="o-hint">
+                {t("dashboard.health.pagesAffected")}
+              </span>
             </div>
             <ul className="o-dash-list o-dash-issues">
               {audit.topIssues.map((issue) => (
                 <li key={issue.issueType}>
                   <span
                     className="o-dash-sev"
-                    title={SEVERITY[issue.severity].label}
+                    title={t(SEVERITY[issue.severity].labelKey)}
                   >
                     <i
                       className="o-dot"
                       style={cssVars({ "--c": SEVERITY[issue.severity].color })}
                     />
                     <span className="o-sr">
-                      {SEVERITY[issue.severity].label}:{" "}
+                      {t(SEVERITY[issue.severity].labelKey)}:{" "}
                     </span>
                   </span>
                   <span className="o-dash-kw">

@@ -9,6 +9,7 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { dismissDashboardGa4Card } from "@/serverFunctions/dashboard";
 import { Spinner } from "@/client/components/optic";
 import { DashPanel } from "./parts";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function Ga4ConnectCard({
   projectId,
@@ -17,6 +18,7 @@ export function Ga4ConnectCard({
   projectId: string;
   connected: boolean;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   // Back from Google's consent screen, the person already said yes: open
   // the property picker instead of asking again.
@@ -26,9 +28,8 @@ export function Ga4ConnectCard({
   const dismissMutation = useMutation({
     mutationFn: () => dismissDashboardGa4Card({ data: { projectId } }),
     onSuccess: () => {
-      toast.success("Use another analytics provider?", {
-        description:
-          "Connect its MCP server to your AI agent to work with your analytics data.",
+      toast.success(t("dashboard.ga4.dismissToast"), {
+        description: t("dashboard.ga4.dismissToastBody"),
         duration: 10000,
       });
       void queryClient.invalidateQueries({
@@ -45,22 +46,22 @@ export function Ga4ConnectCard({
     return (
       <DashPanel
         id="traffic"
-        title="Organic traffic"
+        title={t("dashboard.ga4.title")}
         icon={<GoogleAnalyticsLogo className="size-4" />}
       >
         <div className="o-msg o-dash-fill">
           <span className="o-ic">
             <ChartLineIcon aria-hidden />
           </span>
-          <h3>Do you use Google Analytics 4?</h3>
-          <p>Bring your organic traffic and conversions into your dashboard.</p>
+          <h3>{t("dashboard.ga4.connectTitle")}</h3>
+          <p>{t("dashboard.ga4.connectBody")}</p>
           <div className="o-actions">
             <button
               type="button"
               className="o-btn o-btn-primary o-sm"
               onClick={() => setUsesGa4(true)}
             >
-              Yes, connect GA4
+              {t("dashboard.ga4.connect")}
             </button>
             <button
               type="button"
@@ -69,7 +70,7 @@ export function Ga4ConnectCard({
               onClick={dismiss}
             >
               {dismissMutation.isPending ? <Spinner size="xs" /> : null}
-              No
+              {t("dashboard.ga4.no")}
             </button>
           </div>
         </div>
