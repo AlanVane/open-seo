@@ -11,6 +11,7 @@ import {
 import type { Member } from "@/client/features/team/TeamTableRows";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { setMemberAccess } from "@/serverFunctions/organization";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function EditAccessModal({
   member,
@@ -21,12 +22,13 @@ export function EditAccessModal({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const t = useT();
   const saveMutation = useMutation({
     mutationFn: (projectIds: string[] | null) =>
       setMemberAccess({ data: { memberId: member.id, projectIds } }),
     onSuccess: () => {
       captureClientEvent("team:member_access_change");
-      toast.success("Access updated");
+      toast.success(t("team.accessUpdated"));
       onSaved();
       onClose();
     },
@@ -41,7 +43,7 @@ export function EditAccessModal({
 
   return (
     <GlassDialog
-      title="Edit access"
+      title={t("team.editAccessTitle")}
       description={
         <span data-ph-mask>{member.user.name || member.user.email}</span>
       }
@@ -64,7 +66,7 @@ export function EditAccessModal({
               onClick={onClose}
               disabled={saveMutation.isPending}
             >
-              Cancel
+              {t("common.cancel")}
             </Btn>
             <form.Subscribe
               selector={(state) => [
@@ -79,7 +81,7 @@ export function EditAccessModal({
                   disabled={noProjectsPicked}
                   pending={isSubmitting}
                 >
-                  Save
+                  {t("common.save")}
                 </Btn>
               )}
             </form.Subscribe>

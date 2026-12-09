@@ -3,20 +3,25 @@ import { useQuery } from "@tanstack/react-query";
 import { CheckIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { z } from "zod";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const ROLE_CHOICES = [
+const ROLE_CHOICES: {
+  value: "admin" | "member";
+  titleKey: MessageKey;
+  descriptionKey: MessageKey;
+}[] = [
   {
     value: "admin",
-    title: "Admin",
-    description:
-      "Can access every project, invite teammates, and add projects.",
+    titleKey: "team.adminTitle",
+    descriptionKey: "team.adminDescription",
   },
   {
     value: "member",
-    title: "Member",
-    description: "Can access only selected projects.",
+    titleKey: "team.memberTitle",
+    descriptionKey: "team.memberDescription",
   },
-] as const;
+];
 
 // Past this many projects, the list gets a search box.
 const SEARCH_THRESHOLD = 8;
@@ -63,6 +68,7 @@ export function ProjectAccessPicker({
   value: string[] | null;
   onChange: (projectIds: string[] | null) => void;
 }) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const [search, setSearch] = useState("");
   const allProjects = projectsQuery.data ?? [];
@@ -82,8 +88,12 @@ export function ProjectAccessPicker({
   // project name would widen the dialog.
   return (
     <fieldset className="o-ws-access">
-      <legend>Role</legend>
-      <div role="radiogroup" aria-label="Role" className="o-ws-choices">
+      <legend>{t("team.roleTitle")}</legend>
+      <div
+        role="radiogroup"
+        aria-label={t("team.roleTitle")}
+        className="o-ws-choices"
+      >
         {ROLE_CHOICES.map((choice) => {
           const on = role === choice.value;
           return (
@@ -101,8 +111,8 @@ export function ProjectAccessPicker({
                 {on ? <CheckIcon /> : null}
               </span>
               <span>
-                <b>{choice.title}</b>
-                <small>{choice.description}</small>
+                <b>{t(choice.titleKey)}</b>
+                <small>{t(choice.descriptionKey)}</small>
               </span>
             </button>
           );
@@ -115,8 +125,8 @@ export function ProjectAccessPicker({
               <MagnifyingGlassIcon aria-hidden />
               <input
                 type="search"
-                aria-label="Search projects"
-                placeholder="Find project…"
+                aria-label={t("team.searchProjects")}
+                placeholder={t("team.findProject")}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -124,7 +134,9 @@ export function ProjectAccessPicker({
           ) : null}
           <div className="o-ws-picklist">
             {shownProjects.length === 0 ? (
-              <p className="o-ws-faint o-ws-pick-empty">No matching projects</p>
+              <p className="o-ws-faint o-ws-pick-empty">
+                {t("team.noMatchingProjects")}
+              </p>
             ) : (
               <PickBox
                 checked={shownPicked === shownProjects.length}
@@ -138,8 +150,7 @@ export function ProjectAccessPicker({
                 }}
               >
                 <span className="o-ws-pick-all">
-                  Select all
-                  {query ? " shown" : ""}
+                  {query ? t("team.selectAllShown") : t("team.selectAll")}
                 </span>
               </PickBox>
             )}
@@ -164,8 +175,11 @@ export function ProjectAccessPicker({
           </div>
           <p className="o-ws-hint">
             {value.length === 0
-              ? "Pick at least one project."
-              : `${value.length} of ${allProjects.length} selected`}
+              ? t("team.pickAtLeastOne")
+              : t("team.selected", {
+                  selected: value.length,
+                  total: allProjects.length,
+                })}
           </p>
         </div>
       )}

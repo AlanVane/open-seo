@@ -14,17 +14,24 @@ import {
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
 import { hasOrgPermission } from "@/lib/org-permissions";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
+import { useT } from "@/client/i18n/I18nProvider";
 
-const ROLE_LABELS: Record<string, string> = {
-  owner: "Owner",
-  admin: "Admin",
-  member: "Member",
+const ROLE_KEYS: Record<string, MessageKey> = {
+  owner: "team.role.owner",
+  admin: "team.role.admin",
+  member: "team.role.member",
 };
 
 function formatRole(role: string) {
+  const t = getClientT();
   return role
     .split(",")
-    .map((name) => ROLE_LABELS[name.trim()] ?? name.trim())
+    .map((name) => {
+      const key = ROLE_KEYS[name.trim()];
+      return key ? t(key) : name.trim();
+    })
     .join(", ");
 }
 
@@ -59,15 +66,16 @@ function pickedProjects(
   projectNames: Map<string, string>,
 ) {
   if (!projectIds) return null;
+  const t = getClientT();
   const names = projectIds.flatMap((id) => {
     const name = projectNames.get(id);
     return name ? [name] : [];
   });
   const hidden = names.length - NAMED_PROJECTS;
   return names.length === 0
-    ? "No projects"
+    ? t("team.noProjects")
     : names.slice(0, NAMED_PROJECTS).join(", ") +
-        (hidden > 0 ? ` +${hidden} more` : "");
+        (hidden > 0 ? ` ${t("team.moreProjects", { count: hidden })}` : "");
 }
 
 function Person({
@@ -108,10 +116,11 @@ function Person({
 export function teamColumns(
   projectNames: Map<string, string>,
 ): GridColumn<TeamRow>[] {
+  const t = getClientT();
   return [
     {
       id: "member",
-      header: "Member",
+      header: t("team.colMember"),
       width: "minmax(240px, 1fr)",
       cell: (row) => {
         if (row.kind === "invitation") {
@@ -132,7 +141,9 @@ export function teamColumns(
             name={
               <>
                 {member.user.name || member.user.email}
-                {isSelf ? <span className="o-ws-faint"> (you)</span> : null}
+                {isSelf ? (
+                  <span className="o-ws-faint"> {t("team.you")}</span>
+                ) : null}
               </>
             }
             detail={member.user.name ? member.user.email : undefined}
@@ -143,7 +154,7 @@ export function teamColumns(
     },
     {
       id: "role",
-      header: "Role",
+      header: t("team.colRole"),
       width: "120px",
       cell: (row) => (
         <span className="o-ws-tag">
@@ -157,18 +168,21 @@ export function teamColumns(
     },
     {
       id: "status",
-      header: "Status",
+      header: t("team.colStatus"),
       width: "minmax(150px, 200px)",
       hideBelow: 560,
       cell: (row) =>
         row.kind === "member" ? (
           <span className="o-ws-status" data-tone="ok">
-            Active
+            {t("team.active")}
           </span>
         ) : (
           <span className="o-ws-status" data-tone="warn">
-            Invited · expires{" "}
-            {new Date(row.invitation.expiresAt).toLocaleDateString()}
+            {t("team.invitedExpires", {
+              date: new Date(row.invitation.expiresAt).toLocaleDateString(
+                getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+              ),
+            })}
           </span>
         ),
     },
@@ -217,6 +231,7 @@ export function MemberMenu({
   onEditAccess: () => void;
   onTransferOwnership: () => void;
 }) {
+  const t = useT();
   const memberIsOwner = hasOrgPermission(member.role, {
     billing: ["manage"],
   });
@@ -229,17 +244,17 @@ export function MemberMenu({
   if (!canRemove) return null;
 
   return (
-    <RowMenu label={`Actions for ${member.user.email}`}>
+    <RowMenu label={t("team.actionsFor", { email: member.user.email })}>
       {canEditAccess ? (
         <DropdownMenuItem onClick={onEditAccess}>
           <FolderLockIcon />
-          Edit access
+          {t("team.editAccess")}
         </DropdownMenuItem>
       ) : null}
       {canTransferOwnership ? (
         <DropdownMenuItem onClick={onTransferOwnership}>
           <CrownIcon />
-          Transfer ownership
+          {t("team.transferOwnership")}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuItem
@@ -248,7 +263,7 @@ export function MemberMenu({
         onClick={onRemove}
       >
         <TrashIcon />
-        Remove member
+        {t("team.removeMember")}
       </DropdownMenuItem>
     </RowMenu>
   );
@@ -268,11 +283,16 @@ export function InvitationMenu({
   /** Opens the cancel confirmation. */
   onCancel: () => void;
 }) {
+  const t = useT();
   return (
-    <RowMenu label={`Actions for the invitation to ${invitation.email}`}>
+    <RowMenu
+      label={t("team.actionsForInvitation", {
+        email: invitation.email,
+      })}
+    >
       <DropdownMenuItem disabled={isResending} onClick={onResend}>
         <PaperPlaneRightIcon />
-        Resend invitation
+        {t("team.resendInvitation")}
       </DropdownMenuItem>
       <DropdownMenuItem
         variant="destructive"
@@ -280,7 +300,7 @@ export function InvitationMenu({
         onClick={onCancel}
       >
         <TrashIcon />
-        Cancel invitation
+        {t("team.cancelInvitation")}
       </DropdownMenuItem>
     </RowMenu>
   );
