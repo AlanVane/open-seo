@@ -29,6 +29,7 @@ import { LighthouseIssuesSummary } from "./LighthouseIssuesSummary";
 import { errorText } from "@/client/features/audit/display";
 import { categoryTabs } from "./types";
 import { copyText } from "@/client/lib/clipboard";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** One Lighthouse check of one page: its scores, then what to fix. */
 export function LighthouseIssuesScreen({
@@ -42,6 +43,7 @@ export function LighthouseIssuesScreen({
   category: CategoryTab;
   auditId: string | undefined;
 }) {
+  const t = useT();
   const navigate = useNavigate({
     from: "/p/$projectId/audit/issues/$resultId",
   });
@@ -103,10 +105,10 @@ export function LighthouseIssuesScreen({
                 params={{ projectId }}
                 search={backSearch}
               >
-                Site Audit
+                {t("audit.title")}
               </Link>
             }
-            title="Lighthouse check"
+            title={t("lighthouse.title")}
           />
         }
       >
@@ -117,8 +119,8 @@ export function LighthouseIssuesScreen({
               tone="bad"
               title={
                 notFound
-                  ? "This Lighthouse check isn't available"
-                  : "Couldn't load this Lighthouse check"
+                  ? t("lighthouse.unavailable")
+                  : t("lighthouse.loadError")
               }
               actions={
                 // A missing result stays missing, so retry cannot help.
@@ -130,7 +132,9 @@ export function LighthouseIssuesScreen({
                     search={backSearch}
                   >
                     <ArrowLeftIcon aria-hidden />
-                    {auditId ? "Back to the audit" : "All audits"}
+                    {auditId
+                      ? t("lighthouse.backToAudit")
+                      : t("lighthouse.allAudits")}
                   </Link>
                 ) : (
                   <button
@@ -144,17 +148,14 @@ export function LighthouseIssuesScreen({
                     ) : (
                       <ArrowClockwiseIcon aria-hidden />
                     )}
-                    Try again
+                    {t("common.retry")}
                   </button>
                 )
               }
             >
               {notFound
-                ? "Its audit may have been deleted, or the check didn't finish."
-                : errorText(
-                    issuesQuery.error,
-                    "Something went wrong. Try again in a moment.",
-                  )}
+                ? t("lighthouse.unavailableBody")
+                : errorText(issuesQuery.error, t("audit.loadErrorBody"))}
             </SectionMessage>
           </section>
         ) : (
@@ -172,7 +173,7 @@ export function LighthouseIssuesScreen({
             )}
             <section
               className="o-panel o-results o-thick o-cast"
-              aria-label="Lighthouse issues"
+              aria-label={t("lighthouse.issuesAria")}
             >
               <LighthouseIssuesToolbar
                 category={category}
@@ -211,11 +212,12 @@ export function LighthouseIssuesScreen({
 }
 
 function SummaryGhost() {
+  const t = useT();
   return (
     <section
       className="o-panel o-thick o-cast o-lh-sum"
       aria-busy
-      aria-label="Loading the Lighthouse check"
+      aria-label={t("lighthouse.loadingAria")}
     >
       <div className="o-lh-head">
         <span className="o-ghost" style={{ width: 160 }} />
@@ -248,6 +250,7 @@ function useLighthouseIssuesActions({
     ) => Promise<{ filename: string; content: string }>;
   };
 }) {
+  const t = useT();
   const visibleIssues =
     category === "all"
       ? allIssues
@@ -259,10 +262,10 @@ function useLighthouseIssuesActions({
     try {
       const exported = await exportMutation.mutateAsync(data);
       downloadFile(exported.content, exported.filename, "application/json");
-      toast.success("Download started");
+      toast.success(t("lighthouse.downloadStarted"));
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to export payload";
+        error instanceof Error ? error.message : t("lighthouse.exportFailed");
       toast.error(message);
     }
   };
@@ -287,7 +290,7 @@ function useLighthouseIssuesActions({
       toast.success(toastMessage);
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "Failed to copy payload";
+        error instanceof Error ? error.message : t("lighthouse.copyFailed");
       toast.error(message);
     }
   };

@@ -3,6 +3,7 @@ import { CaretRightIcon, ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { SeverityLabel } from "@/client/features/audit/display";
 import type { LighthouseIssue } from "./types";
 import { categoryLabel } from "./utils";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** One Lighthouse finding. Opening it shows what it means and where. */
 export function LighthouseIssueRow({
@@ -12,6 +13,7 @@ export function LighthouseIssueRow({
   issue: LighthouseIssue;
   showCategory: boolean;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const panelId = useId();
   const hasDetails = !!(issue.description || issue.items.length > 0);
@@ -40,7 +42,10 @@ export function LighthouseIssueRow({
         {showCategory ? (
           <span className="o-lh-cat">{categoryLabel(issue.category)}</span>
         ) : null}
-        <span className="o-lh-impact o-tnum" title="Estimated savings">
+        <span
+          className="o-lh-impact o-tnum"
+          title={t("lighthouse.estimatedSavings")}
+        >
           {impact}
         </span>
         <span className="o-lh-chev" aria-hidden>
@@ -54,13 +59,13 @@ export function LighthouseIssueRow({
           ) : null}
           {issue.score != null ? (
             <p className="o-lh-score o-tnum">
-              Lighthouse audit score {issue.score}
+              {t("lighthouse.auditScore", { score: issue.score })}
             </p>
           ) : null}
           {issue.items.length > 0 ? (
             <>
               <h4>
-                Affected items
+                {t("lighthouse.affectedItems")}
                 <span className="o-count o-tnum">{issue.items.length}</span>
               </h4>
               <ul className="o-lh-items">
