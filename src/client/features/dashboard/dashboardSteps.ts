@@ -9,63 +9,63 @@ import {
 } from "@phosphor-icons/react";
 import type { DashboardActivation } from "@/server/features/dashboard/services/DashboardService";
 import type { DashboardSetupStep } from "@/types/schemas/dashboard";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export const setupSteps: {
   id: DashboardSetupStep;
-  label: string;
-  detail: string;
+  labelKey: MessageKey;
+  detailKey: MessageKey;
   icon: typeof GlobeIcon;
-  skipLabel: string;
+  skipKey: MessageKey;
 }[] = [
   {
     id: "competitor",
-    label: "Explore a competitor",
-    detail: "Find topics and links worth learning from.",
+    labelKey: "dashboard.step.competitor.label",
+    detailKey: "dashboard.step.competitor.detail",
     icon: GlobeIcon,
-    skipLabel: "Skip for now",
+    skipKey: "dashboard.step.competitor.skip",
   },
   {
     id: "keywords",
-    label: "Get keyword ideas",
-    detail: "Start from one keyword and see what people search for.",
+    labelKey: "dashboard.step.keywords.label",
+    detailKey: "dashboard.step.keywords.detail",
     icon: LightbulbIcon,
-    skipLabel: "Skip for now",
+    skipKey: "dashboard.step.keywords.skip",
   },
   {
     id: "audit",
-    label: "Audit your site",
-    detail: "Crawl for broken links, missing tags, and indexability problems.",
+    labelKey: "dashboard.step.audit.label",
+    detailKey: "dashboard.step.audit.detail",
     icon: ClipboardTextIcon,
-    skipLabel: "Skip for now",
+    skipKey: "dashboard.step.audit.skip",
   },
   {
     id: "mcp",
-    label: "Connect your AI agent",
-    detail: "Use OpenSEO inside Claude or your favorite agent.",
+    labelKey: "dashboard.step.mcp.label",
+    detailKey: "dashboard.step.mcp.detail",
     icon: TerminalWindowIcon,
-    skipLabel: "Skip for now",
+    skipKey: "dashboard.step.mcp.skip",
   },
   {
     id: "skills",
-    label: "Try OpenSEO skills",
-    detail: "Give your agent repeatable SEO workflows.",
+    labelKey: "dashboard.step.skills.label",
+    detailKey: "dashboard.step.skills.detail",
     icon: SparkleIcon,
-    skipLabel: "Dismiss",
+    skipKey: "dashboard.step.skills.skip",
   },
   {
     id: "team",
-    label: "Invite a teammate",
-    detail: "Share the work, or keep things solo for now.",
+    labelKey: "dashboard.step.team.label",
+    detailKey: "dashboard.step.team.detail",
     icon: UsersIcon,
-    skipLabel: "Skip",
+    skipKey: "dashboard.step.team.skip",
   },
   {
     id: "project",
-    label: "Working on multiple websites?",
-    detail:
-      "Create another project, or let your AI agent set up a list of sites.",
+    labelKey: "dashboard.step.project.label",
+    detailKey: "dashboard.step.project.detail",
     icon: FolderPlusIcon,
-    skipLabel: "I only need one project",
+    skipKey: "dashboard.step.project.skip",
   },
 ];
 
