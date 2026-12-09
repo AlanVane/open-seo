@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the add-domain dialog keeps its form and keyword step colocated */
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ import {
   type SaveConfigInput,
 } from "../useSaveConfigMutations";
 import { SuggestionStep } from "./SuggestionStep";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   buildTrackerFormDefaults,
   CopyKeywordsRow,
@@ -34,7 +36,7 @@ import {
   DomainInputRow,
   FieldRow,
   SelectRow,
-  DEPTH_ITEMS,
+  depthItems,
   LANGUAGE_ITEMS,
   validate,
   ScheduleRow,
@@ -63,6 +65,7 @@ type Props = {
  * keywords the site already ranks for.
  */
 export function TrackerFormDialog(props: Props) {
+  const t = useT();
   const { projectId, existingConfig, addLocationFrom, onClose } = props;
   const projectsQuery = useQuery({
     ...projectsQueryOptions(),
@@ -77,16 +80,16 @@ export function TrackerFormDialog(props: Props) {
     return (
       <Dialog open onOpenChange={(open) => (open ? null : onClose())}>
         <DialogContent className="o-area-rank-tracking rt-dialog gap-0 p-6 sm:max-w-lg">
-          <DialogTitle className="o-sr">Add domain</DialogTitle>
+          <DialogTitle className="o-sr">{t("rank.form.addTitle")}</DialogTitle>
           <div className="rt-form-wait">
             {projectsQuery.isPending ? (
-              <Spinner label="Loading the project" />
+              <Spinner label={t("rank.form.loadingProject")} />
             ) : (
               <>
                 <p>
                   {getStandardErrorMessage(
                     projectsQuery.error,
-                    "Couldn't load the project.",
+                    t("rank.form.loadProjectError"),
                   )}
                 </p>
                 <button
@@ -117,6 +120,7 @@ function TrackerForm({
   onConfigCreated,
   onAddLocation,
 }: Props & { initialMarket: ProjectMarket }) {
+  const t = useT();
   const id = useId();
   const isEdit = !!existingConfig;
   const isAddLocation = !isEdit && !!addLocationFrom;
@@ -155,7 +159,7 @@ function TrackerForm({
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: ({ value }) => validate(value) },
+    validators: { onDynamic: ({ value }) => validate(value, t) },
     onSubmit: async ({ value, formApi }) => {
       const domain = domainField.parse(value.domain);
       formApi.setFieldValue("domain", domain);
@@ -212,17 +216,21 @@ function TrackerForm({
               <header className="rt-form-head">
                 <DialogTitle>
                   {isEdit
-                    ? "Tracker settings"
+                    ? t("rank.form.settingsTitle")
                     : isAddLocation
-                      ? "Add a location"
-                      : "Add a domain to track"}
+                      ? t("rank.form.addLocationTitle")
+                      : t("rank.form.subtitleNew")}
                 </DialogTitle>
                 <DialogDescription className="o-dialog-body">
                   {isEdit
-                    ? `Changes apply from the next check of ${existingConfig.domain}.`
+                    ? t("rank.form.subtitleEdit", {
+                        domain: existingConfig.domain,
+                      })
                     : isAddLocation && sourceConfig
-                      ? `Track ${sourceConfig.domain} in another city or country.`
-                      : "You choose the keywords next."}
+                      ? t("rank.form.subtitleLocationDomain", {
+                          domain: sourceConfig.domain,
+                        })
+                      : t("rank.form.subtitleSettings")}
                 </DialogDescription>
               </header>
 
@@ -263,7 +271,10 @@ function TrackerForm({
                 ) : (
                   <>
                     <div className="rt-form-pair">
-                      <FieldRow label="Country" htmlFor={`${id}-country`}>
+                      <FieldRow
+                        label={t("rank.form.country")}
+                        htmlFor={`${id}-country`}
+                      >
                         <LocationChipSelect
                           value={values.locationCode}
                           onChange={(locationCode) => {
@@ -287,7 +298,7 @@ function TrackerForm({
                       <form.Field name="languageCode">
                         {(field) => (
                           <SelectRow
-                            label="Language"
+                            label={t("rank.form.language")}
                             id={`${id}-language`}
                             items={LANGUAGE_ITEMS}
                             value={field.state.value}
@@ -321,21 +332,27 @@ function TrackerForm({
                 <form.Field name="devices">
                   {(field) => (
                     <FieldRow
-                      label="Devices"
+                      label={t("rank.form.devices")}
                       hint={
                         field.state.value === "both"
-                          ? "Checking both devices uses twice the credits per keyword."
+                          ? t("rank.form.devicesBothHelp")
                           : undefined
                       }
                     >
                       <Seg
                         block
-                        label="Devices"
+                        label={t("rank.form.devices")}
                         value={field.state.value}
                         onChange={(value) => field.handleChange(value)}
                         options={[
-                          { value: "mobile", label: "Mobile" },
-                          { value: "desktop", label: "Desktop" },
+                          {
+                            value: "mobile",
+                            label: t("rank.form.devicesMobile"),
+                          },
+                          {
+                            value: "desktop",
+                            label: t("rank.form.devicesDesktop"),
+                          },
                           { value: "both", label: "Both" },
                         ]}
                       />
@@ -360,12 +377,12 @@ function TrackerForm({
                 <form.Field name="serpDepth">
                   {(field) => (
                     <SelectRow
-                      label="Search depth"
+                      label={t("rank.form.searchDepth")}
                       id={`${id}-depth`}
-                      items={DEPTH_ITEMS}
+                      items={depthItems(t)}
                       value={field.state.value}
                       onChange={field.handleChange}
-                      hint="Ten pages cost about 8× as much as one."
+                      hint={t("rank.form.searchDepthHelp")}
                     />
                   )}
                 </form.Field>

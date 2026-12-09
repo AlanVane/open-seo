@@ -2,6 +2,7 @@ import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
 import { pagesToDepth } from "@/shared/rank-tracking";
 import { domainField } from "@/types/schemas/domain";
 import { useId, type ReactNode } from "react";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { GlobeIcon, XIcon } from "@phosphor-icons/react";
 import { Seg } from "@/client/components/optic";
 import { SerpLocationChip } from "@/client/components/SerpLocationCombobox";
@@ -21,29 +22,33 @@ import {
   type LocalScheduleTime,
 } from "../scheduleTime";
 import { type SaveConfigInput } from "../useSaveConfigMutations";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const LANGUAGE_ITEMS = SERP_LANGUAGE_OPTIONS.map((language) => ({
   value: language.code,
   label: language.label,
 }));
 
-export const DEPTH_ITEMS = Array.from({ length: 10 }, (_, i) => i + 1).map(
-  (pages) => ({
+export function depthItems(t: ReturnType<typeof useT>) {
+  return Array.from({ length: 10 }, (_, i) => i + 1).map((pages) => ({
     value: pagesToDepth(pages),
-    label: `Top ${pages * 10} results · ${pages} ${pages === 1 ? "page" : "pages"}`,
-  }),
-);
+    label: t("rank.form.depth", {
+      results: pages * 10,
+      pages,
+      noun: pages === 1 ? t("rank.form.page") : t("rank.form.pages"),
+    }),
+  }));
+}
 
-export function validate(values: FormValues) {
+export function validate(values: FormValues, t: ReturnType<typeof useT>) {
   const fields: Partial<Record<keyof FormValues, string>> = {};
   if (!values.domain.trim()) {
-    fields.domain = "Enter a domain";
+    fields.domain = t("rank.form.domainRequired");
   } else if (!domainField.safeParse(values.domain).success) {
-    fields.domain = "Enter a valid domain, like example.com";
+    fields.domain = t("rank.form.domainInvalid");
   }
   if (values.targetingMode === "local" && !values.locationName) {
-    fields.locationName =
-      "Pick a city or region, or search from the whole country";
+    fields.locationName = t("rank.form.cityRequired");
   }
   return Object.keys(fields).length > 0 ? { fields } : undefined;
 }
@@ -116,25 +121,22 @@ export function TargetingField({
   error?: string;
 }) {
   // Warm the city list the moment local targeting is in play.
+  const t = useT();
   usePrewarmSerpLocations(countryCode, mode === "local");
   return (
     <FieldRow
-      label="Where to search from"
+      label={t("rank.form.whereSearch")}
       error={error}
-      hint={
-        mode === "local"
-          ? undefined
-          : "A city can understate rankings for searches without a place in them."
-      }
+      hint={mode === "local" ? undefined : t("rank.form.whereSearchHelp")}
     >
       <div className="rt-targeting">
         <Seg
-          label="Where to search from"
+          label={t("rank.form.whereSearch")}
           value={mode}
           onChange={onMode}
           options={[
-            { value: "national", label: "Whole country" },
-            { value: "local", label: "A city or region" },
+            { value: "national", label: t("rank.form.wholeCountry") },
+            { value: "local", label: t("rank.form.cityRegion") },
           ]}
         />
         {mode === "local" ? (
@@ -143,7 +145,7 @@ export function TargetingField({
               value={locationName}
               onChange={onLocationName}
               countryCode={countryCode}
-              label="City or region"
+              label={t("rank.form.cityRegionLabel")}
               trigger={
                 <button
                   type="button"
@@ -169,11 +171,11 @@ export function TargetingField({
   );
 }
 
-const SCHEDULES: { value: Schedule; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "manual", label: "By hand" },
+const SCHEDULES: { value: Schedule; labelKey: MessageKey }[] = [
+  { value: "daily", labelKey: "rank.form.schedule.daily" },
+  { value: "weekly", labelKey: "rank.form.schedule.weekly" },
+  { value: "monthly", labelKey: "rank.form.schedule.monthly" },
+  { value: "manual", labelKey: "rank.form.schedule.manual" },
 ];
 
 export function ScheduleRow({
@@ -191,21 +193,23 @@ export function ScheduleRow({
   showTime: boolean;
   onShowTime: () => void;
 }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="rt-field">
-      <span className="rt-label">Schedule</span>
+      <span className="rt-label">{t("rank.form.schedule")}</span>
       <Seg
         block
-        label="Schedule"
+        label={t("rank.form.schedule")}
         value={schedule}
         onChange={onSchedule}
-        options={SCHEDULES}
+        options={SCHEDULES.map((item) => ({
+          value: item.value,
+          label: t(item.labelKey),
+        }))}
       />
       {schedule === "manual" ? (
-        <p className="rt-hint">
-          Positions are only checked when you press Check now.
-        </p>
+        <p className="rt-hint">{t("rank.form.scheduleManualHint")}</p>
       ) : (
         <>
           <p className="rt-hint">
@@ -214,7 +218,7 @@ export function ScheduleRow({
               <>
                 {" · "}
                 <button type="button" className="rt-link" onClick={onShowTime}>
-                  Change time
+                  {t("rank.form.changeTime")}
                 </button>
               </>
             )}
@@ -230,7 +234,7 @@ export function ScheduleRow({
                   }}
                 >
                   <SelectTrigger
-                    aria-label="Day of the week"
+                    aria-label={t("rank.form.dayOfWeek")}
                     className="rt-select"
                   >
                     <SelectValue />
@@ -248,7 +252,7 @@ export function ScheduleRow({
                 <input
                   id={`${id}-time`}
                   type="time"
-                  aria-label="Time of day"
+                  aria-label={t("rank.form.timeOfDay")}
                   value={`${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}`}
                   onChange={(event) => {
                     const [hour, minute] = event.target.value
@@ -289,12 +293,13 @@ export function DomainInputRow({
   onChange: (value: string) => void;
   onBlur: () => void;
 }) {
+  const t = useT();
   return (
     <FieldRow
-      label="Domain"
+      label={t("rank.form.domain")}
       htmlFor={id}
       error={error}
-      hint="Subdomains count separately."
+      hint={t("rank.form.domainHint")}
     >
       <span className="o-field" data-invalid={error ? "" : undefined}>
         <GlobeIcon aria-hidden />
