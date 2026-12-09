@@ -8,6 +8,7 @@ import type { CategoryTab, ExportPayload, LighthouseIssue } from "./types";
 import { LighthouseIssueRow } from "./LighthouseIssueRow";
 import { categoryLabel } from "./utils";
 import { categoryTabs } from "./types";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type ExportAction = "sheets" | "csv" | "copy-json" | "json";
 
@@ -42,10 +43,9 @@ export function LighthouseIssuesToolbar({
     variant: "all" | "current",
   ) => void;
 }) {
+  const t = useT();
   const exportCurrentCategory: ExportPayload =
     category === "all" ? { mode: "issues" } : { mode: "category", category };
-  const categoryLabelLower = selectedCategoryLabel.toLowerCase();
-
   // One menu section per scope. The saved payload has no issue rows, so it
   // offers only the JSON formats.
   const scopes: Array<{
@@ -61,35 +61,39 @@ export function LighthouseIssuesToolbar({
       : [
           {
             id: "current",
-            label: `${selectedCategoryLabel} issues`,
+            label: t("lighthouse.scope.current", {
+              category: selectedCategoryLabel,
+            }),
             actions: ["sheets", "csv", "copy-json", "json"] as ExportAction[],
             issues: visibleIssues,
             payload: exportCurrentCategory,
-            copied: `Copied ${categoryLabelLower} issues`,
+            copied: t("lighthouse.scope.currentCopied", {
+              category: selectedCategoryLabel,
+            }),
           },
         ]),
     {
       id: "all",
-      label: "All actionable issues",
+      label: t("lighthouse.scope.all"),
       actions: ["sheets", "csv", "copy-json", "json"],
       issues: allIssues,
       payload: { mode: "issues" },
-      copied: "Copied all actionable issues",
+      copied: t("lighthouse.scope.allCopied"),
     },
     {
       id: "full",
-      label: "Saved Lighthouse payload",
+      label: t("lighthouse.scope.full"),
       actions: ["copy-json", "json"],
       issues: [],
       payload: { mode: "full" },
-      copied: "Copied saved Lighthouse payload",
+      copied: t("lighthouse.scope.fullCopied"),
     },
   ];
 
   return (
     <header className="o-res-head">
       <Seg
-        label="Category"
+        label={t("lighthouse.categoryAria")}
         value={category}
         onChange={onCategoryChange}
         options={categoryTabs.map((tab) => ({
@@ -151,9 +155,14 @@ export function LighthouseIssueList({
   /** The run was stored before issue details were kept. */
   noDetails: boolean;
 }) {
+  const t = useT();
   if (isLoading) {
     return (
-      <ul className="o-lh-list" aria-busy aria-label="Loading issues">
+      <ul
+        className="o-lh-list"
+        aria-busy
+        aria-label={t("lighthouse.loadingIssues")}
+      >
         {[52, 38, 60, 44, 30].map((width, index) => (
           <li key={index} className="o-lh-item" aria-hidden>
             <div className="o-lh-row o-lh-ghost">
@@ -169,10 +178,10 @@ export function LighthouseIssueList({
     return (
       <SectionMessage
         icon={FileDashedIcon}
-        title="No issue details saved"
+        title={t("lighthouse.noDetails")}
         divider
       >
-        Run the audit again to see them.
+        {t("lighthouse.noDetailsBody")}
       </SectionMessage>
     );
   }
@@ -180,13 +189,13 @@ export function LighthouseIssueList({
     return (
       <SectionMessage
         icon={CheckCircleIcon}
-        title="Nothing to fix here"
+        title={t("lighthouse.nothingToFix")}
         divider
       />
     );
   }
   return (
-    <ul className="o-lh-list" aria-label="Lighthouse issues">
+    <ul className="o-lh-list" aria-label={t("lighthouse.issuesAria")}>
       {issues.map((issue, issueIndex) => (
         <LighthouseIssueRow
           key={`${issue.category}-${issue.auditKey}-${issueIndex}`}

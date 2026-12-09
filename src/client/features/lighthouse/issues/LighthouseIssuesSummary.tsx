@@ -6,32 +6,42 @@ import {
 import { ScoreRing, scoreBand } from "@/client/features/audit/display";
 import { formatStartedAt } from "@/client/features/audit/shared";
 import type { LighthouseMetrics, LighthouseScores } from "./types";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const METRICS: {
   key: keyof LighthouseMetrics;
   label: string;
-  name: string;
+  nameKey: MessageKey;
 }[] = [
-  { key: "firstContentfulPaint", label: "FCP", name: "First Contentful Paint" },
+  {
+    key: "firstContentfulPaint",
+    label: "FCP",
+    nameKey: "lighthouse.metric.fcp",
+  },
   {
     key: "largestContentfulPaint",
     label: "LCP",
-    name: "Largest Contentful Paint",
+    nameKey: "lighthouse.metric.lcp",
   },
-  { key: "totalBlockingTime", label: "TBT", name: "Total Blocking Time" },
-  { key: "speedIndex", label: "SI", name: "Speed Index" },
-  { key: "timeToInteractive", label: "TTI", name: "Time to Interactive" },
+  { key: "totalBlockingTime", label: "TBT", nameKey: "lighthouse.metric.tbt" },
+  { key: "speedIndex", label: "SI", nameKey: "lighthouse.metric.si" },
+  { key: "timeToInteractive", label: "TTI", nameKey: "lighthouse.metric.tti" },
   {
     key: "cumulativeLayoutShift",
     label: "CLS",
-    name: "Cumulative Layout Shift",
+    nameKey: "lighthouse.metric.cls",
   },
   {
     key: "interactionToNextPaint",
     label: "INP",
-    name: "Interaction to Next Paint",
+    nameKey: "lighthouse.metric.inp",
   },
-  { key: "serverResponseTime", label: "TTFB", name: "Time to First Byte" },
+  {
+    key: "serverResponseTime",
+    label: "TTFB",
+    nameKey: "lighthouse.metric.ttfb",
+  },
 ];
 
 /** The checked page, its four scores and its speed metrics. */
@@ -48,6 +58,7 @@ export function LighthouseIssuesSummary({
   scores: LighthouseScores | null;
   metrics: LighthouseMetrics | null;
 }) {
+  const t = useT();
   const metricItems = metrics
     ? METRICS.filter((metric) => metrics[metric.key].displayValue != null)
     : [];
@@ -72,9 +83,17 @@ export function LighthouseIssuesSummary({
             ) : (
               <MonitorIcon aria-hidden />
             )}
-            {strategy === "mobile" ? "Mobile" : "Desktop"}
+            {t(
+              strategy === "mobile"
+                ? "audit.lighthouse.mobile"
+                : "audit.lighthouse.desktop",
+            )}
           </span>
-          <span className="o-tnum">Checked {formatStartedAt(scannedAt)}</span>
+          <span className="o-tnum">
+            {t("lighthouse.checked", {
+              date: formatStartedAt(scannedAt),
+            })}
+          </span>
         </div>
         <h2 id="lh-title" title={finalUrl}>
           {path}
@@ -86,20 +105,29 @@ export function LighthouseIssuesSummary({
           rel="noreferrer"
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open page
+          {t("lighthouse.openPage")}
         </a>
       </header>
       {scores || metricItems.length > 0 ? (
         <div className="o-lh-body">
           {scores ? (
             <div className="o-rings">
-              <ScoreRing label="Performance" score={scores.performance} />
-              <ScoreRing label="Accessibility" score={scores.accessibility} />
               <ScoreRing
-                label="Best practices"
+                label={t("audit.overview.performance")}
+                score={scores.performance}
+              />
+              <ScoreRing
+                label={t("audit.overview.accessibility")}
+                score={scores.accessibility}
+              />
+              <ScoreRing
+                label={t("lighthouse.bestPractices")}
                 score={scores["best-practices"]}
               />
-              <ScoreRing label="SEO" score={scores.seo} />
+              <ScoreRing
+                label={t("audit.lighthouse.colSeo")}
+                score={scores.seo}
+              />
             </div>
           ) : null}
           {metricItems.length > 0 && metrics ? (
@@ -110,10 +138,10 @@ export function LighthouseIssuesSummary({
                   value.score == null ? null : Math.round(value.score * 100),
                 );
                 return (
-                  <div key={metric.key} title={metric.name}>
+                  <div key={metric.key} title={t(metric.nameKey)}>
                     <dt>
                       {metric.label}
-                      <span className="o-sr"> ({metric.name})</span>
+                      <span className="o-sr"> ({t(metric.nameKey)})</span>
                     </dt>
                     <dd data-band={band ?? undefined} className="o-tnum">
                       {value.displayValue}

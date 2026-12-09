@@ -1,5 +1,6 @@
 import type { CsvValue } from "@/client/lib/csv";
 import type { CategoryTab, LighthouseIssue } from "./types";
+import { getClientT } from "@/client/i18n/getClientT";
 
 const ISSUE_HEADERS = [
   "Category",
@@ -32,8 +33,12 @@ export function issuesToTable(issues: LighthouseIssue[]) {
 }
 
 export function categoryLabel(category: CategoryTab) {
-  if (category === "best-practices") return "Best practices";
-  if (category === "all") return "All";
-  if (category === "seo") return "SEO";
-  return `${category.charAt(0).toUpperCase()}${category.slice(1)}`;
+  const t = getClientT();
+  if (category === "best-practices") {
+    return t("lighthouse.category.bestPractices");
+  }
+  if (category === "all") return t("lighthouse.category.all");
+  if (category === "seo") return t("lighthouse.category.seo");
+  if (category === "performance") return t("lighthouse.category.performance");
+  return t("lighthouse.category.accessibility");
 }
