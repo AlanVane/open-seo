@@ -6,15 +6,13 @@ import {
   LOCATION_OPTIONS,
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
-import {
-  estimateRankCheckCredits,
-  RANK_CHECK_DURATION_COPY,
-} from "@/shared/rank-tracking";
+import { estimateRankCheckCredits } from "@/shared/rank-tracking";
 import type { ProjectMarket } from "@/client/features/projects/types";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 import { localScheduleTimeFrom, randomScheduleDate } from "../scheduleTime";
 import { marketLabel, plural } from "./positions";
 import { FieldRow, type FormValues } from "./TrackerFormFields";
+import { useT } from "@/client/i18n/I18nProvider";
 
 function formatUsd(amount: number) {
   return amount < 0.01 ? amount.toFixed(4) : amount.toFixed(2);
@@ -71,6 +69,7 @@ export function LockedMarketRow({
   config: RankTrackingConfig;
   onAddLocation?: () => void;
 }) {
+  const t = useT();
   const country =
     LOCATION_OPTIONS.find((option) => option.code === config.locationCode)
       ?.label ?? String(config.locationCode);
@@ -79,25 +78,25 @@ export function LockedMarketRow({
       ?.label ?? config.languageCode;
   const searchArea = config.locationName
     ? marketLabel(config)
-    : "Whole country";
+    : t("rank.form.cost.wholeCountry");
 
   return (
     <FieldRow
-      label="Location & language"
+      label={t("rank.form.cost.locationLanguage")}
       hint={
         onAddLocation ? (
           <>
             <button type="button" className="rt-link" onClick={onAddLocation}>
-              Add a new location
+              {t("rank.form.cost.addLocation")}
             </button>{" "}
-            to track somewhere else.
+            {t("rank.form.cost.addLocationSuffix")}
           </>
         ) : undefined
       }
     >
       <dl className="rt-cost rt-locked-market">
         <div>
-          <dt>Country</dt>
+          <dt>{t("rank.form.cost.country")}</dt>
           <dd className="rt-locked-country">
             <CountryFlag
               locationCode={config.locationCode}
@@ -107,11 +106,11 @@ export function LockedMarketRow({
           </dd>
         </div>
         <div>
-          <dt>Language</dt>
+          <dt>{t("rank.form.cost.language")}</dt>
           <dd>{language}</dd>
         </div>
         <div>
-          <dt>Where to search from</dt>
+          <dt>{t("rank.form.cost.whereSearch")}</dt>
           <dd title={config.locationName ?? undefined}>{searchArea}</dd>
         </div>
       </dl>
@@ -130,16 +129,17 @@ export function CopyKeywordsRow({
   checked: boolean;
   onChange: (checked: boolean) => void;
 }) {
-  const label = `Copy ${plural(keywordCount, "keyword")} from ${marketLabel(sourceConfig)}`;
+  const t = useT();
+  const label = t("rank.form.copyLabel", {
+    count: plural(keywordCount, "keyword"),
+    market: marketLabel(sourceConfig),
+  });
   return (
     <div className="rt-check-row" onClick={() => onChange(!checked)}>
       <Checkbox label={label} checked={checked} onChange={onChange} />
       <span>
         <b>{label}</b>
-        <small>
-          Keep the same keywords and pins, with local search volumes for this
-          location.
-        </small>
+        <small>{t("rank.form.copyHelp")}</small>
       </span>
     </div>
   );
@@ -153,6 +153,7 @@ export function CostEstimate({
 }: Pick<FormValues, "devices" | "serpDepth" | "schedule"> & {
   keywordCount?: number;
 }) {
+  const t = useT();
   const { costUsd: perKeyword } = estimateRankCheckCredits(
     ["plain keyword"],
     devices,
@@ -172,28 +173,46 @@ export function CostEstimate({
     <dl className="rt-cost rt-cost-form">
       {copiedCost !== null && keywordCount ? (
         <div>
-          <dt>{plural(keywordCount, "keyword")}, each check</dt>
-          <dd>up to ${formatUsd(copiedCost)}</dd>
+          <dt>
+            {t("rank.form.cost.keywordsEachCheck", {
+              count: plural(keywordCount, "keyword"),
+            })}
+          </dt>
+          <dd>
+            {t("rank.form.cost.upTo", {
+              cost: `$${formatUsd(copiedCost)}`,
+            })}
+          </dd>
         </div>
       ) : (
         <div>
-          <dt>Each keyword, each check</dt>
-          <dd>up to ${perKeyword.toFixed(4)}</dd>
+          <dt>{t("rank.form.cost.eachKeyword")}</dt>
+          <dd>
+            {t("rank.form.cost.upTo", {
+              cost: `$${perKeyword.toFixed(4)}`,
+            })}
+          </dd>
         </div>
       )}
       {schedule !== "manual" ? (
         <div>
           <dt>
             {copiedCost !== null && keywordCount
-              ? `${plural(keywordCount, "keyword")}, a month`
-              : "50 keywords, a month"}
+              ? t("rank.form.cost.keywordsMonth", {
+                  count: plural(keywordCount, "keyword"),
+                })
+              : t("rank.form.cost.fiftyMonth")}
           </dt>
           <dd>
-            up to ${formatUsd((copiedCost ?? perKeyword * 50) * checksPerMonth)}
+            {t("rank.form.cost.upTo", {
+              cost: `$${formatUsd(
+                (copiedCost ?? perKeyword * 50) * checksPerMonth,
+              )}`,
+            })}
           </dd>
         </div>
       ) : null}
-      <p>{RANK_CHECK_DURATION_COPY}</p>
+      <p>{t("rank.duration")}</p>
     </dl>
   );
 }

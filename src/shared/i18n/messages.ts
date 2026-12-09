@@ -32,6 +32,10 @@ import {
   en as rankTrackingEn,
   zhCN as rankTrackingZh,
 } from "./messages/rank-tracking";
+import {
+  en as rankTrackingFormEn,
+  zhCN as rankTrackingFormZh,
+} from "./messages/rank-tracking-form";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -60,6 +64,7 @@ export const en = {
   ...keywordsEn,
   ...keywordsResultsEn,
   ...rankTrackingEn,
+  ...rankTrackingFormEn,
   ...authEn,
 } as const;
 
@@ -81,6 +86,7 @@ const zhCN: Record<MessageKey, string> = {
   ...keywordsZh,
   ...keywordsResultsZh,
   ...rankTrackingZh,
+  ...rankTrackingFormZh,
   ...authZh,
 };
 
