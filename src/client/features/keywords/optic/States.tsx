@@ -8,6 +8,7 @@ import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsE
 import { LOCATIONS } from "@/client/features/keywords/utils";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import { Spinner } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GHOST_WIDTHS = [62, 48, 70, 40, 56, 66, 44, 58, 50, 64];
 
@@ -16,6 +17,7 @@ const GHOST_WIDTHS = [62, 48, 70, 40, 56, 66, 44, 58, 50, 64];
  * what is being fetched and roughly how long it takes.
  */
 export function LoadingPanels({ keyword }: { keyword: string }) {
+  const t = useT();
   return (
     <>
       <section className="o-panel o-overview o-thick o-cast" aria-hidden>
@@ -89,10 +91,10 @@ export function LoadingPanels({ keyword }: { keyword: string }) {
       </section>
       <section className="o-panel o-results o-thick o-cast" aria-busy>
         <header className="o-res-head">
-          <h2 className="o-panel-title">Keyword ideas</h2>
+          <h2 className="o-panel-title">{t("keywords.states.keywordIdeas")}</h2>
         </header>
         <p className="o-sr o-load-sr" role="status">
-          Finding keyword ideas for “{keyword}”
+          {t("keywords.states.findingIdeas", { keyword })}
         </p>
         <div className="o-tbl o-skeleton" aria-hidden>
           {GHOST_WIDTHS.map((width, index) => (
@@ -150,6 +152,7 @@ export function ResearchError({
   /** Results are still on screen: a strip, not a panel. */
   inline: boolean;
 }) {
+  const t = useT();
   const code = getErrorCode(controller.researchMutationError);
   const outOfCredits = code === "INSUFFICIENT_CREDITS";
   const canRetry = !outOfCredits && code !== "UNKNOWN_LOCATION";
@@ -165,7 +168,7 @@ export function ResearchError({
       ) : (
         <ArrowClockwiseIcon aria-hidden />
       )}
-      Try again
+      {t("keywords.states.tryAgain")}
     </button>
   ) : null;
 
@@ -193,8 +196,8 @@ export function ResearchError({
         </span>
         <h3>
           {outOfCredits
-            ? "You're out of credits"
-            : "This search didn't go through"}
+            ? t("keywords.states.outOfCredits")
+            : t("keywords.states.searchFailed")}
         </h3>
         <p>{message}</p>
         <div className="o-actions">
@@ -210,6 +213,7 @@ export function NoResults({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const { lastSearchKeyword, lastSearchLocationCode } = controller;
   return (
     <section className="o-panel o-thick o-cast">
@@ -217,11 +221,14 @@ export function NoResults({
         <span className="o-ic">
           <GlobeIcon aria-hidden />
         </span>
-        <h3>Not enough keyword data for this search yet</h3>
+        <h3>{t("keywords.states.noDataTitle")}</h3>
         <p>
-          We couldn't find keyword ideas for “{lastSearchKeyword}” in{" "}
-          {LOCATIONS[lastSearchLocationCode] || "this location"}. Try a broader
-          phrase, another country, or the Auto keyword source in Options.
+          {t("keywords.states.noDataBody", {
+            keyword: lastSearchKeyword,
+            location:
+              LOCATIONS[lastSearchLocationCode] ||
+              t("keywords.states.thisLocation"),
+          })}
         </p>
       </div>
     </section>

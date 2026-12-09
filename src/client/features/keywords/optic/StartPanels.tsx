@@ -21,25 +21,28 @@ import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsE
 import { keywordSuggestionsQueryOptions } from "@/client/features/keywords/page/KeywordSuggestions";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import { Spinner } from "@/client/components/optic";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 // Most suggestions are the site's own topics, so only Search Console's are named.
-const REASON_NOTES: Record<KeywordSuggestionReason, string | null> = {
-  [KeywordSuggestionReason.CloseToTopThree]: "Close to top 3",
-  [KeywordSuggestionReason.CloseToPageOne]: "Close to page 1",
+const REASON_NOTES: Record<KeywordSuggestionReason, MessageKey | null> = {
+  [KeywordSuggestionReason.CloseToTopThree]: "keywords.start.reason.closeTop3",
+  [KeywordSuggestionReason.CloseToPageOne]:
+    "keywords.start.reason.closePageOne",
   [KeywordSuggestionReason.FromYourSite]: null,
 };
 
-const EXAMPLES = [
-  "keyword research tool",
-  "best * for small business",
-  "how to start a podcast",
+const EXAMPLES: MessageKey[] = [
+  "keywords.example.tool",
+  "keywords.example.pattern",
+  "keywords.example.podcast",
 ];
 
-const relative = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
-function ago(timestamp: number) {
+function ago(timestamp: number, locale: string) {
+  const relative = new Intl.RelativeTimeFormat(
+    locale === "zh-CN" ? "zh-CN" : "en",
+    { numeric: "auto", style: "short" },
+  );
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
   if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
@@ -55,6 +58,8 @@ export function StartPanels({
   controller: KeywordResearchControllerState;
   projectId: string;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const suggestionsQuery = useQuery(keywordSuggestionsQueryOptions(projectId));
   const searched = new Set(
     controller.history.map((item) => item.keyword.trim().toLowerCase()),
@@ -85,24 +90,26 @@ export function StartPanels({
                 aria-hidden
               />
             )}
-            {firstVisit ? "Try a search" : "Recent searches"}
+            {firstVisit
+              ? t("keywords.start.trySearch")
+              : t("keywords.start.recent")}
           </h2>
         </div>
         {firstVisit ? (
           <ul className="o-tiles">
-            {EXAMPLES.map((example) => (
-              <li key={example}>
+            {EXAMPLES.map((exampleKey) => (
+              <li key={exampleKey}>
                 <Link
                   className="o-tile"
                   from="/p/$projectId/keywords"
                   to="/p/$projectId/keywords"
                   params={{ projectId }}
-                  search={{ q: example, grp: group }}
+                  search={{ q: t(exampleKey), grp: group }}
                   replace
                 >
                   <MagnifyingGlassIcon aria-hidden />
                   <span className="o-tile-main">
-                    <b>{example}</b>
+                    <b>{t(exampleKey)}</b>
                   </span>
                   <CaretRightIcon className="o-chev" aria-hidden />
                 </Link>
@@ -135,12 +142,16 @@ export function StartPanels({
                       {item.locationName}
                     </small>
                   </span>
-                  <span className="o-note o-tnum">{ago(item.timestamp)}</span>
+                  <span className="o-note o-tnum">
+                    {ago(item.timestamp, locale)}
+                  </span>
                 </Link>
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.keyword} from recent searches`}
+                  aria-label={t("keywords.start.remove", {
+                    keyword: item.keyword,
+                  })}
                   onClick={() => controller.removeHistoryItem(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -162,21 +173,21 @@ export function StartPanels({
               id="suggested-title"
             >
               <LightbulbIcon className="size-4 text-(--o-ink-3)" aria-hidden />
-              Suggested for your site
+              {t("keywords.start.suggested")}
             </h2>
           </div>
           {suggestionsQuery.isPending ? (
             <div className="o-serp-wait">
               <Spinner />
-              <p>Loading suggestions</p>
+              <p>{t("keywords.start.loadingSuggestions")}</p>
             </div>
           ) : suggestionsQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
-              <h3>Couldn't load suggestions</h3>
+              <h3>{t("keywords.start.suggestionsError")}</h3>
               <p>
                 {getStandardErrorMessage(
                   suggestionsQuery.error,
-                  "Something went wrong.",
+                  t("common.error"),
                 )}
               </p>
               <div className="o-actions">
@@ -186,7 +197,7 @@ export function StartPanels({
                   onClick={() => void suggestionsQuery.refetch()}
                   disabled={suggestionsQuery.isFetching}
                 >
-                  Try again
+                  {t("keywords.start.tryAgain")}
                 </button>
               </div>
             </div>
@@ -210,7 +221,7 @@ export function StartPanels({
                         </span>
                         {REASON_NOTES[suggestion.reason] ? (
                           <span className="o-note">
-                            {REASON_NOTES[suggestion.reason]}
+                            {t(REASON_NOTES[suggestion.reason]!)}
                           </span>
                         ) : null}
                         <CaretRightIcon className="o-chev" aria-hidden />
@@ -231,6 +242,7 @@ export function StartPanels({
 }
 
 function GenerateSuggestions({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const generate = useMutation({
     mutationFn: () => generateKeywordSuggestions({ data: { projectId } }),
@@ -249,17 +261,17 @@ function GenerateSuggestions({ projectId }: { projectId: string }) {
       <span className="o-ic">
         <SparkleIcon aria-hidden />
       </span>
-      <h3>Get suggestions from your website</h3>
+      <h3>{t("keywords.start.generateTitle")}</h3>
       <p>
         {isHostedClientAuthMode()
-          ? "We read your site and suggest topics to research. Uses a small amount of credits."
-          : "We read your site and suggest topics to research."}
+          ? t("keywords.start.generateBodyHosted")
+          : t("keywords.start.generateBodySelf")}
       </p>
       {generate.isError ? (
         <p className="mt-2 text-(--o-bad)" role="alert">
           {outOfCredits
-            ? "You're out of credits."
-            : "We couldn't generate suggestions. Check that your website loads, then try again."}
+            ? t("keywords.start.outOfCredits")
+            : t("keywords.start.generateError")}
         </p>
       ) : null}
       <div className="o-actions">
@@ -273,7 +285,7 @@ function GenerateSuggestions({ projectId }: { projectId: string }) {
             onClick={() => generate.mutate()}
           >
             {generate.isPending ? <Spinner size="xs" /> : null}
-            Generate suggestions
+            {t("keywords.start.generate")}
           </button>
         )}
       </div>

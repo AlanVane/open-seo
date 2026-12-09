@@ -11,6 +11,7 @@ import { isLabsLocationCode } from "@/client/features/keywords/locations";
 import { getIsoCountryCode } from "@/shared/keyword-locations";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import { SearchOptions } from "./SearchOptions";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Props = {
   controller: KeywordResearchControllerState;
@@ -22,6 +23,7 @@ type Props = {
  * edges line up with the panels below. Keyword · market · options · Search.
  */
 export function SearchBar({ controller, inputRef }: Props) {
+  const t = useT();
   const { controlsForm, handleSearchSubmit } = controller;
   const isMobile = useIsMobile();
 
@@ -29,7 +31,7 @@ export function SearchBar({ controller, inputRef }: Props) {
     <form
       noValidate
       role="search"
-      aria-label="Keyword research"
+      aria-label={t("keywords.search.aria")}
       onSubmit={handleSearchSubmit}
     >
       <controlsForm.Field name="keyword">
@@ -54,10 +56,10 @@ export function SearchBar({ controller, inputRef }: Props) {
                     value={field.state.value}
                     placeholder={
                       isMobile
-                        ? "A keyword, or a pattern like best * tools"
-                        : "Enter a keyword, or a pattern like best * for dogs"
+                        ? t("keywords.search.placeholderMobile")
+                        : t("keywords.search.placeholderDesktop")
                     }
-                    aria-label="Keywords"
+                    aria-label={t("keywords.search.inputAria")}
                     aria-invalid={keywordError ? true : undefined}
                     aria-describedby={
                       keywordError ? "keyword-error" : undefined
@@ -81,7 +83,7 @@ export function SearchBar({ controller, inputRef }: Props) {
                   <span className="o-vsep" aria-hidden />
                   <SearchOptions controller={controller} />
                   <button type="submit" className="o-btn o-btn-primary">
-                    Search
+                    {t("keywords.search.submit")}
                   </button>
                 </div>
               </div>
@@ -104,8 +106,7 @@ export function SearchBar({ controller, inputRef }: Props) {
           isLabsLocationCode(locationCode) ? null : (
             <p className="o-search-note" role="status">
               <InfoIcon aria-hidden />
-              Keyword data for this country comes from Google Ads. Volume, CPC
-              and trends are available. Difficulty and intent are not.
+              {t("keywords.search.adsNote")}
             </p>
           )
         }
@@ -168,6 +169,7 @@ function CityField({
   value: string | undefined;
   onChange: (name: string | undefined) => void;
 }) {
+  const t = useT();
   const [focused, setFocused] = useState(false);
   const countryCode = getIsoCountryCode(locationCode);
   usePrewarmSerpLocations(countryCode, focused);
@@ -175,13 +177,13 @@ function CityField({
     <div
       className="flex min-w-0 items-center"
       onFocus={() => setFocused(true)}
-      title="Search volume for one city, county or region. Leave empty for the whole country."
+      title={t("keywords.search.cityTitle")}
     >
       <SerpLocationChip
         value={value}
         onChange={onChange}
         countryCode={countryCode}
-        label="City"
+        label={t("keywords.search.cityLabel")}
         trigger={
           <button
             type="button"

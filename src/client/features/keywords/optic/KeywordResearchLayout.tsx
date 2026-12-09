@@ -17,6 +17,7 @@ import { SearchBar } from "./SearchBar";
 import { SelectionDock } from "./SelectionDock";
 import { StartPanels } from "./StartPanels";
 import { LoadingPanels, NoResults, ResearchError } from "./States";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Props = {
   controller: KeywordResearchControllerState;
@@ -45,6 +46,7 @@ export function KeywordResearchLayout({
   onResearch,
   onShowRecentSearches,
 }: Props) {
+  const t = useT();
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   usePageShortcuts({
@@ -70,7 +72,7 @@ export function KeywordResearchLayout({
         head={
           controller.hasSearched ? (
             <PageHead
-              title="Keyword Research"
+              title={t("keywords.title")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -89,13 +91,13 @@ export function KeywordResearchLayout({
                   onClick={onShowRecentSearches}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent searches
+                  {t("keywords.recentSearches")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Keyword Research"
+              title={t("keywords.title")}
               description="Find keyword ideas, how often people search for them, and who ranks today."
             />
           )
@@ -159,12 +161,19 @@ function SaveDialog({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   if (!controller.showSaveDialog) return null;
   const count = controller.selectedKeywordRows.length;
   return (
     <ConfirmAction
-      title={`Save ${fmtInt(count)} ${count === 1 ? "keyword" : "keywords"}`}
-      confirmLabel="Save keywords"
+      title={t("keywords.save.title", {
+        count: fmtInt(count),
+        noun:
+          count === 1
+            ? t("keywords.noun.keyword.one")
+            : t("keywords.noun.keyword.many"),
+      })}
+      confirmLabel={t("keywords.save.confirm")}
       tone="default"
       pending={controller.savePending}
       onClose={() => controller.setShowSaveDialog(false)}
@@ -172,13 +181,14 @@ function SaveDialog({
       extra={
         controller.locationName ? (
           <p className="o-dialog-body">
-            Saved keywords show national numbers. The local volume for{" "}
-            {formatLocationLabel(controller.locationName)} isn't saved.
+            {t("keywords.save.localNote", {
+              location: formatLocationLabel(controller.locationName),
+            })}
           </p>
         ) : null
       }
     >
-      They go to Saved keywords in this project.
+      {t("keywords.save.body")}
     </ConfirmAction>
   );
 }
