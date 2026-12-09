@@ -4,6 +4,7 @@ import { RadioGroup } from "@base-ui/react/radio-group";
 import { StarIcon } from "@phosphor-icons/react";
 import { fmtInt } from "@/client/components/optic";
 import type { lookupLocalBusiness } from "@/serverFunctions/local-seo";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export type Listing = Awaited<ReturnType<typeof lookupLocalBusiness>>[number];
 
@@ -18,6 +19,7 @@ export function LocalListingChoices({
   selected: number;
   onSelectedChange: (index: number) => void;
 }) {
+  const t = useT();
   const list = useRef<HTMLDivElement>(null);
   // A pin picked on the map brings its listing into view.
   useEffect(() => {
@@ -28,7 +30,7 @@ export function LocalListingChoices({
   return (
     <RadioGroup
       ref={list}
-      aria-label="Google Maps listings"
+      aria-label={t("ls.listingChoicesAria")}
       value={selected}
       onValueChange={(value) => onSelectedChange(Number(value))}
       className="o-ls-listings"
@@ -45,7 +47,7 @@ export function LocalListingChoices({
           </span>
           <span className="o-ls-listing-main">
             <b>{listing.business.title}</b>
-            <small>{listing.business.address ?? "No public address"}</small>
+            <small>{listing.business.address ?? t("ls.noAddress")}</small>
             {listing.rating != null || listing.category ? (
               <small className="o-ls-listing-meta">
                 {listing.rating != null ? (

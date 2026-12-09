@@ -9,6 +9,7 @@ import { GridGlyph } from "./LocalParts";
 import type { LocalCenter } from "./LocalCenterMap";
 import { isLocalArea, localAreaOptions, type LocalArea } from "./localAreas";
 import { useDistanceUnit } from "./useDistanceUnit";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const CenterMap = lazy(() => import("./LocalCenterMap"));
 
@@ -90,6 +91,7 @@ export function KeywordList({
   max: number;
   maxLength: number;
 }) {
+  const t = useT();
   const id = useId();
   // The row "Add keyword" just created, so typing can start right away.
   const [addedRow, setAddedRow] = useState<number | null>(null);
@@ -99,7 +101,7 @@ export function KeywordList({
     <FieldBlock
       label={label}
       htmlFor={`${id}-0`}
-      aside={`${filled} of ${max}`}
+      aside={t("ls.keywordCount", { filled, max })}
       description={description}
     >
       <div className="o-ls-kw-list">
@@ -107,7 +109,11 @@ export function KeywordList({
           <div key={index} className="o-field o-ls-kw-row">
             <input
               id={`${id}-${index}`}
-              aria-label={index === 0 ? undefined : `Keyword ${index + 1}`}
+              aria-label={
+                index === 0
+                  ? undefined
+                  : t("ls.keywordAria", { number: index + 1 })
+              }
               placeholder={placeholder}
               maxLength={maxLength}
               autoFocus={index === addedRow}
@@ -140,7 +146,9 @@ export function KeywordList({
               <button
                 type="button"
                 className="o-ls-x"
-                aria-label={`Remove keyword ${index + 1}`}
+                aria-label={t("ls.removeKeyword", {
+                  number: index + 1,
+                })}
                 onClick={() =>
                   setRows(value.filter((_, position) => position !== index))
                 }
@@ -161,7 +169,7 @@ export function KeywordList({
         }}
       >
         <PlusIcon aria-hidden />
-        Add keyword
+        {t("ls.addKeyword")}
       </button>
     </FieldBlock>
   );
@@ -180,8 +188,9 @@ export function CityField({
   countryCode: string;
   error?: string;
 }) {
+  const t = useT();
   return (
-    <FieldBlock label="City" error={error}>
+    <FieldBlock label={t("ls.city")} error={error}>
       <div
         className={cn(
           "o-field o-ls-city",
@@ -193,7 +202,7 @@ export function CityField({
           value={value}
           onChange={onChange}
           countryCode={countryCode}
-          label="City"
+          label={t("ls.city")}
           trigger={<button type="button" className="o-ls-city-btn" />}
           renderClear={({ onClick, label }) => (
             <button
@@ -219,9 +228,10 @@ export function AreaPicker({
   value: LocalArea | null;
   onChange: (area: LocalArea) => void;
 }) {
+  const t = useT();
   const unit = useDistanceUnit();
   return (
-    <FieldBlock label="Area to check">
+    <FieldBlock label={t("ls.areaToCheck")}>
       <RadioGroup
         className="o-ls-areas"
         value={value}
@@ -239,7 +249,7 @@ export function AreaPicker({
             <span className="o-ls-area-text">
               <b>{option.name}</b>
               <small>
-                {option.width} · {option.points} points
+                {option.width} · {t("ls.points", { points: option.points })}
               </small>
             </span>
           </Radio.Root>
@@ -266,12 +276,13 @@ export function CenterField({
   note?: string;
   className?: string;
 }) {
+  const t = useT();
   return (
     <FieldBlock
-      label="Grid center"
+      label={t("ls.gridCenter")}
       hint={
         <>
-          Drag the pin, or click the map, to move the grid.
+          {t("ls.dragHint")}
           {note ? <span className="o-ls-note-line">{note}</span> : null}
         </>
       }

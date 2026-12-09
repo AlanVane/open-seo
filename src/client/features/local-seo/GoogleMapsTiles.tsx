@@ -6,6 +6,7 @@ import { TileLayer, useMap, useMapEvents } from "react-leaflet";
 import { getLocalMapCopyright } from "@/serverFunctions/google-maps";
 import type { GoogleMapsViewport } from "@/types/schemas/google-maps";
 import googleMapsLogo from "./google-maps-logo.svg";
+import { useT } from "@/client/i18n/I18nProvider";
 
 function readViewport(map: Map): GoogleMapsViewport {
   const bounds = map.getBounds();
@@ -26,6 +27,7 @@ function readViewport(map: Map): GoogleMapsViewport {
  * stay where they are over a plain field, with a note saying why.
  */
 export function GoogleMapsTiles({ projectId }: { projectId: string }) {
+  const t = useT();
   const map = useMap();
   const note = useRef<HTMLDivElement>(null);
   const [viewport, setViewport] = useState(() => readViewport(map));
@@ -54,17 +56,17 @@ export function GoogleMapsTiles({ projectId }: { projectId: string }) {
         ref={note}
         className="o-ls-map-note"
         role="status"
-        title="Google Maps tiles couldn't load. Check the map key's access and quota."
+        title={t("ls.mapTilesError")}
       >
         <MapPinIcon aria-hidden />
         <span>
-          <b>Map unavailable</b> Google Maps tiles couldn't load.
+          <b>{t("ls.mapUnavailable")}</b> {t("ls.mapTilesErrorBody")}
         </span>
         <button
           type="button"
           className="o-ls-x"
-          aria-label="Try loading the map again"
-          title="Try again"
+          aria-label={t("ls.reloadMap")}
+          title={t("ls.retry")}
           disabled={copyright.isFetching}
           onClick={() => void copyright.refetch()}
         >

@@ -31,7 +31,7 @@ import {
   KeywordList,
 } from "./LocalFields";
 import { LocalListingChoices, type Listing } from "./LocalListingChoices";
-import { plural } from "./LocalParts";
+import { useT } from "@/client/i18n/I18nProvider";
 import { LOCAL_AREAS, type LocalArea } from "./localAreas";
 
 const ListingMap = lazy(() => import("./LocalListingMap"));
@@ -71,6 +71,7 @@ function ListingLookup({
   onClose: () => void;
   onSelect: (listing: Listing) => void;
 }) {
+  const t = useT();
   const market = useProjectMarket(projectId);
   const countryCode = market ? getIsoCountryCode(market.locationCode) : "us";
   usePrewarmSerpLocations(countryCode, Boolean(market));
@@ -91,8 +92,8 @@ function ListingLookup({
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: z.object({
-        query: z.string().trim().min(2, "Enter the business name.").max(200),
-        locationName: z.string().min(1, "Pick the city the business is in."),
+        query: z.string().trim().min(2, t("ls.nameRequired")).max(200),
+        locationName: z.string().min(1, t("ls.cityRequired")),
       }),
     },
     onSubmit: async ({ value }) => {
@@ -106,8 +107,8 @@ function ListingLookup({
       <GlassDialog
         className="o-area-local-seo"
         size="wide"
-        title="Which listing is yours?"
-        description={`${listings.length} Google Maps listings match.`}
+        title={t("ls.listingTitle")}
+        description={t("ls.matches", { count: listings.length })}
         onClose={onClose}
         actions={
           <>
@@ -117,14 +118,14 @@ function ListingLookup({
               onClick={() => lookup.reset()}
             >
               <ArrowLeftIcon aria-hidden />
-              Search again
+              {t("ls.searchAgain")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-primary"
               onClick={() => onSelect(listings[selected])}
             >
-              Use this listing
+              {t("ls.useListing")}
             </button>
           </>
         }
@@ -152,17 +153,13 @@ function ListingLookup({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Add a business"
+      title={t("ls.addTitle")}
       onClose={onClose}
-      note={
-        lookup.isPending
-          ? "Searching Google Maps. This usually takes a few seconds."
-          : undefined
-      }
+      note={lookup.isPending ? t("ls.searching") : undefined}
       actions={
         <>
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -171,7 +168,7 @@ function ListingLookup({
             disabled={lookup.isPending}
           >
             {lookup.isPending ? <Spinner size="xs" /> : null}
-            Find listing
+            {t("ls.findListing")}
           </button>
         </>
       }
@@ -183,7 +180,7 @@ function ListingLookup({
               const error = field.state.meta.errors[0]?.message;
               return (
                 <FieldBlock
-                  label="Business name"
+                  label={t("ls.businessName")}
                   htmlFor="local-business-name"
                   error={error}
                 >
@@ -196,7 +193,7 @@ function ListingLookup({
                       id="local-business-name"
                       autoFocus
                       autoComplete="off"
-                      placeholder="e.g. Joe's Pizza"
+                      placeholder={t("ls.businessPlaceholder")}
                       value={field.state.value}
                       aria-invalid={Boolean(error)}
                       onBlur={field.handleBlur}
@@ -225,21 +222,15 @@ function ListingLookup({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            <b>Couldn't look up this business.</b>{" "}
-            {getStandardErrorMessage(
-              lookup.error,
-              "Please try again in a moment.",
-            )}
+            <b>{t("ls.lookupErrorTitle")}</b>{" "}
+            {getStandardErrorMessage(lookup.error, t("ls.lookupErrorBody"))}
           </span>
         </p>
       ) : null}
       {lookup.isSuccess && lookup.data.length === 0 ? (
         <p className="o-notice o-ls-strip">
           <MagnifyingGlassMinusIcon aria-hidden />
-          <span>
-            No Google Maps listing found. Check that the name matches the
-            listing and the city is right.
-          </span>
+          <span>{t("ls.noListing")}</span>
         </p>
       ) : null}
     </GlassDialog>
@@ -257,6 +248,7 @@ function TrackerSettings({
   onClose: () => void;
   onCreated: (id: string) => void;
 }) {
+  const t = useT();
   const { business, suggestedKeywords } = listing;
   const queryClient = useQueryClient();
   const create = useMutation({
@@ -293,7 +285,7 @@ function TrackerSettings({
     <GlassDialog
       className="o-area-local-seo"
       size="wide"
-      title="Set up tracking"
+      title={t("ls.setupTitle")}
       description={
         <>
           <b className="o-ls-biz-name">{business.title}</b>
@@ -311,8 +303,12 @@ function TrackerSettings({
         >
           {({ keywords, points }) =>
             keywords
-              ? `Each check runs ${plural(keywords, "keyword")} × ${points} points = ${plural(keywords * points, "search", "searches")}.`
-              : "Add keywords now or later. Nothing is checked until you run a check."
+              ? t("ls.checkNote", {
+                  keywords,
+                  points,
+                  searches: keywords * points,
+                })
+              : t("ls.keywordsLater")
           }
         </form.Subscribe>
       }
@@ -324,7 +320,7 @@ function TrackerSettings({
             disabled={create.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -333,7 +329,7 @@ function TrackerSettings({
             disabled={create.isPending}
           >
             {create.isPending ? <Spinner size="xs" /> : null}
-            Save business
+            {t("ls.saveBusiness")}
           </button>
         </>
       }
@@ -344,9 +340,9 @@ function TrackerSettings({
             <form.Field name="keywords">
               {(field) => (
                 <KeywordList
-                  label="Keywords to track"
-                  placeholder="e.g. pizza delivery"
-                  description="The searches customers use to find this business."
+                  label={t("ls.keywordsLabel")}
+                  placeholder={t("ls.keywordPlaceholder")}
+                  description={t("ls.keywordsDesc")}
                   max={MAX_LOCAL_KEYWORDS}
                   maxLength={MAX_LOCAL_KEYWORD_LENGTH}
                   value={field.state.value}
@@ -374,9 +370,7 @@ function TrackerSettings({
                       grid={LOCAL_AREAS[area]}
                       onChange={field.handleChange}
                       note={
-                        business.address
-                          ? undefined
-                          : "This listing has no public address, so Google's location for it may differ."
+                        business.address ? undefined : t("ls.noAddressNote")
                       }
                     />
                   )}
@@ -390,10 +384,7 @@ function TrackerSettings({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(
-              create.error,
-              "Could not save this business.",
-            )}
+            {getStandardErrorMessage(create.error, t("ls.saveError"))}
           </span>
         </p>
       ) : null}
