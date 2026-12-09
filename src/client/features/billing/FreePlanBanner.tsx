@@ -6,8 +6,10 @@ import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { useCanManageBilling } from "@/client/features/team/organizationQueries";
 import { BILLING_ROUTE, SUBSCRIBE_ROUTE } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function FreePlanBanner() {
+  const t = useT();
   const {
     accountQuery,
     isFreePlan,
@@ -33,23 +35,22 @@ export function FreePlanBanner() {
   // Credits may be in the balance, but the budget holds them back; buying
   // more would not help, only raising it does.
   if (isPausedByBudget && autoReload) {
-    const until = refillDate ? ` until ${refillDate}` : "";
+    const until = refillDate ? ` ${refillDate}` : "";
     return (
       <AppBanner variant="warning">
         {canManageBilling ? (
           <>
-            You&rsquo;ve hit your ${autoReload.monthlyLimitUsd} monthly
-            auto-reload budget, so credits are paused{until}.{" "}
+            {t("billing.budgetOwnerBefore", {
+              limit: autoReload.monthlyLimitUsd,
+              until,
+            })}{" "}
             <Link to={BILLING_ROUTE} className="o-ws-link">
-              Raise your budget
+              {t("billing.raiseYourBudget")}
             </Link>{" "}
-            to keep going.
+            {t("billing.toKeepGoing")}
           </>
         ) : (
-          <>
-            Your organization hit its monthly auto-reload budget, so credits are
-            paused{until}. Ask the owner to raise it.
-          </>
+          <>{t("billing.budgetBannerMember", { until })}</>
         )}
       </AppBanner>
     );
@@ -60,8 +61,7 @@ export function FreePlanBanner() {
   if (!isFreePlan && isOutOfCredits && autoReloadState === "on" && autoReload) {
     return (
       <AppBanner variant="info">
-        You&rsquo;re out of credits. Auto-reload is adding $
-        {autoReload.amountUsd} now.
+        {t("billing.reloadAdding", { amount: autoReload.amountUsd })}
       </AppBanner>
     );
   }
@@ -73,22 +73,26 @@ export function FreePlanBanner() {
       <AppBanner variant={isOutOfCredits ? "destructive" : "warning"}>
         {isOutOfCredits
           ? autoReloadState === "card_failed"
-            ? "Your organization is out of credits and its card was declined."
-            : "Your organization has used its credits."
-          : "Your organization is running low on credits."}{" "}
-        Ask your organization owner to{" "}
-        {autoReloadState === "card_failed" ? "update it" : "add more"}.
+            ? t("billing.orgCardDeclined")
+            : t("billing.orgUsed")
+          : t("billing.orgLow")}{" "}
+        {t("billing.askOwner", {
+          action:
+            autoReloadState === "card_failed"
+              ? t("billing.updateIt")
+              : t("billing.addMore"),
+        })}
       </AppBanner>
     );
   }
 
   const creditsActionLink = isFreePlan ? (
     <Link to={SUBSCRIBE_ROUTE} search={{ upgrade: true }} className="o-ws-link">
-      Upgrade your plan
+      {t("billing.upgradePlan")}
     </Link>
   ) : (
     <Link to={BILLING_ROUTE} className="o-ws-link">
-      Buy more credits
+      {t("billing.buyMore")}
     </Link>
   );
 
@@ -97,28 +101,32 @@ export function FreePlanBanner() {
       <AppBanner variant="destructive">
         {isFreePlan ? (
           <>
-            You&rsquo;ve used your free credits. {creditsActionLink} to get $
-            {BASE_PLAN_OFFER.monthlyCreditsUsd} of credits every month.
+            {t("billing.freeUsedBefore")} {creditsActionLink}{" "}
+            {t("billing.freeUsedAfter", {
+              amount: BASE_PLAN_OFFER.monthlyCreditsUsd,
+            })}
           </>
         ) : autoReloadState === "card_failed" ? (
           <>
-            You&rsquo;re out of credits and auto-reload couldn&rsquo;t charge
-            your card.{" "}
+            {t("billing.cardFailedBefore")}{" "}
             <Link to={BILLING_ROUTE} className="o-ws-link">
-              Update your card
+              {t("billing.updateCard")}
             </Link>{" "}
-            to keep going.
+            {t("billing.cardFailedAfter")}
           </>
         ) : autoReloadState === "failed" ? (
           <>
-            You&rsquo;re out of credits and auto-reload couldn&rsquo;t buy more.{" "}
-            {creditsActionLink} to keep going.
+            {t("billing.reloadFailedBuyBefore")} {creditsActionLink}{" "}
+            {t("billing.reloadFailedBuyAfter")}
           </>
         ) : (
           <>
-            You&rsquo;ve used this month&rsquo;s credits. {creditsActionLink} to
-            keep going
-            {refillDate ? `, or wait for them to refill on ${refillDate}` : ""}.
+            {t("billing.usedThisMonthBefore")} {creditsActionLink}{" "}
+            {t("billing.usedThisMonthAfter", {
+              refill: refillDate
+                ? t("billing.refillSuffix", { date: refillDate })
+                : "",
+            })}
           </>
         )}
       </AppBanner>
@@ -128,8 +136,8 @@ export function FreePlanBanner() {
   if (isLowCredits) {
     return (
       <AppBanner variant="warning">
-        You&rsquo;re running low on credits. {creditsActionLink} to keep using
-        OpenSEO.
+        {t("billing.lowBannerBefore")} {creditsActionLink}{" "}
+        {t("billing.lowBannerAfter")}
       </AppBanner>
     );
   }
@@ -137,19 +145,19 @@ export function FreePlanBanner() {
   if (isFreePlan) {
     return (
       <AppBanner variant="info">
-        We hope you&rsquo;re enjoying OpenSEO!{" "}
+        {t("billing.enjoyBefore")}{" "}
         <Link
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}
           className="o-ws-link"
         >
-          Upgrade anytime
+          {t("billing.upgradeAnytime")}
         </Link>{" "}
-        or{" "}
+        {t("billing.enjoyOr")}{" "}
         <Link to="/support" className="o-ws-link">
-          reach out with questions
+          {t("billing.reachOut")}
         </Link>
-        .
+        {t("billing.enjoyAfter")}
       </AppBanner>
     );
   }

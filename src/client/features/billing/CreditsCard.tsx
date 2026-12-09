@@ -2,10 +2,12 @@ import { WarningCircleIcon, WarningIcon } from "@phosphor-icons/react";
 import { Panel } from "@/client/components/optic";
 import { BASE_PLAN_OFFER } from "@/client/features/billing/plan-offers";
 import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** What is left to spend: the total first, then the monthly credits against
  *  the plan's allowance and the top-up credits. */
 export function CreditsCard() {
+  const t = useT();
   const {
     accountQuery,
     isFreePlan,
@@ -21,20 +23,20 @@ export function CreditsCard() {
   return (
     <Panel className="o-ws-sum" labelledBy="billing-credits-title">
       <h2 className="o-ws-sum-label" id="billing-credits-title">
-        Credits
+        {t("billing.credits")}
       </h2>
       <p className="o-ws-sum-value">
         <span className="o-tnum">${totalRemaining.toFixed(2)}</span>
-        <small>remaining</small>
+        <small>{t("billing.remaining")}</small>
       </p>
       {isOutOfCredits ? (
         <p className="o-ws-sum-alert" data-tone="bad">
           <WarningCircleIcon aria-hidden />
           {isFreePlan
-            ? "You’ve used your free credits. Upgrade your plan to continue."
-            : `You’ve used this month’s credits. Buy more below to keep going${
+            ? t("billing.outFree")
+            : `${t("billing.outPaid")}${
                 refillDate
-                  ? `, or wait for them to refill on ${refillDate}`
+                  ? t("billing.refillSuffix", { date: refillDate })
                   : ""
               }.`}
         </p>
@@ -42,20 +44,22 @@ export function CreditsCard() {
         <p className="o-ws-sum-alert" data-tone="warn">
           <WarningIcon aria-hidden />
           <span>
-            You&rsquo;re running low on credits.{" "}
+            {t("billing.lowCredits")}{" "}
             {isFreePlan
-              ? `Upgrade to get $${BASE_PLAN_OFFER.monthlyCreditsUsd}/month.`
-              : "Buy more credits below."}
+              ? t("billing.lowFree", {
+                  amount: BASE_PLAN_OFFER.monthlyCreditsUsd,
+                })
+              : t("billing.lowPaid")}
           </span>
         </p>
       ) : isFreePlan ? (
-        <p className="o-ws-sum-line">Your free credits don&rsquo;t refill.</p>
+        <p className="o-ws-sum-line">{t("billing.freeNoRefill")}</p>
       ) : null}
 
       {isFreePlan ? null : (
         <dl className="o-ws-balances">
           <div>
-            <dt>Monthly</dt>
+            <dt>{t("billing.monthly")}</dt>
             <dd className="o-tnum">
               ${monthlyRemaining.toFixed(2)}
               {monthlyCreditsUsd > 0 ? (
@@ -67,7 +71,7 @@ export function CreditsCard() {
             <div
               className="o-ws-meter"
               role="meter"
-              aria-label="Monthly credits left"
+              aria-label={t("billing.monthlyLeftAria")}
               aria-valuemin={0}
               aria-valuemax={100}
               // Credits carried over from an upgrade can top the allowance.
@@ -83,10 +87,12 @@ export function CreditsCard() {
             </div>
           ) : null}
           {refillDate ? (
-            <p className="o-ws-sum-note">Refills {refillDate}</p>
+            <p className="o-ws-sum-note">
+              {t("billing.refills", { date: refillDate })}
+            </p>
           ) : null}
           <div>
-            <dt>Top-ups</dt>
+            <dt>{t("billing.topUps")}</dt>
             <dd className="o-tnum">${topUpRemaining.toFixed(2)}</dd>
           </div>
         </dl>

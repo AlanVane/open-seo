@@ -11,6 +11,9 @@ import {
   AUTO_RELOAD_MAX_MONTHLY_USD,
   BILLING_ROUTE,
 } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type AutoReload = NonNullable<
   ReturnType<typeof useCreditBalance>["autoReload"]
@@ -22,20 +25,19 @@ const BUDGET_RAISE_STEP_USD = 50;
 
 // Why a reload did not go through, in the customer's terms, for the reasons
 // in AUTO_RELOAD_CARD_FAILURE_REASONS. Anything else is ours and gets support.
-const CARD_FAILURES: Record<string, string> = {
-  charge_failed: "your card was declined",
-  suspended_after_failures: "your card kept declining",
-  missing_payment_method: "there is no card on file",
-  payment_method_not_supported:
-    "your payment method can't be charged automatically",
-  payment_method_delayed: "your payment method settles too slowly",
+const CARD_FAILURE_KEYS: Record<string, MessageKey> = {
+  charge_failed: "billing.cardDeclined",
+  suspended_after_failures: "billing.cardKeptDeclining",
+  missing_payment_method: "billing.noCard",
+  payment_method_not_supported: "billing.cardNotSupported",
+  payment_method_delayed: "billing.cardDelayed",
 };
 
 function formatDate(epochMs: number) {
-  return new Date(epochMs).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
+  return new Date(epochMs).toLocaleDateString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    { month: "short", day: "numeric" },
+  );
 }
 
 /** The last failed reload, or the cycle's budget being spent. */
@@ -56,6 +58,7 @@ export function AutoReloadNotice({
   onRaise: ((monthlyLimitUsd: number) => void) | undefined;
   pending: boolean;
 }) {
+  const t = useT();
   // A failure is news while reloads are expected; off, it is history.
   if (saved.enabled && saved.failure) {
     const isCardFailure = AUTO_RELOAD_CARD_FAILURE_REASONS.has(
@@ -65,17 +68,21 @@ export function AutoReloadNotice({
       <Note tone="bad" action={isCardFailure ? <UpdateCardButton /> : null}>
         {isCardFailure ? (
           <>
-            Auto-reload failed on {formatDate(saved.failure.at)}:{" "}
-            {CARD_FAILURES[saved.failure.reason] ?? "the charge failed"}.{" "}
-            {canRetry
-              ? "Update your card, then retry."
-              : "Update your card so it works the next time you run low."}
+            {t("billing.reloadFailedOn", {
+              date: formatDate(saved.failure.at),
+            })}{" "}
+            {t(
+              CARD_FAILURE_KEYS[saved.failure.reason] ?? "billing.cardDeclined",
+            )}
+            .{" "}
+            {t(
+              canRetry
+                ? "billing.updateThenRetry"
+                : "billing.updateForNextTime",
+            )}
           </>
         ) : (
-          <>
-            Auto-reload isn&rsquo;t working right now. Buy credits above and
-            email {SUPPORT_EMAIL}.
-          </>
+          <>{t("billing.reloadNotWorking", { email: SUPPORT_EMAIL })}</>
         )}
       </Note>
     );
@@ -93,14 +100,16 @@ export function AutoReloadNotice({
         action={
           onRaise && canRaise ? (
             <Btn size="sm" pending={pending} onClick={() => onRaise(raised)}>
-              Raise budget to ${raised}
+              {t("billing.raiseBudget", { amount: raised })}
             </Btn>
           ) : null
         }
       >
-        You&rsquo;ve hit your ${saved.monthlyLimitUsd} monthly budget, so top-up
-        credits are paused{resetDate ? ` until ${resetDate}` : ""}.
-        {canRaise ? " Raise it to keep going." : ""}
+        {t("billing.budgetSpent", {
+          limit: saved.monthlyLimitUsd,
+          until: resetDate ? ` ${resetDate}` : "",
+        })}
+        {canRaise ? t("billing.budgetSpentRaise") : ""}
       </Note>
     );
   }
@@ -109,6 +118,7 @@ export function AutoReloadNotice({
 
 /** Opens the Stripe billing portal, where the card on file is changed. */
 export function UpdateCardButton() {
+  const t = useT();
   const [isOpening, setIsOpening] = useState(false);
 
   async function openPortal() {
@@ -119,18 +129,13 @@ export function UpdateCardButton() {
       );
     } catch (error) {
       setIsOpening(false);
-      toast.error(
-        getStandardErrorMessage(
-          error,
-          "We couldn't open the billing portal. Please try again.",
-        ),
-      );
+      toast.error(getStandardErrorMessage(error, t("billing.portalError")));
     }
   }
 
   return (
     <Btn size="sm" pending={isOpening} onClick={() => void openPortal()}>
-      {isOpening ? "Opening Stripe..." : "Update card"}
+      {isOpening ? t("billing.openingStripe") : t("billing.updateCard")}
     </Btn>
   );
 }

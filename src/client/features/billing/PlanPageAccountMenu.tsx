@@ -13,9 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
 import { signOutAndRedirect } from "@/lib/auth-client";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // Shared account menu for onboarding and standalone plan pages.
 export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
+  const t = useT();
   if (!email) return null;
 
   return (
@@ -23,7 +25,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(btnClass("quiet"), "o-icon-btn")}
-          aria-label="Open account menu"
+          aria-label={t("billing.openAccountMenu")}
         >
           <UserIcon aria-hidden />
         </DropdownMenuTrigger>
@@ -34,7 +36,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
             </DropdownMenuLabel>
           </DropdownMenuGroup>
           <DropdownMenuItem render={<Link to="/settings" />}>
-            <GearSixIcon /> Settings
+            <GearSixIcon /> {t("billing.settings")}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <ThemePreferenceDropdownItems />
@@ -43,7 +45,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
             variant="destructive"
             onClick={() => signOutAndRedirect()}
           >
-            Sign out
+            {t("billing.signOut")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
