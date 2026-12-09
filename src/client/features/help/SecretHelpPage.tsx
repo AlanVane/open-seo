@@ -5,11 +5,13 @@ import {
   WorkspacePage,
 } from "@/client/features/settings/optic/layout";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const helpLinkClassName = "o-ws-link";
 
 /** A terminal command with a copy button on its centre line. */
 export function CommandBlock({ command }: { command: string }) {
+  const t = useT();
   return (
     <div className="o-ws-cmd">
       <pre>
@@ -17,8 +19,8 @@ export function CommandBlock({ command }: { command: string }) {
       </pre>
       <CopyButton
         value={command}
-        successMessage="Command copied"
-        label="Copy command"
+        successMessage={t("help.commandCopied")}
+        label={t("help.copyCommand")}
         variant="quiet"
         iconOnly
       />
@@ -52,14 +54,13 @@ export function SecretHelpPage({
   dashboardPasteStep: ReactNode;
   terminalPromptHint: ReactNode;
 }) {
+  const t = useT();
   const everyApp = isEveryAppClientAuthMode();
   return (
     <WorkspacePage title={title} description={everyApp ? everyAppIntro : intro}>
       <Section
-        title="Get the key"
-        description={
-          everyApp ? "Not an owner or admin? Send this page to one." : undefined
-        }
+        title={t("help.getKey")}
+        description={everyApp ? t("help.notOwner") : undefined}
       >
         <ol className="o-ws-steps o-ws-help-steps">
           {everyApp ? everyAppSteps : steps}
@@ -67,23 +68,23 @@ export function SecretHelpPage({
       </Section>
 
       {everyApp ? null : (
-        <Section title="Add it to Cloudflare Workers">
+        <Section title={t("help.addToCloudflare")}>
           <ol className="o-ws-steps o-ws-help-steps">
             <li>
-              In Cloudflare, go to <code>Compute</code> →{" "}
-              <code>Workers &amp; Pages</code> and open your OpenSEO Worker.
+              {t("help.cfGoTo")} <code>{t("help.cfCompute")}</code> →{" "}
+              <code>{t("help.cfWorkers")}</code> {t("help.cfOpenWorker")}
             </li>
             <li>
-              Open <code>Settings</code>.
+              {t("help.cfOpen")} <code>{t("help.cfSettings")}</code>.
             </li>
             <li>
-              Go to <code>Variables &amp; Secrets</code> and add a new secret
-              named <code>{secretName}</code>.
+              {t("help.cfVariablesBefore")} <code>{t("help.cfVariables")}</code>{" "}
+              {t("help.cfVariablesAfter")} <code>{secretName}</code>.
             </li>
             <li>{dashboardPasteStep}</li>
           </ol>
           <div className="o-ws-help-alt">
-            <p>Or set the same secret from your terminal:</p>
+            <p>{t("help.orTerminal")}</p>
             <CommandBlock command={`npx wrangler secret put ${secretName}`} />
             <p className="o-ws-faint">{terminalPromptHint}</p>
           </div>
