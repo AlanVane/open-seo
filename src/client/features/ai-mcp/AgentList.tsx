@@ -5,6 +5,7 @@ import {
   OpenAIIcon,
   OpenClawIcon,
 } from "./AgentIcons";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const AGENTS = [
   { name: "Claude Code", Icon: ClaudeIcon },
@@ -15,6 +16,7 @@ const AGENTS = [
 ];
 
 export function AgentList() {
+  const t = useT();
   return (
     <ul className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
       {AGENTS.map(({ name, Icon }) => (
@@ -26,7 +28,9 @@ export function AgentList() {
           {name}
         </li>
       ))}
-      <li className="text-xs text-muted-foreground">or any MCP client</li>
+      <li className="text-xs text-muted-foreground">
+        {t("onboarding.agent.anyClient")}
+      </li>
     </ul>
   );
 }

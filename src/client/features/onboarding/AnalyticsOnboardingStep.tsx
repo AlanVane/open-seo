@@ -12,6 +12,7 @@ import { useSession } from "@/lib/auth-client";
 import { setProductUpdatesOptIn } from "@/serverFunctions/product-updates";
 import type { PrivacyChoices } from "@/shared/privacy-choices";
 import { PRIVACY_URL } from "@/shared/terms";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Onboarding step for usage analytics and product-update emails. Each switch
  *  starts from the current choice, which is the region default until the user
@@ -23,6 +24,7 @@ export function AnalyticsOnboardingStep({
   onBack: () => void;
   onNext: () => void;
 }) {
+  const t = useT();
   const choices = usePrivacyChoices();
   const { data: session, refetch } = useSession();
   // Unset until the user flips a switch.
@@ -47,10 +49,7 @@ export function AnalyticsOnboardingStep({
       await refetch({ query: { disableCookieCache: true } });
     },
     // A failed email sync shouldn't trap anyone in onboarding.
-    onError: () =>
-      toast.error(
-        "We couldn't save your email choice. You can change it in Settings.",
-      ),
+    onError: () => toast.error(t("onboarding.analytics.saveError")),
     onSettled: onNext,
   });
 
@@ -62,39 +61,43 @@ export function AnalyticsOnboardingStep({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="o-ob-title">Help make OpenSEO better</h1>
+        <h1 className="o-ob-title">{t("onboarding.analytics.title")}</h1>
         <p className="o-ob-lede">
-          You can change these anytime in Settings. See our{" "}
+          {t("onboarding.analytics.ledePrefix")}{" "}
           <a href={PRIVACY_URL} target="_blank" rel="noreferrer">
-            Privacy Policy
+            {t("onboarding.analytics.privacy")}
           </a>
           .
         </p>
       </div>
       <div className="o-ob-setting">
         <div>
-          <p className="o-ob-setting-label">Usage analytics</p>
+          <p className="o-ob-setting-label">
+            {t("onboarding.analytics.usage")}
+          </p>
           <p className="o-ob-setting-desc">
-            Share usage analytics and session replays to help improve OpenSEO.
+            {t("onboarding.analytics.usageDescription")}
           </p>
         </div>
         <Switch
           checked={analyticsOn}
           onCheckedChange={setAnalytics}
-          aria-label="Share usage analytics"
+          aria-label={t("onboarding.analytics.usageAria")}
         />
       </div>
       <div className="o-ob-setting">
         <div>
-          <p className="o-ob-setting-label">Product updates</p>
+          <p className="o-ob-setting-label">
+            {t("onboarding.analytics.productUpdates")}
+          </p>
           <p className="o-ob-setting-desc">
-            Occasional emails about new features and tips. Unsubscribe anytime.
+            {t("onboarding.analytics.productUpdatesDescription")}
           </p>
         </div>
         <Switch
           checked={productUpdatesOn}
           onCheckedChange={setProductUpdates}
-          aria-label="Get product update emails"
+          aria-label={t("onboarding.analytics.productUpdatesAria")}
         />
       </div>
       <WizardFooter
@@ -110,7 +113,7 @@ export function AnalyticsOnboardingStep({
               })
             }
           >
-            Continue
+            {t("common.continue")}
             <ArrowRightIcon aria-hidden />
           </Btn>
         }

@@ -2,13 +2,14 @@ import type { ReactNode, Ref } from "react";
 import { ArrowLeftIcon, ArrowRightIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { Btn, btnClass } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function WizardFooter({
   onBack,
   onSkip,
-  skipLabel = "Skip",
+  skipLabel,
   onContinue,
-  continueLabel = "Continue",
+  continueLabel,
   continueDisabled = false,
   continueAction,
   continueRef,
@@ -25,6 +26,7 @@ export function WizardFooter({
   continueRef?: Ref<HTMLButtonElement>;
   className?: string;
 }) {
+  const t = useT();
   return (
     <div className={cn("o-ob-foot", className)}>
       {onBack ? (
@@ -35,7 +37,7 @@ export function WizardFooter({
           icon={<ArrowLeftIcon aria-hidden />}
           onClick={onBack}
         >
-          Back
+          {t("common.back")}
         </Btn>
       ) : (
         <span />
@@ -43,7 +45,7 @@ export function WizardFooter({
       <div className="o-ob-foot-actions">
         {onSkip ? (
           <Btn variant="quiet" onClick={onSkip}>
-            {skipLabel}
+            {skipLabel ?? t("common.skip")}
           </Btn>
         ) : null}
         {continueAction !== undefined ? (
@@ -56,7 +58,7 @@ export function WizardFooter({
             onClick={onContinue}
             disabled={continueDisabled || !onContinue}
           >
-            {continueLabel}
+            {continueLabel ?? t("common.continue")}
             <ArrowRightIcon aria-hidden />
           </button>
         )}

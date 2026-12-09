@@ -3,12 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
 import { AgentList } from "./AgentList";
 import { ONE_CLICK_INSTALLS } from "./agentInstalls";
-import { AgentSetupPanel, AGENT_SETUP_DESCRIPTION } from "./AgentSetupPanel";
+import { AgentSetupPanel } from "./AgentSetupPanel";
 import { getAgentSetupPrompt } from "./agentSetupPrompt";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { WizardFooter } from "@/client/features/onboarding/WizardFooter";
 import { Btn, btnClass } from "@/client/components/optic";
 import { getMcpAuthorizedAt } from "@/serverFunctions/onboarding";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Last onboarding step. Onboarding finishes when the user clicks Go to
  *  dashboard, or when their agent connects over MCP (the server marks it). */
@@ -19,6 +20,7 @@ export function AgentSetup({
   onFinish: () => void;
   onBack: () => void;
 }) {
+  const t = useT();
   const prompt = getAgentSetupPrompt(window.location.origin);
   const [copied, setCopied] = useState(false);
   // Once the user copies the prompt or opens an agent listing, Go to dashboard
@@ -46,8 +48,8 @@ export function AgentSetup({
   return (
     <div>
       <div className="mb-8">
-        <h1 className="o-ob-title">Set up your agent</h1>
-        <p className="o-ob-lede">{AGENT_SETUP_DESCRIPTION}</p>
+        <h1 className="o-ob-title">{t("onboarding.agent.title")}</h1>
+        <p className="o-ob-lede">{t("onboarding.agent.description")}</p>
         <AgentList />
       </div>
       <AgentSetupPanel
@@ -73,7 +75,9 @@ export function AgentSetup({
             <Icon aria-hidden />
             {/* "Add to" drops on narrow screens so both buttons fit one row. */}
             <span>
-              <span className="max-sm:sr-only">Add to </span>
+              <span className="max-sm:sr-only">
+                {t("onboarding.agent.addTo")}{" "}
+              </span>
               {name}
             </span>
           </a>
@@ -82,12 +86,10 @@ export function AgentSetup({
         {connected ? (
           <p role="status" className="o-ob-plugin-ok">
             <CheckIcon aria-hidden />
-            Connected
+            {t("onboarding.agent.connected")}
           </p>
         ) : copied ? (
-          <p className="o-ob-plugin-note">
-            Paste it into your agent and approve the connection.
-          </p>
+          <p className="o-ob-plugin-note">{t("onboarding.agent.pasteNote")}</p>
         ) : null}
       </AgentSetupPanel>
       <div className="o-ob-agent-foot">
@@ -98,7 +100,7 @@ export function AgentSetup({
               variant={startedSetup ? "primary" : "quiet"}
               onClick={onFinish}
             >
-              Go to dashboard <ArrowRightIcon aria-hidden />
+              {t("onboarding.agent.goDashboard")} <ArrowRightIcon aria-hidden />
             </Btn>
           }
         />

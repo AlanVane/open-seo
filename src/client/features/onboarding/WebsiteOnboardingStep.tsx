@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMemo } from "react";
 import { revalidateLogic } from "@tanstack/react-form";
 import { cn } from "cn";
 import { ArrowRightIcon, CaretDownIcon } from "@phosphor-icons/react";
@@ -23,6 +24,7 @@ import {
 } from "@/client/lib/error-messages";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { saveOnboardingWebsite } from "@/serverFunctions/projects";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * First onboarding step: save the website and country on the user's first
@@ -38,14 +40,15 @@ export function WebsiteOnboardingStep({
   onSkip: () => void;
   suggestedDomain?: string;
 }) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.[0];
 
   return (
     <div>
       <div className="mb-8">
-        <h1 className="o-ob-title">What’s your website?</h1>
-        <p className="o-ob-lede">We’ll start a site audit for you.</p>
+        <h1 className="o-ob-title">{t("onboarding.website.title")}</h1>
+        <p className="o-ob-lede">{t("onboarding.website.lede")}</p>
       </div>
       {project ? (
         <WebsiteForm
@@ -58,7 +61,7 @@ export function WebsiteOnboardingStep({
       ) : projectsQuery.isError ? (
         <LoadError
           error={projectsQuery.error}
-          fallback="Couldn't load your project."
+          fallback={t("onboarding.website.loadError")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
@@ -68,11 +71,6 @@ export function WebsiteOnboardingStep({
     </div>
   );
 }
-
-const websiteSchema = z.object({
-  domain: z.string().trim().min(1, "Enter your website."),
-  market: z.object({ locationCode: z.number(), languageCode: z.string() }),
-});
 
 function WebsiteForm({
   project,
@@ -85,6 +83,18 @@ function WebsiteForm({
   onNext: () => void;
   onSkip: () => void;
 }) {
+  const t = useT();
+  const websiteSchema = useMemo(
+    () =>
+      z.object({
+        domain: z.string().trim().min(1, t("onboarding.website.required")),
+        market: z.object({
+          locationCode: z.number(),
+          languageCode: z.string(),
+        }),
+      }),
+    [t],
+  );
   const queryClient = useQueryClient();
   const saveMutation = useMutation({
     mutationFn: (values: z.infer<typeof websiteSchema>) =>
@@ -129,7 +139,7 @@ function WebsiteForm({
         if (errorCode === "VALIDATION_ERROR")
           formApi.setErrorMap({
             onSubmit: {
-              fields: { domain: "Enter a valid domain, like acme.com." },
+              fields: { domain: t("onboarding.website.invalid") },
             },
           });
         else toast.error(getStandardErrorMessage(error));
@@ -143,8 +153,8 @@ function WebsiteForm({
         <form.AppField name="domain">
           {(field) => (
             <field.TextField
-              label="Website"
-              placeholder="example.com"
+              label={t("onboarding.website.label")}
+              placeholder={t("onboarding.website.placeholder")}
               maxLength={255}
             />
           )}
@@ -152,7 +162,7 @@ function WebsiteForm({
         <Collapsible>
           <CollapsibleTrigger className="o-ob-disclosure">
             <CaretDownIcon aria-hidden />
-            Choose default country &amp; language
+            {t("onboarding.website.chooseMarket")}
           </CollapsibleTrigger>
           <CollapsibleContent keepMounted className="pt-4">
             <form.Field name="market">
@@ -168,7 +178,7 @@ function WebsiteForm({
         <WizardFooter
           className="o-ob-foot-tight"
           onSkip={onSkip}
-          skipLabel="Skip for now"
+          skipLabel={t("onboarding.website.skip")}
           continueAction={
             <form.Subscribe
               selector={(state) => ({
@@ -190,7 +200,8 @@ function WebsiteForm({
                       submitting && "invisible",
                     )}
                   >
-                    Save and continue <ArrowRightIcon aria-hidden />
+                    {t("onboarding.website.save")}{" "}
+                    <ArrowRightIcon aria-hidden />
                   </span>
                   {submitting ? (
                     <span className="absolute inset-0 flex items-center justify-center">

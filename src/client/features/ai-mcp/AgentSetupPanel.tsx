@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { PackageIcon } from "@phosphor-icons/react";
 import { CopyButton } from "@/client/components/optic";
 import type { BtnVariant } from "@/client/components/optic/Button";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const AGENT_SETUP_DOCS_URL = "https://openseo.so/docs/agent-setup";
 
@@ -23,6 +24,7 @@ export function AgentSetupPanel({
   /** Shown under the copy button, e.g. what to do after copying. */
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <>
       <div className="o-ob-plugin">
@@ -31,8 +33,8 @@ export function AgentSetupPanel({
             <PackageIcon aria-hidden />
           </span>
           <div>
-            <p className="o-ob-plugin-name">OpenSEO plugin</p>
-            <p className="o-ob-plugin-meta">MCP connection + SEO skills</p>
+            <p className="o-ob-plugin-name">{t("onboarding.agent.plugin")}</p>
+            <p className="o-ob-plugin-meta">{t("onboarding.agent.meta")}</p>
           </div>
         </div>
         <div className="flex flex-col gap-2">
@@ -41,8 +43,8 @@ export function AgentSetupPanel({
             size="lg"
             className="w-full"
             value={prompt}
-            label="Copy setup prompt"
-            successMessage="Setup prompt copied"
+            label={t("onboarding.agent.copyPrompt")}
+            successMessage={t("onboarding.agent.copied")}
             onCopy={onCopy}
           />
           {actions ? (
@@ -58,7 +60,7 @@ export function AgentSetupPanel({
           rel="noreferrer"
           className="o-auth-link o-auth-link-quiet"
         >
-          Manual setup
+          {t("onboarding.agent.manual")}
         </a>
       </div>
     </>
