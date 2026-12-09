@@ -1,25 +1,31 @@
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   ArrowsDownUpIcon,
   ChartLineIcon,
   TargetIcon,
 } from "@phosphor-icons/react";
 import { GoogleConnectionCard } from "@/client/features/integrations/GoogleConnectionCard";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const FEATURES = [
+const FEATURES: {
+  icon: typeof ChartLineIcon;
+  titleKey: MessageKey;
+  textKey: MessageKey;
+}[] = [
   {
     icon: ChartLineIcon,
-    title: "Performance",
-    text: "Clicks, impressions, click-through rate and average position by day.",
+    titleKey: "sp.connect.performance",
+    textKey: "sp.connect.performanceBody",
   },
   {
     icon: ArrowsDownUpIcon,
-    title: "What moved",
-    text: "The queries and pages that gained or lost the most clicks.",
+    titleKey: "sp.connect.moved",
+    textKey: "sp.connect.movedBody",
   },
   {
     icon: TargetIcon,
-    title: "Opportunities",
-    text: "Queries where you rank 5 to 20, with the page to improve.",
+    titleKey: "sp.connect.opportunities",
+    textKey: "sp.connect.opportunitiesBody",
   },
 ];
 
@@ -28,18 +34,19 @@ const FEATURES = [
  * account, then choose a property), over what this page will show.
  */
 export function ConnectSearchConsole({ projectId }: { projectId: string }) {
+  const t = useT();
   return (
     <GoogleConnectionCard
       provider="gsc"
       projectId={projectId}
       start
       footer={
-        <ul className="sp-start-features" aria-label="What you'll see here">
-          {FEATURES.map(({ icon: Icon, title, text }) => (
-            <li key={title}>
+        <ul className="sp-start-features" aria-label={t("sp.connect.aria")}>
+          {FEATURES.map(({ icon: Icon, titleKey, textKey }) => (
+            <li key={titleKey}>
               <Icon aria-hidden />
-              <b>{title}</b>
-              <span>{text}</span>
+              <b>{t(titleKey)}</b>
+              <span>{t(textKey)}</span>
             </li>
           ))}
         </ul>

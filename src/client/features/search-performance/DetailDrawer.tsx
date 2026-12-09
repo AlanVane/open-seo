@@ -33,6 +33,8 @@ import {
   type FilterInput,
 } from "./searchPerformanceQueries";
 import { TrackRankingsMenu } from "./TrackRankingsMenu";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 
 type RelatedRow = Extract<
   Awaited<ReturnType<typeof getSearchPerformanceDetail>>,
@@ -40,10 +42,11 @@ type RelatedRow = Extract<
 >["related"][number];
 
 function relatedColumns(dimension: "query" | "page"): GridColumn<RelatedRow>[] {
+  const t = getClientT();
   return [
     {
       id: "key",
-      header: dimension === "query" ? "Query" : "Page",
+      header: t(dimension === "query" ? "sp.moved.query" : "sp.moved.page"),
       width: "minmax(140px, 1fr)",
       cell: (row) => (
         <span className="sp-key" title={row.key}>
@@ -53,14 +56,14 @@ function relatedColumns(dimension: "query" | "page"): GridColumn<RelatedRow>[] {
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: t("sp.detail.clicks"),
       width: "72px",
       align: "end",
       cell: (row) => formatCount(row.clicks),
     },
     {
       id: "impressions",
-      header: "Impressions",
+      header: t("sp.detail.impressions"),
       width: "104px",
       align: "end",
       hideBelow: 440,
@@ -68,16 +71,17 @@ function relatedColumns(dimension: "query" | "page"): GridColumn<RelatedRow>[] {
     },
     {
       id: "position",
-      header: "Position",
+      header: t("sp.detail.position"),
       width: "84px",
       align: "end",
-      help: "Average position. Lower is better.",
+      help: t("sp.detail.positionHelp"),
       cell: (row) => formatPosition(row.position),
     },
   ];
 }
 
 function DetailLoading() {
+  const t = useT();
   return (
     <div className="sp-drawer-wait" aria-busy>
       <div className="sp-tiles sp-compact" aria-hidden>
@@ -92,7 +96,7 @@ function DetailLoading() {
       <div className="sp-chart-wrap">
         <div className="o-load-line sp-load-inline" role="status">
           <Spinner />
-          <span>Loading from Search Console</span>
+          <span>{t("sp.detail.loading")}</span>
         </div>
         <span className="o-ghost sp-chart-ghost" />
       </div>
@@ -113,6 +117,7 @@ function DetailBody({
   isWeb: boolean;
   onOpenRelated: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const query = useQuery(detailQueryOptions(projectId, selection, filterInput));
   const isQuery = selection.dimension === "query";
   const relatedDimension = isQuery ? "page" : "query";
@@ -124,13 +129,12 @@ function DetailBody({
         <span className="o-ic o-bad">
           <WarningIcon aria-hidden />
         </span>
-        <h3>Couldn't load this {isQuery ? "query" : "page"}</h3>
-        <p>
-          {getStandardErrorMessage(
-            query.error,
-            "Search Console didn't respond.",
-          )}
-        </p>
+        <h3>
+          {t("sp.detail.loadErrorTitle", {
+            type: t(isQuery ? "sp.moved.query" : "sp.moved.page"),
+          })}
+        </h3>
+        <p>{getStandardErrorMessage(query.error, t("sp.detail.noResponse"))}</p>
         <div className="o-actions">
           <button
             type="button"
@@ -143,7 +147,7 @@ function DetailBody({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       </div>
@@ -168,29 +172,31 @@ function DetailBody({
         <div className="sp-related">
           <div className="sp-related-head">
             <h3 className="o-sub-title">
-              {isQuery
-                ? "Pages ranking for this query"
-                : "Queries this page ranks for"}
+              {t(
+                isQuery
+                  ? "sp.detail.pagesForQuery"
+                  : "sp.detail.queriesForPage",
+              )}
             </h3>
             {detail.related.length > 0 ? (
               <span className="o-hint">
-                Top {detail.related.length} by clicks
+                {t("sp.detail.topByClicks", {
+                  count: detail.related.length,
+                })}
               </span>
             ) : null}
           </div>
           {detail.related.length === 0 ? (
             <p className="sp-related-empty">
-              {isQuery
-                ? "Google reported no pages for this query."
-                : "Google reported no queries for this page."}
+              {t(isQuery ? "sp.detail.noPages" : "sp.detail.noQueries")}
             </p>
           ) : (
             <DataGrid
-              label={
+              label={t(
                 isQuery
-                  ? "Pages ranking for this query"
-                  : "Queries this page ranks for"
-              }
+                  ? "sp.detail.pagesForQuery"
+                  : "sp.detail.queriesForPage",
+              )}
               columns={relatedColumns(relatedDimension)}
               rows={detail.related}
               getRowId={(row) => row.key}
@@ -212,6 +218,7 @@ function QueryActions({
   projectId: string;
   query: string;
 }) {
+  const t = useT();
   const save = useSaveQueriesAsKeywords(projectId);
   return (
     <footer className="sp-drawer-foot">
@@ -226,7 +233,7 @@ function QueryActions({
         ) : (
           <FloppyDiskIcon aria-hidden />
         )}
-        Save as keyword
+        {t("sp.detail.saveKeyword")}
       </button>
       <TrackRankingsMenu
         projectId={projectId}
@@ -255,6 +262,7 @@ function DrawerContent({
   isWeb: boolean;
   periodLabel: string;
 }) {
+  const t = useT();
   const [trail, setTrail] = useState<DetailSelection[]>([]);
   const shown = trail.at(-1) ?? selection;
   const previous =
@@ -282,7 +290,10 @@ function DrawerContent({
             </button>
           ) : (
             <SheetDescription className="sp-eyebrow">
-              {isPage ? "Page" : "Query"} · {periodLabel}
+              {t("sp.detail.eyebrow", {
+                type: t(isPage ? "sp.moved.page" : "sp.moved.query"),
+                period: periodLabel,
+              })}
             </SheetDescription>
           )}
           <SheetClose
@@ -290,7 +301,7 @@ function DrawerContent({
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm o-icon-btn"
-                aria-label="Close"
+                aria-label={t("sp.detail.close")}
               />
             }
           >
@@ -299,7 +310,10 @@ function DrawerContent({
         </div>
         {previous ? (
           <SheetDescription className="sp-eyebrow">
-            {isPage ? "Page" : "Query"} · {periodLabel}
+            {t("sp.detail.eyebrow", {
+              type: t(isPage ? "sp.moved.page" : "sp.moved.query"),
+              period: periodLabel,
+            })}
           </SheetDescription>
         ) : null}
         <SheetTitle className="sp-drawer-title">

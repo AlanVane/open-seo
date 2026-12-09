@@ -1,15 +1,19 @@
 import type { MetricKey } from "./metrics";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 /* Dates, scales and paths for the performance chart. */
 
 /** "Nov 18" or "Tue, Nov 18", from a YYYY-MM-DD date in UTC. */
 export function formatDay(date: string, weekday = false) {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
-    timeZone: "UTC",
-    month: "short",
-    day: "numeric",
-    ...(weekday ? { weekday: "short" } : {}),
-  });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    {
+      timeZone: "UTC",
+      month: "short",
+      day: "numeric",
+      ...(weekday ? { weekday: "short" } : {}),
+    },
+  );
 }
 
 /** "Oct 31 – Nov 27" */

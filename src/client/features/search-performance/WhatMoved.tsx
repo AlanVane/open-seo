@@ -17,6 +17,8 @@ import type { getSearchPerformanceChanges } from "@/serverFunctions/searchPerfor
 import type { SearchPerformanceTableDimension } from "@/types/schemas/search-performance";
 import { ClickChange, PositionMove } from "./metrics";
 import { formatCount, pagePath } from "./SearchPerformanceColumns";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 import {
   changesQueryOptions,
   type DetailSelection,
@@ -32,10 +34,11 @@ function columns(
   dimension: SearchPerformanceTableDimension,
   showPosition: boolean,
 ): GridColumn<ChangeRow>[] {
+  const t = getClientT();
   return [
     {
       id: "key",
-      header: dimension === "query" ? "Query" : "Page",
+      header: t(dimension === "query" ? "sp.moved.query" : "sp.moved.page"),
       width: "minmax(120px, 1fr)",
       cell: (row) => (
         <span className="sp-key" title={row.key}>
@@ -47,11 +50,11 @@ function columns(
       ? [
           {
             id: "position",
-            header: "Position",
+            header: t("sp.moved.position"),
             width: "112px",
             align: "end" as const,
             hideBelow: 420,
-            help: "Average position before and after. Lower is better.",
+            help: t("sp.moved.positionHelp"),
             cell: (row: ChangeRow) => (
               <PositionMove from={row.prevPosition} to={row.position} />
             ),
@@ -60,14 +63,14 @@ function columns(
       : []),
     {
       id: "clicks",
-      header: "Clicks",
+      header: t("sp.moved.clicks"),
       width: "68px",
       align: "end",
       cell: (row) => formatCount(row.clicks),
     },
     {
       id: "change",
-      header: "Change",
+      header: t("sp.moved.change"),
       width: "72px",
       align: "end",
       cell: (row) => <ClickChange change={row.clicks - row.prevClicks} />,
@@ -98,6 +101,7 @@ export function WhatMoved({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const [picked, setPicked] =
     useState<SearchPerformanceTableDimension>("query");
   const dimension = isWeb ? picked : "page";
@@ -108,7 +112,7 @@ export function WhatMoved({
     placeholderData: (previous, previousQuery) =>
       previousQuery?.queryKey[2] === dimension ? previous : undefined,
   });
-  const noun = dimension === "query" ? "queries" : "pages";
+  const noun = t(dimension === "query" ? "sp.tab.queries" : "sp.tab.pages");
   const changes = query.data?.connected ? query.data : null;
 
   const side = (kind: "gained" | "lost", rows: ChangeRow[] | null) => (
@@ -119,7 +123,7 @@ export function WhatMoved({
         ) : (
           <TrendDownIcon aria-hidden />
         )}
-        {kind === "gained" ? "Gained clicks" : "Lost clicks"}
+        {t(kind === "gained" ? "sp.moved.gained" : "sp.moved.lost")}
       </h3>
       {rows === null ? (
         <div className="o-tbl o-skeleton" aria-hidden>
@@ -139,11 +143,16 @@ export function WhatMoved({
         </div>
       ) : rows.length === 0 ? (
         <p className="sp-moved-empty">
-          No {noun} {kind === "gained" ? "gained" : "lost"} clicks.
+          {t(kind === "gained" ? "sp.moved.noneGained" : "sp.moved.noneLost", {
+            noun,
+          })}
         </p>
       ) : (
         <DataGrid
-          label={`${noun} that ${kind === "gained" ? "gained" : "lost"} clicks`}
+          label={t(
+            kind === "gained" ? "sp.moved.gridGained" : "sp.moved.gridLost",
+            { noun },
+          )}
           columns={columns(dimension, isWeb)}
           rows={rows}
           getRowId={(row) => row.key}
@@ -163,19 +172,21 @@ export function WhatMoved({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="sp-moved-title">
-          What moved
+          {t("sp.connect.moved")}
           <span className="o-count">vs {comparedWith}</span>
         </h2>
         <span className="o-grow" />
-        {query.isFetching && changes ? <Spinner label="Updating" /> : null}
+        {query.isFetching && changes ? (
+          <Spinner label={t("sp.moved.updating")} />
+        ) : null}
         {isWeb ? (
           <Seg
-            label="Show queries or pages"
+            label={t("sp.moved.show")}
             value={picked}
             onChange={setPicked}
             options={[
-              { value: "query", label: "Queries" },
-              { value: "page", label: "Pages" },
+              { value: "query", label: t("sp.tab.queries") },
+              { value: "page", label: t("sp.tab.pages") },
             ]}
           />
         ) : null}
@@ -184,7 +195,7 @@ export function WhatMoved({
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(query.error, "Couldn't load what moved.")}
+            {getStandardErrorMessage(query.error, t("sp.moved.loadError"))}
           </span>
           <button
             type="button"
@@ -197,7 +208,7 @@ export function WhatMoved({
             ) : (
               <ArrowClockwiseIcon aria-hidden />
             )}
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       ) : query.data && !query.data.connected ? null : (

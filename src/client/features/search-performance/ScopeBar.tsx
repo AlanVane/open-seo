@@ -23,11 +23,14 @@ import {
 } from "./FilterSheet";
 import { formatPeriod } from "./chartMath";
 import type { Report } from "./SearchPerformanceColumns";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-export const RANGE_LABELS: Record<SearchPerformanceDateRange, string> = {
-  last_7_days: "7 days",
-  last_28_days: "28 days",
-  last_3_months: "3 months",
+export const RANGE_LABELS: Record<SearchPerformanceDateRange, MessageKey> = {
+  last_7_days: "sp.range.7d",
+  last_28_days: "sp.range.28d",
+  last_3_months: "sp.range.3m",
 };
 
 const FILTER_KEYS = [
@@ -50,48 +53,57 @@ type Chip = {
 
 /** The filters the report actually uses, as chips. */
 function appliedChips(search: SearchPerformanceSearch): Chip[] {
+  const t = getClientT();
   const type = search.type ?? "web";
   const isWeb = type === "web";
   const chips: Chip[] = [];
   if (!isWeb)
     chips.push({
       id: "type",
-      name: "Search type",
-      value: TYPE_LABELS[type],
+      name: t("sp.scope.searchType"),
+      value: t(TYPE_LABELS[type]),
       clear: { type: undefined, tab: undefined },
     });
   if (search.device && type !== "discover")
     chips.push({
       id: "device",
-      name: "Device",
-      value: DEVICE_LABELS[search.device],
+      name: t("sp.scope.device"),
+      value: t(DEVICE_LABELS[search.device]),
       clear: { device: undefined },
     });
   if (search.country)
     chips.push({
       id: "country",
-      name: "Country",
+      name: t("sp.scope.country"),
       value: countryName(search.country),
       clear: { country: undefined },
     });
   if (search.brand && isWeb && !search.queryText)
     chips.push({
       id: "brand",
-      name: "Queries",
-      value: BRAND_LABELS[search.brand],
+      name: t("sp.scope.queries"),
+      value: t(BRAND_LABELS[search.brand]),
       clear: { brand: undefined },
     });
   if (search.pageText)
     chips.push({
       id: "page",
-      name: search.pageMatch === "equals" ? "Page is" : "Page contains",
+      name: t(
+        search.pageMatch === "equals"
+          ? "sp.scope.pageIs"
+          : "sp.scope.pageContains",
+      ),
       value: search.pageText,
       clear: { pageText: undefined, pageMatch: undefined },
     });
   if (search.queryText && isWeb)
     chips.push({
       id: "query",
-      name: search.queryMatch === "equals" ? "Query is" : "Query contains",
+      name: t(
+        search.queryMatch === "equals"
+          ? "sp.scope.queryIs"
+          : "sp.scope.queryContains",
+      ),
       value: search.queryText,
       clear: { queryText: undefined, queryMatch: undefined },
     });
@@ -118,6 +130,7 @@ export function ScopeBar({
   fetching: boolean;
   onSearchChange: (update: Partial<SearchPerformanceSearch>) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<FilterDraft>(() =>
     draftFromSearch(search),
@@ -141,26 +154,30 @@ export function ScopeBar({
   return (
     <div className="sp-scope o-lens o-thick o-cast" data-glass="bar">
       <Seg
-        label="Date range"
+        label={t("sp.scope.dateRange")}
         value={search.range ?? "last_28_days"}
         onChange={(range) => onSearchChange({ range, page: undefined })}
         options={SEARCH_PERFORMANCE_RANGES.map((range) => ({
           value: range,
-          label: RANGE_LABELS[range],
+          label: t(RANGE_LABELS[range]),
         }))}
       />
       <span className="o-vsep" aria-hidden />
       <div className="sp-chips">
         {chips.map((chip) => (
           <span key={chip.id} className="o-chip">
-            <button type="button" onClick={openSheet} title="Edit filters">
+            <button
+              type="button"
+              onClick={openSheet}
+              title={t("sp.scope.editFilters")}
+            >
               <span className="o-k">{chip.name}</span>
               <span className="sp-chip-v">{chip.value}</span>
             </button>
             <button
               type="button"
               className="o-x"
-              aria-label={`Remove ${chip.name.toLowerCase()} filter`}
+              aria-label={t("common.removeFilter", { name: chip.name })}
               onClick={() => onSearchChange({ page: undefined, ...chip.clear })}
             >
               <XIcon aria-hidden />
@@ -181,7 +198,9 @@ export function ScopeBar({
             }
           >
             <FunnelSimpleIcon aria-hidden />
-            {chips.length > 0 ? "Edit filters" : "Filter"}
+            {chips.length > 0
+              ? t("sp.scope.editFilters")
+              : t("sp.scope.filter")}
             {chips.length === 0 ? <span className="o-kbd">F</span> : null}
           </PopoverTrigger>
           <PopoverContent
@@ -204,7 +223,7 @@ export function ScopeBar({
       </div>
       <span className="o-grow" />
       <span className="sp-scope-end">
-        {fetching ? <Spinner label="Updating the report" /> : null}
+        {fetching ? <Spinner label={t("sp.scope.updating")} /> : null}
         {report ? (
           <span className="sp-dates">
             {formatPeriod(report.range.startDate, report.range.endDate)}
