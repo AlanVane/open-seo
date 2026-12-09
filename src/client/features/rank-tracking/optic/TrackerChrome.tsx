@@ -25,12 +25,14 @@ import { formatNextCheck } from "../scheduleTime";
 import type { useRankRunPolling } from "../useRankRunPolling";
 import { type Device } from "./positions";
 import { LocationSwitcher } from "./LocationSwitcher";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const COMPARE_OPTIONS: { value: ComparePeriod; label: string }[] = [
-  { value: "1d", label: "1 day" },
-  { value: "7d", label: "7 days" },
-  { value: "30d", label: "30 days" },
-  { value: "90d", label: "90 days" },
+const COMPARE_OPTIONS: { value: ComparePeriod; labelKey: MessageKey }[] = [
+  { value: "1d", labelKey: "rank.chrome.compare.1d" },
+  { value: "7d", labelKey: "rank.chrome.compare.7d" },
+  { value: "30d", labelKey: "rank.chrome.compare.30d" },
+  { value: "90d", labelKey: "rank.chrome.compare.90d" },
 ];
 
 export function TrackerHead({
@@ -50,6 +52,7 @@ export function TrackerHead({
   onAdd?: () => void;
   onAddLocation: () => void;
 }) {
+  const t = useT();
   const active = configs.filter((other) => other.isActive);
 
   return (
@@ -69,7 +72,7 @@ export function TrackerHead({
         <div className="rt-head-actions">
           <button type="button" className="o-btn o-btn-quiet" onClick={onEdit}>
             <GearSixIcon aria-hidden />
-            <span className="rt-t">Configure</span>
+            <span className="rt-t">{t("rank.chrome.configure")}</span>
           </button>
           {onAdd ? (
             <button
@@ -78,7 +81,7 @@ export function TrackerHead({
               onClick={onAdd}
             >
               <PlusIcon aria-hidden />
-              <span className="rt-t">Add keywords</span>
+              <span className="rt-t">{t("rank.chrome.addKeywords")}</span>
             </button>
           ) : null}
         </div>
@@ -88,13 +91,14 @@ export function TrackerHead({
 }
 
 function RankTrackingCrumb({ projectId }: { projectId: string }) {
+  const t = useT();
   return (
     <Link
       className="o-crumb-link"
       to="/p/$projectId/rank-tracking"
       params={{ projectId }}
     >
-      Rank Tracking
+      {t("rank.title")}
     </Link>
   );
 }
@@ -106,6 +110,7 @@ const USUAL_CHECK_MS = 60 * 60_000;
  * started against how long one usually takes, and stops short of full.
  */
 function CheckProgress({ startedAt }: { startedAt: string }) {
+  const t = useT();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 30_000);
@@ -117,7 +122,7 @@ function CheckProgress({ startedAt }: { startedAt: string }) {
     <span
       className="rt-progress"
       role="progressbar"
-      aria-label="Rank check progress, estimated"
+      aria-label={t("rank.chrome.progress")}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(share * 100)}
@@ -158,11 +163,12 @@ export function ControlBar({
   onCheck: () => void;
   hasKeywords: boolean;
 }) {
+  const t = useT();
   return (
     <div className="o-search o-lens o-thick o-cast rt-bar" data-glass="search">
       {config.devices === "both" ? (
         <Seg
-          label="Device"
+          label={t("rank.chrome.device")}
           value={device}
           onChange={onDevice}
           options={[
@@ -171,7 +177,7 @@ export function ControlBar({
               label: (
                 <>
                   <MonitorIcon aria-hidden />
-                  <span className="rt-t">Desktop</span>
+                  <span className="rt-t">{t("rank.chrome.desktop")}</span>
                 </>
               ),
             },
@@ -180,7 +186,7 @@ export function ControlBar({
               label: (
                 <>
                   <DeviceMobileIcon aria-hidden />
-                  <span className="rt-t">Mobile</span>
+                  <span className="rt-t">{t("rank.chrome.mobile")}</span>
                 </>
               ),
             },
@@ -193,7 +199,12 @@ export function ControlBar({
           ) : (
             <DeviceMobileIcon aria-hidden />
           )}
-          {device === "desktop" ? "Desktop" : "Mobile"} only
+          {t("rank.chrome.desktopOnly", {
+            device:
+              device === "desktop"
+                ? t("rank.chrome.desktop")
+                : t("rank.chrome.mobile"),
+          })}
         </span>
       )}
       <span className="o-vsep" aria-hidden />
@@ -201,13 +212,18 @@ export function ControlBar({
         Change over
       </span>
       <Seg
-        label="Change over"
+        label={t("rank.chrome.changeOver")}
         value={comparePeriod}
         onChange={onCompare}
-        options={COMPARE_OPTIONS}
+        options={COMPARE_OPTIONS.map((item) => ({
+          value: item.value,
+          label: t(item.labelKey),
+        }))}
       />
       <span className="rt-bar-busy" aria-live="polite">
-        {comparing ? <Spinner size="xs" label="Updating changes" /> : null}
+        {comparing ? (
+          <Spinner size="xs" label={t("rank.chrome.updating")} />
+        ) : null}
       </span>
       <span className="o-grow" />
       <span className="rt-run" role="status">
@@ -247,10 +263,10 @@ export function ControlBar({
             className="o-btn o-btn-quiet rt-check"
             disabled={checkBusy || !hasKeywords}
             onClick={onCheck}
-            title={hasKeywords ? undefined : "Add keywords first"}
+            title={hasKeywords ? undefined : t("rank.chrome.addKeywordsFirst")}
           >
             <ArrowClockwiseIcon aria-hidden />
-            <span className="rt-t">Check now</span>
+            <span className="rt-t">{t("rank.chrome.checkNow")}</span>
           </button>
         </>
       ) : null}
