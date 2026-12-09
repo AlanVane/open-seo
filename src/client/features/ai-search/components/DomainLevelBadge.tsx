@@ -1,3 +1,4 @@
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   Tooltip,
   TooltipContent,
@@ -9,13 +10,14 @@ import {
  * page-scoped lookup never reads as if the number belonged to that page.
  */
 export function DomainLevelBadge({ tooltip }: { tooltip: string }) {
+  const t = useT();
   return (
     <Tooltip>
       <TooltipTrigger
         delay={150}
         render={<button type="button" className="bl-domain-tag" />}
       >
-        Whole domain
+        {t("aiBrand.wholeDomain")}
       </TooltipTrigger>
       <TooltipContent className="max-w-72">{tooltip}</TooltipContent>
     </Tooltip>

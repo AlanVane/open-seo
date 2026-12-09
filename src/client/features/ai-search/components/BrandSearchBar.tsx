@@ -1,28 +1,26 @@
-import { useId, useState, type FormEvent, type RefObject } from "react";
+import { useState, type FormEvent, type RefObject } from "react";
 import {
   CheckIcon,
   CaretDownIcon,
   InfoIcon,
   MagnifyingGlassIcon,
-  UsersIcon,
-  XIcon,
 } from "@phosphor-icons/react";
-import { cn } from "cn";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/client/components/ui/popover";
+import { CompetitorsField } from "./BrandCompetitorsField";
 import { useIsMobile } from "@/client/hooks/use-mobile";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { applyBillingMarkupUsd } from "@/shared/billing";
 import {
   RESEARCH_SCOPES,
-  RESEARCH_SCOPE_DESCRIPTIONS,
   RESEARCH_SCOPE_EXAMPLES,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "@/client/i18n/scopeLabels";
+import { useT } from "@/client/i18n/I18nProvider";
 import { BRAND_LOOKUP_MAX_INPUT_LENGTH } from "@/types/schemas/ai-search";
 
 /** The most competitors one Share of Voice comparison takes. */
@@ -89,6 +87,7 @@ export function BrandSearchBar({
   validationError: BrandLookupError | null;
   inputRef: RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const isMobile = useIsMobile();
   const queryError = validationError?.field === "query";
   const cost =
@@ -98,7 +97,7 @@ export function BrandSearchBar({
     <form
       noValidate
       role="search"
-      aria-label="Brand lookup"
+      aria-label={t("aiBrand.searchAria")}
       onSubmit={onSubmit}
     >
       <div
@@ -114,10 +113,10 @@ export function BrandSearchBar({
             maxLength={BRAND_LOOKUP_MAX_INPUT_LENGTH}
             placeholder={
               isMobile
-                ? "A brand or domain"
-                : "Enter a brand name or domain, like ahrefs.com"
+                ? t("aiBrand.mobilePlaceholder")
+                : t("aiBrand.inputPlaceholder")
             }
-            aria-label="Brand name or domain"
+            aria-label={t("aiBrand.inputAria")}
             aria-invalid={queryError || undefined}
             aria-describedby={
               validationError ? "brand-lookup-error" : undefined
@@ -141,20 +140,27 @@ export function BrandSearchBar({
             onOpenChange={onCompetitorsOpenChange}
             suggestions={competitorSuggestions}
             invalid={validationError?.field === "competitors"}
+            max={MAX_COMPETITORS}
+            costUsd={COMPETITOR_COST_USD}
           />
           <span className="o-vsep" aria-hidden />
           <span
             className="bl-cost o-tnum"
             title={
               competitors.length > 0
-                ? `Estimated cost: $${LOOKUP_COST_USD.toFixed(2)} for the lookup, plus about $${COMPETITOR_COST_USD.toFixed(2)} to compare competitors.`
-                : `Estimated cost of one lookup. Comparing competitors adds about $${COMPETITOR_COST_USD.toFixed(2)}.`
+                ? t("aiBrand.costTitleBoth", {
+                    lookup: `$${LOOKUP_COST_USD.toFixed(2)}`,
+                    competitors: `$${COMPETITOR_COST_USD.toFixed(2)}`,
+                  })
+                : t("aiBrand.costTitleLookup", {
+                    competitors: `$${COMPETITOR_COST_USD.toFixed(2)}`,
+                  })
             }
           >
-            Est. ${cost.toFixed(2)}
+            {t("aiBrand.estCost", { cost: `$${cost.toFixed(2)}` })}
           </span>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("aiBrand.search")}
           </button>
         </div>
       </div>
@@ -166,7 +172,7 @@ export function BrandSearchBar({
       ) : (
         // Phones have no room for the estimate in the bar.
         <p className="o-search-note bl-cost-note o-tnum">
-          Estimated cost ${cost.toFixed(2)}
+          {t("aiBrand.costNote", { cost: `$${cost.toFixed(2)}` })}
         </p>
       )}
     </form>
@@ -186,6 +192,7 @@ function ScopeMenu({
   onChange: (scope: ResearchScope) => void;
   disabledReason: string | undefined;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -195,12 +202,14 @@ function ScopeMenu({
           <button
             type="button"
             className="o-btn o-btn-quiet pe-chip bl-scope"
-            aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
+            aria-label={t("aiBrand.scopeAria", {
+              scope: t(SCOPE_LABELS[value]),
+            })}
             title={disabledReason}
           />
         }
       >
-        <span>{RESEARCH_SCOPE_LABELS[value]}</span>
+        <span>{t(SCOPE_LABELS[value])}</span>
         <CaretDownIcon aria-hidden />
       </PopoverTrigger>
       <PopoverContent
@@ -209,9 +218,13 @@ function ScopeMenu({
         className="o-pop pe-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Scope</b>
+          <b>{t("aiBrand.scope")}</b>
         </div>
-        <div className="o-radio-list" role="radiogroup" aria-label="Scope">
+        <div
+          className="o-radio-list"
+          role="radiogroup"
+          aria-label={t("aiBrand.scope")}
+        >
           {RESEARCH_SCOPES.map((scope) => (
             <button
               key={scope}
@@ -225,9 +238,9 @@ function ScopeMenu({
               }}
             >
               <span>
-                <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
+                <b>{t(SCOPE_LABELS[scope])}</b>
                 <small>
-                  {RESEARCH_SCOPE_DESCRIPTIONS[scope]}
+                  {t(SCOPE_DESCRIPTIONS[scope])}
                   <span className="bl-scope-eg">
                     {RESEARCH_SCOPE_EXAMPLES[scope]}
                   </span>
@@ -239,197 +252,5 @@ function ScopeMenu({
         </div>
       </PopoverContent>
     </Popover>
-  );
-}
-
-/** Split typed text into competitors, keeping order and dropping repeats. */
-function addCompetitors(current: string[], text: string) {
-  const next = [...current];
-  for (const part of text.split(",")) {
-    const name = part.trim();
-    if (!name) continue;
-    if (next.some((item) => item.toLowerCase() === name.toLowerCase()))
-      continue;
-    if (next.length >= MAX_COMPETITORS) break;
-    next.push(name);
-  }
-  return next;
-}
-
-/**
- * Up to five competitors for Share of Voice. Empty reads "Competitors"; once
- * some are set, the first shows with a count and a clear button takes the
- * chevron's place.
- */
-function CompetitorsField({
-  value,
-  onChange,
-  open,
-  onOpenChange,
-  suggestions,
-  invalid,
-}: {
-  value: string[];
-  onChange: (next: string[]) => void;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  suggestions: string[];
-  invalid: boolean;
-}) {
-  const id = useId();
-  const [text, setText] = useState("");
-  const set = value.length > 0;
-  const full = value.length >= MAX_COMPETITORS;
-  const picks = suggestions.filter(
-    (name) => !value.some((item) => item.toLowerCase() === name.toLowerCase()),
-  );
-  const commit = () => {
-    if (!text.trim()) return;
-    onChange(addCompetitors(value, text));
-    setText("");
-  };
-
-  return (
-    <div className="o-market">
-      <Popover
-        open={open}
-        onOpenChange={(next) => {
-          // Text typed but not yet added still counts when the popover closes.
-          if (!next) commit();
-          onOpenChange(next);
-        }}
-      >
-        <PopoverTrigger
-          render={
-            <button
-              type="button"
-              className={cn(
-                "o-btn o-btn-quiet pe-chip min-w-0",
-                set ? "pe-chip-set" : "pe-chip-empty",
-                invalid && "bl-chip-bad",
-              )}
-              aria-label={
-                set
-                  ? `Competitors: ${value.join(", ")}`
-                  : "Add competitors to compare"
-              }
-              title={set ? value.join(", ") : undefined}
-            />
-          }
-        >
-          <UsersIcon aria-hidden />
-          <span className="pe-chip-text">{set ? value[0] : "Competitors"}</span>
-          {value.length > 1 ? (
-            <span className="bl-chip-more o-tnum">+{value.length - 1}</span>
-          ) : null}
-          {set ? null : <CaretDownIcon aria-hidden />}
-        </PopoverTrigger>
-        <PopoverContent
-          align="end"
-          sideOffset={10}
-          className="o-pop pe-pop bl-comp-pop gap-0"
-        >
-          <div className="o-pop-h">
-            <b>Compare with competitors</b>
-            <span className="o-tnum">
-              {value.length} of {MAX_COMPETITORS}
-            </span>
-          </div>
-          {set ? (
-            <ul className="bl-comp-list">
-              {value.map((name) => (
-                <li key={name} className="o-chip">
-                  <span className="bl-comp-name" title={name}>
-                    {name}
-                  </span>
-                  <button
-                    type="button"
-                    className="o-x"
-                    aria-label={`Remove ${name}`}
-                    onClick={() =>
-                      onChange(value.filter((item) => item !== name))
-                    }
-                  >
-                    <XIcon aria-hidden />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <div className="o-pop-field">
-            <label
-              className="o-field"
-              htmlFor={id}
-              data-disabled={full ? "" : undefined}
-            >
-              <UsersIcon aria-hidden />
-              <input
-                id={id}
-                value={text}
-                disabled={full}
-                placeholder={
-                  full
-                    ? "That's the most one lookup compares"
-                    : "A brand or domain, then Enter"
-                }
-                autoComplete="off"
-                spellCheck={false}
-                onChange={(event) => {
-                  const next = event.target.value;
-                  // A comma adds what came before it.
-                  if (next.includes(",")) {
-                    onChange(addCompetitors(value, next));
-                    setText("");
-                  } else setText(next);
-                }}
-                onKeyDown={(event) => {
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    if (text.trim()) commit();
-                    else onOpenChange(false);
-                  } else if (
-                    event.key === "Backspace" &&
-                    text === "" &&
-                    value.length > 0
-                  ) {
-                    onChange(value.slice(0, -1));
-                  }
-                }}
-              />
-            </label>
-            <p className="pe-pop-hint">
-              Adds about ${COMPETITOR_COST_USD.toFixed(2)} to the lookup.
-            </p>
-          </div>
-          {picks.length > 0 && !full ? (
-            <div className="o-pop-field">
-              <span className="o-pop-label">Competitors you track</span>
-              <div className="pe-picks">
-                {picks.map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    className="o-preset"
-                    onClick={() => onChange(addCompetitors(value, name))}
-                  >
-                    {name}
-                  </button>
-                ))}
-              </div>
-            </div>
-          ) : null}
-        </PopoverContent>
-      </Popover>
-      {set ? (
-        <button
-          type="button"
-          className="o-clear"
-          aria-label="Clear competitors"
-          onClick={() => onChange([])}
-        >
-          <XIcon aria-hidden />
-        </button>
-      ) : null}
-    </div>
   );
 }

@@ -18,7 +18,7 @@ import { getProjectContext } from "@/serverFunctions/projectContext";
 import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
 import { Favicon } from "@/client/components/optic";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
-import { SCOPE_LABELS } from "../scopeLabels";
+import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 const MAX_COMPETITORS = 3;

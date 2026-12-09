@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Switch } from "@/client/components/optic";
 import { EngineIcon } from "@/client/features/ai-visibility/EngineIcon";
 import type { AiEngine } from "@/shared/ai-visibility";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 
 const ENGINES = {
   chat_gpt: "chatgpt",
@@ -16,16 +17,26 @@ export function ModelIcon({ k }: { k: keyof typeof ENGINES }) {
   return <EngineIcon engine={ENGINES[k]} className="pe-model-ic" aria-hidden />;
 }
 
-const relative = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
+const relativeFormats = new Map<string, Intl.RelativeTimeFormat>();
+
+function relativeFormat() {
+  const locale = getClientLocale() === "zh-CN" ? "zh-CN" : "en";
+  const cached = relativeFormats.get(locale);
+  if (cached) return cached;
+  const format = new Intl.RelativeTimeFormat(locale, {
+    numeric: "auto",
+    style: "short",
+  });
+  relativeFormats.set(locale, format);
+  return format;
+}
 
 /** "5 min. ago", "3 hr. ago", "yesterday". */
 export function ago(timestamp: number) {
   if (Number.isNaN(timestamp)) return "";
+  const relative = relativeFormat();
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
-  if (Math.abs(minutes) < 1) return "just now";
+  if (Math.abs(minutes) < 1) return getClientT()("common.justNow");
   if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
   if (Math.abs(hours) < 24) return relative.format(hours, "hour");

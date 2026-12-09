@@ -6,6 +6,8 @@ import {
   Seg,
 } from "@/client/components/optic";
 import { formatPlatformLabel } from "@/client/features/ai-search/platformLabels";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import {
   EMPTY_DRAFT,
   type CitationDraft,
@@ -36,26 +38,27 @@ export function BrandLookupFilterPanel({
   platforms: ("chat_gpt" | "google")[];
   range: RangeSpec;
   rangeData: (number | null)[];
-  placeholders: { include: string; exclude: string };
+  placeholders: { include: MessageKey; exclude: MessageKey };
 }) {
+  const t = useT();
   const hasAny = Object.values(values).some((value) => value.trim() !== "");
   return (
     <>
       <div className="o-pop-h">
-        <b>Filter {noun.title}</b>
-        <span>Applies when you close</span>
+        <b>{t("aiBrand.filterTitle", { noun: noun.title })}</b>
+        <span>{t("aiBrand.filterApplies")}</span>
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
           <div className="o-terms">
             <label>
-              <span>Include words</span>
+              <span>{t("aiBrand.includeWords")}</span>
               <span className="o-field">
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={values.include}
-                  placeholder={placeholders.include}
-                  aria-label="Include words, separated by commas"
+                  placeholder={t(placeholders.include)}
+                  aria-label={t("aiBrand.includeWordsAria")}
                   onChange={(event) =>
                     onChange({ include: event.target.value })
                   }
@@ -63,13 +66,13 @@ export function BrandLookupFilterPanel({
               </span>
             </label>
             <label>
-              <span>Exclude words</span>
+              <span>{t("aiBrand.excludeWords")}</span>
               <span className="o-field">
                 <MinusIcon aria-hidden />
                 <input
                   value={values.exclude}
-                  placeholder={placeholders.exclude}
-                  aria-label="Exclude words, separated by commas"
+                  placeholder={t(placeholders.exclude)}
+                  aria-label={t("aiBrand.excludeWordsAria")}
                   onChange={(event) =>
                     onChange({ exclude: event.target.value })
                   }
@@ -79,7 +82,7 @@ export function BrandLookupFilterPanel({
           </div>
         </div>
         <RangeFilter
-          title={range.title}
+          title={t(range.title)}
           stops={range.stops}
           openEnded
           data={rangeData}
@@ -92,24 +95,24 @@ export function BrandLookupFilterPanel({
         {platforms.length > 1 ? (
           <div className="o-fgroup">
             <div className="o-fgroup-h">
-              <b>Platform</b>
+              <b>{t("aiBrand.platform")}</b>
               <span className="o-hint">
                 {values.platform
                   ? formatPlatformLabel(
                       values.platform === "google" ? "google" : "chat_gpt",
                     )
-                  : "Any"}
+                  : t("aiBrand.any")}
               </span>
             </div>
             <Seg
               block
-              label="Platform"
+              label={t("aiBrand.platform")}
               value={values.platform || "all"}
               onChange={(value) =>
                 onChange({ platform: value === "all" ? "" : value })
               }
               options={[
-                { value: "all", label: "All" },
+                { value: "all", label: t("aiBrand.all") },
                 { value: "chat_gpt", label: "ChatGPT" },
                 { value: "google", label: "Google AI Overview" },
               ]}
@@ -124,7 +127,7 @@ export function BrandLookupFilterPanel({
           disabled={!hasAny}
           onClick={() => onChange(EMPTY_DRAFT)}
         >
-          Clear all
+          {t("aiBrand.clearAll")}
         </button>
         <button
           type="button"
@@ -133,10 +136,17 @@ export function BrandLookupFilterPanel({
           onClick={onApply}
         >
           {shown === 0
-            ? `No ${noun.many} match`
+            ? t("aiBrand.noMatch", { noun: noun.many })
             : shown === total
-              ? `Show all ${fmtInt(shown)} ${shown === 1 ? noun.one : noun.many}`
-              : `Show ${fmtInt(shown)} of ${fmtInt(total)} ${noun.many}`}
+              ? t("aiBrand.showAll", {
+                  count: fmtInt(shown),
+                  noun: shown === 1 ? noun.one : noun.many,
+                })
+              : t("aiBrand.showSome", {
+                  shown: fmtInt(shown),
+                  total: fmtInt(total),
+                  noun: noun.many,
+                })}
         </button>
       </div>
     </>

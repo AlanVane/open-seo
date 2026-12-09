@@ -5,6 +5,7 @@ import {
   type GridSort,
 } from "@/client/components/optic";
 import { formatPlatformLabel } from "@/client/features/ai-search/platformLabels";
+import type { MessageKey } from "@/shared/i18n/messages";
 import type {
   CitationTab,
   QueriesFilterValues,
@@ -34,19 +35,30 @@ export const EMPTY_DRAFT: CitationDraft = {
 };
 
 export type RangeSpec = {
-  title: string;
+  title: MessageKey;
   stops: number[];
   presets: { label: string; min: string; max: string }[];
 };
 
-export const NOUNS = {
-  queries: { one: "prompt", many: "prompts", title: "prompts" },
-  pages: { one: "page", many: "pages", title: "cited pages" },
-} as const;
+export const NOUNS: Record<
+  CitationTab,
+  { one: MessageKey; many: MessageKey; title: MessageKey }
+> = {
+  queries: {
+    one: "aiBrand.noun.prompt.one",
+    many: "aiBrand.noun.prompt.many",
+    title: "aiBrand.noun.prompt.title",
+  },
+  pages: {
+    one: "aiBrand.noun.page.one",
+    many: "aiBrand.noun.page.many",
+    title: "aiBrand.noun.page.title",
+  },
+};
 
 export const RANGES: Record<CitationTab, RangeSpec> = {
   queries: {
-    title: "AI search volume",
+    title: "aiBrand.aiVolume",
     stops: [0, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000],
     presets: [
       { label: "1K+", min: "1000", max: "" },
@@ -55,7 +67,7 @@ export const RANGES: Record<CitationTab, RangeSpec> = {
     ],
   },
   pages: {
-    title: "Mentions",
+    title: "aiBrand.mentions",
     stops: [0, 10, 25, 50, 100, 250, 500, 1000, 5000],
     presets: [
       { label: "50+", min: "50", max: "" },
@@ -65,9 +77,18 @@ export const RANGES: Record<CitationTab, RangeSpec> = {
   },
 };
 
-export const PLACEHOLDERS = {
-  queries: { include: "pricing, reviews", exclude: "login, download" },
-  pages: { include: "reddit, /blog", exclude: "pinterest, /tag" },
+export const PLACEHOLDERS: Record<
+  CitationTab,
+  { include: MessageKey; exclude: MessageKey }
+> = {
+  queries: {
+    include: "aiBrand.placeholder.queryInclude",
+    exclude: "aiBrand.placeholder.queryExclude",
+  },
+  pages: {
+    include: "aiBrand.placeholder.pageInclude",
+    exclude: "aiBrand.placeholder.pageExclude",
+  },
 };
 
 export const toPages = (draft: CitationDraft): TopPagesFilterValues => ({
@@ -118,16 +139,28 @@ export type Chip = {
   value: string;
 };
 
-export function chips(tab: CitationTab, draft: CitationDraft): Chip[] {
+export function chips(
+  tab: CitationTab,
+  draft: CitationDraft,
+  t: (key: MessageKey) => string,
+): Chip[] {
   const out: Chip[] = [];
   if (draft.include.trim())
-    out.push({ key: "include", name: "Includes", value: draft.include });
+    out.push({
+      key: "include",
+      name: t("aiBrand.chip.includes"),
+      value: draft.include,
+    });
   if (draft.exclude.trim())
-    out.push({ key: "exclude", name: "Excludes", value: draft.exclude });
+    out.push({
+      key: "exclude",
+      name: t("aiBrand.chip.excludes"),
+      value: draft.exclude,
+    });
   if (draft.platform)
     out.push({
       key: "platform",
-      name: "Platform",
+      name: t("aiBrand.chip.platform"),
       value: formatPlatformLabel(
         draft.platform === "google" ? "google" : "chat_gpt",
       ),
@@ -136,7 +169,7 @@ export function chips(tab: CitationTab, draft: CitationDraft): Chip[] {
   if (range)
     out.push({
       key: "range",
-      name: tab === "pages" ? "Mentions" : "Volume",
+      name: t(tab === "pages" ? "aiBrand.mentions" : "aiBrand.chip.volume"),
       value: range,
     });
   return out;

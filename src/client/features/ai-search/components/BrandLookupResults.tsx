@@ -12,7 +12,6 @@ import {
   trendRange,
 } from "@/client/features/keywords/optic/TrendChart";
 import { formatPlatformLabel } from "@/client/features/ai-search/platformLabels";
-import { RESEARCH_SCOPE_LABELS } from "@/shared/researchScope";
 import type { BrandLookupResult } from "@/types/schemas/ai-search";
 import { BrandLookupCitations } from "./BrandLookupCitationsCard";
 import {
@@ -21,9 +20,8 @@ import {
 } from "./BrandLookupShareOfVoice";
 import { DomainLevelBadge } from "./DomainLevelBadge";
 import { ago, ModelIcon } from "./marks";
-
-const DOMAIN_LEVEL_TIP =
-  "AI search providers report mentions per domain, not per page. This number covers the whole domain; the cited pages below are limited to your scope.";
+import { useT } from "@/client/i18n/I18nProvider";
+import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 
 type Platform = BrandLookupResult["perPlatform"][number];
 
@@ -49,6 +47,7 @@ export function BrandLookupResults({
   /** Focuses the search bar. */
   onSearchAgain: () => void;
 }) {
+  const t = useT();
   if (!result.hasData) {
     const failed = result.perPlatform.filter((p) => p.status === "error");
     const allFailed =
@@ -60,7 +59,7 @@ export function BrandLookupResults({
           <SectionMessage
             icon={WarningIcon}
             tone="warn"
-            title="AI mention data isn't available right now"
+            title={t("aiBrand.unavailableTitle")}
             actions={
               <button
                 type="button"
@@ -73,17 +72,20 @@ export function BrandLookupResults({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Try again
+                {t("common.retry")}
               </button>
             }
           >
-            We couldn&apos;t reach ChatGPT or Google AI Overview data for{" "}
-            {result.resolvedTarget}. Try again in a few minutes.
+            {t("aiBrand.unavailableBody", {
+              target: result.resolvedTarget,
+            })}
           </SectionMessage>
         ) : (
           <SectionMessage
             icon={InfoIcon}
-            title={`No AI mentions found for ${result.resolvedTarget}`}
+            title={t("aiBrand.noMentionsTitle", {
+              target: result.resolvedTarget,
+            })}
             actions={
               <button
                 type="button"
@@ -91,13 +93,17 @@ export function BrandLookupResults({
                 onClick={onSearchAgain}
               >
                 <MagnifyingGlassIcon aria-hidden />
-                Look up another brand
+                {t("aiBrand.lookUpAnother")}
               </button>
             }
           >
             {failed.length > 0
-              ? `${failed.map((p) => formatPlatformLabel(p.platform)).join(" and ")} ${failed.length === 1 ? "was" : "were"} unavailable, so some mentions may be missing.`
-              : "Neither ChatGPT nor Google AI Overview cites it in the answers the provider samples."}
+              ? t("aiBrand.partialFailure", {
+                  platforms: failed
+                    .map((p) => formatPlatformLabel(p.platform))
+                    .join(t("aiBrand.platformJoin")),
+                })
+              : t("aiBrand.noMentionsBody")}
           </SectionMessage>
         )}
       </section>
@@ -119,6 +125,7 @@ function Overview({
   result: BrandLookupResult;
   onAddCompetitors: () => void;
 }) {
+  const t = useT();
   const sov = result.shareOfVoice;
   const target = sov?.entries.find((entry) => entry.isTarget) ?? null;
   const rank = target && sov ? sov.entries.indexOf(target) + 1 : null;
@@ -142,28 +149,34 @@ function Overview({
               {result.resolvedTarget}
             </h2>
             <span className="o-tag">
-              {result.detectedTargetType === "domain" ? "Domain" : "Brand name"}
+              {t(
+                result.detectedTargetType === "domain"
+                  ? "aiBrand.domain"
+                  : "aiBrand.brandName",
+              )}
               {result.scope ? (
                 <>
                   <span className="bl-tag-sep" aria-hidden>
                     ·
                   </span>
-                  {RESEARCH_SCOPE_LABELS[result.scope]}
+                  {t(SCOPE_LABELS[result.scope])}
                 </>
               ) : null}
             </span>
             {domainLevel ? (
-              <DomainLevelBadge tooltip={DOMAIN_LEVEL_TIP} />
+              <DomainLevelBadge tooltip={t("aiBrand.domainLevelTip")} />
             ) : null}
             <span className="o-grow" />
             <span className="pe-when">
-              Updated {ago(new Date(result.fetchedAt).getTime())}
+              {t("aiBrand.updated", {
+                when: ago(new Date(result.fetchedAt).getTime()),
+              })}
             </span>
           </div>
           <dl className="o-metrics">
             <Metric
-              label="AI mentions"
-              help="AI answers that mention the brand or cite its website."
+              label={t("aiBrand.aiMentions")}
+              help={t("aiBrand.aiMentionsHelp")}
               value={result.totalMentions}
               split={result.perPlatform.map((p) => ({
                 platform: p,
@@ -171,8 +184,8 @@ function Overview({
               }))}
             />
             <Metric
-              label="AI search volume"
-              help="Estimated monthly searches for prompts where the brand appears in AI answers."
+              label={t("aiBrand.aiVolume")}
+              help={t("aiBrand.aiVolumeHelp")}
               value={result.totalAiSearchVolume}
               split={result.perPlatform.map((p) => ({
                 platform: p,
@@ -181,7 +194,7 @@ function Overview({
             />
             {target && sov ? (
               <div className="o-metric">
-                <dt>Share of voice</dt>
+                <dt>{t("aiBrand.shareOfVoice")}</dt>
                 <dd>
                   <span
                     className={target.sharePct == null ? "o-v o-nil" : "o-v"}
@@ -193,8 +206,17 @@ function Overview({
                 </dd>
                 <p className="bl-split">
                   {rank === 1
-                    ? `Leads ${sov.entries.length - 1} ${sov.entries.length === 2 ? "competitor" : "competitors"}`
-                    : `${ordinal(rank ?? 0)} of ${sov.entries.length}, behind ${sov.entries[0]?.label}`}
+                    ? t(
+                        sov.entries.length === 2
+                          ? "aiBrand.leadsOne"
+                          : "aiBrand.leadsMany",
+                        { count: sov.entries.length - 1 },
+                      )
+                    : t("aiBrand.rankBehind", {
+                        rank: rank ?? 0,
+                        total: sov.entries.length,
+                        leader: sov.entries[0]?.label ?? "",
+                      })}
                 </p>
               </div>
             ) : null}
@@ -203,25 +225,28 @@ function Overview({
         <div className="o-trend-wrap">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              Search demand by month
+              {t("aiBrand.searchDemand")}
               {range ? <span className="o-hint">{range}</span> : null}
             </h3>
           </div>
           {trend.length > 0 ? (
             <TrendChart
               trend={trend}
-              label={`Monthly searches for prompts whose answers cite ${result.resolvedTarget}`}
+              label={t("aiBrand.monthlySearchesLabel", {
+                target: result.resolvedTarget,
+              })}
             />
           ) : (
-            <div className="o-chart-empty">No monthly data for this lookup</div>
+            <div className="o-chart-empty">{t("aiBrand.noMonthly")}</div>
           )}
           <p className="bl-trend-note">
-            Monthly searches for the sampled prompts whose AI answers cite{" "}
-            {result.resolvedTarget}.
+            {t("aiBrand.trendNote", {
+              target: result.resolvedTarget,
+            })}
           </p>
         </div>
       </div>
-      <aside className="bl-ov-side" aria-label="Share of voice">
+      <aside className="bl-ov-side" aria-label={t("aiBrand.shareOfVoice")}>
         {sov ? (
           <BrandLookupShareOfVoice
             shareOfVoice={sov}
@@ -246,6 +271,7 @@ function Metric({
   value: number | null;
   split: { platform: Platform; value: number | null }[];
 }) {
+  const t = useT();
   return (
     <div className="o-metric">
       <dt title={help}>{label}</dt>
@@ -260,14 +286,14 @@ function Metric({
             key={platform.platform}
             title={
               platform.platform === "chat_gpt"
-                ? "ChatGPT data covers US English only."
+                ? t("aiBrand.chatGptNote")
                 : undefined
             }
           >
             <ModelIcon k={platform.platform} />
             {platform.platform === "chat_gpt" ? "ChatGPT" : "Google"}{" "}
             {platform.status === "error" ? (
-              <em className="bl-bad">unavailable</em>
+              <em className="bl-bad">{t("aiBrand.unavailable")}</em>
             ) : (
               <b className="o-tnum">{fmtInt(part)}</b>
             )}
@@ -279,32 +305,21 @@ function Metric({
 }
 
 function CompareInvite({ onAdd }: { onAdd: () => void }): ReactNode {
+  const t = useT();
   return (
     <div className="bl-invite">
       <span className="bl-invite-ic">
         <UsersIcon aria-hidden />
       </span>
-      <h3>Compare with competitors</h3>
-      <p>
-        Add up to five brands or domains to see your share of AI mentions next
-        to theirs.
-      </p>
+      <h3>{t("aiBrand.compareTitle")}</h3>
+      <p>{t("aiBrand.compareBody")}</p>
       <button
         type="button"
         className="o-btn o-btn-secondary o-sm"
         onClick={onAdd}
       >
-        Add competitors
+        {t("aiBrand.addCompetitors")}
       </button>
     </div>
   );
-}
-
-function ordinal(n: number) {
-  const suffix =
-    n % 100 >= 11 && n % 100 <= 13
-      ? "th"
-      : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ??
-        "th");
-  return `${n}${suffix}`;
 }

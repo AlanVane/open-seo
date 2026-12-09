@@ -1,5 +1,5 @@
 import { useT } from "@/client/i18n/I18nProvider";
-import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "./scopeLabels";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import { useEffect, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
 import {

@@ -9,15 +9,17 @@ import {
 } from "@/client/features/ai-search/platformLabels";
 import type { BrandLookupResult } from "@/types/schemas/ai-search";
 import { ModelIcon } from "./marks";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export type TopPageRow = BrandLookupResult["topPages"][number];
 export type TopQueryRow = BrandLookupResult["topQueries"][number];
 type Platform = TopPageRow["platform"];
 
 function platformColumn<T extends { platform: Platform }>(): GridColumn<T> {
+  const t = getClientT();
   return {
     id: "platform",
-    header: "Platform",
+    header: t("aiBrand.platform"),
     width: "112px",
     hideBelow: 640,
     cell: (row) => (
@@ -66,6 +68,7 @@ function PageCell({
   row: TopPageRow;
   targetDomain: string | null;
 }) {
+  const t = getClientT();
   // Provider URLs are untrusted: only http(s) links become clickable.
   const href = safeHttpUrl(row.url);
   const domain = normalizeDomain(row.domain ?? "");
@@ -79,7 +82,7 @@ function PageCell({
       <span className="bl-page-top">
         <Favicon domain={domain} />
         <b>{domain || row.url}</b>
-        {own ? <span className="bl-you">You</span> : null}
+        {own ? <span className="bl-you">{t("aiBrand.you")}</span> : null}
         {href ? <ArrowSquareOutIcon className="bl-ext" aria-hidden /> : null}
       </span>
       {path ? <span className="bl-page-path">{path}</span> : null}
@@ -117,6 +120,7 @@ function CitedForCell({
   projectId: string;
   brand: string;
 }) {
+  const t = getClientT();
   const [open, setOpen] = useState(false);
   if (keywords.length === 0) return <span className="o-nil">–</span>;
   const shown = open ? keywords : keywords.slice(0, SHOWN_PROMPTS);
@@ -129,15 +133,12 @@ function CitedForCell({
             to="/p/$projectId/prompt-explorer"
             params={{ projectId }}
             search={{ q: keyword.question, hb: brand || undefined }}
-            title="Ask this prompt in Prompt Explorer"
+            title={t("aiBrand.askInExplorer")}
           >
             {keyword.question}
           </Link>
           {keyword.aiSearchVolume != null ? (
-            <span
-              className="bl-cited-vol"
-              title="AI search volume of this prompt"
-            >
+            <span className="bl-cited-vol" title={t("aiBrand.volumeOfPrompt")}>
               {fmtInt(keyword.aiSearchVolume)}
             </span>
           ) : null}
@@ -151,7 +152,9 @@ function CitedForCell({
             aria-expanded={open}
             onClick={() => setOpen((value) => !value)}
           >
-            {open ? "Show fewer" : `${hidden} more`}
+            {open
+              ? t("aiBrand.showFewer")
+              : t("aiBrand.more", { count: hidden })}
           </button>
         </li>
       ) : null}
@@ -170,20 +173,21 @@ export function pageColumns({
   projectId: string;
   brand: string;
 }): GridColumn<TopPageRow>[] {
+  const t = getClientT();
   return [
     {
       id: "url",
-      header: "Cited page",
+      header: t("aiBrand.citedPage"),
       width: "minmax(200px, 1.1fr)",
-      help: "A page cited as a source in AI answers where the searched brand or domain appears.",
+      help: t("aiBrand.help.citedPage"),
       cell: (row) => <PageCell row={row} targetDomain={targetDomain} />,
     },
     ...(showPlatform ? [platformColumn<TopPageRow>()] : []),
     {
       id: "keywords",
-      header: "Cited for",
+      header: t("aiBrand.citedFor"),
       width: "minmax(200px, 1fr)",
-      help: "Example prompts from the fetched sample where this page was cited.",
+      help: t("aiBrand.help.citedFor"),
       hideBelow: 720,
       cell: (row) => (
         <CitedForCell
@@ -195,21 +199,21 @@ export function pageColumns({
     },
     {
       id: "mentions",
-      header: "Mentions",
+      header: t("aiBrand.mentions"),
       width: "100px",
       align: "end",
       sortable: true,
-      help: "How many AI answers cite this page, as the provider reports it.",
+      help: t("aiBrand.help.mentions"),
       hideBelow: 520,
       cell: (row) => count(row.mentions),
     },
     {
       id: "capturedVolume",
-      header: "AI search volume",
+      header: t("aiBrand.aiVolume"),
       width: "144px",
       align: "end",
       sortable: true,
-      help: "Estimated monthly prompt demand the provider reports for this cited page, across prompts where the searched brand or domain appears.",
+      help: t("aiBrand.help.pageVolume"),
       cell: (row) => count(row.capturedVolume),
     },
   ];
@@ -224,12 +228,13 @@ export function queryColumns({
   projectId: string;
   brand: string;
 }): GridColumn<TopQueryRow>[] {
+  const t = getClientT();
   return [
     {
       id: "question",
-      header: "Prompt",
+      header: t("aiBrand.prompt"),
       width: "minmax(220px, 1fr)",
-      help: "A sampled prompt whose AI answer cited the searched brand or domain in its text or sources. The prompt itself may not name the brand.",
+      help: t("aiBrand.help.prompt"),
       cell: (row) => (
         <span className="bl-q">
           <Link
@@ -237,13 +242,15 @@ export function queryColumns({
             to="/p/$projectId/prompt-explorer"
             params={{ projectId }}
             search={{ q: row.question, hb: brand || undefined }}
-            title="Ask this prompt in Prompt Explorer"
+            title={t("aiBrand.askInExplorer")}
           >
             {row.question}
           </Link>
           {row.brandsMentioned.length > 0 ? (
             <span className="bl-q-sub">
-              Brands named: {row.brandsMentioned.slice(0, 5).join(", ")}
+              {t("aiBrand.brandsNamed", {
+                brands: row.brandsMentioned.slice(0, 5).join(", "),
+              })}
             </span>
           ) : null}
         </span>
@@ -252,11 +259,11 @@ export function queryColumns({
     ...(showPlatform ? [platformColumn<TopQueryRow>()] : []),
     {
       id: "aiSearchVolume",
-      header: "AI search volume",
+      header: t("aiBrand.aiVolume"),
       width: "144px",
       align: "end",
       sortable: true,
-      help: "Estimated monthly search demand for this prompt's topic. This is prompt demand, not the number of brand mentions.",
+      help: t("aiBrand.help.promptVolume"),
       cell: (row) => count(row.aiSearchVolume),
     },
   ];

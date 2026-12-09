@@ -14,7 +14,7 @@ import {
   type GrowthMetric,
 } from "./Charts";
 import { useT } from "@/client/i18n/I18nProvider";
-import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "./scopeLabels";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 const GROWTH_LABEL: Record<GrowthMetric, MessageKey> = {
