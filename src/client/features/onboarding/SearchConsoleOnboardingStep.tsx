@@ -22,6 +22,7 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { OnboardingWait } from "@/client/features/onboarding/OnboardingWait";
 import { WizardFooter } from "@/client/features/onboarding/WizardFooter";
 import { LoadError, Note } from "@/client/features/settings/optic/layout";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GRANT_STATUS_KEY = ["gscGrantStatus"];
 
@@ -37,16 +38,15 @@ type NavigationProps = {
 };
 
 export function SearchConsoleOnboardingStep(props: NavigationProps) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const project = projectsQuery.data?.[0];
 
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="o-ob-title">Connect Google Search Console</h1>
-        <p className="o-ob-lede">
-          See which Google searches bring people to your site.
-        </p>
+        <h1 className="o-ob-title">{t("onboarding.gsc.title")}</h1>
+        <p className="o-ob-lede">{t("onboarding.gsc.lede")}</p>
       </div>
 
       {project ? (
@@ -56,7 +56,7 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           {projectsQuery.isError ? (
             <LoadError
               error={projectsQuery.error}
-              fallback="Couldn't load your project."
+              fallback={t("onboarding.gsc.loadError")}
               onRetry={() => void projectsQuery.refetch()}
               retrying={projectsQuery.isFetching}
             />
@@ -66,8 +66,8 @@ export function SearchConsoleOnboardingStep(props: NavigationProps) {
           <WizardFooter
             onBack={props.onBack}
             onSkip={props.onSkip}
-            skipLabel="Skip for now"
-            continueLabel="Save and continue"
+            skipLabel={t("onboarding.website.skip")}
+            continueLabel={t("onboarding.website.save")}
           />
         </>
       )}
@@ -82,6 +82,7 @@ function GscConnect({
   onBack,
   onSkip,
 }: { projectId: string } & NavigationProps) {
+  const t = useT();
   const queryClient = useQueryClient();
   const linking = useGoogleLinkPending();
   const [selection, setSelection] =
@@ -161,14 +162,15 @@ function GscConnect({
         <OnboardingWait />
       ) : connectionQuery.isError && !connection ? (
         <LoadError
-          fallback="Couldn't check your Google connection."
+          fallback={t("onboarding.gsc.checkError")}
           onRetry={() => void connectionQuery.refetch()}
           retrying={connectionQuery.isFetching}
         />
       ) : connected ? (
         <Note tone="ok">
-          Connected to{" "}
-          <span className="font-mono break-all">{connection?.property}</span>.
+          {t("onboarding.gsc.connected", {
+            property: connection?.property ?? "",
+          })}
         </Note>
       ) : (
         <div className="space-y-4">
@@ -189,9 +191,11 @@ function GscConnect({
                 <WizardFooter
                   onBack={onBack}
                   onSkip={onSkip}
-                  skipLabel="Skip for now"
+                  skipLabel={t("onboarding.website.skip")}
                   continueLabel={
-                    setSiteMutation.isPending ? "Saving…" : "Save and continue"
+                    setSiteMutation.isPending
+                      ? t("onboarding.gsc.saving")
+                      : t("onboarding.website.save")
                   }
                   continueAction={save ? undefined : null}
                   continueDisabled={save?.disabled}
@@ -212,7 +216,9 @@ function GscConnect({
               pending={linking}
               icon={<GoogleGlyph />}
             >
-              {linking ? "Opening Google…" : "Connect with Google"}
+              {linking
+                ? t("onboarding.gsc.openingGoogle")
+                : t("onboarding.gsc.connect")}
             </Btn>
           )}
         </div>
@@ -221,7 +227,7 @@ function GscConnect({
         <WizardFooter
           onBack={onBack}
           onSkip={connected ? undefined : onSkip}
-          skipLabel="Skip for now"
+          skipLabel={t("onboarding.website.skip")}
           onContinue={onNext}
           // Until it's connected, the step's own button is the way forward.
           continueAction={connected ? undefined : null}

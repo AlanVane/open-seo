@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useT } from "@/client/i18n/I18nProvider";
 import { OnboardingCard } from "./OnboardingCard";
 import { ONBOARDING_STEPS } from "./onboardingModel";
 import { WebsiteOnboardingStep } from "./WebsiteOnboardingStep";
@@ -30,16 +31,17 @@ export function PostSignupOnboarding({
   accountMenu,
   suggestedDomain,
 }: PostSignupOnboardingProps) {
+  const t = useT();
   return (
     <>
       {accountMenu}
       <OnboardingCard
         step={step + 1}
         steps={[
-          "Website",
-          "Google Search Console",
-          "Preferences",
-          "Agent setup",
+          t("onboarding.step.website"),
+          t("onboarding.step.gsc"),
+          t("onboarding.step.preferences"),
+          t("onboarding.step.agent"),
         ]}
         onStepChange={onStepChange}
         disabled={isSaving}
