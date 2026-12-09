@@ -1,5 +1,6 @@
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { useNavigate } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { revalidateLogic } from "@tanstack/react-form";
 import { toast } from "sonner";
@@ -22,22 +23,27 @@ import { ProjectMarketFields } from "@/client/features/projects/ProjectMarketFie
 import { toastInitialAudit } from "@/client/features/projects/initialAuditToast";
 import { createProject } from "@/serverFunctions/projects";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
-
-const createProjectSchema = z.object({
-  name: z.string().trim().min(1, "Project name is required"),
-  domain: z.string(),
-  market: z.object({ locationCode: z.number(), languageCode: z.string() }),
-});
-
-// The server sends only the error code, so the field messages live here.
-const SERVER_FIELD_ERRORS: Record<string, Record<string, string>> = {
-  VALIDATION_ERROR: { domain: "Enter a valid domain, like acme.com." },
-  CONFLICT: {
-    name: 'A project named "Default" with no domain already exists. Pick a different name or add a domain.',
-  },
-};
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function CreateProjectModal({ onClose }: { onClose: () => void }) {
+  const t = useT();
+  const createProjectSchema = useMemo(
+    () =>
+      z.object({
+        name: z.string().trim().min(1, t("projects.nameRequired")),
+        domain: z.string(),
+        market: z.object({
+          locationCode: z.number(),
+          languageCode: z.string(),
+        }),
+      }),
+    [t],
+  );
+  // The server sends only the error code, so the field messages live here.
+  const serverFieldErrors: Record<string, Record<string, string>> = {
+    VALIDATION_ERROR: { domain: t("projects.invalidDomain") },
+    CONFLICT: { name: t("projects.conflictDefault") },
+  };
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   // A new project starts in the market of the project the user is working in.
@@ -66,7 +72,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
         queryKey: ["dashboardActivation"],
       });
       onClose();
-      toast.success("Project created");
+      toast.success(t("projects.created"));
       toastInitialAudit(created.initialAudit);
       // Continue setup through the new project’s dashboard.
       void navigate({
@@ -93,7 +99,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
       try {
         await createMutation.mutateAsync(value);
       } catch (error) {
-        const fields = SERVER_FIELD_ERRORS[getErrorCode(error) ?? ""];
+        const fields = serverFieldErrors[getErrorCode(error) ?? ""];
         if (fields) {
           formApi.setErrorMap({ onSubmit: { fields } });
         } else {
@@ -105,7 +111,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
 
   return (
     <GlassDialog
-      title="New project"
+      title={t("projects.new")}
       busy={createMutation.isPending}
       onClose={onClose}
     >
@@ -115,8 +121,8 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
             <form.AppField name="name">
               {(field) => (
                 <field.TextField
-                  label="Name"
-                  placeholder="Acme Inc."
+                  label={t("projects.name")}
+                  placeholder={t("projects.namePlaceholder")}
                   maxLength={120}
                   required
                   autoFocus
@@ -129,13 +135,14 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
                 <field.TextField
                   label={
                     <>
-                      Website<span className="o-ws-opt">optional</span>
+                      {t("projects.website")}
+                      <span className="o-ws-opt">{t("projects.optional")}</span>
                     </>
                   }
                   description={
                     isEveryAppClientAuthMode()
-                      ? "Adding your website starts a 50-page site audit."
-                      : "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits."
+                      ? t("projects.websiteHelpEveryApp")
+                      : t("projects.websiteHelpHosted")
                   }
                   placeholder="example.com"
                   maxLength={255}
@@ -152,11 +159,7 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
                   />
                 )}
               </form.Field>
-              <p className="o-ws-hint">
-                Keyword, SERP, and domain data uses this country and language
-                unless a call asks for a different one. Change it later in
-                project settings.
-              </p>
+              <p className="o-ws-hint">{t("projects.marketHint")}</p>
             </div>
           </div>
 
@@ -166,12 +169,12 @@ export function CreateProjectModal({ onClose }: { onClose: () => void }) {
               onClick={onClose}
               disabled={createMutation.isPending}
             >
-              Cancel
+              {t("common.cancel")}
             </Btn>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(isSubmitting) => (
                 <Btn type="submit" variant="primary" pending={isSubmitting}>
-                  Create project
+                  {t("projects.create")}
                 </Btn>
               )}
             </form.Subscribe>

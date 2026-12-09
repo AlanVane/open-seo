@@ -32,13 +32,15 @@ import { DashboardLinkActivity } from "./DashboardLinkActivity";
 import { DashboardKeywords } from "./DashboardKeywords";
 import { DashboardBacklinks } from "./DashboardBacklinks";
 import { Ghost } from "./parts";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type Tab = z.infer<typeof dashboardSiteTabSchema>;
 
-const TABS: { value: Tab; label: string }[] = [
-  { value: "overview", label: "Overview" },
-  { value: "keywords", label: "Keywords" },
-  { value: "backlinks", label: "Backlinks" },
+const TABS: { value: Tab; labelKey: MessageKey }[] = [
+  { value: "overview", labelKey: "dashboard.tab.overview" },
+  { value: "keywords", labelKey: "dashboard.tab.keywords" },
+  { value: "backlinks", labelKey: "dashboard.tab.backlinks" },
 ];
 
 /**
@@ -55,6 +57,7 @@ export function DashboardPage({
   tab?: Tab;
   onTabChange: (tab: Tab) => void;
 }) {
+  const t = useT();
   const activationQuery = useQuery({
     queryKey: ["dashboardActivation", projectId],
     queryFn: () => getDashboardActivation({ data: { projectId } }),
@@ -75,12 +78,16 @@ export function DashboardPage({
 
   if (activationQuery.isError && !activation) {
     return (
-      <DashboardFrame title="Dashboard" tab={tab} onTabChange={onTabChange}>
+      <DashboardFrame
+        title={t("dashboard.title")}
+        tab={tab}
+        onTabChange={onTabChange}
+      >
         <section className="o-panel o-thick o-cast">
           <SectionMessage
             icon={WarningIcon}
             tone="bad"
-            title="Couldn't load your dashboard"
+            title={t("dashboard.loadError")}
             actions={
               <button
                 type="button"
@@ -88,14 +95,11 @@ export function DashboardPage({
                 disabled={activationQuery.isFetching}
                 onClick={() => void activationQuery.refetch()}
               >
-                Try again
+                {t("common.retry")}
               </button>
             }
           >
-            {getStandardErrorMessage(
-              activationQuery.error,
-              "Something went wrong.",
-            )}
+            {getStandardErrorMessage(activationQuery.error, t("common.error"))}
           </SectionMessage>
         </section>
       </DashboardFrame>
@@ -121,7 +125,7 @@ export function DashboardPage({
 
   return (
     <DashboardFrame
-      title={activation.domain || "Dashboard"}
+      title={activation.domain || t("dashboard.title")}
       tab={tab}
       onTabChange={onTabChange}
       actions={
@@ -131,7 +135,7 @@ export function DashboardPage({
           className="o-btn o-btn-secondary o-sm"
         >
           <GearSixIcon aria-hidden />
-          Project settings
+          {t("projects.settings")}
         </Link>
       }
     >
@@ -155,7 +159,7 @@ export function DashboardPage({
         <RefreshError
           message={getStandardErrorMessage(
             activationQuery.error,
-            "Couldn't refresh your dashboard.",
+            t("dashboard.couldNotRefresh"),
           )}
           retrying={activationQuery.isFetching}
           onRetry={() => void activationQuery.refetch()}
@@ -172,7 +176,11 @@ export function DashboardPage({
           {/* One fixed order for every project, so connecting or scanning
               fills a panel in place. Only the open view mounts, so the paid
               backlink lists load only when their view opens. */}
-          <div className="o-dash-grid" role="tabpanel" aria-label="Overview">
+          <div
+            className="o-dash-grid"
+            role="tabpanel"
+            aria-label={t("dashboard.projectsAria")}
+          >
             <SearchPanel
               projectId={projectId}
               connected={gscConnected}
@@ -199,7 +207,11 @@ export function DashboardPage({
           </div>
         </>
       ) : tab === "keywords" ? (
-        <div role="tabpanel" aria-label="Keywords" className="o-dash-view">
+        <div
+          role="tabpanel"
+          aria-label={t("dashboard.keywordsAria")}
+          className="o-dash-view"
+        >
           <DashboardKeywords
             key={`${projectId}:${activation.domain}`}
             projectId={projectId}
@@ -208,7 +220,11 @@ export function DashboardPage({
           />
         </div>
       ) : (
-        <div role="tabpanel" aria-label="Backlinks" className="o-dash-view">
+        <div
+          role="tabpanel"
+          aria-label={t("dashboard.backlinksAria")}
+          className="o-dash-view"
+        >
           {activation.domain ? (
             <DashboardBacklinks
               key={activation.domain}
@@ -219,19 +235,18 @@ export function DashboardPage({
             <section className="o-panel o-thick o-cast">
               <SectionMessage
                 icon={LinkIcon}
-                title="See who links to your website"
+                title={t("dashboard.noWebsiteTitle")}
                 actions={
                   <Link
                     to="/p/$projectId/settings"
                     params={{ projectId }}
                     className="o-btn o-btn-primary o-sm"
                   >
-                    Add your website
+                    {t("dashboard.noWebsiteAction")}
                   </Link>
                 }
               >
-                Add your website to track new and lost backlinks and the sites
-                sending them.
+                {t("dashboard.noWebsiteBody")}
               </SectionMessage>
             </section>
           )}
@@ -276,6 +291,7 @@ function ViewTabs({
   value: Tab;
   onChange?: (tab: Tab) => void;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, value);
@@ -283,7 +299,7 @@ function ViewTabs({
     <div
       ref={box}
       role="tablist"
-      aria-label="Your website dashboard"
+      aria-label={t("dashboard.tabsAria")}
       className="o-seg o-dash-tabs"
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -312,7 +328,7 @@ function ViewTabs({
             disabled={!onChange}
             onClick={() => onChange?.(item.value)}
           >
-            {item.label}
+            {t(item.labelKey)}
           </button>
         );
       })}
@@ -329,17 +345,20 @@ function RefreshError({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-error-strip o-dash-strip" role="alert">
       <WarningIcon aria-hidden />
-      <span>{message} What you see may be out of date.</span>
+      <span>
+        {message} {t("dashboard.outOfDate")}
+      </span>
       <button
         type="button"
         className="o-btn o-btn-secondary o-sm"
         disabled={retrying}
         onClick={onRetry}
       >
-        Try again
+        {t("common.retry")}
       </button>
     </div>
   );

@@ -24,6 +24,7 @@ import { cn } from "cn";
 import { Btn, btnClass } from "@/client/components/optic";
 import { LOCATIONS } from "@/shared/keyword-locations";
 import type { ProjectSummary } from "./types";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const SEARCH_THRESHOLD = 8;
 
@@ -59,6 +60,7 @@ export function ProjectSwitcher({
   ready: boolean;
   onCloseDrawer?: () => void;
 }) {
+  const t = useT();
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
   const canCreateProject = useOrgPermission({ project: ["create"] });
@@ -130,12 +132,12 @@ export function ProjectSwitcher({
       >
         <div className="flex items-stretch rounded-lg border border-sidebar-border bg-card">
           <ComboboxTrigger
-            aria-label="Switch project"
+            aria-label={t("projects.switch")}
             className="flex min-w-0 flex-1 items-center justify-between gap-2 rounded-l-lg px-3 py-1.5 text-left hover:bg-accent"
           >
             <span className="flex min-w-0 flex-col">
               <span className="truncate text-sm font-medium">
-                {activeProject?.name ?? "Select project"}
+                {activeProject?.name ?? t("projects.select")}
               </span>
               {activeProject?.domain ? (
                 <span className="truncate text-xs text-muted-foreground">
@@ -148,8 +150,8 @@ export function ProjectSwitcher({
             <Link
               to="/p/$projectId/settings"
               params={{ projectId: activeProject.id }}
-              aria-label="Project settings"
-              title="Project settings"
+              aria-label={t("projects.settings")}
+              title={t("projects.settings")}
               className={cn(btnClass("quiet"), "o-icon-btn o-switcher-gear")}
               onClick={() => {
                 setOpen(false);
@@ -164,13 +166,13 @@ export function ProjectSwitcher({
           {projects.length >= SEARCH_THRESHOLD ? (
             <ComboboxInput
               className="w-auto"
-              placeholder="Find project…"
-              aria-label="Filter projects"
+              placeholder={t("projects.find")}
+              aria-label={t("projects.filter")}
               showTrigger={false}
             />
           ) : null}
           {projects.length > 0 ? (
-            <ComboboxEmpty>No projects match.</ComboboxEmpty>
+            <ComboboxEmpty>{t("projects.noMatch")}</ComboboxEmpty>
           ) : null}
           <ComboboxList className="max-h-[min(60vh,21rem)]">
             {(project: ProjectSummary) => (
@@ -206,7 +208,7 @@ export function ProjectSwitcher({
                       setCreating(true);
                     }}
                   >
-                    New project
+                    {t("projects.new")}
                   </Btn>
                 ) : null}
                 {canManageProjects ? (
@@ -219,7 +221,7 @@ export function ProjectSwitcher({
                     }}
                   >
                     <GearSixIcon aria-hidden />
-                    Manage projects
+                    {t("projects.manage")}
                   </Link>
                 ) : null}
               </div>

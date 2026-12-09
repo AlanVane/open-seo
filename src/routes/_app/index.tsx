@@ -12,12 +12,14 @@ import { QueryError } from "@/client/components/QueryState";
 import { DashboardSkeleton } from "@/client/features/dashboard/DashboardPage";
 import { StatusScreen } from "@/client/components/StatusScreen";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_app/")({
   component: IndexRedirect,
 });
 
 function IndexRedirect() {
+  const t = useT();
   const navigate = useNavigate();
 
   // Open the remembered project at once instead of waiting on the project
@@ -55,10 +57,7 @@ function IndexRedirect() {
 
     if (errorCode === "PAYMENT_REQUIRED") {
       return (
-        <StatusScreen
-          pending
-          description="Redirecting you to billing so you can start a hosted subscription."
-        />
+        <StatusScreen pending description={t("projects.redirectingBilling")} />
       );
     }
 
@@ -83,8 +82,8 @@ function IndexRedirect() {
   if (data?.length === 0 && !lastProjectId) {
     return (
       <StatusScreen
-        title="No projects yet"
-        description="You don't have access to any projects in this organization. Ask an admin to add you to one."
+        title={t("projects.noneTitle")}
+        description={t("projects.noneDescription")}
       />
     );
   }

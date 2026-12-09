@@ -1,7 +1,9 @@
 import type { Locale } from "../i18n";
 import { en as authEn, zhCN as authZh } from "./messages/auth";
 import { en as commonEn, zhCN as commonZh } from "./messages/common";
+import { en as dashboardEn, zhCN as dashboardZh } from "./messages/dashboard";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
+import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
   en as onboardingEn,
   zhCN as onboardingZh,
@@ -17,6 +19,8 @@ export const en = {
   ...navEn,
   ...settingsEn,
   ...onboardingEn,
+  ...projectsEn,
+  ...dashboardEn,
   ...authEn,
 } as const;
 
@@ -27,6 +31,8 @@ const zhCN: Record<MessageKey, string> = {
   ...navZh,
   ...settingsZh,
   ...onboardingZh,
+  ...projectsZh,
+  ...dashboardZh,
   ...authZh,
 };
 
