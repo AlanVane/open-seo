@@ -23,6 +23,8 @@ import {
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
 import type { IssueSeverity } from "@/shared/audit-issues";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { AuditStatus } from "@/shared/audit-status";
 
 /* Display atoms the audit and Lighthouse pages share, in the Optic finish. */
@@ -31,11 +33,23 @@ export const SEVERITIES = ["critical", "warning", "info"] as const;
 
 export const SEVERITY_META: Record<
   IssueSeverity,
-  { label: string; plural: string; color: string }
+  { labelKey: MessageKey; pluralKey: MessageKey; color: string }
 > = {
-  critical: { label: "Critical", plural: "Critical", color: "var(--o-bad)" },
-  warning: { label: "Warning", plural: "Warnings", color: "var(--o-warn)" },
-  info: { label: "Notice", plural: "Notices", color: "var(--o-info)" },
+  critical: {
+    labelKey: "audit.severity.critical",
+    pluralKey: "audit.severity.criticalPlural",
+    color: "var(--o-bad)",
+  },
+  warning: {
+    labelKey: "audit.severity.warning",
+    pluralKey: "audit.severity.warningPlural",
+    color: "var(--o-warn)",
+  },
+  info: {
+    labelKey: "audit.severity.info",
+    pluralKey: "audit.severity.infoPlural",
+    color: "var(--o-info)",
+  },
 };
 
 /** A coloured dot and the severity's name. */
@@ -46,29 +60,31 @@ export function SeverityLabel({
   severity: IssueSeverity;
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <span
       className="o-sev"
       style={cssVars({ "--c": SEVERITY_META[severity].color })}
     >
       <i className="o-dot" aria-hidden />
-      {children ?? SEVERITY_META[severity].label}
+      {children ?? t(SEVERITY_META[severity].labelKey)}
     </span>
   );
 }
 
 /** Where an audit run stands, as a word with a mark before it. */
 export function AuditStatusLabel({ status }: { status: AuditStatus }) {
+  const t = useT();
   // A running audit's progress shows once, in its progress panel: here it is
   // a word with a dot like the other states.
   const [tone, label] =
     status === AuditStatus.Running
-      ? ["run", "Running"]
+      ? ["run", t("audit.status.running")]
       : status === AuditStatus.Completed
-        ? ["ok", "Done"]
+        ? ["ok", t("audit.status.done")]
         : status === AuditStatus.Refused
-          ? ["warn", "Blocked"]
-          : ["bad", "Failed"];
+          ? ["warn", t("audit.status.blocked")]
+          : ["bad", t("audit.status.failed")];
   return (
     <span className="o-status" data-tone={tone}>
       <i className="o-dot" aria-hidden />
@@ -86,14 +102,15 @@ export function HttpCode({
   /** The fetch or render failed, so there is no status to show. */
   failed?: boolean;
 }) {
+  const t = useT();
   if (failed) {
     return (
       <span
         className="o-code"
         data-tone="bad"
-        title="Fetching or rendering failed, so this page was not checked for content issues."
+        title={t("audit.http.failedTitle")}
       >
-        Failed
+        {t("audit.http.failed")}
       </span>
     );
   }
@@ -121,18 +138,23 @@ export function scoreBand(score: number | null | undefined): ScoreBand | null {
   return "poor";
 }
 
-const BAND_WORD: Record<ScoreBand, string> = {
-  good: "Good",
-  fair: "Needs work",
-  poor: "Poor",
+const BAND_KEYS: Record<ScoreBand, MessageKey> = {
+  good: "audit.band.good",
+  fair: "audit.band.fair",
+  poor: "audit.band.poor",
 };
 
 /** A Lighthouse score in a table cell. */
 export function Score({ score }: { score: number | null }) {
+  const t = useT();
   const band = scoreBand(score);
   if (score == null || !band) return <span className="o-nil">–</span>;
   return (
-    <span className="o-score o-tnum" data-band={band} title={BAND_WORD[band]}>
+    <span
+      className="o-score o-tnum"
+      data-band={band}
+      title={t(BAND_KEYS[band])}
+    >
       {score}
     </span>
   );
@@ -148,6 +170,7 @@ export function ScoreRing({
   score: number | null;
   size?: number;
 }) {
+  const t = useT();
   const band = scoreBand(score);
   const stroke = size >= 56 ? 4 : 3;
   const radius = (size - stroke) / 2;
@@ -184,7 +207,7 @@ export function ScoreRing({
       <figcaption>
         {label}
         <span className="o-sr">
-          {band ? `, ${BAND_WORD[band].toLowerCase()}` : ", no score"}
+          {band ? `, ${t(BAND_KEYS[band])}` : `, ${t("audit.band.noScore")}`}
         </span>
       </figcaption>
     </figure>
@@ -233,13 +256,13 @@ type ExportAction = "sheets" | "csv" | "excel" | "json" | "copy-json";
 
 const ACTIONS: Record<
   ExportAction,
-  { label: string; icon: typeof DownloadSimpleIcon }
+  { labelKey: MessageKey; icon: typeof DownloadSimpleIcon }
 > = {
-  sheets: { label: "Open in Google Sheets", icon: TableIcon },
-  csv: { label: "Download CSV", icon: DownloadSimpleIcon },
-  excel: { label: "Download for Excel", icon: FileXlsIcon },
-  json: { label: "Download JSON", icon: BracketsCurlyIcon },
-  "copy-json": { label: "Copy JSON", icon: CopyIcon },
+  sheets: { labelKey: "common.openSheets", icon: TableIcon },
+  csv: { labelKey: "common.downloadCsv", icon: DownloadSimpleIcon },
+  excel: { labelKey: "common.downloadExcel", icon: FileXlsIcon },
+  json: { labelKey: "audit.export.downloadJson", icon: BracketsCurlyIcon },
+  "copy-json": { labelKey: "audit.export.copyJson", icon: CopyIcon },
 };
 
 /**
@@ -257,6 +280,7 @@ export function AuditExportMenu<A extends ExportAction>({
   disabled?: boolean;
   busy?: boolean;
 }) {
+  const t = useT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -264,7 +288,7 @@ export function AuditExportMenu<A extends ExportAction>({
         render={<button type="button" className="o-btn o-btn-secondary o-sm" />}
       >
         {busy ? <Spinner size="xs" /> : <DownloadSimpleIcon aria-hidden />}
-        <span className="o-export-label">Export</span>
+        <span className="o-export-label">{t("audit.export.export")}</span>
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-64 p-1.5">
@@ -280,7 +304,7 @@ export function AuditExportMenu<A extends ExportAction>({
                   onClick={() => onExport(action, scope.id)}
                 >
                   <Icon aria-hidden />
-                  {ACTIONS[action].label}
+                  {t(ACTIONS[action].labelKey)}
                 </DropdownMenuItem>
               );
             })}
@@ -327,6 +351,7 @@ export function SeverityTally({
 }: {
   counts: Record<IssueSeverity, number>;
 }) {
+  const t = useT();
   return (
     <span className="o-tally">
       {SEVERITIES.map((severity) =>
@@ -335,13 +360,15 @@ export function SeverityTally({
             key={severity}
             className="o-tally-i o-tnum"
             style={cssVars({ "--c": SEVERITY_META[severity].color })}
-            title={`${counts[severity]} ${SEVERITY_META[severity].plural.toLowerCase()}`}
+            title={`${counts[severity]} ${t(
+              SEVERITY_META[severity].pluralKey,
+            )}`}
           >
             <i className="o-dot" aria-hidden />
             {counts[severity]}
             <span className="o-sr">
               {" "}
-              {SEVERITY_META[severity].plural.toLowerCase()}
+              {t(SEVERITY_META[severity].pluralKey)}
             </span>
           </span>
         ) : (

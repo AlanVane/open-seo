@@ -30,6 +30,7 @@ import {
   HttpCode,
   SeverityLabel,
 } from "@/client/features/audit/display";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 export function PageDetailSlot({
   auditRef,
@@ -48,6 +49,7 @@ export function PageDetailSlot({
   currentUrl: string | null;
   onShowIssue: (issueType: string) => void;
 }) {
+  const t = useT();
   const { query, pages, tooMany } = usePagesWithIssues(auditRef, issueCount);
   if (tooMany || query.isError) return null;
   if (!pages) return <DetailGhost />;
@@ -58,11 +60,13 @@ export function PageDetailSlot({
     return (
       <SectionMessage
         icon={CheckCircleIcon}
-        title="No issues on this page"
+        title={t("audit.pageDetail.none")}
         compact
       >
         {currentUrl
-          ? `${displayPath(currentUrl, canonicalHost)} passed every check.`
+          ? t("audit.pageDetail.passed", {
+              path: displayPath(currentUrl, canonicalHost),
+            })
           : null}
       </SectionMessage>
     );
@@ -147,6 +151,8 @@ function PageDetail({
   const facts = usePageFacts(auditRef, page.url).data;
   // The prompt covers every page with the issue: a fix at the source (a
   // template, a layout) fixes them together.
+  const t = useT();
+  const { locale } = useI18n();
   const buildPrompt = (group: IssueGroup) => async () =>
     issuePrompt(
       { ...auditRef, canonicalHost, pageCount },
@@ -157,10 +163,14 @@ function PageDetail({
     <article className="o-idetail" aria-labelledby="page-title">
       <header className="o-idetail-head">
         <div className="o-idetail-meta">
-          <span>Page</span>
+          <span>{t("audit.pageDetail.page")}</span>
           <span className="o-tnum">
-            {fmtInt(page.issues.length)}{" "}
-            {page.issues.length === 1 ? "issue" : "issues"}
+            {t(
+              page.issues.length === 1
+                ? "audit.pageDetail.issueOne"
+                : "audit.pageDetail.issueMany",
+              { count: fmtInt(page.issues.length) },
+            )}
           </span>
         </div>
         <h3 id="page-title" className="o-page-title" title={page.url}>
@@ -173,32 +183,50 @@ function PageDetail({
           rel="noreferrer"
         >
           <ArrowSquareOutIcon aria-hidden />
-          Open page
+          {t("audit.pageDetail.open")}
         </a>
       </header>
       {facts ? (
         <>
           {facts.title ? <p className="o-page-name">{facts.title}</p> : null}
           <dl className="o-facts">
-            <Fact label="Status">
+            <Fact label={t("audit.pageDetail.status")}>
               <HttpCode
                 code={facts.statusCode}
                 failed={facts.fetchClass === "error"}
               />
             </Fact>
-            <Fact label="Words">{fmtInt(facts.wordCount)}</Fact>
-            <Fact label="Response">{fmtMs(facts.responseTimeMs)}</Fact>
-            <Fact label="H1 headings">{fmtInt(facts.h1Count)}</Fact>
-            <Fact label="Images">
+            <Fact label={t("audit.pageDetail.words")}>
+              {fmtInt(facts.wordCount)}
+            </Fact>
+            <Fact label={t("audit.pageDetail.response")}>
+              {fmtMs(facts.responseTimeMs)}
+            </Fact>
+            <Fact label={t("audit.pageDetail.h1")}>
+              {fmtInt(facts.h1Count)}
+            </Fact>
+            <Fact label={t("audit.pageDetail.images")}>
               {facts.imagesMissingAlt > 0
                 ? `${fmtInt(facts.imagesMissingAlt)} of ${fmtInt(facts.imagesTotal)} without alt`
                 : fmtInt(facts.imagesTotal)}
             </Fact>
-            <Fact label="Internal links">
+            <Fact label={t("audit.pageDetail.internalLinks")}>
               {fmtInt(facts.internalLinkCount)}
             </Fact>
-            <Fact label="Indexable">{facts.isIndexable ? "Yes" : "No"}</Fact>
-            <Fact label="In sitemap">{facts.inSitemap ? "Yes" : "No"}</Fact>
+            <Fact label={t("audit.pageDetail.indexable")}>
+              {t(
+                facts.isIndexable
+                  ? "audit.pageDetail.yes"
+                  : "audit.pageDetail.no",
+              )}
+            </Fact>
+            <Fact label={t("audit.pageDetail.inSitemap")}>
+              {t(
+                facts.inSitemap
+                  ? "audit.pageDetail.yes"
+                  : "audit.pageDetail.no",
+              )}
+            </Fact>
           </dl>
         </>
       ) : (
@@ -210,13 +238,13 @@ function PageDetail({
       <section className="o-affected" aria-labelledby="page-issues-title">
         <div className="o-sub-head">
           <h4 className="o-sub-title" id="page-issues-title">
-            Issues on this page
+            {t("audit.pageDetail.issuesOnPage")}
             <span className="o-count o-tnum">{fmtInt(page.issues.length)}</span>
           </h4>
         </div>
         <ul className="o-pissues">
           {page.issues.map((issue) => {
-            const descriptor = getIssueDescriptor(issue.issueType);
+            const descriptor = getIssueDescriptor(issue.issueType, locale);
             const group = isCrawlStop(issue.issueType)
               ? undefined
               : groups.find((item) => item.issueType === issue.issueType);
@@ -224,6 +252,7 @@ function PageDetail({
               issue.issueType,
               issue.detailsJson,
               canonicalHost,
+              locale,
             );
             return (
               <li key={issue.id}>
@@ -232,7 +261,7 @@ function PageDetail({
                     <button
                       type="button"
                       className="o-pissue-t"
-                      title="See every page with this issue"
+                      title={t("audit.issue.everyIssueTitle")}
                       onClick={() => onShowIssue(issue.issueType)}
                     >
                       {descriptor?.title ?? issue.issueType}

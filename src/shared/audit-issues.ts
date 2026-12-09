@@ -8,6 +8,8 @@
 
 // Relative: tests/badseo type-checks this file without the @ alias.
 import { RENDERED_CRAWL_TIME_LIMIT_HOURS } from "./audit-limits";
+import { AUDIT_ISSUE_ZH } from "./audit-issues-zh";
+import type { Locale } from "./i18n";
 
 export type IssueSeverity = "critical" | "warning" | "info";
 
@@ -304,6 +306,10 @@ const issueRegistry: Record<string, AuditIssueDescriptor> = AUDIT_ISSUE_TYPES;
 
 export function getIssueDescriptor(
   issueType: string,
+  locale?: Locale,
 ): AuditIssueDescriptor | null {
-  return issueRegistry[issueType] ?? null;
+  const descriptor = issueRegistry[issueType];
+  if (!descriptor) return null;
+  const zh = locale === "zh-CN" ? AUDIT_ISSUE_ZH[issueType] : undefined;
+  return zh ? { ...descriptor, ...zh } : descriptor;
 }

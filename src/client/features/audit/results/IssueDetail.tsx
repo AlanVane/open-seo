@@ -25,6 +25,7 @@ import {
 } from "@/client/features/audit/results/fixPrompt";
 import { CopyPromptButton } from "@/client/features/audit/results/CopyPromptButton";
 import { SEVERITY_META, SeverityLabel } from "@/client/features/audit/display";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 const URL_PATTERN = /(https?:\/\/[^\s)]+[^\s).,;:])/g;
 
@@ -65,6 +66,8 @@ export function IssueDetail({
   canonicalHost: string;
   onShowPage: (url: string) => void;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const query = useIssuePages(auditRef, group.issueType);
   const rows = query.data?.pages.flat() ?? [];
   const share = pageCount > 0 ? Math.min(1, group.count / pageCount) : 0;
@@ -89,8 +92,11 @@ export function IssueDetail({
         <div className="o-idetail-meta">
           <SeverityLabel severity={group.severity} />
           <span className="o-tnum">
-            {fmtInt(group.count)} of {fmtInt(pageCount)}{" "}
-            {pageCount === 1 ? "page" : "pages"}
+            {t("audit.issue.ofPages", {
+              count: fmtInt(group.count),
+              total: fmtInt(pageCount),
+              noun: t(pageCount === 1 ? "audit.page.one" : "audit.page.many"),
+            })}
           </span>
         </div>
         <h3 id="issue-title">{group.title}</h3>
@@ -100,7 +106,7 @@ export function IssueDetail({
           <CopyPromptButton
             className="o-open"
             build={buildPrompt}
-            title="Copy a prompt for your AI coding agent to fix this issue on every affected page"
+            title={t("audit.issue.promptTitle")}
           />
         )}
         <span
@@ -117,7 +123,7 @@ export function IssueDetail({
       ) : null}
       {group.howToFix ? (
         <div className="o-fix">
-          <b>How to fix</b>
+          <b>{t("audit.issue.howToFix")}</b>
           <p>
             <Linked text={group.howToFix} />
           </p>
@@ -127,14 +133,17 @@ export function IssueDetail({
       <section className="o-affected" aria-labelledby="affected-title">
         <div className="o-sub-head">
           <h4 className="o-sub-title" id="affected-title">
-            Affected pages
+            {t("audit.issue.affectedPages")}
             <span className="o-count o-tnum">{fmtInt(group.count)}</span>
           </h4>
           <CopyButton
             variant="quiet"
-            label="Copy URLs"
-            successMessage={`Copied ${fmtInt(group.count)} ${group.count === 1 ? "URL" : "URLs"}`}
-            loadFailed="Couldn't load the URLs. Try again."
+            label={t("audit.issue.copyUrls")}
+            successMessage={t("audit.issue.copied", {
+              count: fmtInt(group.count),
+              noun: t(group.count === 1 ? "audit.url.one" : "audit.url.many"),
+            })}
+            loadFailed={t("audit.issue.copyError")}
             value={async () =>
               (await allRows()).map((row) => row.pageUrl).join("\n")
             }
@@ -145,13 +154,13 @@ export function IssueDetail({
         ) : query.isError && rows.length === 0 ? (
           <div className="o-error-strip o-inline-error" role="alert">
             <WarningIcon aria-hidden />
-            <span>Couldn't load the affected pages.</span>
+            <span>{t("audit.issue.affectedError")}</span>
             <button
               type="button"
               className="o-btn o-btn-secondary o-sm"
               onClick={() => void query.refetch()}
             >
-              Try again
+              {t("common.retry")}
             </button>
           </div>
         ) : (
@@ -161,6 +170,7 @@ export function IssueDetail({
                 row.issueType,
                 row.detailsJson,
                 canonicalHost,
+                locale,
               );
               return (
                 <li key={row.id}>
@@ -183,8 +193,10 @@ export function IssueDetail({
                   <button
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn o-url-act"
-                    aria-label={`Every issue on ${displayPath(row.pageUrl, canonicalHost)}`}
-                    title="Every issue on this page"
+                    aria-label={t("audit.issue.everyIssueAria", {
+                      path: displayPath(row.pageUrl, canonicalHost),
+                    })}
+                    title={t("audit.issue.everyIssueTitle")}
                     onClick={() => onShowPage(row.pageUrl)}
                   >
                     <TreeStructureIcon aria-hidden />
@@ -203,7 +215,9 @@ export function IssueDetail({
               onClick={() => void query.fetchNextPage()}
             >
               {query.isFetchingNextPage ? <Spinner size="xs" /> : null}
-              Show more · {fmtInt(group.count - rows.length)} left
+              {t("audit.issue.showMore", {
+                count: fmtInt(group.count - rows.length),
+              })}
             </button>
           </div>
         ) : null}
@@ -213,8 +227,13 @@ export function IssueDetail({
 }
 
 function AffectedGhost({ rows }: { rows: number }) {
+  const t = useT();
   return (
-    <ul className="o-urls" aria-busy aria-label="Loading affected pages">
+    <ul
+      className="o-urls"
+      aria-busy
+      aria-label={t("audit.issue.loadingAffected")}
+    >
       {Array.from({ length: Math.max(rows, 1) }, (_, index) => (
         <li key={index} aria-hidden>
           <div className="o-url-main">

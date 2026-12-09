@@ -62,6 +62,22 @@ import {
   zhCN as reportsContextZh,
 } from "./messages/reports-context";
 import { en as shareEn, zhCN as shareZh } from "./messages/share";
+import {
+  en as auditCommonEn,
+  zhCN as auditCommonZh,
+} from "./messages/audit-common";
+import {
+  en as auditResultsEn,
+  zhCN as auditResultsZh,
+} from "./messages/audit-results";
+import {
+  en as auditPagesEn,
+  zhCN as auditPagesZh,
+} from "./messages/audit-pages";
+import {
+  en as auditLighthouseEn,
+  zhCN as auditLighthouseZh,
+} from "./messages/audit-lighthouse";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -99,6 +115,10 @@ export const en = {
   ...reportsTemplatesEn,
   ...reportsContextEn,
   ...shareEn,
+  ...auditCommonEn,
+  ...auditResultsEn,
+  ...auditPagesEn,
+  ...auditLighthouseEn,
   ...authEn,
 } as const;
 
@@ -129,6 +149,10 @@ const zhCN: Record<MessageKey, string> = {
   ...reportsTemplatesZh,
   ...reportsContextZh,
   ...shareZh,
+  ...auditCommonZh,
+  ...auditResultsZh,
+  ...auditPagesZh,
+  ...auditLighthouseZh,
   ...authZh,
 };
 

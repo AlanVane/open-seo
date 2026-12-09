@@ -5,6 +5,7 @@ import type {
   AuditPageRow,
 } from "@/client/features/audit/results/types";
 import { getIssueDescriptor } from "@/shared/audit-issues";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import type { CsvValue } from "@/client/lib/csv";
 import { exportRows } from "@/client/lib/exportRows";
 import { getAuditIssues, getAuditPages } from "@/serverFunctions/audit";
@@ -42,8 +43,9 @@ async function withExportToast(run: () => Promise<void>) {
 const ISSUES_HEADERS = ["Severity", "Issue", "URL", "Details", "How To Fix"];
 
 function issuesRows(issues: AuditIssueRow[]): CsvValue[][] {
+  const locale = getClientLocale();
   return issues.map((issue) => {
-    const descriptor = getIssueDescriptor(issue.issueType);
+    const descriptor = getIssueDescriptor(issue.issueType, locale);
     return [
       issue.severity,
       descriptor?.title ?? issue.issueType,
@@ -55,6 +57,7 @@ function issuesRows(issues: AuditIssueRow[]): CsvValue[][] {
 }
 
 export function exportIssues(ref: AuditRef, format: AuditExportFormat) {
+  const locale = getClientLocale();
   void withExportToast(async () => {
     const issues = await fetchAllRows((page) =>
       getAuditIssues({
@@ -70,7 +73,7 @@ export function exportIssues(ref: AuditRef, format: AuditExportFormat) {
       records:
         format === "json"
           ? issues.map((issue) => {
-              const descriptor = getIssueDescriptor(issue.issueType);
+              const descriptor = getIssueDescriptor(issue.issueType, locale);
               return {
                 severity: issue.severity,
                 issueType: issue.issueType,

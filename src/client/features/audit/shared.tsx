@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { getAuditCapabilities } from "@/serverFunctions/audit";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 export function extractPathname(url: string): string {
   try {
@@ -19,12 +21,15 @@ export function extractHostname(url: string): string {
 }
 
 export function formatStartedAt(dateStr: string): string {
-  return parseDbTimestamp(dateStr).toLocaleString("en-US", {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return parseDbTimestamp(dateStr).toLocaleString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    },
+  );
 }
 
 /** Whether this deployment can render JavaScript in site audits. */
@@ -44,6 +49,7 @@ export function BotProtectionAdvice({
   /** Whether this audit already rendered JavaScript. */
   rendered: boolean;
 }) {
+  const t = useT();
   const canRender =
     useAuditCapabilities(projectId).data?.canRenderJavaScript === true;
   const desktopCrawlers = (
@@ -55,7 +61,7 @@ export function BotProtectionAdvice({
       >
         LibreCrawl
       </a>{" "}
-      or{" "}
+      {t("audit.advice.or")}{" "}
       <a
         href="https://www.screamingfrog.co.uk/seo-spider/"
         target="_blank"
@@ -66,18 +72,15 @@ export function BotProtectionAdvice({
     </>
   );
 
-  if (!rendered && canRender) {
-    return (
-      <>
-        Turn on Render JavaScript and run the audit again. To avoid the extra
-        cost, use a free desktop crawler like {desktopCrawlers}.
-      </>
-    );
-  }
+  const prefix =
+    !rendered && canRender
+      ? t("audit.advice.renderBefore")
+      : rendered
+        ? t("audit.advice.renderedBefore")
+        : t("audit.advice.tryBefore");
   return (
     <>
-      {rendered ? "Rendering couldn't get past it. " : null}
-      Try a free desktop crawler like {desktopCrawlers}.
+      {prefix} {desktopCrawlers}.
     </>
   );
 }

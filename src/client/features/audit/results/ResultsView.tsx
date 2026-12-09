@@ -16,6 +16,7 @@ import { Overview } from "@/client/features/audit/results/Overview";
 import { PagesTable } from "@/client/features/audit/results/PagesTable";
 import { PerformanceTable } from "@/client/features/audit/results/PerformanceTable";
 import { AuditExportMenu } from "@/client/features/audit/display";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 type ResultsTab = "issues" | "pages" | "performance";
 
@@ -41,14 +42,16 @@ export function ResultsView({
   /** The audit failed part way; the results cover what it crawled. */
   stoppedEarly: boolean;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const { audit, lighthouse } = data;
   const auditRef = useMemo(
     () => ({ projectId, auditId: audit.id }),
     [projectId, audit.id],
   );
   const groups = useMemo(
-    () => toIssueGroups(data.issueGroups),
-    [data.issueGroups],
+    () => toIssueGroups(data.issueGroups, locale),
+    [data.issueGroups, locale],
   );
   const hasPerformance = lighthouse.length > 0;
   const activeTab: ResultsTab =
@@ -67,28 +70,41 @@ export function ResultsView({
       <Notices projectId={projectId} data={data} stoppedEarly={stoppedEarly} />
       <section
         className="o-panel o-results o-thick o-cast o-report"
-        aria-label="Audit results"
+        aria-label={t("audit.results.aria")}
       >
         <header className="o-res-head">
           <Seg
-            label="Results"
+            label={t("audit.results.results")}
             value={activeTab}
             onChange={onTabChange}
             options={[
               {
                 value: "issues",
-                label: <TabLabel name="Issues" count={data.issueCount} />,
+                label: (
+                  <TabLabel
+                    name={t("audit.results.issues")}
+                    count={data.issueCount}
+                  />
+                ),
               },
               {
                 value: "pages",
-                label: <TabLabel name="Pages" count={data.pageCount} />,
+                label: (
+                  <TabLabel
+                    name={t("audit.results.pages")}
+                    count={data.pageCount}
+                  />
+                ),
               },
               ...(hasPerformance
                 ? [
                     {
                       value: "performance" as const,
                       label: (
-                        <TabLabel name="Lighthouse" count={lighthouse.length} />
+                        <TabLabel
+                          name={t("audit.results.lighthouse")}
+                          count={lighthouse.length}
+                        />
                       ),
                     },
                   ]
@@ -156,12 +172,19 @@ function ResultsExport({
   data: AuditResultsData;
   onExport: (format: "csv" | "json" | "sheets") => void;
 }) {
+  const t = useT();
   const label =
     tab === "issues"
-      ? `All ${fmtInt(data.issueCount)} issues`
+      ? t("audit.results.exportIssues", {
+          count: fmtInt(data.issueCount),
+        })
       : tab === "pages"
-        ? `All ${fmtInt(data.pageCount)} pages`
-        : `${fmtInt(data.lighthouse.length)} Lighthouse checks`;
+        ? t("audit.results.exportPages", {
+            count: fmtInt(data.pageCount),
+          })
+        : t("audit.results.exportLighthouse", {
+            count: fmtInt(data.lighthouse.length),
+          });
   const empty =
     tab === "issues"
       ? data.issueCount === 0
