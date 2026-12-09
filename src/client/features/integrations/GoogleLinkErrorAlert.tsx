@@ -1,6 +1,7 @@
 import * as React from "react";
 import { WarningIcon, XIcon } from "@phosphor-icons/react";
 import { Btn } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { googleAuthErrorCopy } from "./googleAuthErrorCopy";
 import {
   clearGoogleLinkError,
@@ -27,6 +28,7 @@ export function GoogleLinkErrorAlert({
 }: {
   provider: GoogleLinkProvider;
 }) {
+  const t = useT();
   const [error] = React.useState(() => getGoogleLinkError(provider));
   const [dismissed, setDismissed] = React.useState(false);
 
@@ -35,7 +37,7 @@ export function GoogleLinkErrorAlert({
   }, [error]);
 
   if (!error || dismissed) return null;
-  const copy = googleAuthErrorCopy(error.code, PROVIDER_LABELS[provider]);
+  const copy = googleAuthErrorCopy(error.code, PROVIDER_LABELS[provider], t);
 
   // A bad note, written out rather than `Note` so the dismiss stays in the
   // corner on a phone instead of wrapping under the text like a note action.
@@ -50,7 +52,7 @@ export function GoogleLinkErrorAlert({
         variant="quiet"
         size="sm"
         className="o-icon-btn -my-1 flex-none"
-        aria-label="Dismiss"
+        aria-label={t("common.dismiss")}
         onClick={() => {
           setDismissed(true);
           clearGoogleLinkError();

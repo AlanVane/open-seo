@@ -29,16 +29,17 @@ export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
 });
 
-function getResetPasswordErrorMessage(error: string | undefined) {
+function getResetPasswordErrorMessage(
+  error: string | undefined,
+  t: ReturnType<typeof useT>,
+) {
   switch ((error ?? "").toLowerCase()) {
     case "invalid_token":
-      return "This reset link is no longer valid. Request a new one to keep going.";
+      return t("auth.resetLinkInvalid");
     case "token_expired":
-      return "This reset link has expired. Request a new one to keep going.";
+      return t("auth.resetLinkExpiredHelper");
     default:
-      return error
-        ? "This reset link can't be used anymore. Request a new one and try again."
-        : null;
+      return error ? t("auth.resetLinkUnusable") : null;
   }
 }
 
@@ -47,39 +48,38 @@ function getResetPasswordPageCopy({
   isComplete,
   routeError,
   hasToken,
+  t,
 }: {
   isHostedMode: boolean;
   isComplete: boolean;
   routeError: string | null;
   hasToken: boolean;
+  t: ReturnType<typeof useT>;
 }) {
   if (!isHostedMode) {
     return {
-      title: "Reset password",
-      helperText: "Password reset isn't available right now.",
+      title: t("auth.resetPassword"),
+      helperText: t("auth.passwordResetUnavailable"),
     };
   }
 
   if (isComplete) {
     return {
-      title: "Password updated",
-      helperText:
-        "Your password has been updated. Sign in with your new password.",
+      title: t("auth.passwordUpdated"),
+      helperText: t("auth.passwordUpdatedHelper"),
     };
   }
 
   if (routeError || !hasToken) {
     return {
-      title: "Reset link expired",
-      helperText:
-        routeError ||
-        "This reset link is no longer valid. Request a new one to keep going.",
+      title: t("auth.resetLinkExpired"),
+      helperText: routeError || t("auth.resetLinkInvalid"),
     };
   }
 
   return {
-    title: "Reset password",
-    helperText: "Choose a new password for your account.",
+    title: t("auth.resetPassword"),
+    helperText: t("auth.chooseNewPassword"),
   };
 }
 
@@ -101,7 +101,7 @@ function ResetPasswordPage() {
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
-  const routeError = getResetPasswordErrorMessage(search.error);
+  const routeError = getResetPasswordErrorMessage(search.error, t);
   const token = search.token;
   const form = useAppForm({
     defaultValues: {
@@ -124,7 +124,7 @@ function ResetPasswordPage() {
             onSubmit: {
               form:
                 result.error.code === "INVALID_TOKEN" || !result.error.message
-                  ? "This reset link is no longer valid. Request a new one and try again."
+                  ? t("auth.resetLinkUnusable")
                   : result.error.message,
               fields: {},
             },
@@ -134,7 +134,7 @@ function ResetPasswordPage() {
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "We couldn't update your password right now. Please try again.",
+            form: t("auth.passwordUpdateErrorRetry"),
             fields: {},
           },
         });
@@ -158,6 +158,7 @@ function ResetPasswordPage() {
             isComplete,
             routeError,
             hasToken: !!token,
+            t,
           });
 
           return (
@@ -172,7 +173,7 @@ function ResetPasswordPage() {
                       search={getSignInSearch(redirectTo)}
                       className="o-auth-link o-auth-link-quiet"
                     >
-                      Sign in
+                      {t("auth.signIn")}
                     </Link>
                   </p>
                 )
@@ -184,7 +185,7 @@ function ResetPasswordPage() {
                   search={getSignInSearch(redirectTo)}
                   className={cn(btnClass("secondary", "lg"), "w-full")}
                 >
-                  Continue to sign in
+                  {t("auth.continueToSignIn")}
                 </Link>
               ) : routeError || !token ? (
                 <Link
@@ -192,7 +193,7 @@ function ResetPasswordPage() {
                   search={getSignInSearch(redirectTo)}
                   className={cn(btnClass("secondary", "lg"), "w-full")}
                 >
-                  Request a new reset link
+                  {t("auth.requestNewResetLink")}
                 </Link>
               ) : (
                 <form.AppForm>
@@ -200,9 +201,9 @@ function ResetPasswordPage() {
                     <form.AppField name="password">
                       {(field) => (
                         <field.TextField
-                          label="New password"
+                          label={t("auth.newPassword")}
                           type="password"
-                          placeholder="New password..."
+                          placeholder={t("auth.newPasswordPlaceholder")}
                           autoComplete="new-password"
                           required
                         />
@@ -211,9 +212,9 @@ function ResetPasswordPage() {
                     <form.AppField name="confirmPassword">
                       {(field) => (
                         <field.TextField
-                          label="Confirm new password"
+                          label={t("auth.confirmNewPassword")}
                           type="password"
-                          placeholder="Confirm new password..."
+                          placeholder={t("auth.confirmNewPasswordPlaceholder")}
                           autoComplete="new-password"
                           required
                         />
@@ -230,8 +231,8 @@ function ResetPasswordPage() {
                       pending={isSubmitting}
                     >
                       {isSubmitting
-                        ? "Updating password..."
-                        : "Update password"}
+                        ? t("auth.updatingPassword")
+                        : t("auth.updatePassword")}
                     </Btn>
                   </form.Form>
                 </form.AppForm>
