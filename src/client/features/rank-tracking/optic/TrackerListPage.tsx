@@ -1,4 +1,3 @@
-import { plural } from "./positions";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -34,6 +33,7 @@ import { Notice } from "./cells";
 import { ScheduledChecksPausedNotice } from "./notices";
 import { ArchiveDialog } from "./dialogs";
 import { ListFilters, TrackerGrid, type ConfigSummary } from "./TrackerGrid";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   CreditsSkipNotice,
   ListSkeleton,
@@ -57,6 +57,7 @@ export function TrackerListPage({
   onSearchChange: (next: RankTrackingListSearch) => void;
   onAddDomain: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [archiveTarget, setArchiveTarget] = useState<ConfigSummary | null>(
@@ -112,7 +113,7 @@ export function TrackerListPage({
       void queryClient.invalidateQueries({
         queryKey: ["rankTrackingConfigs", projectId],
       });
-      toast.success("Domain archived");
+      toast.success(t("rank.archiveTitle"));
     },
   });
 
@@ -136,8 +137,8 @@ export function TrackerListPage({
     <PageFrame
       head={
         <PageHead
-          title="Rank Tracking"
-          description="Where your site ranks on Google for the keywords you choose, checked on a schedule."
+          title={t("rank.title")}
+          description={t("rank.description")}
           actions={
             isEmpty ? null : (
               <button
@@ -146,7 +147,7 @@ export function TrackerListPage({
                 onClick={onAddDomain}
               >
                 <PlusIcon aria-hidden />
-                Add domain
+                {t("rank.addDomain")}
               </button>
             )
           }
@@ -163,18 +164,21 @@ export function TrackerListPage({
         <Notice
           tone="warn"
           icon={WarningIcon}
-          title={`${plural(planSkips, "scheduled check")} ${planSkips === 1 ? "was" : "were"} skipped.`}
+          title={t("rank.planSkipTitle", {
+            count: planSkips,
+            noun: t("rank.noun.check.many"),
+          })}
           action={
             <Link
               className="o-btn o-btn-secondary o-sm"
               to={SUBSCRIBE_ROUTE}
               search={{ upgrade: true }}
             >
-              Upgrade plan
+              {t("rank.upgrade")}
             </Link>
           }
         >
-          Scheduled checks need a paid plan.
+          {t("rank.planSkipBody")}
         </Notice>
       ) : null}
 
@@ -184,12 +188,15 @@ export function TrackerListPage({
         <Panel className="rt-list" labelledBy="rt-list-title">
           <PanelHead
             id="rt-list-title"
-            title="Tracked domains"
+            title={t("rank.trackedDomains")}
             count={
               summaries
                 ? activeFilterCount > 0
-                  ? `${fmtInt(shown.length)} of ${fmtInt(all.length)}`
-                  : fmtInt(all.length)
+                  ? t("rank.countFiltered", {
+                      shown: fmtInt(shown.length),
+                      total: fmtInt(all.length),
+                    })
+                  : t("rank.count", { count: fmtInt(all.length) })
                 : null
             }
           >
@@ -210,7 +217,7 @@ export function TrackerListPage({
               <span>
                 {getStandardErrorMessage(
                   summariesQuery.error,
-                  "Couldn't refresh tracked domains.",
+                  t("rank.refreshError"),
                 )}
               </span>
               <RetryButton
@@ -226,7 +233,7 @@ export function TrackerListPage({
               icon={WarningIcon}
               tone="bad"
               divider
-              title="Couldn't load tracked domains"
+              title={t("rank.loadError")}
               actions={
                 <RetryButton
                   busy={summariesQuery.isFetching}
@@ -236,25 +243,25 @@ export function TrackerListPage({
             >
               {getStandardErrorMessage(
                 summariesQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t("rank.loadErrorBody"),
               )}
             </SectionMessage>
           ) : shown.length === 0 ? (
             <SectionMessage
               icon={MagnifyingGlassMinusIcon}
               divider
-              title="No tracked domains match"
+              title={t("rank.noMatch")}
               actions={
                 <button
                   type="button"
                   className="o-btn o-btn-secondary o-sm"
                   onClick={clearFilters}
                 >
-                  Clear filters
+                  {t("rank.clearFilters")}
                 </button>
               }
             >
-              Try another search, device or country.
+              {t("rank.noMatchBody")}
             </SectionMessage>
           ) : (
             <TrackerGrid

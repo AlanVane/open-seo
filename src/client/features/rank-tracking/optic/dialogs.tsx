@@ -1,5 +1,6 @@
 import { ConfirmAction, fmtInt } from "@/client/components/optic";
-import { devicesCount, RANK_CHECK_DURATION_COPY } from "@/shared/rank-tracking";
+import { devicesCount } from "@/shared/rank-tracking";
+import { useT } from "@/client/i18n/I18nProvider";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 
 /* Confirmations for the rank-tracking pages: one question, what happens, two buttons. */
@@ -17,17 +18,19 @@ export function RemoveDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   if (!open) return null;
-  const noun = count === 1 ? "keyword" : "keywords";
+  const noun =
+    count === 1 ? t("rank.noun.keyword.one") : t("rank.noun.keyword.many");
   return (
     <ConfirmAction
-      title={`Stop tracking ${count} ${noun}?`}
-      confirmLabel={`Remove ${count} ${noun}`}
+      title={t("rank.dialog.removeTitle", { count, noun })}
+      confirmLabel={t("rank.dialog.removeConfirm", { count, noun })}
       pending={pending}
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      They leave the table and future checks. Their ranking history is kept.
+      {t("rank.dialog.removeBody")}
     </ConfirmAction>
   );
 }
@@ -52,14 +55,21 @@ export function CheckDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   if (!open) return null;
   const dc = devicesCount(devices);
-  const noun = keywordCount === 1 ? "keyword" : "keywords";
+  const noun =
+    keywordCount === 1
+      ? t("rank.noun.keyword.one")
+      : t("rank.noun.keyword.many");
   return (
     <ConfirmAction
       className="o-area-rank-tracking"
-      title={`Check ${keywordCount} ${noun} now?`}
-      confirmLabel="Start check"
+      title={t("rank.dialog.checkTitle", {
+        count: keywordCount,
+        noun,
+      })}
+      confirmLabel={t("rank.dialog.checkConfirm")}
       tone="default"
       pending={pending}
       onConfirm={onConfirm}
@@ -67,22 +77,29 @@ export function CheckDialog({
       extra={
         <dl className="rt-cost">
           <div>
-            <dt>Checks</dt>
+            <dt>{t("rank.dialog.checks")}</dt>
             <dd>
-              {keywordCount} {noun} × {dc} {dc === 1 ? "device" : "devices"}
+              {t("rank.dialog.checksBody", {
+                keywords: keywordCount,
+                noun,
+                devices: dc,
+                deviceNoun:
+                  dc === 1
+                    ? t("rank.dialog.device.one")
+                    : t("rank.dialog.device.many"),
+              })}
             </dd>
           </div>
           {costUsd != null ? (
             <div>
-              <dt>Costs up to</dt>
+              <dt>{t("rank.dialog.costsUpTo")}</dt>
               <dd>${costUsd.toFixed(2)}</dd>
             </div>
           ) : null}
         </dl>
       }
     >
-      {RANK_CHECK_DURATION_COPY}
-      {isScheduled ? " Your scheduled checks don't change." : null}
+      {t("rank.duration")} {isScheduled ? t("rank.dialog.scheduledNote") : null}
     </ConfirmAction>
   );
 }
@@ -98,18 +115,23 @@ export function RefreshStatsDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   if (!open) return null;
   return (
     <ConfirmAction
-      title="Update keyword stats?"
-      confirmLabel="Update stats"
+      title={t("rank.dialog.statsTitle")}
+      confirmLabel={t("rank.dialog.statsConfirm")}
       tone="default"
       onConfirm={onConfirm}
       onClose={onClose}
     >
-      This fetches new volume, difficulty and CPC for all {fmtInt(keywordCount)}{" "}
-      tracked {keywordCount === 1 ? "keyword" : "keywords"}. Each keyword uses
-      credits. Positions don't change.
+      {t("rank.dialog.statsBody", {
+        count: fmtInt(keywordCount),
+        noun:
+          keywordCount === 1
+            ? t("rank.noun.keyword.one")
+            : t("rank.noun.keyword.many"),
+      })}
     </ConfirmAction>
   );
 }
@@ -125,17 +147,17 @@ export function ArchiveDialog({
   onConfirm: (id: string) => void;
   onClose: () => void;
 }) {
+  const t = useT();
   if (!target) return null;
   return (
     <ConfirmAction
-      title={`Archive ${target.domain}?`}
-      confirmLabel="Archive domain"
+      title={t("rank.dialog.archiveTitle", { domain: target.domain })}
+      confirmLabel={t("rank.dialog.archiveConfirm")}
       pending={pending}
       onConfirm={() => onConfirm(target.id)}
       onClose={onClose}
     >
-      Scheduled checks stop and the domain leaves this list. Its ranking history
-      is kept.
+      {t("rank.dialog.archiveBody")}
     </ConfirmAction>
   );
 }
