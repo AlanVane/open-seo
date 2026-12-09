@@ -13,6 +13,7 @@ import { Btn, btnClass } from "@/client/components/optic";
 import { SidebarMenu } from "@/client/components/ui/sidebar";
 import { useSamBetaOptIn } from "./samBetaOptIn";
 import { useSamSessions } from "./useSamSessions";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const BETA_NOTICE_DISMISSED_KEY = "sam-beta-notice-dismissed";
 
@@ -21,6 +22,7 @@ const BETA_NOTICE_DISMISSED_KEY = "sam-beta-notice-dismissed";
 // browser; localStorage is read in an effect so SSR and the first client
 // render stay identical.
 function BetaNotice() {
+  const t = useT();
   const [dismissed, setDismissed] = useState(true);
   useEffect(() => {
     setDismissed(localStorage.getItem(BETA_NOTICE_DISMISSED_KEY) === "1");
@@ -33,7 +35,7 @@ function BetaNotice() {
         <span className="o-badge">Beta</span>
         <button
           type="button"
-          aria-label="Dismiss"
+          aria-label={t("sam.dismiss")}
           className={cn(btnClass("quiet", "sm"), "o-icon-btn -my-1 -mr-1")}
           onClick={() => {
             localStorage.setItem(BETA_NOTICE_DISMISSED_KEY, "1");
@@ -44,11 +46,10 @@ function BetaNotice() {
         </button>
       </div>
       <p className="mt-1.5 text-xs text-muted-foreground">
-        For more powerful AI workflows, use the OpenSEO MCP with your own agent
-        like Claude Code or Hermes.
+        {t("sam.betaNoticeBody")}
       </p>
       <Link to="/ai" className="o-ws-link mt-1.5 inline-block">
-        Set up the MCP →
+        {t("sam.setupMcp")}
       </Link>
     </div>
   );
@@ -95,6 +96,7 @@ export function SamSidebarPanel({
   projectId: string;
   onNavigate?: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const location = useLocation();
   const activeSessionId = (location.search as { s?: string }).s;
@@ -124,7 +126,7 @@ export function SamSidebarPanel({
   if (!optedIn) {
     return (
       <p className="px-4 py-6 text-center text-xs text-muted-foreground">
-        Your chats will show here once you opt in to the beta.
+        {t("sam.optInNote")}
       </p>
     );
   }
@@ -142,20 +144,20 @@ export function SamSidebarPanel({
           pending={createSession.isPending}
           onClick={() => createSession.mutate()}
         >
-          New chat
+          {t("sam.newChat")}
         </Btn>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto px-2 py-1">
         <QueryState
           query={sessionsQuery}
-          errorFallback="Failed to load chats."
+          errorFallback={t("sam.loadChatsFailed")}
           loading={<SamChatListSkeleton />}
         >
           {(loadedSessions) =>
             loadedSessions.length === 0 ? (
               <p className="px-2 py-6 text-center text-xs text-muted-foreground">
-                No chats yet. Start a new one.
+                {t("sam.noChats")}
               </p>
             ) : (
               loadedSessions.map((session) => {
@@ -184,7 +186,7 @@ export function SamSidebarPanel({
                       </span>
                       <button
                         type="button"
-                        aria-label="Archive chat"
+                        aria-label={t("sam.archiveChat")}
                         className={cn(
                           btnClass("quiet", "sm"),
                           "o-icon-btn reveal-on-hover",

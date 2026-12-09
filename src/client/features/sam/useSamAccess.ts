@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getSamAccessSetupStatus } from "@/serverFunctions/samAccess";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // Fails closed: the chat only renders once the check confirms the OpenRouter
 // key is set. A failed check is an error with retry, not the key-missing gate.
@@ -22,6 +23,7 @@ type SamAccess =
     };
 
 export function useSamAccess(projectId: string): SamAccess {
+  const t = useT();
   // Hosted deployments always have OPENROUTER_API_KEY provisioned (the server
   // function short-circuits to enabled), so skip the round-trip entirely.
   const isHosted = isHostedClientAuthMode();
@@ -48,10 +50,7 @@ export function useSamAccess(projectId: string): SamAccess {
     errorMessage:
       data.errorMessage ??
       (error
-        ? getStandardErrorMessage(
-            error,
-            "Could not load AI agent setup status.",
-          )
+        ? getStandardErrorMessage(error, t("sam.setupStatusError"))
         : null),
     isRefetching,
     onRetry,

@@ -7,6 +7,7 @@ import {
 import { Spinner } from "@/client/components/optic";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
 import { SamGate } from "./SamScreens";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function SamSetupGate({
   errorMessage,
@@ -17,11 +18,12 @@ export function SamSetupGate({
   isRefetching: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <SamGate
       icon={WrenchIcon}
       tone="warn"
-      title="Turn on AI features"
+      title={t("sam.setupTitle")}
       actions={
         <>
           <button
@@ -31,7 +33,7 @@ export function SamSetupGate({
             onClick={onRetry}
           >
             {isRefetching ? <Spinner size="xs" /> : null}
-            Confirm API key
+            {t("sam.confirmKey")}
           </button>
           <a
             className="o-btn o-btn-secondary"
@@ -39,7 +41,7 @@ export function SamSetupGate({
             target="_blank"
             rel="noreferrer"
           >
-            Open OpenRouter keys
+            {t("sam.openKeys")}
             <ArrowSquareOutIcon aria-hidden />
           </a>
         </>
@@ -47,26 +49,20 @@ export function SamSetupGate({
     >
       {isEveryAppClientAuthMode() ? (
         <p>
-          SAM, OpenSEO&apos;s in-app AI agent, uses OpenRouter through your
-          Every App gateway. An admin creates a key on OpenRouter and sets it on
-          the gateway with{" "}
-          <code>pnpm everyapp secret set OPENROUTER_API_KEY</code>, then
-          confirms here.
+          {t("sam.everyAppBodyBefore")}{" "}
+          <code>pnpm everyapp secret set OPENROUTER_API_KEY</code>
+          {t("sam.everyAppBodyAfter")}
         </p>
       ) : (
         <p>
-          SAM, OpenSEO&apos;s in-app AI agent, needs an OpenRouter API key.
-          Create a key on OpenRouter, set it as the{" "}
-          <code>OPENROUTER_API_KEY</code> environment variable, restart OpenSEO,
-          then confirm here.
+          {t("sam.selfHostBodyBefore")} <code>OPENROUTER_API_KEY</code>
+          {t("sam.selfHostBodyAfter")}
         </p>
       )}
       <p className="o-sam-gate-note">
-        Step-by-step instructions for every deployment are in the{" "}
-        <Link to="/help/openrouter-api-key">
-          OpenRouter API key setup guide
-        </Link>
-        .
+        {t("sam.guideBefore")}{" "}
+        <Link to="/help/openrouter-api-key">{t("sam.guideLink")}</Link>
+        {t("sam.guideAfter")}
       </p>
       {errorMessage ? (
         <div className="o-notice" role="alert">

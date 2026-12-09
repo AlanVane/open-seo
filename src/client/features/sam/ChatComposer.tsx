@@ -1,5 +1,6 @@
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { ArrowUpIcon, SquareIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * The message bar: the same refracting glass as the search bar, a text area
@@ -16,6 +17,7 @@ export function ChatComposer({
   /** Cancels the running turn; while busy the send button becomes Stop. */
   onStop: () => void;
 }) {
+  const t = useT();
   const [value, setValue] = useState("");
 
   function submit() {
@@ -44,13 +46,13 @@ export function ChatComposer({
       onSubmit={handleSubmit}
     >
       <label className="o-q">
-        <span className="o-sr">Message SAM</span>
+        <span className="o-sr">{t("sam.messageAria")}</span>
         <textarea
           value={value}
           onChange={(event) => setValue(event.target.value)}
           onKeyDown={handleKey}
           rows={1}
-          placeholder="Ask SAM to research, analyze, or track anything…"
+          placeholder={t("sam.composerPlaceholder")}
         />
       </label>
       <div className="o-search-tools">
@@ -58,8 +60,8 @@ export function ChatComposer({
           <button
             type="button"
             className="o-btn o-btn-secondary o-icon-btn o-sam-send"
-            aria-label="Stop"
-            title="Stop"
+            aria-label={t("sam.stop")}
+            title={t("sam.stop")}
             onClick={onStop}
           >
             <SquareIcon aria-hidden />
@@ -68,8 +70,8 @@ export function ChatComposer({
           <button
             type="submit"
             className="o-btn o-btn-primary o-icon-btn o-sam-send"
-            aria-label="Send message"
-            title="Send (Enter)"
+            aria-label={t("sam.send")}
+            title={t("sam.sendTitle")}
             disabled={!value.trim()}
           >
             <ArrowUpIcon aria-hidden />

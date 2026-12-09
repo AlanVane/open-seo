@@ -22,15 +22,17 @@ import {
   messageHasVisibleContent,
 } from "@/client/components/chat/ChatMessage";
 import { useStickToBottom } from "@/client/components/chat/useStickToBottom";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /** Where the conversation puts its dev-only tools, in the chat's head. */
 export const SAM_DEV_SLOT = "sam-dev-tools";
 
-const SUGGESTIONS = [
-  "What keywords should I focus on next?",
-  "Who are my top SERP competitors?",
-  "How is my Search Console traffic trending?",
-  "Find quick-win keywords I already rank for",
+const SUGGESTIONS: MessageKey[] = [
+  "sam.suggestionKeywords",
+  "sam.suggestionCompetitors",
+  "sam.suggestionTraffic",
+  "sam.suggestionQuickWins",
 ];
 
 export function SamConversation({
@@ -40,6 +42,7 @@ export function SamConversation({
   projectId: string;
   sessionId: string;
 }) {
+  const t = useT();
   // The conversation lives in the SamChatAgent Durable Object, keyed by the
   // session id. The WebSocket is authorized in the Worker (src/server.ts) before
   // it reaches the DO; billing gates come back as normal assistant messages.
@@ -117,7 +120,7 @@ export function SamConversation({
       body: JSON.stringify({ messageId }),
     }).catch(() => null);
     if (!response?.ok) {
-      toast.error("Couldn't change the conversation. Try again.");
+      toast.error(t("sam.changeFailed"));
       return false;
     }
     const fresh = await fetch(
@@ -190,7 +193,7 @@ export function SamConversation({
                   className="o-btn o-btn-quiet o-sm"
                   onClick={() => clearHistory()}
                 >
-                  Clear history (dev)
+                  {t("sam.clearHistoryDev")}
                 </button>,
                 devSlot,
               )
@@ -198,7 +201,9 @@ export function SamConversation({
 
           {messages.length === 0 ? (
             <Welcome
-              suggestions={showSuggestions ? SUGGESTIONS : []}
+              suggestions={
+                showSuggestions ? SUGGESTIONS.map((key) => t(key)) : []
+              }
               onPick={(question) => sendText(question, "suggestion")}
             />
           ) : null}
@@ -229,7 +234,7 @@ export function SamConversation({
             <div
               className="o-sam-typing"
               role="status"
-              aria-label="SAM is replying"
+              aria-label={t("sam.replyingAria")}
             >
               <i />
               <i />
@@ -240,14 +245,14 @@ export function SamConversation({
           {isRecovering ? (
             <p className="o-sam-note" role="status">
               <Spinner size="xs" />
-              Saving the reply that got cut off…
+              {t("sam.savingReply")}
             </p>
           ) : null}
 
           {status === "error" ? (
             <div className="o-error-strip o-sam-strip" role="alert">
               <WarningIcon aria-hidden />
-              <span>SAM stopped before finishing this reply.</span>
+              <span>{t("sam.stopped")}</span>
               {lastUserMessage ? (
                 <button
                   type="button"
@@ -260,7 +265,7 @@ export function SamConversation({
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("common.retry")}
                 </button>
               ) : null}
             </div>
@@ -273,19 +278,19 @@ export function SamConversation({
           {connectionError ? (
             <div className="o-error-strip o-sam-strip" role="alert">
               <WarningIcon aria-hidden />
-              <span>Lost the connection to SAM.</span>
+              <span>{t("sam.lostConnection")}</span>
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => agent.reconnect()}
               >
-                Reconnect
+                {t("sam.reconnect")}
               </button>
             </div>
           ) : isReconnecting ? (
             <p className="o-sam-note" role="status">
               <Spinner size="xs" />
-              Reconnecting…
+              {t("sam.reconnecting")}
             </p>
           ) : null}
           <ChatComposer
@@ -307,6 +312,7 @@ function Welcome({
   suggestions: string[];
   onPick: (question: string) => void;
 }) {
+  const t = useT();
   return (
     <section
       className="o-panel o-thick o-cast o-sam-welcome"
@@ -317,12 +323,8 @@ function Welcome({
           <SparkleIcon />
         </span>
         <div>
-          <h2 id="sam-hello">Hey, I’m SAM</h2>
-          <p>
-            Your in-app SEO agent. I can research keywords, size up competitors,
-            read your SERPs, backlinks, rank tracking and Search Console, and
-            turn it into next steps for this project.
-          </p>
+          <h2 id="sam-hello">{t("sam.welcomeTitle")}</h2>
+          <p>{t("sam.welcomeBody")}</p>
         </div>
       </div>
       {suggestions.length > 0 ? (

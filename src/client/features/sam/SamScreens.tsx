@@ -2,6 +2,7 @@ import type { ComponentType, ReactNode } from "react";
 import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Panel, SectionMessage, Spinner } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A state that takes the chat's place: a gate, a failure, or a wait. One glass
@@ -51,6 +52,7 @@ export function SamError({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   return (
     <SamScreen>
       <Panel>
@@ -71,7 +73,7 @@ export function SamError({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Try again
+                {t("common.retry")}
               </button>
             ) : null
           }
