@@ -13,21 +13,24 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
 import { sendTeamInvitation } from "@/serverFunctions/organization";
 import { copyText } from "@/client/lib/clipboard";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 
-const inviteSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
-  projectIds: projectAccessSchema,
-});
+function inviteSchema(t: ReturnType<typeof useT>) {
+  return z.object({
+    email: z.string().trim().email(t("team.invalidEmail")),
+    projectIds: projectAccessSchema,
+  });
+}
 
 export function inviteErrorMessage(error: Error) {
+  const t = getClientT();
   const code = getErrorCode(error);
-  if (code === "RATE_LIMITED") {
-    return "Invitation limit reached for today. Try again tomorrow.";
-  }
+  if (code === "RATE_LIMITED") return t("team.rateLimited");
   if (code === "UPSTREAM_UNAVAILABLE") {
-    return "The invitation was saved but the email couldn't be sent. Use Resend in a moment to retry.";
+    return t("team.upstreamUnavailable");
   }
-  return "We couldn't send that invitation.";
+  return t("team.sendFailed");
 }
 
 // Without an email transport (the standalone Docker edition) the server hands
@@ -40,11 +43,12 @@ export function announceInvitation(
     toast.success(sentMessage);
     return;
   }
+  const t = getClientT();
   const inviteUrl = result.inviteUrl;
   void copyText(inviteUrl).then(
-    () => toast.success("Invitation link copied"),
+    () => toast.success(t("team.invitationLinkCopied")),
     () =>
-      toast.success("Invitation link", {
+      toast.success(t("team.invitationLink"), {
         description: inviteUrl,
         duration: 20000,
       }),
@@ -58,6 +62,7 @@ export function InviteTeammateModal({
   onClose: () => void;
   onInvited: () => void;
 }) {
+  const t = useT();
   // Server function (not authClient.inviteMember): it enforces the daily send
   // limits and fails visibly when the invite email doesn't send.
   const inviteMutation = useMutation({
@@ -65,14 +70,16 @@ export function InviteTeammateModal({
       sendTeamInvitation({ data }),
     onSuccess: (result) => {
       captureClientEvent("team:invitation_send");
-      announceInvitation(result, "Invitation sent");
+      announceInvitation(result, t("team.invitationSent"));
       onInvited();
       onClose();
     },
     onError: (error: Error) => {
       if (getErrorCode(error) === "CONFLICT") {
         form.setErrorMap({
-          onSubmit: { fields: { email: "This person is already a member." } },
+          onSubmit: {
+            fields: { email: t("team.alreadyMember") },
+          },
         });
       } else {
         toast.error(inviteErrorMessage(error));
@@ -87,7 +94,7 @@ export function InviteTeammateModal({
   const form = useAppForm({
     defaultValues: { email: "", projectIds: null as string[] | null },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: inviteSchema },
+    validators: { onDynamic: inviteSchema(t) },
     onSubmit: ({ value }) =>
       inviteMutation.mutateAsync({
         email: value.email.trim(),
@@ -97,10 +104,8 @@ export function InviteTeammateModal({
 
   return (
     <GlassDialog
-      title="Invite a teammate"
-      description={
-        sharesLink ? "You'll get a link to share with them." : undefined
-      }
+      title={t("team.inviteTitle")}
+      description={sharesLink ? t("team.inviteShare") : undefined}
       busy={inviteMutation.isPending}
       onClose={onClose}
     >
@@ -110,7 +115,7 @@ export function InviteTeammateModal({
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email"
+                  label={t("team.email")}
                   type="email"
                   placeholder="teammate@company.com"
                   required
@@ -133,7 +138,7 @@ export function InviteTeammateModal({
               onClick={onClose}
               disabled={inviteMutation.isPending}
             >
-              Cancel
+              {t("common.cancel")}
             </Btn>
             <form.Subscribe
               selector={(state) => [
@@ -148,7 +153,7 @@ export function InviteTeammateModal({
                   disabled={noProjectsPicked}
                   pending={isSubmitting}
                 >
-                  Send invite
+                  {t("team.sendInvite")}
                 </Btn>
               )}
             </form.Subscribe>

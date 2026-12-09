@@ -35,6 +35,7 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient, useSession } from "@/lib/auth-client";
 import { hasOrgPermission } from "@/lib/org-permissions";
 import { getTeam, sendTeamInvitation } from "@/serverFunctions/organization";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const RESEND_KEY = ["team", "resend-invitation"];
 const REMOVE_KEY = ["team", "remove-member"];
@@ -51,6 +52,7 @@ function usePendingVariables(mutationKey: string[]) {
 
 // The Organization tab of account settings: who has access to the active org.
 export function TeamSettings() {
+  const t = useT();
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const [isInviteOpen, setIsInviteOpen] = useState(false);
@@ -85,14 +87,14 @@ export function TeamSettings() {
       const invitation = pendingInvitations.find(
         (pending) => pending.id === invitationId,
       );
-      if (!invitation) throw new Error("The invitation is no longer pending");
+      if (!invitation) throw new Error(t("team.invitationNoLongerPending"));
       return sendTeamInvitation({
         data: { email: invitation.email, projectIds: invitation.projectIds },
       });
     },
     onSuccess: (result) => {
       captureClientEvent("team:invitation_resend");
-      announceInvitation(result, "Invitation resent");
+      announceInvitation(result, t("team.invitationResent"));
       void refreshTeam();
     },
     onError: (error: Error) => {
@@ -107,12 +109,12 @@ export function TeamSettings() {
         memberIdOrEmail: memberId,
       });
       if (result.error) {
-        throw new Error(result.error.message || "Failed to remove the member");
+        throw new Error(result.error.message || t("team.failedRemove"));
       }
     },
     onSuccess: () => {
       captureClientEvent("team:member_remove");
-      toast.success("Member removed");
+      toast.success(t("team.memberRemoved"));
       void refreshTeam();
     },
   });
@@ -124,14 +126,12 @@ export function TeamSettings() {
         invitationId,
       });
       if (result.error) {
-        throw new Error(
-          result.error.message || "Failed to cancel the invitation",
-        );
+        throw new Error(result.error.message || t("team.failedCancel"));
       }
     },
     onSuccess: () => {
       captureClientEvent("team:invitation_cancel");
-      toast.success("Invitation canceled");
+      toast.success(t("team.invitationCanceled"));
       void refreshTeam();
     },
   });
@@ -158,7 +158,7 @@ export function TeamSettings() {
   const loadError = failedQuery ? (
     <LoadError
       error={failedQuery.error}
-      fallback="We couldn't load your team right now."
+      fallback={t("team.loadError")}
       onRetry={() => void failedQuery.refetch()}
       retrying={failedQuery.isFetching}
     />
@@ -180,7 +180,7 @@ export function TeamSettings() {
 
   return (
     <Section
-      title="Members"
+      title={t("team.members")}
       count={teamQuery.data ? rows.length : undefined}
       flush
       className="o-ws-team"
@@ -192,24 +192,22 @@ export function TeamSettings() {
             icon={<UserPlusIcon aria-hidden />}
             onClick={() => setIsInviteOpen(true)}
           >
-            Invite teammate
+            {t("team.inviteTeammate")}
           </Btn>
         ) : null
       }
     >
       {orgContextQuery.isSuccess && !canManageTeam ? (
-        <Note>
-          Ask an organization owner or admin to invite or remove teammates.
-        </Note>
+        <Note>{t("team.manageNote")}</Note>
       ) : null}
       {loadError}
 
       {failedQuery &&
       failedQuery.data === undefined ? null : teamQuery.isPending ? (
-        <GhostRows rows={3} label="Loading your team" />
+        <GhostRows rows={3} label={t("team.loading")} />
       ) : (
         <DataGrid
-          label="Members"
+          label={t("team.gridLabel")}
           columns={teamColumns(projectNames)}
           rows={rows}
           getRowId={(row) => row.id}
@@ -242,30 +240,33 @@ export function TeamSettings() {
 
       {removeTarget ? (
         <ConfirmAction
-          title={`Remove ${removeTarget.user.email} from this organization?`}
-          confirmLabel="Remove member"
+          title={t("team.removeTitle", {
+            email: removeTarget.user.email,
+          })}
+          confirmLabel={t("team.removeConfirm")}
           onClose={() => setRemoveTarget(null)}
           onConfirm={() => {
             setRemoveTarget(null);
             removeMemberMutation.mutate(removeTarget.id);
           }}
         >
-          They lose access immediately. Search Console and Google Analytics
-          connections made with their Google account are disconnected.
+          {t("team.removeBody")}
         </ConfirmAction>
       ) : null}
 
       {cancelTarget ? (
         <ConfirmAction
-          title={`Cancel the invitation to ${cancelTarget.email}?`}
-          confirmLabel="Cancel invitation"
+          title={t("team.cancelInviteTitle", {
+            email: cancelTarget.email,
+          })}
+          confirmLabel={t("team.cancelInviteConfirm")}
           onClose={() => setCancelTarget(null)}
           onConfirm={() => {
             setCancelTarget(null);
             cancelInvitationMutation.mutate(cancelTarget.id);
           }}
         >
-          Their link stops working. You can invite them again any time.
+          {t("team.cancelInviteBody")}
         </ConfirmAction>
       ) : null}
 
