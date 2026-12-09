@@ -98,6 +98,10 @@ import {
   en as lighthouseEn,
   zhCN as lighthouseZh,
 } from "./messages/lighthouse";
+import {
+  en as savedKeywordsEn,
+  zhCN as savedKeywordsZh,
+} from "./messages/saved-keywords";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -147,6 +151,7 @@ export const en = {
   ...teamEn,
   ...samEn,
   ...lighthouseEn,
+  ...savedKeywordsEn,
   ...authEn,
 } as const;
 
@@ -189,6 +194,7 @@ const zhCN: Record<MessageKey, string> = {
   ...teamZh,
   ...samZh,
   ...lighthouseZh,
+  ...savedKeywordsZh,
   ...authZh,
 };
 

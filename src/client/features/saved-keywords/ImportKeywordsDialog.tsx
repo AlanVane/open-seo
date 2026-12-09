@@ -12,6 +12,7 @@ import {
   refreshSavedKeywordMetrics,
   saveKeywords,
 } from "@/serverFunctions/keywords";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** saveKeywords takes at most this many keywords per call. */
 const SAVE_CHUNK_SIZE = 500;
@@ -48,6 +49,7 @@ export function ImportKeywordsDialog({
   projectId: string;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [text, setText] = useState("");
   const [tag, setTag] = useState("");
@@ -83,7 +85,12 @@ export function ImportKeywordsDialog({
     },
     onSuccess: (count) => {
       onClose();
-      toast.success(`Imported ${count} keyword${count === 1 ? "" : "s"}`);
+      toast.success(
+        t("saved.imported", {
+          count: fmtInt(count),
+          noun: t(count === 1 ? "saved.keywordOne" : "saved.keywordMany"),
+        }),
+      );
     },
     // Saved chunks stay saved when a later step fails, so refresh either way.
     onSettled: () =>
@@ -94,7 +101,9 @@ export function ImportKeywordsDialog({
   const keywords = parseKeywordList(text);
   const tooMany = keywords.length > MAX_IMPORT_KEYWORDS;
   const canImport = !pending && keywords.length > 0 && !tooMany;
-  const noun = keywords.length === 1 ? "keyword" : "keywords";
+  const noun = t(
+    keywords.length === 1 ? "saved.keywordOne" : "saved.keywordMany",
+  );
 
   return (
     <Dialog
@@ -109,17 +118,16 @@ export function ImportKeywordsDialog({
       >
         <div className="o-sk-dialog-head">
           <DialogTitle className="o-sk-dialog-title">
-            Import keywords
+            {t("saved.importTitle")}
           </DialogTitle>
           <DialogDescription className="o-dialog-body">
-            Paste one keyword per line, or a CSV with keywords in the first
-            column. They’re saved for this project’s country and language.
+            {t("saved.importBody")}
           </DialogDescription>
         </div>
         <div className="o-sk-form">
           <div className="o-sk-form-field">
             <label className="o-sk-label" htmlFor={listId}>
-              Keywords
+              {t("saved.keywordsLabel")}
             </label>
             <textarea
               id={listId}
@@ -127,22 +135,29 @@ export function ImportKeywordsDialog({
               rows={8}
               value={text}
               onChange={(event) => setText(event.target.value)}
-              placeholder={"best running shoes\nrunning shoes for flat feet"}
+              placeholder={t("saved.importPlaceholder")}
             />
             <p
               className={tooMany ? "o-sk-field-hint o-bad" : "o-sk-field-hint"}
               aria-live="polite"
             >
               {tooMany
-                ? `${fmtInt(keywords.length)} keywords. Import up to ${fmtInt(MAX_IMPORT_KEYWORDS)} at a time.`
+                ? t("saved.tooMany", {
+                    count: fmtInt(keywords.length),
+                    max: fmtInt(MAX_IMPORT_KEYWORDS),
+                  })
                 : keywords.length === 0
-                  ? "Duplicates and a “keyword” header row are skipped."
-                  : `${fmtInt(keywords.length)} ${noun} to import`}
+                  ? t("saved.duplicatesHint")
+                  : t("saved.toImport", {
+                      count: fmtInt(keywords.length),
+                      noun,
+                    })}
             </p>
           </div>
           <div className="o-sk-form-field">
             <label className="o-sk-label" htmlFor={tagId}>
-              Tag <span className="o-sk-optional">optional</span>
+              {t("saved.tagLabel")}{" "}
+              <span className="o-sk-optional">{t("saved.optional")}</span>
             </label>
             <span className="o-field">
               <input
@@ -150,17 +165,17 @@ export function ImportKeywordsDialog({
                 value={tag}
                 maxLength={64}
                 onChange={(event) => setTag(event.target.value)}
-                placeholder="Client list"
+                placeholder={t("saved.tagPlaceholder")}
               />
             </span>
           </div>
           <div className="o-toggle-row o-sk-toggle">
             <label htmlFor={statsId}>
-              <b>Fetch volume, difficulty and CPC now</b>
+              <b>{t("saved.fetchStats")}</b>
               <small id={statsNoteId}>
                 {fetchStats
-                  ? "Uses credits for each keyword."
-                  : "They’re saved without numbers until you update stats."}
+                  ? t("saved.fetchStatsOn")
+                  : t("saved.fetchStatsOff")}
               </small>
             </label>
             <Switch
@@ -178,7 +193,7 @@ export function ImportKeywordsDialog({
             disabled={pending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -194,10 +209,13 @@ export function ImportKeywordsDialog({
           >
             {pending ? <Spinner size="xs" /> : null}
             {pending
-              ? "Importing"
+              ? t("saved.importing")
               : keywords.length > 0 && !tooMany
-                ? `Import ${fmtInt(keywords.length)} ${noun}`
-                : "Import"}
+                ? t("saved.importCount", {
+                    count: fmtInt(keywords.length),
+                    noun,
+                  })
+                : t("saved.importAction")}
           </button>
         </div>
       </DialogContent>

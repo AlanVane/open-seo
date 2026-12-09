@@ -10,6 +10,7 @@ import {
   SAVED_KEYWORD_EXPORT_HEADERS,
   savedKeywordExportRow,
 } from "./savedKeywordsUtils";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export type SavedKeywordsExportFormat = "csv" | "excel" | "sheets";
 
@@ -35,6 +36,7 @@ async function runExport(
  * table holds one page), or the selected rows.
  */
 export function useSavedKeywordsExport(input: ExportSavedKeywordsInput) {
+  const t = useT();
   const [exporting, setExporting] = useState(false);
 
   const exportFiltered = async (format: SavedKeywordsExportFormat) => {
@@ -43,7 +45,7 @@ export function useSavedKeywordsExport(input: ExportSavedKeywordsInput) {
       const result = await exportSavedKeywords({ data: input });
       await runExport(format, result.rows);
     } catch (error) {
-      toast.error(getStandardErrorMessage(error, "Could not export"));
+      toast.error(getStandardErrorMessage(error, t("saved.exportError")));
     } finally {
       setExporting(false);
     }

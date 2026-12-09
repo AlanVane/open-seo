@@ -3,6 +3,7 @@ import { fmtInt } from "@/client/components/optic";
 import { resolveTagColor } from "@/shared/tag-colors";
 import type { SavedKeywordTagSummary } from "@/types/keywords";
 import { TagDot } from "./TagChip";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * The project's tags as toggles above the table: the lists the user keeps,
@@ -22,6 +23,7 @@ export function SavedKeywordsTagRail({
   onChange: (tagIds: string[]) => void;
   onManage: () => void;
 }) {
+  const t = useT();
   const toggle = (tagId: string) =>
     onChange(
       selectedIds.includes(tagId)
@@ -30,14 +32,18 @@ export function SavedKeywordsTagRail({
     );
   return (
     <div className="o-sk-rail">
-      <div className="o-sk-rail-tags" role="group" aria-label="Show tags">
+      <div
+        className="o-sk-rail-tags"
+        role="group"
+        aria-label={t("saved.showTagsAria")}
+      >
         <button
           type="button"
           className="o-sk-tag"
           aria-pressed={selectedIds.length === 0}
           onClick={() => onChange([])}
         >
-          All keywords
+          {t("saved.allKeywords")}
           {total != null ? <span className="o-n">{fmtInt(total)}</span> : null}
         </button>
         {tags.map((tag) => (
@@ -62,7 +68,7 @@ export function SavedKeywordsTagRail({
         onClick={onManage}
       >
         <SlidersHorizontalIcon aria-hidden />
-        <span className="o-t">Manage tags</span>
+        <span className="o-t">{t("saved.manageTags")}</span>
       </button>
     </div>
   );

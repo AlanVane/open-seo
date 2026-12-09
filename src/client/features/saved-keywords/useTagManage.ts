@@ -7,8 +7,10 @@ import {
   updateSavedKeywordTag,
 } from "@/serverFunctions/keywords";
 import type { TagColorKey } from "@/shared/tag-colors";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function useTagManage(projectId: string) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [busyTagIds, setBusyTagIds] = useState<Set<string>>(new Set());
 
@@ -40,9 +42,9 @@ export function useTagManage(projectId: string) {
         },
       });
       await invalidate();
-      toast.success("Tag updated");
+      toast.success(t("saved.tagUpdated"));
     } catch (error) {
-      toast.error(getStandardErrorMessage(error, "Could not update tag"));
+      toast.error(getStandardErrorMessage(error, t("saved.updateTagError")));
     } finally {
       markBusy(input.tagId, false);
     }
@@ -53,15 +55,10 @@ export function useTagManage(projectId: string) {
     try {
       await deleteSavedKeywordTag({ data: { projectId, tagId } });
       await invalidate();
-      toast.success("Tag deleted");
+      toast.success(t("saved.tagDeleted"));
       return true;
     } catch (error) {
-      toast.error(
-        getStandardErrorMessage(
-          error,
-          "Could not delete tag. Detach it from all keywords and try again.",
-        ),
-      );
+      toast.error(getStandardErrorMessage(error, t("saved.deleteTagError")));
       return false;
     } finally {
       markBusy(tagId, false);
