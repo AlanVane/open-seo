@@ -1,4 +1,6 @@
 import { cn } from "cn";
+import { getClientLocale } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /** Where a Maps rank falls: the same three bands on the map, table and history. */
 type RankBand = "top" | "mid" | "low" | "none";
@@ -10,11 +12,15 @@ export function rankBand(rank: number | null | undefined): RankBand {
   return "low";
 }
 
-export const RANK_BANDS: { band: RankBand; label: string }[] = [
+export const RANK_BANDS: {
+  band: RankBand;
+  label: string;
+  labelKey?: MessageKey;
+}[] = [
   { band: "top", label: "1–3" },
   { band: "mid", label: "4–10" },
   { band: "low", label: "11–20" },
-  { band: "none", label: "Not in top 20" },
+  { band: "none", label: "Not in top 20", labelKey: "ls.notInTop" },
 ];
 
 export function plural(count: number, one: string, many = `${one}s`) {
@@ -23,20 +29,23 @@ export function plural(count: number, one: string, many = `${one}s`) {
 
 /** "Nov 30, 2:41 PM" */
 export function checkTime(iso: string) {
-  return new Date(iso).toLocaleString(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-  });
+  return new Date(iso).toLocaleString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    },
+  );
 }
 
 /** "Nov 30" */
 export function checkDay(iso: string) {
-  return new Date(iso).toLocaleDateString(undefined, {
-    month: "short",
-    day: "numeric",
-  });
+  return new Date(iso).toLocaleDateString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    { month: "short", day: "numeric" },
+  );
 }
 
 /** A small picture of a search grid: one dot per point. */

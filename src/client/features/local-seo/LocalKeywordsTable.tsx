@@ -11,6 +11,8 @@ import { LocalScanStatus } from "@/shared/local-seo";
 import type { getLocalTracker } from "@/serverFunctions/local-seo";
 import { HistoryMatrix } from "./LocalHistoryMatrix";
 import { checkDay, checkTime, rankBand } from "./LocalParts";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 type Scan = TrackerData["scans"][number];
@@ -69,6 +71,7 @@ export function LocalKeywordsTable({
   onSelect: (keywordId: string, scanId?: string) => void;
   onManage: (() => void) | null;
 }) {
+  const t = useT();
   const { keywords, scans } = data;
   const rows = useMemo(
     () =>
@@ -90,23 +93,23 @@ export function LocalKeywordsTable({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="ls-keywords-title">
-          Keywords
+          {t("saved.title")}
           <span className="o-count">{keywords.length}</span>
         </h2>
         {onHistoryChange ? (
           <Seg
             size="sm"
-            label="Keywords view"
+            label={t("ls.keywords.view")}
             value={history ? "history" : "latest"}
             onChange={(value) => onHistoryChange(value === "history")}
             options={[
-              { value: "latest", label: "Latest" },
-              { value: "history", label: "History" },
+              { value: "latest", label: t("ls.keywords.latest") },
+              { value: "history", label: t("ls.keywords.history") },
             ]}
           />
         ) : null}
         {history ? (
-          <span className="o-hint">Average rank where found, per check</span>
+          <span className="o-hint">{t("ls.history.aria")}</span>
         ) : null}
         <span className="o-grow" />
         {/* Disabled, not hidden, while a check runs, so the header stays put. */}
@@ -114,11 +117,11 @@ export function LocalKeywordsTable({
           type="button"
           className="o-btn o-btn-secondary o-sm"
           disabled={!onManage}
-          title={onManage ? undefined : "Wait for the check to finish"}
+          title={onManage ? undefined : t("ls.detail.waitCheck")}
           onClick={() => onManage?.()}
         >
           <PencilSimpleIcon aria-hidden />
-          Edit keywords
+          {t("ls.keywords.editTitle")}
         </button>
       </header>
       {history ? (
@@ -152,6 +155,7 @@ function LatestTable({
   selectedKeywordId?: string;
   onSelect: (keywordId: string) => void;
 }) {
+  const t = useT();
   const [sortState, setSortState] = useState<GridSort & { field: SortField }>({
     field: "keyword",
     dir: "asc",
@@ -178,7 +182,7 @@ function LatestTable({
   const columns: GridColumn<KeywordRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("ls.keywords.colKeyword"),
       // Stops growing, so the numbers sit next to the keywords on wide screens.
       width: "minmax(200px, 440px)",
       sortable: true,
@@ -191,20 +195,20 @@ function LatestTable({
     },
     {
       id: "averageRank",
-      header: "Avg. rank",
+      header: t("ls.keywords.avgRank"),
       width: "112px",
       align: "end",
       sortable: true,
-      help: "Average position where the business was found",
+      help: t("ls.keywords.avgRankHelp"),
       cell: (row) => <RankValue value={row.latest?.summary?.averageRank} />,
     },
     {
       id: "top3",
-      header: "In top 3",
+      header: t("ls.keywords.inTop3"),
       width: "128px",
       align: "end",
       sortable: true,
-      help: "Share of points where the business ranked 1 to 3",
+      help: t("ls.keywords.inTop3Help"),
       cell: (row) =>
         row.latest?.summary?.top3Percent == null ? (
           <span className="o-nil">–</span>
@@ -214,17 +218,22 @@ function LatestTable({
     },
     {
       id: "found",
-      header: "Found at",
+      header: t("ls.keywords.foundAt"),
       width: "120px",
       align: "end",
       sortable: true,
-      help: "Points where the business was in the top 20",
+      help: t("ls.keywords.foundAtHelp"),
       hideBelow: 520,
       cell: (row) =>
         row.latest?.summary ? (
           <span>
             {row.latest.summary.found}
-            <span className="o-ls-of"> of {row.latest.summary.completed}</span>
+            <span className="o-ls-of">
+              {" "}
+              {t("ls.map.ofPointsCount", {
+                count: row.latest.summary.completed,
+              })}
+            </span>
           </span>
         ) : (
           <span className="o-nil">–</span>
@@ -235,7 +244,7 @@ function LatestTable({
   if (rows.length === 0) return null;
   return (
     <DataGrid
-      label="Tracked keywords"
+      label={t("ls.keywords.gridLabel")}
       columns={columns}
       rows={sorted}
       getRowId={(row) => row.id}
@@ -288,11 +297,11 @@ function Share({ percent }: { percent: number }) {
   );
 }
 
-const STATUS_LABEL: Partial<Record<LocalScanStatus, string>> = {
-  [LocalScanStatus.Queued]: "Waiting",
-  [LocalScanStatus.Running]: "Checking",
-  [LocalScanStatus.Partial]: "Partial",
-  [LocalScanStatus.Failed]: "Failed",
+const STATUS_LABEL_KEYS: Partial<Record<LocalScanStatus, MessageKey>> = {
+  [LocalScanStatus.Queued]: "ls.keywords.statusWaiting",
+  [LocalScanStatus.Running]: "ls.keywords.statusChecking",
+  [LocalScanStatus.Partial]: "ls.keywords.statusPartial",
+  [LocalScanStatus.Failed]: "ls.keywords.statusFailed",
 };
 
 /** Only what the overview's date doesn't already say: not checked yet, a
@@ -304,11 +313,13 @@ function ScanNote({
   scan: Scan | undefined;
   newestCheckId: string | undefined;
 }) {
+  const t = useT();
   if (!scan)
     return newestCheckId ? (
-      <span className="o-ls-status">Not checked</span>
+      <span className="o-ls-status">{t("rank.cells.notChecked")}</span>
     ) : null;
-  const status = STATUS_LABEL[scan.status];
+  const statusKey = STATUS_LABEL_KEYS[scan.status];
+  const status = statusKey ? t(statusKey) : null;
   if (status)
     return (
       <span
@@ -323,7 +334,9 @@ function ScanNote({
     return (
       <span
         className="o-ls-status"
-        title={`Latest results for this keyword: ${checkTime(scan.createdAt)}`}
+        title={t("ls.map.latestResultsForKey", {
+          date: checkTime(scan.createdAt),
+        })}
       >
         {checkDay(scan.createdAt)}
       </span>

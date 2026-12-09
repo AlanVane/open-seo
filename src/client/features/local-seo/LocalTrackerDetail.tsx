@@ -31,6 +31,7 @@ import { CheckDialog, CheckMeter } from "./LocalCheck";
 import { DetailHead, DetailLoading } from "./LocalDetailHead";
 import { useDistanceUnit } from "./useDistanceUnit";
 import type { LocalSeoSearch } from "@/types/schemas/local-seo-search";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 
@@ -45,6 +46,7 @@ export function LocalTrackerDetail({
   search: LocalSeoSearch;
   onSearchChange: (search: LocalSeoSearch) => void;
 }) {
+  const t = useT();
   const query = useQuery({
     queryKey: ["localSeo", projectId, "tracker", trackerId],
     queryFn: () => getLocalTracker({ data: { projectId, trackerId } }),
@@ -70,15 +72,13 @@ export function LocalTrackerDetail({
     // belongs to this project. Deleted, or a link from another project.
     const missing = getErrorCode(query.error) === "VALIDATION_ERROR";
     return (
-      <PageFrame head={<PageHead title="Local SEO" />}>
+      <PageFrame head={<PageHead title={t("ls.title")} />}>
         <section className="o-panel o-thick o-cast">
           <SectionMessage
             icon={missing ? MagnifyingGlassMinusIcon : WarningIcon}
             tone={missing ? "neutral" : "bad"}
             title={
-              missing
-                ? "This business isn't tracked in this project"
-                : "Couldn't open this business"
+              missing ? t("ls.detail.notTracked") : t("ls.detail.openError")
             }
             actions={
               <>
@@ -90,7 +90,7 @@ export function LocalTrackerDetail({
                     onClick={() => void query.refetch()}
                   >
                     {query.isFetching ? <Spinner size="xs" /> : null}
-                    Try again
+                    {t("common.retry")}
                   </button>
                 )}
                 <Link
@@ -102,14 +102,14 @@ export function LocalTrackerDetail({
                   to="/p/$projectId/local-seo"
                   params={{ projectId }}
                 >
-                  All businesses
+                  {t("ls.detail.allBusinesses")}
                 </Link>
               </>
             }
           >
             {missing
-              ? "It may have been deleted, or the link is from another project."
-              : getStandardErrorMessage(query.error, "Something went wrong.")}
+              ? t("ls.detail.missingBody")
+              : getStandardErrorMessage(query.error, t("common.error"))}
           </SectionMessage>
         </section>
       </PageFrame>
@@ -129,6 +129,7 @@ function TrackerContent({
   search: LocalSeoSearch;
   onSearchChange: (search: LocalSeoSearch) => void;
 }) {
+  const t = useT();
   const { tracker, keywords, checks, scans, estimate } = data;
   const unit = useDistanceUnit();
   const [confirming, setConfirming] = useState(false);
@@ -152,7 +153,7 @@ function TrackerContent({
   const historyAvailable =
     checks.filter((check) => !isLocalScanActive(check.status)).length >= 2;
   const history = historyAvailable && search.view === "history";
-  const busyTitle = active ? "Wait for the check to finish" : undefined;
+  const busyTitle = active ? t("ls.detail.waitCheck") : undefined;
   const openCheck =
     keywords.length && !active ? () => setConfirming(true) : null;
   const openKeywords = active ? null : () => setManagingKeywords(true);
@@ -165,7 +166,7 @@ function TrackerContent({
           title={tracker.title}
           description={
             <>
-              {tracker.address ?? "No public address"}
+              {tracker.address ?? t("ls.noAddress")}
               <span className="o-ls-sep" aria-hidden>
                 ·
               </span>
@@ -175,7 +176,9 @@ function TrackerContent({
               <span className="o-ls-sep" aria-hidden>
                 ·
               </span>
-              <span className="o-ls-nowrap">Mobile searches</span>
+              <span className="o-ls-nowrap">
+                {t("ls.detail.mobileSearches")}
+              </span>
             </>
           }
           actions={
@@ -185,11 +188,11 @@ function TrackerContent({
                 className="o-btn o-btn-secondary"
                 disabled={Boolean(active)}
                 title={busyTitle}
-                aria-label="Change area"
+                aria-label={t("ls.detail.changeArea")}
                 onClick={() => setChangingArea(true)}
               >
                 <GridNineIcon aria-hidden />
-                <span className="o-ls-lbl">Change area</span>
+                <span className="o-ls-lbl">{t("ls.detail.changeArea")}</span>
               </button>
               {active ? (
                 <CheckMeter data={data} checkId={active.id} />
@@ -201,12 +204,12 @@ function TrackerContent({
                   title={
                     keywords.length
                       ? undefined
-                      : "Add keywords to check rankings"
+                      : t("ls.detail.addKeywordsToCheck")
                   }
                   onClick={() => openCheck?.()}
                 >
                   <PlayIcon aria-hidden />
-                  Check rankings
+                  {t("ls.detail.checkRankings")}
                 </button>
               )}
             </>
