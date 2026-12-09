@@ -33,6 +33,7 @@ import { Btn, Seg } from "@/client/components/optic";
 import { LoadError } from "@/client/features/settings/optic/layout";
 import { pageHead } from "@/client/lib/pageHead";
 import { isMonthlyPlan } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // How long the post-checkout "finalizing" screen polls Autumn before giving
 // up and letting the user through anyway, and how often it polls.
@@ -88,6 +89,7 @@ function checkoutPlanId(tier: Tier, yearly: boolean) {
 }
 
 function SubscribePage() {
+  const t = useT();
   const navigate = useNavigate();
   const {
     upgrade: isUpgradeFlow,
@@ -168,14 +170,19 @@ function SubscribePage() {
         const wanted = TIERS[requestedPlan].offer;
         toast.info(
           paidPlanId === wanted.planId
-            ? `You're already on the ${wanted.name}`
-            : `You're on the ${paidPlanName}`,
+            ? t("billing.subscribe.alreadyOn", { plan: wanted.name })
+            : t("billing.subscribe.onPlan", {
+                plan: paidPlanName ?? "",
+              }),
           {
             id: "subscribe-plan-switch",
             description:
               paidPlanId === wanted.planId
                 ? undefined
-                : `To switch to the ${wanted.name}, email ${SUPPORT_EMAIL}.`,
+                : t("billing.subscribe.switchEmail", {
+                    plan: wanted.name,
+                    email: SUPPORT_EMAIL,
+                  }),
             duration: 10_000,
           },
         );
@@ -190,6 +197,7 @@ function SubscribePage() {
     redirect,
     requestedPlan,
     subscribeRouteState,
+    t,
   ]);
 
   useEffect(() => {
@@ -210,12 +218,12 @@ function SubscribePage() {
       <StatusScreen
         logo
         size="sm"
-        title="Finalizing your subscription…"
+        title={t("billing.subscribe.finalizingTitle")}
         pending
-        description="This usually takes a few seconds."
+        description={t("billing.subscribe.finalizingBody")}
         footer={
           <>
-            Taking longer?{" "}
+            {t("billing.subscribe.takingLonger")}{" "}
             <a
               className="underline underline-offset-2 hover:text-foreground"
               href={`mailto:${SUPPORT_EMAIL}`}
@@ -231,9 +239,13 @@ function SubscribePage() {
 
   if (subscribeRouteState === "error") {
     return (
-      <StatusScreen logo title="Billing unavailable" size="sm">
+      <StatusScreen
+        logo
+        title={t("billing.subscribe.billingUnavailable")}
+        size="sm"
+      >
         <LoadError
-          fallback="We couldn't verify your billing status right now. Please try again."
+          fallback={t("billing.subscribe.verifyError")}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -249,10 +261,7 @@ function SubscribePage() {
       await openUpgradeCheckout(checkoutPlanId(tier, yearly));
     } catch (err) {
       setError(
-        getStandardErrorMessage(
-          err,
-          "We couldn't start the checkout. Please try again.",
-        ),
+        getStandardErrorMessage(err, t("billing.subscribe.checkoutError")),
       );
       setAttachingPlan(null);
     }
@@ -278,7 +287,7 @@ function SubscribePage() {
             icon={<CaretLeftIcon aria-hidden />}
             onClick={() => void navigate({ to: "/", replace: true })}
           >
-            Back to app
+            {t("billing.subscribe.backToApp")}
           </Btn>
         </div>
       ) : null}
@@ -293,31 +302,31 @@ function SubscribePage() {
           />
           <h1>
             {isChangingPlan
-              ? "Change your plan"
+              ? t("billing.subscribe.changeTitle")
               : isUpgradeFlow
-                ? "Upgrade your plan"
+                ? t("billing.subscribe.upgradeTitle")
                 : firstName
-                  ? `Welcome to OpenSEO, ${firstName}!`
-                  : "Welcome to OpenSEO!"}
+                  ? t("billing.subscribe.welcomeName", {
+                      name: firstName,
+                    })
+                  : t("billing.subscribe.welcome")}
           </h1>
-          <p>
-            SEO on your terms. All your SEO tools in one place at a fair price.
-          </p>
+          <p>{t("billing.subscribe.subtitle")}</p>
         </div>
 
         <Seg
-          label="Billing period"
+          label={t("billing.subscribe.billingPeriod")}
           value={yearly ? "yearly" : "monthly"}
           onChange={(period) => setYearly(period === "yearly")}
           options={[
-            { value: "monthly", label: "Monthly" },
+            { value: "monthly", label: t("billing.subscribe.monthly") },
             {
               value: "yearly",
               label: (
                 <span className="o-plan-period">
-                  Yearly
+                  {t("billing.subscribe.yearly")}
                   <span className="o-ws-tag o-ws-tag-accent">
-                    2 months free
+                    {t("billing.subscribe.twoMonthsFree")}
                   </span>
                 </span>
               ),
@@ -330,15 +339,15 @@ function SubscribePage() {
         {Object.keys(TIERS)
           .filter(isTier)
           .map((tier) => {
-            const { offer, annual, description, features } = TIERS[tier];
+            const { offer, annual, descriptionKey, featureKeys } = TIERS[tier];
             return (
               <PlanOfferCard
                 key={tier}
                 offer={offer}
-                description={description}
+                description={t(descriptionKey)}
                 priceUsd={yearly ? annual.priceUsd : offer.priceUsd}
                 period={yearly ? "year" : "month"}
-                features={features}
+                features={featureKeys.map((key) => t(key))}
                 highlighted={tier === highlightedPlan}
               >
                 {!canManageBilling ? null : isChangingPlan ? (
@@ -360,7 +369,9 @@ function SubscribePage() {
                     disabled={attachingPlan !== null}
                     onClick={() => void handleSubscribe(tier)}
                   >
-                    {attachingPlan === tier ? "Redirecting..." : "Subscribe"}
+                    {attachingPlan === tier
+                      ? t("billing.subscribe.redirecting")
+                      : t("billing.subscribe.subscribe")}
                   </Btn>
                 )}
               </PlanOfferCard>
@@ -378,8 +389,8 @@ function SubscribePage() {
           {canManageBilling ? null : (
             <p className="o-auth-text">
               {isChangingPlan
-                ? "Only the organization owner can change the plan. Ask them if you need a bigger one."
-                : "Only the organization owner can subscribe. Ask them to upgrade this organization."}
+                ? t("billing.subscribe.ownerChange")
+                : t("billing.subscribe.ownerSubscribe")}
             </p>
           )}
         </div>
@@ -392,15 +403,17 @@ function SubscribePage() {
           rel="noreferrer"
           onClick={() => captureClientEvent("billing:pricing_estimator_click")}
         >
-          How far do usage credits go? <span aria-hidden="true">&#8599;</span>
+          {t("billing.subscribe.pricingLink")}{" "}
+          <span aria-hidden="true">&#8599;</span>
         </a>
         <span aria-hidden="true">&middot;</span>
-        <span>30-day money-back guarantee</span>
+        <span>{t("billing.subscribe.guarantee")}</span>
         <span aria-hidden="true">&middot;</span>
-        <span>Cancel anytime</span>
+        <span>{t("billing.subscribe.cancelAnytime")}</span>
         <span aria-hidden="true">&middot;</span>
         <span>
-          Questions? <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
+          {t("billing.subscribe.questions")}{" "}
+          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>
         </span>
       </p>
 

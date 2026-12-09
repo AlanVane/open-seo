@@ -6,6 +6,7 @@ import {
   type PlanOffer,
 } from "@/client/features/billing/plan-offers";
 import { Panel } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // Shared card for the full-page checkout screens (/subscribe). Callers
 // pass the CTA and any extra notes as children.
@@ -26,6 +27,7 @@ export function PlanOfferCard({
   highlighted?: boolean;
   children: ReactNode;
 }) {
+  const t = useT();
   return (
     <Panel
       as="div"
@@ -38,7 +40,10 @@ export function PlanOfferCard({
             the price instead of at the end of the list. */}
         <p className="o-plan-price">
           <b>${priceUsd.toLocaleString()}</b>
-          <span>/{period}</span>
+          <span>
+            /
+            {t(period === "month" ? "billing.plan.month" : "billing.plan.year")}
+          </span>
         </p>
         <p className="o-plan-credits">{monthlyCreditsFeature(offer)}</p>
       </div>
