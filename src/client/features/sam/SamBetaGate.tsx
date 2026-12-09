@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { SparkleIcon } from "@phosphor-icons/react";
 import { SamGate } from "./SamScreens";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Shown on the chat route until the user opts into Sam. Sam is the OpenSEO
@@ -9,32 +10,28 @@ import { SamGate } from "./SamScreens";
  * points there and Sam is the explicit fallback.
  */
 export function SamBetaGate({ onContinue }: { onContinue: () => void }) {
+  const t = useT();
   return (
     <SamGate
       icon={SparkleIcon}
-      title="Sam is in beta"
+      title={t("sam.betaTitle")}
       actions={
         <>
           <Link className="o-btn o-btn-primary" to="/ai">
-            Set up your agent
+            {t("sam.setupAgent")}
           </Link>
           <button
             type="button"
             className="o-btn o-btn-quiet"
             onClick={onContinue}
           >
-            Use Sam anyway
+            {t("sam.useAnyway")}
           </button>
         </>
       }
     >
-      <p>
-        Sam is the OpenSEO MCP and skills wrapped in a chat window. The agent
-        you already use, like Claude Code, ChatGPT, Grok Bot, or Hermes, runs
-        that same toolset on a much more capable harness. We recommend using
-        OpenSEO there.
-      </p>
-      <p>You can still use Sam, but it is early and has rough edges.</p>
+      <p>{t("sam.betaBody")}</p>
+      <p>{t("sam.betaBody2")}</p>
     </SamGate>
   );
 }

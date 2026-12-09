@@ -16,6 +16,7 @@ import {
   CollapsibleTrigger,
 } from "@/client/components/ui/collapsible";
 import { useCopy } from "@/client/hooks/useCopy";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // Turn a tool part type ("tool-get_serp_results") into a readable label
 // ("Get serp results"). SAM exposes the full MCP tool surface, too many tools
@@ -77,15 +78,16 @@ function MessageActions({
   onUndo?: () => void;
   onStartEdit?: () => void;
 }) {
+  const t = useT();
   const { copied, copy } = useCopy();
   return (
     <div className="o-sam-acts">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Copy message"
-        title="Copy"
-        onClick={() => void copy(messageText(message), "Message copied")}
+        aria-label={t("sam.copyMessage")}
+        title={t("sam.copy")}
+        onClick={() => void copy(messageText(message), t("sam.messageCopied"))}
       >
         {copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}
       </button>
@@ -93,8 +95,8 @@ function MessageActions({
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Edit message"
-          title="Edit and resend"
+          aria-label={t("sam.editMessage")}
+          title={t("sam.editAndResend")}
           onClick={onStartEdit}
         >
           <PencilSimpleIcon aria-hidden />
@@ -104,8 +106,8 @@ function MessageActions({
         <button
           type="button"
           className="o-btn o-btn-quiet o-sm o-icon-btn"
-          aria-label="Undo from this message"
-          title="Undo: remove this message and everything after it"
+          aria-label={t("sam.undoFrom")}
+          title={t("sam.undoTitle")}
           onClick={onUndo}
         >
           <ArrowUUpLeftIcon aria-hidden />
@@ -125,6 +127,7 @@ function ReasoningBlock({
   part: Extract<UIMessage["parts"][number], { type: "reasoning" }>;
   live: boolean;
 }) {
+  const t = useT();
   // Persisted parts can keep a stale state:"streaming" (interrupted or
   // multi-segment turns), so only trust it while the message is actually
   // being generated; otherwise finished replies show hanging spinners.
@@ -133,7 +136,7 @@ function ReasoningBlock({
     <Collapsible className="o-sam-think">
       <CollapsibleTrigger className="o-sam-think-trigger">
         {isStreaming ? <Spinner size="xs" /> : <CaretRightIcon aria-hidden />}
-        <span>{isStreaming ? "Thinking…" : "Thought process"}</span>
+        <span>{isStreaming ? t("sam.thinking") : t("sam.thoughtProcess")}</span>
       </CollapsibleTrigger>
       <CollapsibleContent className="o-sam-think-body">
         {part.text}
@@ -151,10 +154,13 @@ function ToolBadge({
   part: UIMessage["parts"][number];
   live: boolean;
 }) {
+  const t = useT();
   const label = humanizeToolLabel(part.type);
   const skillName = skillNameFromPart(part);
-  const runningText = skillName ? `Activating ${skillName}` : label;
-  const doneText = skillName ? `Skill: ${skillName}` : label;
+  const runningText = skillName
+    ? t("sam.activating", { name: skillName })
+    : label;
+  const doneText = skillName ? t("sam.skill", { name: skillName }) : label;
   const state = "state" in part ? part.state : undefined;
   const isDone = state === "output-available";
   // A "running" part in a message that is no longer being generated never
@@ -201,6 +207,7 @@ export function ChatMessage({
   onUndo?: () => void;
   onEdit?: (newText: string) => void;
 }) {
+  const t = useT();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -215,7 +222,7 @@ export function ChatMessage({
         <div className="o-sam-msg o-user o-sam-editing">
           <textarea
             className="o-textarea"
-            aria-label="Edit message"
+            aria-label={t("sam.editMessage")}
             value={draft}
             autoFocus
             onChange={(event) => setDraft(event.target.value)}
@@ -233,14 +240,14 @@ export function ChatMessage({
               className="o-btn o-btn-quiet o-sm"
               onClick={() => setEditing(false)}
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-primary o-sm"
               onClick={submit}
             >
-              Save and resend
+              {t("sam.saveAndResend")}
             </button>
           </div>
         </div>

@@ -9,6 +9,7 @@ import { SamBetaGate } from "./SamBetaGate";
 import { SamSetupGate } from "./SamSetupGate";
 import { SAM_DEV_SLOT, SamConversation } from "./SamConversation";
 import { SamError, SamPending, SamScreen } from "./SamScreens";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * The SAM route's content: the active conversation, full-width. The chat
@@ -23,6 +24,7 @@ export function SamChat({
   projectId: string;
   activeSessionId: string | undefined;
 }) {
+  const t = useT();
   const optedIn = useSamBetaOptIn();
   const access = useSamAccess(projectId);
 
@@ -96,15 +98,15 @@ export function SamChat({
   }
 
   if (access.status === "checking") {
-    return <SamPending label="Checking AI setup" />;
+    return <SamPending label={t("sam.checkingSetup")} />;
   }
 
   if (access.status === "error") {
     return (
       <SamError
-        title="Couldn't check AI setup"
+        title={t("sam.checkSetupError")}
         error={access.error}
-        fallback="Could not load AI agent setup status."
+        fallback={t("sam.setupStatusError")}
         onRetry={access.onRetry}
         retrying={access.isRetrying}
       />
@@ -129,9 +131,9 @@ export function SamChat({
     if (sessionsQuery.isError && !sessionsQuery.data) {
       return (
         <SamError
-          title="Couldn't load your chats"
+          title={t("sam.loadChatsError")}
           error={sessionsQuery.error}
-          fallback="Failed to load your chats."
+          fallback={t("sam.loadChatsFailed")}
           onRetry={() => void sessionsQuery.refetch()}
           retrying={sessionsQuery.isFetching}
         />
@@ -140,14 +142,14 @@ export function SamChat({
     if (createError) {
       return (
         <SamError
-          title="Couldn't start a new chat"
+          title={t("sam.startChatError")}
           error={createError}
-          fallback="Failed to start a new chat."
+          fallback={t("sam.startChatFailed")}
           onRetry={startChat}
         />
       );
     }
-    return <SamPending label="Opening your chat" />;
+    return <SamPending label={t("sam.openingChat")} />;
   }
 
   // Never open a chat the list has not confirmed. Wait for the list and the
@@ -157,14 +159,14 @@ export function SamChat({
       sessionsQuery.data !== undefined &&
       recheckedSessionId === activeSessionId;
     if (sessionsQuery.isFetching || (!confirmed && !sessionsQuery.isError)) {
-      return <SamPending label="Opening your chat" />;
+      return <SamPending label={t("sam.openingChat")} />;
     }
     if (sessionsQuery.isError) {
       return (
         <SamError
-          title="Couldn't load your chats"
+          title={t("sam.loadChatsError")}
           error={sessionsQuery.error}
-          fallback="Failed to load your chats."
+          fallback={t("sam.loadChatsFailed")}
           onRetry={() => void refetchSessions()}
         />
       );
@@ -174,18 +176,18 @@ export function SamChat({
         <Panel>
           <SectionMessage
             icon={ChatCenteredSlashIcon}
-            title="This chat isn't here"
+            title={t("sam.chatMissing")}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => goToSession()}
               >
-                Go to your latest chat
+                {t("sam.latestChat")}
               </button>
             }
           >
-            It was archived, or it does not exist.
+            {t("sam.chatMissingBody")}
           </SectionMessage>
         </Panel>
       </SamScreen>
@@ -210,7 +212,7 @@ export function SamChat({
             params={{ projectId }}
           >
             <BrainIcon aria-hidden />
-            Project memory
+            {t("sam.projectMemory")}
           </Link>
         </header>
         {/* useAgentChat suspends while it fetches the session's history; this
@@ -221,7 +223,7 @@ export function SamChat({
           fallback={
             <div className="o-sam-wait o-sam-fill" role="status">
               <Spinner />
-              <span>Loading the conversation</span>
+              <span>{t("sam.loadingConversation")}</span>
             </div>
           }
         >

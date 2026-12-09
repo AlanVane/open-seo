@@ -93,6 +93,7 @@ import {
 import { en as embedsEn, zhCN as embedsZh } from "./messages/embeds";
 import { en as helpEn, zhCN as helpZh } from "./messages/help";
 import { en as teamEn, zhCN as teamZh } from "./messages/team";
+import { en as samEn, zhCN as samZh } from "./messages/sam";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -140,6 +141,7 @@ export const en = {
   ...embedsEn,
   ...helpEn,
   ...teamEn,
+  ...samEn,
   ...authEn,
 } as const;
 
@@ -180,6 +182,7 @@ const zhCN: Record<MessageKey, string> = {
   ...embedsZh,
   ...helpZh,
   ...teamZh,
+  ...samZh,
   ...authZh,
 };
 
