@@ -22,19 +22,19 @@ export function useCreditBalance() {
   // credits until the budget is raised or the cycle resets.
   const autoReload = account?.autoReload ?? null;
   const autoReloadState:
-    | "off"
-    | "on"
-    | "card_failed"
-    | "failed"
-    | "budget_spent" = !autoReload?.enabled
-    ? "off"
-    : autoReload.failure
-      ? AUTO_RELOAD_CARD_FAILURE_REASONS.has(autoReload.failure.reason)
-        ? "card_failed"
-        : "failed"
-      : isAutoReloadBudgetSpent(autoReload.spentUsd, autoReload.monthlyLimitUsd)
-        ? "budget_spent"
-        : "on";
+    "off" | "on" | "card_failed" | "failed" | "budget_spent" =
+    !autoReload?.enabled
+      ? "off"
+      : autoReload.failure
+        ? AUTO_RELOAD_CARD_FAILURE_REASONS.has(autoReload.failure.reason)
+          ? "card_failed"
+          : "failed"
+        : isAutoReloadBudgetSpent(
+              autoReload.spentUsd,
+              autoReload.monthlyLimitUsd,
+            )
+          ? "budget_spent"
+          : "on";
   // Top-up credits pay once the monthly credits are gone, so a spent budget
   // only stops work then.
   const isPausedByBudget =

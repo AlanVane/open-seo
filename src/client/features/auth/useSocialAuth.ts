@@ -2,7 +2,6 @@ import { useState } from "react";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient } from "@/lib/auth-client";
 import { toAuthCallbackURL } from "@/lib/auth-redirect";
-import { CHATGPT_PROVIDER_ID } from "@/shared/chatgpt-sign-in";
 
 const PROVIDER_LABELS = { google: "Google", chatgpt: "ChatGPT" };
 
@@ -40,13 +39,10 @@ export function useSocialAuth(
             }
           : {}),
       };
-      const result =
-        provider === "google"
-          ? await authClient.signIn.social({ provider, ...destination })
-          : await authClient.signIn.oauth2({
-              providerId: CHATGPT_PROVIDER_ID,
-              ...destination,
-            });
+      const result = await authClient.signIn.social({
+        provider,
+        ...destination,
+      });
       if (!result.error) return;
       setError(result.error.message || fallbackMessage);
     } catch {

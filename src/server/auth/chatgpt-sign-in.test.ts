@@ -31,6 +31,34 @@ const db: Record<string, Row[]> = {};
 let idToken = "";
 let tokenRequest: { authorization: string | null; body: URLSearchParams };
 
+function stubFetch() {
+  vi.stubGlobal(
+    "fetch",
+    async (input: RequestInfo | URL, init?: RequestInit) => {
+      const request = new Request(input, init);
+      if (request.url.endsWith("/.well-known/openid-configuration")) {
+        return Response.json({
+          issuer: "https://auth.openai.com",
+          authorization_endpoint:
+            "https://auth.openai.com/api/accounts/authorize",
+          token_endpoint: "https://auth.openai.com/api/accounts/oauth/token",
+          jwks_uri: "https://auth.openai.com/.well-known/jwks.json",
+          id_token_signing_alg_values_supported: ["RS256"],
+        });
+      }
+      if (request.url.endsWith("/jwks.json")) return Response.json(jwks);
+      tokenRequest = {
+        authorization: request.headers.get("authorization"),
+        body: new URLSearchParams(await request.text()),
+      };
+      return Response.json({ id_token: idToken, token_type: "Bearer" });
+    },
+  );
+}
+
+// Discovery runs the first time the auth instance initializes.
+stubFetch();
+
 const auth = betterAuth({
   baseURL: "http://localhost",
   secret: "x".repeat(32),
@@ -46,7 +74,7 @@ const auth = betterAuth({
     user: {
       create: {
         before: async (user, ctx) => {
-          assertChatGptSignUpEmailVerified(user, ctx?.path);
+          assertChatGptSignUpEmailVerified(user, ctx?.path, ctx?.params?.id);
           return { data: user };
         },
       },
@@ -60,18 +88,7 @@ beforeEach(() => {
   for (const table of ["user", "account", "session", "verification"]) {
     db[table] = [];
   }
-  vi.stubGlobal(
-    "fetch",
-    async (input: RequestInfo | URL, init?: RequestInit) => {
-      const request = new Request(input, init);
-      if (request.url.endsWith("/jwks.json")) return Response.json(jwks);
-      tokenRequest = {
-        authorization: request.headers.get("authorization"),
-        body: new URLSearchParams(await request.text()),
-      };
-      return Response.json({ id_token: idToken, token_type: "Bearer" });
-    },
-  );
+  stubFetch();
 });
 
 /**
@@ -83,10 +100,10 @@ async function signIn(
   options: { issuer?: string; audience?: string; key?: CryptoKey } = {},
 ) {
   const started = await auth.handler(
-    new Request("http://localhost/api/auth/sign-in/oauth2", {
+    new Request("http://localhost/api/auth/sign-in/social", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ providerId: "chatgpt", callbackURL: "/app" }),
+      body: JSON.stringify({ provider: "chatgpt", callbackURL: "/app" }),
     }),
   );
   if (!started.ok) throw new Error(`start refused: ${started.status}`);
@@ -110,7 +127,7 @@ async function signIn(
 
   const callback = await auth.handler(
     new Request(
-      `http://localhost/api/auth/oauth2/callback/chatgpt?code=c&state=${authorization.get("state")}`,
+      `http://localhost/api/auth/callback/chatgpt?code=c&state=${authorization.get("state")}`,
       {
         headers: {
           cookie: started.headers
@@ -169,9 +186,7 @@ it.each([
 ])("refuses an ID token with a %s", async (_name, claims, options) => {
   const { location } = await signIn(claims, options);
 
-  expect(location.searchParams.get("error")).toBe(
-    "oauth_code_verification_failed",
-  );
+  expect(location.searchParams.get("error")).toBe("invalid_code");
   expect(db.user).toEqual([]);
 });
 

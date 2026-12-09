@@ -53,7 +53,11 @@ describe("settleAiRun", () => {
       .update(aiObservations)
       .set({ status: "completed" })
       .where(eq(aiObservations.id, "answer-0"));
-    const hold = { lockId: "lock", featureId: "usage_credits" } as const;
+    const hold = {
+      lockId: "lock",
+      customerId: customer.organizationId,
+      featureId: "usage_credits",
+    } as const;
     const holds = [
       {
         hold: { ...hold, estimatedCredits: 2, callIndexes: [0] },

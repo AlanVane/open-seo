@@ -1,7 +1,6 @@
 import { APIError, getOAuthState } from "better-auth/api";
 import { validateAuthorizationCode } from "better-auth/oauth2";
 import { genericOAuth } from "better-auth/plugins";
-import { generateRandomString } from "better-auth/crypto";
 import { createRemoteJWKSet, jwtVerify } from "jose";
 import { z } from "zod";
 import { isHostedAuthMode } from "@/lib/auth-mode";
@@ -19,7 +18,7 @@ const TOKEN_URL = `${ISSUER}/api/accounts/oauth/token`;
 const jwks = createRemoteJWKSet(new URL(`${ISSUER}/.well-known/jwks.json`));
 
 /** The Better Auth route OpenAI redirects back to, as hooks see it. */
-const CALLBACK_PATH = "/oauth2/callback/:providerId";
+const CALLBACK_PATH = "/callback/:id";
 
 const identitySchema = z.object({
   sub: z.string().min(1),
@@ -29,7 +28,7 @@ const identitySchema = z.object({
   picture: z.string().optional(),
 });
 
-const stateSchema = z.object({ nonce: z.string().min(1) });
+const stateSchema = z.object({ idTokenNonce: z.string().min(1) });
 
 type ChatGptEnv = {
   OPENAI_SIWC_CLIENT_ID?: string;
@@ -57,10 +56,12 @@ export async function assertChatGptSignInOffered(
   env: Parameters<typeof isChatGptSignInOffered>[0],
   ctx: { path?: string; body?: unknown; params?: unknown },
 ) {
-  const provider = z.object({ providerId: z.literal(CHATGPT_PROVIDER_ID) });
+  const provider = z.object({ provider: z.literal(CHATGPT_PROVIDER_ID) });
   const isChatGpt =
-    (ctx.path === "/sign-in/oauth2" && provider.safeParse(ctx.body).success) ||
-    (ctx.path === CALLBACK_PATH && provider.safeParse(ctx.params).success);
+    (ctx.path === "/sign-in/social" && provider.safeParse(ctx.body).success) ||
+    (ctx.path === CALLBACK_PATH &&
+      z.object({ id: z.literal(CHATGPT_PROVIDER_ID) }).safeParse(ctx.params)
+        .success);
   if (isChatGpt && !(await isChatGptSignInOffered(env))) {
     throw new APIError("NOT_FOUND");
   }
@@ -86,26 +87,15 @@ export function chatGptSignInPlugins(env: ChatGptEnv) {
           clientSecret,
           authorizationUrl: AUTHORIZATION_URL,
           tokenUrl: TOKEN_URL,
-          issuer: ISSUER,
+          // Discovery supplies the issuer, JWKS and the per-flow id_token
+          // nonce that Better Auth sends and binds to this sign-in.
+          discoveryUrl: `${ISSUER}/.well-known/openid-configuration`,
           scopes: ["openid", "profile", "email"],
           pkce: true,
-          // Better Auth sends no nonce of its own. This one rides in the
-          // sign-in state (kept server-side with the PKCE verifier), and the
-          // callback below requires the ID token to carry it back. The
-          // endpoint reads `additionalData` right after it builds these
-          // params; if that ever changes, the callback finds no nonce and
-          // refuses every sign-in rather than accepting an unbound token.
-          authorizationUrlParams: (ctx) => {
-            const nonce = generateRandomString(32);
-            const body: unknown = ctx.body;
-            if (body && typeof body === "object") {
-              Reflect.set(body, "additionalData", { nonce });
-            }
-            return { nonce };
-          },
           // Better Auth's own exchange only decodes the ID token. This one
-          // verifies it, and returns the verified claims alone, so no OpenAI
-          // token is stored on the account row: sign-in needs none of them.
+          // verifies it against OpenAI's JWKS and the nonce in the sign-in
+          // state, and returns the verified claims alone, so no OpenAI token
+          // is stored on the account row: sign-in needs none of them.
           getToken: async ({ code, redirectURI, codeVerifier }) => {
             const tokens = await validateAuthorizationCode({
               code,
@@ -128,7 +118,7 @@ export function chatGptSignInPlugins(env: ChatGptEnv) {
               clockTolerance: 5,
             });
             const state = stateSchema.safeParse(await getOAuthState());
-            if (!state.success || payload.nonce !== state.data.nonce) {
+            if (!state.success || payload.nonce !== state.data.idTokenNonce) {
               throw new Error("The ChatGPT ID token nonce did not match");
             }
             return { raw: payload };
@@ -139,6 +129,7 @@ export function chatGptSignInPlugins(env: ChatGptEnv) {
             const { sub, email, email_verified, name, picture } = identity.data;
             return {
               id: sub,
+              sub,
               email,
               // Better Auth links this sign-in to an existing account with
               // the same email only when this is true.
@@ -164,10 +155,16 @@ export function chatGptSignInPlugins(env: ChatGptEnv) {
 export function assertChatGptSignUpEmailVerified(
   user: { emailVerified?: boolean },
   path: string | undefined,
+  providerId: string | undefined,
 ) {
-  if (path === CALLBACK_PATH && !user.emailVerified) {
+  if (
+    path === CALLBACK_PATH &&
+    providerId === CHATGPT_PROVIDER_ID &&
+    !user.emailVerified
+  ) {
     // Better Auth redirects to the error page with this as the code.
     throw new APIError("BAD_REQUEST", {
+      code: CHATGPT_EMAIL_NOT_VERIFIED_CODE,
       message: CHATGPT_EMAIL_NOT_VERIFIED_CODE,
     });
   }

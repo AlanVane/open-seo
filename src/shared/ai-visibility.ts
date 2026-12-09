@@ -310,11 +310,7 @@ export interface AiTrendMetric {
   previousCells: number;
 }
 export type AiTrendComparison =
-  | "comparable"
-  | "incomplete"
-  | "scope_changed"
-  | "no_previous"
-  | "no_data";
+  "comparable" | "incomplete" | "scope_changed" | "no_previous" | "no_data";
 export interface AiTrend {
   days: number;
   comparison: AiTrendComparison;

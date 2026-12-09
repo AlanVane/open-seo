@@ -29,11 +29,7 @@ declare namespace Cloudflare {
     AUDIT_ENGINE: Service<typeof import("./audit-worker").default>;
 
     AUTH_MODE?:
-      | "cloudflare_access"
-      | "local_noauth"
-      | "hosted"
-      | "password"
-      | "everyapp";
+      "cloudflare_access" | "local_noauth" | "hosted" | "password" | "everyapp";
     BYPASS_EMAIL_VERIFICATION?: string;
 
     // AUTH_MODE=everyapp: OpenSEO behind an Every App gateway. The deploy
@@ -151,11 +147,7 @@ declare namespace Cloudflare {
 
 interface ImportMetaEnv {
   readonly AUTH_MODE?:
-    | "cloudflare_access"
-    | "local_noauth"
-    | "hosted"
-    | "password"
-    | "everyapp";
+    "cloudflare_access" | "local_noauth" | "hosted" | "password" | "everyapp";
   readonly DATABASE_PROVIDER?: "d1" | "postgres";
   readonly BYPASS_EMAIL_VERIFICATION?: string;
   readonly POSTHOG_PUBLIC_KEY?: string;

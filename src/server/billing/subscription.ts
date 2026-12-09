@@ -305,6 +305,7 @@ export type UsageCreditFeatureId =
 
 export type UsageCreditHold = {
   lockId: string;
+  customerId: string;
   featureId: UsageCreditFeatureId;
   estimatedCredits: number;
   /** Indexes of the reserved provider calls this hold covers. */
@@ -347,6 +348,7 @@ export async function holdCredits(args: {
   const lockId = `${lockPrefix}_${customerId}_${crypto.randomUUID()}`;
   const hold: UsageCreditHold = {
     lockId,
+    customerId,
     featureId,
     estimatedCredits,
     callIndexes,
@@ -614,6 +616,7 @@ export async function finalizeHold(
       return autumn.balances.finalize(
         {
           lockId: hold.lockId,
+          customerId: hold.customerId,
           ...(credits > 0
             ? { action: "confirm", overrideValue: credits }
             : { action: "release" }),

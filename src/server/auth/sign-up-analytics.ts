@@ -9,12 +9,14 @@ import {
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
 import { GuestAccountRepository } from "@/server/auth/repositories/GuestAccountRepository";
 import { captureServerEvent } from "@/server/lib/posthog";
+import { CHATGPT_PROVIDER_ID } from "@/shared/chatgpt-sign-in";
 
 const emailSignUpBodySchema = z.object({ callbackURL: z.string() });
 
 type SignUpContext =
   | {
       path?: string;
+      params?: { id?: string };
       body?: unknown;
       headers?: Headers;
       request?: Request;
@@ -89,8 +91,11 @@ export async function saveSignUpSource(userId: string, ctx: SignUpContext) {
 
 function signUpMethod(ctx: SignUpContext) {
   if (ctx?.path === "/sign-up/email") return "email";
-  // ChatGPT is the only provider on the generic OAuth callback.
-  return ctx?.path === "/oauth2/callback/:providerId" ? "chatgpt" : "google";
+  // ChatGPT is the only provider on the generic OAuth callback; Google has
+  // its own built-in provider.
+  return ctx?.path === "/callback/:id" && ctx.params?.id === CHATGPT_PROVIDER_ID
+    ? "chatgpt"
+    : "google";
 }
 
 /** Where the new user goes after sign-up. */

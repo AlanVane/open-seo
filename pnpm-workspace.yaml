@@ -1,12 +1,5 @@
 minimumReleaseAge: 11520
 minimumReleaseAgeExclude:
-  # TEMPORARY (remove after 2026-11-28): disposable-email-domains-js 2.3.0,
-  # published 2026-11-20, carries the current list of throwaway mail domains
-  # that hosted sign-up refuses; the newest release old enough is from
-  # September. Checked before exempting: the tarball rebuilds byte for byte
-  # from the v2.3.0 tag, and its provenance attestation verifies. Exact-pinned
-  # in package.json.
-  - "disposable-email-domains-js@2.3.0"
   # TEMPORARY (remove after 2026-11-04): everyapp 0.3.0-rc.11 depends on
   # @inquirer/prompts 8.7.5 and its parts, published 2026-10-26.
   - "@inquirer/*"
@@ -72,6 +65,23 @@ minimumReleaseAgeExclude:
 # To prune once a parent catches up: delete the line, run `pnpm install`, and
 # keep it deleted if `pnpm audit` stays clean.
 overrides:
+  # @cloudflare/think 0.19.0 runs on AI SDK 6, whose model types come from
+  # @ai-sdk/provider 3. The adapters' 4.0.126 line depends on provider 4.0.39,
+  # whose readonly JSON types no longer structurally match provider 3. Keep the
+  # adapters on the versions think 0.19.0 shipped with until the AI SDK 7
+  # upgrade moves the whole stack to provider 4.
+  "@ai-sdk/openai@4": "4.0.24"
+  "@ai-sdk/anthropic@4": "4.0.24"
+  # agents and workers-ai-provider resolve provider 4 on their own; hold it on
+  # the version the adapters above use so openrouter and think share its types.
+  "@ai-sdk/provider": "4.0.4"
+  # alchemy 2.0.0-beta.61 is built against the effect 4.0 prerelease; effect
+  # 4.1 moves Config.string/redacted, so hold these three together.
+  "@effect/vitest": "4.0.0-beta.93"
+  "@effect/platform-node>@effect/platform-node-shared": "4.0.0-beta.93"
+  # @cloudflare/think 0.19.0 runs on AI SDK 6; workers-ai-provider 4.0.1 moved
+  # its peer to AI SDK 7. Drop this with the think/ai upgrade.
+  "@cloudflare/think>workers-ai-provider": "4.0.0"
   # Keep every Worker on one zod copy; two copies crowd the isolate heap (#1051).
   "zod@4": "4.6.7"
   # GHSA-4x5r-pxfx-6jf8 — waiting on @tanstack/devtools-vite
@@ -108,7 +118,8 @@ overrides:
   "miniflare>sharp": "^0.35.5"
   # September 2026 advisories: keep these fixes within each supported major.
   "@ai-sdk/provider-utils@4": "^4.0.33"
-  "@hono/node-server@1": "^1.19.15"
+  # GHSA-rmxm-3fg6-px4f — @modelcontextprotocol/sdk accepts v2; 2.1.3+ fixes serveStatic.
+  "@hono/node-server": "^2.1.11"
   "body-parser@2": "^2.3.0"
   browserslist: "^4.28.7"
   baseline-browser-mapping: "^2.11.0"
@@ -117,6 +128,9 @@ overrides:
   "fflate@0.4": "~0.4.9"
   mysql2: "^3.23.1"
   "nanoid@3": "^3.3.18"
+  # GHSA-4qx8-w7c3-pj3p and related TOML DoS fixes land in toml 5.0.1, but
+  # effect 4.0-beta.93 (pinned with alchemy for its Config API) imports toml 4.
+  # Dev-only: alchemy deploy config parsing.
   "toml@4": "^4.2.0"
 
 # Cloudflare echoes targeted placement back as `{ mode: "targeted" }` without

@@ -14,8 +14,7 @@ import { getEnvValueSync, getWorkersEnv } from "@/server/lib/runtime-env";
  * resolves.
  */
 export type OpenRouterAccess =
-  | { apiKey: string; baseURL?: string }
-  | { gatewayFetch: typeof fetch };
+  { apiKey: string; baseURL?: string } | { gatewayFetch: typeof fetch };
 
 const GATEWAY_BASE_URL =
   "https://every-app-gateway.invalid/api/ai/openrouter/api/v1";

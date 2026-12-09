@@ -17,8 +17,7 @@ let analyticsCaptureEnabled = false;
 // resolve after the page mounts. Sent if analytics starts, dropped if it
 // doesn't. Null once the choices are known.
 let eventsBeforeChoices:
-  | [string, Record<string, unknown> | undefined][]
-  | null = [];
+  [string, Record<string, unknown> | undefined][] | null = [];
 let clientErrorCaptureStopped = false;
 
 type ExceptionEntry = {
