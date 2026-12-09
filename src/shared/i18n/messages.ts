@@ -24,6 +24,10 @@ import {
   zhCN as domainResultsZh,
 } from "./messages/domain-results";
 import { en as keywordsEn, zhCN as keywordsZh } from "./messages/keywords";
+import {
+  en as keywordsResultsEn,
+  zhCN as keywordsResultsZh,
+} from "./messages/keywords-results";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -50,6 +54,7 @@ export const en = {
   ...domainEn,
   ...domainResultsEn,
   ...keywordsEn,
+  ...keywordsResultsEn,
   ...authEn,
 } as const;
 
@@ -69,6 +74,7 @@ const zhCN: Record<MessageKey, string> = {
   ...domainZh,
   ...domainResultsZh,
   ...keywordsZh,
+  ...keywordsResultsZh,
   ...authZh,
 };
 

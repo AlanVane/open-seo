@@ -13,6 +13,7 @@ import {
   Seg,
 } from "@/client/components/optic";
 import { KeywordTable } from "./KeywordTable";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   bestFilterToRemove,
   clearGroup,
@@ -27,6 +28,7 @@ type Props = {
 
 /** Keyword ideas: filters, the table, and its pages. */
 export function ResultsPanel({ controller, onResearch }: Props) {
+  const t = useT();
   const { filteredRows, rows, activeFilterCount } = controller;
   const pagination = useKeywordResearchPagination(filteredRows);
   const filtered = activeFilterCount > 0;
@@ -38,7 +40,7 @@ export function ResultsPanel({ controller, onResearch }: Props) {
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="res-title">
-          Keyword ideas
+          {t("keywords.results.title")}
           <span className="o-count">
             {filtered
               ? `${fmtInt(filteredRows.length)} of ${fmtInt(rows.length)}`
@@ -61,16 +63,22 @@ export function ResultsPanel({ controller, onResearch }: Props) {
           <footer className="o-res-foot">
             <span className="o-tnum">
               {pagination.pageRange.pageCount > 1
-                ? `${fmtInt(pagination.pageRange.start)}–${fmtInt(pagination.pageRange.end)} of ${fmtInt(filteredRows.length)} keywords`
-                : `${fmtInt(filteredRows.length)} keywords`}
+                ? t("keywords.results.range", {
+                    from: fmtInt(pagination.pageRange.start),
+                    to: fmtInt(pagination.pageRange.end),
+                    total: fmtInt(filteredRows.length),
+                  })
+                : t("keywords.results.count", {
+                    count: fmtInt(filteredRows.length),
+                  })}
             </span>
             <div className="o-right">
               {filteredRows.length > KEYWORD_RESEARCH_PAGE_SIZES[0] ? (
                 <>
-                  <span>Rows</span>
+                  <span>{t("keywords.results.rows")}</span>
                   <Seg
                     size="sm"
-                    label="Rows per page"
+                    label={t("keywords.results.rowsPerPage")}
                     value={pagination.pageSize}
                     onChange={(size) => pagination.setPageSize(size)}
                     options={KEYWORD_RESEARCH_PAGE_SIZES.map((size) => ({
@@ -98,16 +106,23 @@ function ResultsExport({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const count = controller.filteredRows.length;
   return (
     <ExportMenu
       disabled={count === 0}
-      label={`Export ${fmtInt(count)} ${controller.activeFilterCount > 0 ? "filtered " : ""}keywords`}
+      label={t("keywords.results.export", {
+        count: fmtInt(count),
+        filtered:
+          controller.activeFilterCount > 0
+            ? t("keywords.results.filtered")
+            : "",
+      })}
       onExport={controller.exportAll}
       onCopy={() =>
         void copyLines(controller.filteredRows.map((row) => row.keyword))
       }
-      copyLabel="Copy keywords"
+      copyLabel={t("keywords.results.copyKeywords")}
     />
   );
 }
@@ -117,6 +132,7 @@ function NoMatches({
 }: {
   controller: KeywordResearchControllerState;
 }) {
+  const t = useT();
   const values = useFilterValues(controller);
   const best = useMemo(
     () => bestFilterToRemove(controller.rows, values),
@@ -127,11 +143,18 @@ function NoMatches({
       <span className="o-ic">
         <MagnifyingGlassMinusIcon aria-hidden />
       </span>
-      <h3>No keywords match these filters</h3>
+      <h3>{t("keywords.results.noMatches")}</h3>
       <p>
         {best
-          ? `Removing “${best.label}” brings back ${fmtInt(best.gain)} ${best.gain === 1 ? "keyword" : "keywords"}.`
-          : "Try a wider range, or fewer words to include."}
+          ? t("keywords.results.removing", {
+              label: best.label,
+              count: fmtInt(best.gain),
+              noun:
+                best.gain === 1
+                  ? t("keywords.noun.keyword.one")
+                  : t("keywords.noun.keyword.many"),
+            })
+          : t("keywords.results.widen")}
       </p>
       <div className="o-actions">
         {best ? (
@@ -140,7 +163,7 @@ function NoMatches({
             className="o-btn o-btn-secondary o-sm"
             onClick={() => clearGroup(controller, best.group)}
           >
-            Remove {best.label}
+            {t("keywords.results.remove", { label: best.label })}
           </button>
         ) : null}
         <button
@@ -148,7 +171,7 @@ function NoMatches({
           className="o-btn o-btn-quiet o-sm"
           onClick={controller.resetFilters}
         >
-          Clear all filters
+          {t("keywords.results.clearAll")}
         </button>
       </div>
     </div>
