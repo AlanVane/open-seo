@@ -7,6 +7,7 @@ import type {
 } from "@/serverFunctions/searchPerformance";
 import { formatCount, formatCtr, formatPosition } from "./format";
 import { ClickChange } from "./metrics";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export type Report = Extract<
   Awaited<ReturnType<typeof getSearchPerformanceReport>>,
@@ -61,6 +62,7 @@ export function PageLink({ url }: { url: string }) {
 
 /** A page as the row's name, with a way out to the page itself on hover. */
 function PageKey({ url }: { url: string }) {
+  const t = getClientT();
   const href = safeHttpUrl(url);
   return (
     <span className="sp-key-line">
@@ -73,8 +75,8 @@ function PageKey({ url }: { url: string }) {
           href={href}
           target="_blank"
           rel="noreferrer"
-          aria-label={`Open ${url}`}
-          title="Open the page"
+          aria-label={t("sp.openPage")}
+          title={t("sp.openPage")}
           tabIndex={-1}
           onClick={(event) => event.stopPropagation()}
         >
@@ -90,10 +92,11 @@ export function dimensionColumns(
   dimension: "query" | "page",
   showPosition: boolean,
 ): GridColumn<SearchPerformanceTableRow>[] {
+  const t = getClientT();
   return [
     {
       id: "key",
-      header: dimension === "query" ? "Query" : "Page",
+      header: t(dimension === "query" ? "sp.col.query" : "sp.col.page"),
       width: "minmax(140px, 1fr)",
       cell: (row) =>
         dimension === "query" ? (
@@ -106,7 +109,7 @@ export function dimensionColumns(
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: t("sp.col.clicks"),
       width: "96px",
       align: "end",
       sortable: true,
@@ -114,11 +117,11 @@ export function dimensionColumns(
     },
     {
       id: "change",
-      header: "Change",
+      header: t("sp.col.change"),
       width: "96px",
       align: "end",
       sortable: true,
-      help: "Clicks against the previous period of the same length",
+      help: t("sp.col.changeHelp"),
       cell: (row) => (
         <ClickChange
           change={row.prevClicks === null ? null : row.clicks - row.prevClicks}
@@ -127,7 +130,7 @@ export function dimensionColumns(
     },
     {
       id: "impressions",
-      header: "Impressions",
+      header: t("sp.col.impressions"),
       width: "116px",
       align: "end",
       sortable: true,
@@ -136,24 +139,24 @@ export function dimensionColumns(
     },
     {
       id: "ctr",
-      header: "CTR",
+      header: t("sp.col.ctr"),
       width: "84px",
       align: "end",
       sortable: true,
       hideBelow: 680,
-      help: "Click-through rate: clicks divided by impressions",
+      help: t("sp.col.ctrHelp"),
       cell: (row) => formatCtr(row.ctr),
     },
     ...(showPosition
       ? [
           {
             id: "position",
-            header: "Position",
+            header: t("sp.col.position"),
             width: "96px",
             align: "end" as const,
             sortable: true,
             hideBelow: 460,
-            help: "Average position in Google's results. Lower is better: 1 is the top result.",
+            help: t("sp.col.positionHelp"),
             cell: (row: SearchPerformanceTableRow) =>
               formatPosition(row.position),
           },
@@ -163,10 +166,11 @@ export function dimensionColumns(
 }
 
 export function opportunityColumns(): GridColumn<OpportunityRow>[] {
+  const t = getClientT();
   return [
     {
       id: "query",
-      header: "Query",
+      header: t("sp.col.query"),
       width: "minmax(140px, 1fr)",
       cell: (row) => (
         <span className="sp-key" title={row.query}>
@@ -176,15 +180,15 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     },
     {
       id: "page",
-      header: "Page to improve",
+      header: t("sp.col.pageToImprove"),
       width: "minmax(160px, 0.9fr)",
       hideBelow: 720,
-      help: "Your best-ranking page for the query",
+      help: t("sp.col.pageToImproveHelp"),
       cell: (row) => <PageLink url={row.page} />,
     },
     {
       id: "impressions",
-      header: "Impressions",
+      header: t("sp.col.impressions"),
       width: "104px",
       align: "end",
       sortable: true,
@@ -192,7 +196,7 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     },
     {
       id: "clicks",
-      header: "Clicks",
+      header: t("sp.col.clicks"),
       width: "88px",
       align: "end",
       sortable: true,
@@ -201,11 +205,11 @@ export function opportunityColumns(): GridColumn<OpportunityRow>[] {
     },
     {
       id: "position",
-      header: "Position",
+      header: t("sp.col.position"),
       width: "84px",
       align: "end",
       sortable: true,
-      help: "Average position in Google's results. Lower is better: 1 is the top result.",
+      help: t("sp.col.positionHelp"),
       cell: (row) => formatPosition(row.position),
     },
   ];

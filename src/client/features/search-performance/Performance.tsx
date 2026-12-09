@@ -12,6 +12,7 @@ import {
 import { formatPeriod } from "./chartMath";
 import { PerformanceChart } from "./PerformanceChart";
 import type { Report } from "./SearchPerformanceColumns";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Trend = Report["trend"];
 
@@ -35,6 +36,7 @@ function MetricTiles({
   onToggle: (key: MetricKey) => void;
   compact: boolean;
 }) {
+  const t = useT();
   const metrics = METRICS.filter(
     (metric) => showPosition || metric.key !== "position",
   );
@@ -62,13 +64,13 @@ function MetricTiles({
               on && active.length === 1
                 ? undefined
                 : on
-                  ? `Hide ${metric.noun} from the chart`
-                  : `Show ${metric.noun} in the chart`
+                  ? t("sp.hideMetric", { metric: t(metric.nounKey) })
+                  : t("sp.showMetric", { metric: t(metric.nounKey) })
             }
           >
             <span className="sp-tile-k">
               <i className="sp-key-box" aria-hidden />
-              {metric.label}
+              {t(metric.labelKey)}
             </span>
             <span className="sp-tile-v">
               {hasValue(metric.key, totals) ? metric.format(value) : "–"}
@@ -77,7 +79,9 @@ function MetricTiles({
               <Delta change={change} />
               {change ? (
                 <span className="sp-tile-was" aria-hidden>
-                  vs {metric.format(prevTotals[metric.key])}
+                  {t("sp.vs", {
+                    value: metric.format(prevTotals[metric.key]),
+                  })}
                 </span>
               ) : null}
             </span>
@@ -88,15 +92,15 @@ function MetricTiles({
   );
 }
 
-function chartTitle(active: MetricKey[]) {
+function chartTitle(active: MetricKey[], t: ReturnType<typeof useT>) {
   const nouns = METRICS.filter((metric) => active.includes(metric.key)).map(
-    (metric) => metric.noun,
+    (metric) => t(metric.nounKey),
   );
   const list =
     nouns.length <= 1
       ? nouns[0]
       : `${nouns.slice(0, -1).join(", ")} and ${nouns.at(-1)}`;
-  return `Daily ${list}`;
+  return t("sp.chartTitle", { metrics: list });
 }
 
 /**
@@ -122,6 +126,7 @@ export function Performance({
   /** The drawer's narrower version. */
   compact?: boolean;
 }) {
+  const t = useT();
   const [picked, setPicked] = useState<MetricKey[]>(initialMetrics);
   const [compare, setCompare] = useState(true);
   // A search type without position drops that line.
@@ -154,7 +159,7 @@ export function Performance({
       />
       <div className="sp-chart-wrap">
         <div className="sp-chart-head">
-          <h3 className="o-sub-title">{chartTitle(metrics)}</h3>
+          <h3 className="o-sub-title">{chartTitle(metrics, t)}</h3>
           {compare && !noData && first && last && prevFirst && prevLast ? (
             <span className="sp-legend" aria-hidden>
               <span>
@@ -170,7 +175,7 @@ export function Performance({
           <span className="o-grow" />
           {noData ? null : (
             <label className="sp-compare">
-              <span>Previous period</span>
+              <span>{t("sp.previousPeriod")}</span>
               <Switch checked={compare} onCheckedChange={setCompare} />
             </label>
           )}
@@ -180,8 +185,8 @@ export function Performance({
             className="sp-chart-empty"
             style={{ height: compact ? 180 : 220 }}
           >
-            <b>No search data for these dates</b>
-            <span>New sites and pages can take a few days to appear.</span>
+            <b>{t("sp.noChartData")}</b>
+            <span>{t("sp.noChartDataBody")}</span>
           </div>
         ) : (
           <PerformanceChart
@@ -189,7 +194,7 @@ export function Performance({
             prevTrend={prevTrend}
             metrics={metrics}
             compare={compare}
-            label={chartTitle(metrics)}
+            label={chartTitle(metrics, t)}
             height={compact ? 180 : 220}
           />
         )}

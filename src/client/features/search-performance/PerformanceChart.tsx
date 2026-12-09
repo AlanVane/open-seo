@@ -10,6 +10,7 @@ import {
   type Scale,
 } from "./chartMath";
 import { METRICS, type MetricKey } from "./metrics";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const PAD_TOP = 10;
 /** A 1px line centred on a pixel, so it draws sharp. */
@@ -38,6 +39,7 @@ export function PerformanceChart({
   label: string;
   height?: number;
 }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(-1);
@@ -77,8 +79,8 @@ export function PerformanceChart({
   const y = (key: MetricKey, value: number) => {
     const scale = scales.get(key);
     if (!scale) return PAD_TOP + plotH;
-    const t = (value - scale.lo) / (scale.hi - scale.lo || 1);
-    return PAD_TOP + (scale.invert ? t : 1 - t) * plotH;
+    const ratio = (value - scale.lo) / (scale.hi - scale.lo || 1);
+    return PAD_TOP + (scale.invert ? ratio : 1 - ratio) * plotH;
   };
   const points = (days: Day[], key: MetricKey) =>
     days.slice(0, n).map((day, index) => {
@@ -140,8 +142,8 @@ export function PerformanceChart({
           const prevValue = prevDay?.[metric.key];
           const now = value == null ? "none" : metric.format(value);
           return compare && prevValue != null
-            ? `${metric.short} ${now}, previous ${metric.format(prevValue)}`
-            : `${metric.short} ${now}`;
+            ? `${t(metric.shortKey)} ${now}, previous ${metric.format(prevValue)}`
+            : `${t(metric.shortKey)} ${now}`;
         })
         .join("; ")}`
     : "";

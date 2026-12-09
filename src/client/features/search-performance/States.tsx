@@ -5,6 +5,7 @@ import {
 } from "@phosphor-icons/react";
 import { cssVars, Spinner } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const ROWS = [58, 44, 66, 38, 52, 62, 46, 56];
 
@@ -13,12 +14,13 @@ const ROWS = [58, 44, 66, 38, 52, 62, 46, 56];
  * being fetched.
  */
 export function LoadingPanels({ isWeb }: { isWeb: boolean }) {
+  const t = useT();
   return (
     <>
       <section
         className="o-panel o-thick o-cast sp-summary"
         aria-busy
-        aria-label="Loading performance"
+        aria-label={t("sp.loadingPerformance")}
       >
         <div className="sp-tiles" aria-hidden>
           {(isWeb ? [0, 1, 2, 3] : [0, 1, 2]).map((index) => (
@@ -33,9 +35,9 @@ export function LoadingPanels({ isWeb }: { isWeb: boolean }) {
           <div className="o-load-line sp-load-inline" role="status">
             <Spinner />
             <span>
-              Loading your Search Console data
+              {t("sp.loadingData")}
               <span className="o-sep"> · </span>
-              usually a few seconds
+              {t("sp.usuallySeconds")}
             </span>
           </div>
           <span className="o-ghost sp-chart-ghost" />
@@ -118,6 +120,7 @@ export function ReportError({
   onRetry: () => void;
   inline: boolean;
 }) {
+  const t = useT();
   const message = getStandardErrorMessage(
     error,
     "Search Console didn't respond.",
@@ -130,7 +133,7 @@ export function ReportError({
       disabled={retrying}
     >
       {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("common.retry")}
     </button>
   );
   if (inline) {
@@ -139,8 +142,7 @@ export function ReportError({
         <div className="o-error-strip">
           <WarningIcon aria-hidden />
           <span>
-            Couldn't update the report. {message} The numbers below are from
-            before.
+            {t("sp.reportUpdateError")} {message} {t("sp.numbersBefore")}
           </span>
           {retry}
         </div>
@@ -153,7 +155,7 @@ export function ReportError({
         <span className="o-ic o-bad">
           <WarningIcon aria-hidden />
         </span>
-        <h3>Couldn't load your Search Console data</h3>
+        <h3>{t("sp.loadErrorTitle")}</h3>
         <p>{message}</p>
         <div className="o-actions">{retry}</div>
       </div>
@@ -179,18 +181,15 @@ export function NoData({
   /** Set when a longer range is available. */
   onWiden?: () => void;
 }) {
+  const t = useT();
   return (
     <section className="o-panel o-thick o-cast">
       <div className="o-msg">
         <span className="o-ic">
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
-        <h3>No Search Console data for {period}</h3>
-        <p>
-          {filtered
-            ? "Nothing matches the filters you chose in these dates."
-            : "A new site can take a few days to show up."}
-        </p>
+        <h3>{t("sp.noDataTitle", { period })}</h3>
+        <p>{filtered ? t("sp.noDataFiltered") : t("sp.noDataNew")}</p>
         <div className="o-actions">
           {filtered ? (
             <button
@@ -198,7 +197,7 @@ export function NoData({
               className="o-btn o-btn-secondary o-sm"
               onClick={onClearFilters}
             >
-              Clear filters
+              {t("sp.clearFilters")}
             </button>
           ) : null}
           {onWiden ? (
@@ -211,7 +210,7 @@ export function NoData({
               }
               onClick={onWiden}
             >
-              Show the last 3 months
+              {t("sp.widen")}
             </button>
           ) : null}
         </div>

@@ -1,5 +1,9 @@
 import type { Locale } from "../i18n";
 import { en as authEn, zhCN as authZh } from "./messages/auth";
+import {
+  en as searchPerformanceEn,
+  zhCN as searchPerformanceZh,
+} from "./messages/search-performance";
 import { en as commonEn, zhCN as commonZh } from "./messages/common";
 import { en as dashboardEn, zhCN as dashboardZh } from "./messages/dashboard";
 import {
@@ -161,6 +165,7 @@ export const en = {
   ...billingEn,
   ...billingPlansEn,
   ...localSeoEn,
+  ...searchPerformanceEn,
   ...authEn,
 } as const;
 
@@ -207,6 +212,7 @@ const zhCN: Record<MessageKey, string> = {
   ...billingZh,
   ...billingPlansZh,
   ...localSeoZh,
+  ...searchPerformanceZh,
   ...authZh,
 };
 

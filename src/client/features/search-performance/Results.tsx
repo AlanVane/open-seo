@@ -6,6 +6,7 @@ import { DimensionTable, type TableQuery } from "./DimensionTable";
 import { Opportunities } from "./Opportunities";
 import type { Report } from "./SearchPerformanceColumns";
 import type { DetailSelection } from "./searchPerformanceQueries";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Where to act, then everything: Opportunities (queries one push from the
@@ -53,6 +54,7 @@ export function Results({
   onExport: (format: ExportFormat) => void;
   exporting: boolean;
 }) {
+  const t = useT();
   const opportunities = report.strikingDistance;
   const panelRef = useRef<HTMLElement>(null);
   // A new page starts at its first row: bring the table's head back into
@@ -87,14 +89,14 @@ export function Results({
       <header className="o-res-head">
         <h2 className="o-sr" id="sp-results-title">
           {tab === "striking"
-            ? "Opportunities"
+            ? t("sp.tab.opportunities")
             : tab === "queries"
-              ? "Queries"
-              : "Pages"}
+              ? t("sp.tab.queries")
+              : t("sp.tab.pages")}
         </h2>
         {isWeb ? (
           <Seg
-            label="Table"
+            label={t("sp.table")}
             value={tab}
             onChange={onTab}
             options={[
@@ -102,20 +104,20 @@ export function Results({
                 value: "striking",
                 label: (
                   <span className="sp-tab-label">
-                    Opportunities
+                    {t("sp.tab.opportunities")}
                     <span className="sp-tab-n">
                       {fmtInt(opportunities.length)}
                     </span>
                   </span>
                 ),
               },
-              { value: "queries", label: "Queries" },
-              { value: "pages", label: "Pages" },
+              { value: "queries", label: t("sp.tab.queries") },
+              { value: "pages", label: t("sp.tab.pages") },
             ]}
           />
         ) : (
           <span className="o-panel-title" aria-hidden>
-            Pages
+            {t("sp.tab.pages")}
           </span>
         )}
         <span className="o-grow" />
@@ -123,8 +125,17 @@ export function Results({
           disabled={stale || exporting || exportCount === 0}
           label={
             tab === "striking"
-              ? `Export ${fmtInt(opportunities.length)} ${opportunities.length === 1 ? "opportunity" : "opportunities"}`
-              : `Export ${tab === "queries" ? "queries" : "pages"}, up to 1,000`
+              ? t(
+                  opportunities.length === 1
+                    ? "sp.exportOpportunity"
+                    : "sp.exportOpportunities",
+                  { count: fmtInt(opportunities.length) },
+                )
+              : t("sp.exportTable", {
+                  dimension: t(
+                    tab === "queries" ? "sp.tab.queries" : "sp.tab.pages",
+                  ),
+                })
           }
           onExport={onExport}
         />

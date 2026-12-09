@@ -1,3 +1,4 @@
+import { useT } from "@/client/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
@@ -67,6 +68,7 @@ export function DimensionTable({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const [sort, setSort] = useState<GridSort>({ field: "clicks", dir: "desc" });
   const columns = useMemo(
     () => dimensionColumns(dimension, showPosition),
@@ -111,7 +113,7 @@ export function DimensionTable({
         {isPastEnd ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title="This page is past the end"
+            title={t("sp.pagePastEnd")}
             actions={
               <button
                 type="button"
@@ -158,7 +160,7 @@ export function DimensionTable({
     <>
       {error}
       <DataGrid
-        label={dimension === "query" ? "Queries" : "Pages"}
+        label={t(dimension === "query" ? "sp.tab.queries" : "sp.tab.pages")}
         columns={columns}
         rows={rows}
         getRowId={(row) => row.key}
