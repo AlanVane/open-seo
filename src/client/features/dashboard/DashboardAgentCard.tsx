@@ -6,15 +6,17 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { dismissDashboardAgentCard } from "@/serverFunctions/dashboard";
 import { listMcpConnections } from "@/serverFunctions/mcp-connections";
 import { CopyButton } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // For people who haven't connected an agent.
 export function DashboardAgentCard({ projectId }: { projectId: string }) {
+  const t = useT();
   return (
     <AgentCard
       projectId={projectId}
       icons={ONE_CLICK_INSTALLS.map(({ Icon }) => Icon)}
-      title="Use OpenSEO in ChatGPT or Claude"
-      description="Research keywords and audit your site from the chatbot you already use."
+      title={t("dashboard.agent.useTitle")}
+      description={t("dashboard.agent.useDescription")}
     >
       {ONE_CLICK_INSTALLS.map(({ agent, name, href, Icon }) => (
         <a
@@ -31,7 +33,7 @@ export function DashboardAgentCard({ projectId }: { projectId: string }) {
           }
         >
           <Icon aria-hidden />
-          Add to {name}
+          {t("onboarding.agent.addTo")} {name}
         </a>
       ))}
     </AgentCard>
@@ -47,6 +49,7 @@ export function DashboardAgentPromptCard({
   projectId: string;
   domain: string | null;
 }) {
+  const t = useT();
   const connections = useQuery({
     queryKey: ["mcpConnections"],
     queryFn: () => listMcpConnections(),
@@ -60,7 +63,9 @@ export function DashboardAgentPromptCard({
     ({ agent }) =>
       grants.length === 0 || grants.some((grant) => grant.webChat === agent),
   );
-  const prompt = `Use OpenSEO to audit ${domain ?? "my website"} and tell me the 3 most important next steps.`;
+  const prompt = t("dashboard.agent.prompt", {
+    domain: domain ?? t("dashboard.agent.myWebsite"),
+  });
 
   return (
     <AgentCard
@@ -68,8 +73,12 @@ export function DashboardAgentPromptCard({
       icons={
         chats.length > 0 ? chats.map(({ Icon }) => Icon) : [TerminalWindowIcon]
       }
-      title={`Ask ${chats.length === 1 ? chats[0].name : "your agent"} about your site`}
-      description={`Try: “${prompt}”`}
+      title={
+        chats.length === 1
+          ? t("dashboard.agent.askTitle", { name: chats[0].name })
+          : t("dashboard.agent.askTitleFallback")
+      }
+      description={t("dashboard.agent.tryPrompt", { prompt })}
     >
       {chats.map(({ agent, name, newChatUrl, Icon }) => (
         <a
@@ -83,13 +92,13 @@ export function DashboardAgentPromptCard({
           }
         >
           <Icon aria-hidden />
-          Open in {name}
+          {t("dashboard.agent.openIn", { name })}
         </a>
       ))}
       <CopyButton
         value={prompt}
-        successMessage="Prompt copied"
-        label="Copy prompt"
+        successMessage={t("dashboard.agent.promptCopied")}
+        label={t("dashboard.agent.copyPrompt")}
         onCopy={() => captureClientEvent("dashboard:agent_prompt_copy")}
       />
     </AgentCard>
@@ -109,6 +118,7 @@ function AgentCard({
   description: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const dismiss = useMutation({
     mutationFn: () => dismissDashboardAgentCard({ data: { projectId } }),
@@ -141,7 +151,7 @@ function AgentCard({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn o-dash-agent-x"
-        aria-label="Dismiss chatbot card"
+        aria-label={t("dashboard.agent.dismiss")}
         disabled={dismiss.isPending}
         onClick={() => dismiss.mutate()}
       >

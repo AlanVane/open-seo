@@ -15,6 +15,7 @@ import type { DashboardActivation } from "@/server/features/dashboard/services/D
 import type { DashboardSetupStep } from "@/types/schemas/dashboard";
 import { getStepStatus, getVisibleSteps } from "./dashboardSteps";
 import { DashboardSetupAction } from "./DashboardSetupAction";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * What to do next: the setup steps still open, each with its action inline.
@@ -28,6 +29,7 @@ export function DashboardOnboarding({
   projectId: string;
   activation: DashboardActivation;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [selected, setSelected] = useState<DashboardSetupStep | null>(null);
   const dismiss = useMutation({
@@ -56,20 +58,20 @@ export function DashboardOnboarding({
 
   return (
     <section
-      aria-label="Onboarding checklist"
+      aria-label={t("dashboard.onboarding.checklistAria")}
       className="o-panel o-thick o-cast o-dash-steps"
     >
       <header className="o-dash-steps-head">
         <div>
-          <h2 className="o-panel-title">Get started</h2>
-          <p>
-            Research competitors and keywords, audit your site, and connect your
-            tools.
-          </p>
+          <h2 className="o-panel-title">{t("dashboard.onboarding.title")}</h2>
+          <p>{t("dashboard.onboarding.description")}</p>
         </div>
         <div className="o-dash-progress-sum">
           <span className="o-tnum">
-            {completed.length} of {steps.length} done
+            {t("dashboard.onboarding.progress", {
+              done: completed.length,
+              total: steps.length,
+            })}
           </span>
           <span className="o-dash-pips" aria-hidden>
             {steps.map((step, index) => (
@@ -105,8 +107,8 @@ export function DashboardOnboarding({
                     <Icon aria-hidden />
                   </span>
                   <span className="o-dash-step-text">
-                    <b>{item.label}</b>
-                    <small>{item.detail}</small>
+                    <b>{t(item.labelKey)}</b>
+                    <small>{t(item.detailKey)}</small>
                   </span>
                   <CaretDownIcon className="o-chev" aria-hidden />
                 </Accordion.Trigger>
@@ -128,7 +130,7 @@ export function DashboardOnboarding({
                         dismiss.mutate({ step: item.id, dismissed: true })
                       }
                     >
-                      {item.skipLabel}
+                      {t(item.skipKey)}
                     </button>
                   </div>
                 </div>
@@ -143,24 +145,28 @@ export function DashboardOnboarding({
             <Collapsible.Root className="o-dash-disclose">
               <Collapsible.Trigger className="o-dash-disclose-t">
                 <CaretRightIcon className="o-chev" aria-hidden />
-                {deferred.length} saved for later
+                {t("dashboard.onboarding.savedForLater", {
+                  count: deferred.length,
+                })}
               </Collapsible.Trigger>
               <Collapsible.Panel>
                 <ul className="o-dash-later">
                   {deferred.map((item) => (
                     <li key={item.id}>
-                      <span>{item.label}</span>
+                      <span>{t(item.labelKey)}</span>
                       <button
                         type="button"
                         className="o-btn o-btn-quiet o-sm"
-                        aria-label={`Restore ${item.label}`}
+                        aria-label={t("dashboard.onboarding.restoreAria", {
+                          label: t(item.labelKey),
+                        })}
                         disabled={dismiss.isPending}
                         onClick={() =>
                           dismiss.mutate({ step: item.id, dismissed: false })
                         }
                       >
                         <ArrowCounterClockwiseIcon aria-hidden />
-                        Restore
+                        {t("dashboard.onboarding.restore")}
                       </button>
                     </li>
                   ))}
@@ -172,14 +178,16 @@ export function DashboardOnboarding({
             <Collapsible.Root className="o-dash-disclose">
               <Collapsible.Trigger className="o-dash-disclose-t">
                 <CaretRightIcon className="o-chev" aria-hidden />
-                {completed.length} completed
+                {t("dashboard.onboarding.completed", {
+                  count: completed.length,
+                })}
               </Collapsible.Trigger>
               <Collapsible.Panel>
                 <ul className="o-dash-done">
                   {completed.map((item) => (
                     <li key={item.id}>
                       <CheckIcon aria-hidden />
-                      {item.label}
+                      {t(item.labelKey)}
                     </li>
                   ))}
                 </ul>

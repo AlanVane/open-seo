@@ -12,6 +12,7 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import { safeHttpUrl } from "@/shared/safe-url";
 import { fmtInt } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /* Building blocks shared by the dashboard's panels. */
 
@@ -116,12 +117,17 @@ export function Delta({
   /** What the change is measured against, for screen readers and the tooltip. */
   label?: string;
 }) {
+  const t = useT();
   if (change == null)
-    return <span className="o-delta o-flat">No earlier data</span>;
+    return (
+      <span className="o-delta o-flat">
+        {t("dashboard.delta.noEarlierData")}
+      </span>
+    );
   if (change === 0)
     return (
       <span className="o-delta o-flat" title={label}>
-        No change
+        {t("dashboard.delta.noChange")}
       </span>
     );
   const better = lowerIsBetter ? change < 0 : change > 0;
@@ -130,7 +136,11 @@ export function Delta({
   return (
     <span className={cn("o-delta", better ? "o-up" : "o-down")} title={label}>
       <Icon aria-hidden />
-      <span className="o-sr">{better ? "Improved" : "Worse"} by </span>
+      <span className="o-sr">
+        {better
+          ? t("dashboard.delta.improved")
+          : t("dashboard.delta.worse")}{" "}
+      </span>
       {fmtDelta(Math.abs(change))}
       {unit}
     </span>
@@ -195,16 +205,20 @@ export function Freshness({
   stale: boolean;
   refreshError: string | null;
 }) {
+  const t = useT();
   if (!stale && !refreshError) return null;
   return (
     <p role="status" className="o-dash-fresh">
-      Showing saved results
+      {t("dashboard.freshness.showingSaved")}
       {refreshError
-        ? `. ${getStandardErrorMessage(new Error(refreshError), "Could not update.")}`
+        ? `. ${getStandardErrorMessage(
+            new Error(refreshError),
+            t("dashboard.freshness.couldNotUpdate"),
+          )}`
         : ""}
       {refreshError === "INSUFFICIENT_CREDITS" ? (
         <Link to="/billing" className="o-dash-inline-link">
-          Add credits
+          {t("dashboard.freshness.addCredits")}
         </Link>
       ) : null}
     </p>
