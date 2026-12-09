@@ -1,4 +1,5 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { cn } from "cn";
 import { Btn, btnClass } from "@/client/components/optic";
@@ -8,23 +9,14 @@ import {
   authRedirectSearchSchema,
 } from "@/client/features/auth/AuthPage";
 import { Note } from "@/client/features/settings/optic/layout";
-import { passwordSchema } from "@/client/features/auth/passwordSchema";
+import { createPasswordSchema } from "@/client/features/auth/passwordSchema";
 import { getFormError } from "@/client/lib/forms";
 import { authClient } from "@/lib/auth-client";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
-
-const resetPasswordSchema = z
-  .object({
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((value) => value.password === value.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
+import { useT } from "@/client/i18n/I18nProvider";
 
 const resetPasswordSearchSchema = authRedirectSearchSchema.extend({
   error: z.string().optional(),
@@ -92,6 +84,20 @@ function getResetPasswordPageCopy({
 }
 
 function ResetPasswordPage() {
+  const t = useT();
+  const resetPasswordSchema = useMemo(
+    () =>
+      z
+        .object({
+          password: createPasswordSchema(t),
+          confirmPassword: z.string(),
+        })
+        .refine((value) => value.password === value.confirmPassword, {
+          message: t("auth.errorPasswordMismatch"),
+          path: ["confirmPassword"],
+        }),
+    [t],
+  );
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();

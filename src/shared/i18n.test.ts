@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import {
+  LOCALE_COOKIE,
+  localeFromAcceptLanguage,
+  normalizeLocale,
+  readLocaleCookie,
+} from "./i18n";
+import { en, messages, translate } from "./i18n/messages";
+
+describe("normalizeLocale", () => {
+  it.each([
+    ["zh", "zh-CN"],
+    ["zh-CN", "zh-CN"],
+    ["zh-TW", "zh-CN"],
+    ["en", "en"],
+    ["en-US", "en"],
+    ["fr", null],
+    ["", null],
+  ])("maps %s to %s", (input, expected) => {
+    expect(normalizeLocale(input)).toBe(expected);
+  });
+});
+
+describe("localeFromAcceptLanguage", () => {
+  it("picks the highest-weighted supported language", () => {
+    expect(localeFromAcceptLanguage("zh-CN,zh;q=0.9,en;q=0.8")).toBe("zh-CN");
+    expect(localeFromAcceptLanguage("fr-FR, en;q=0.5")).toBe("en");
+  });
+
+  it("ignores unsupported languages", () => {
+    expect(localeFromAcceptLanguage("fr-FR, de;q=0.8")).toBeNull();
+    expect(localeFromAcceptLanguage(null)).toBeNull();
+  });
+});
+
+describe("readLocaleCookie", () => {
+  it("reads our cookie among others", () => {
+    expect(
+      readLocaleCookie(`theme=dark; ${LOCALE_COOKIE}=zh-CN; other=1`),
+    ).toBe("zh-CN");
+  });
+
+  it("ignores unknown values", () => {
+    expect(readLocaleCookie(`${LOCALE_COOKIE}=fr`)).toBeNull();
+  });
+});
+
+describe("translate", () => {
+  it("has every English key in every locale", () => {
+    const englishKeys = Object.keys(en);
+    for (const catalog of Object.values(messages)) {
+      expect(Object.keys(catalog)).toHaveLength(englishKeys.length);
+      for (const key of englishKeys) expect(catalog).toHaveProperty(key);
+    }
+  });
+
+  it("switches language and fills placeholders", () => {
+    expect(translate("en", "nav.dashboard")).toBe("Dashboard");
+    expect(translate("zh-CN", "nav.dashboard")).toBe("仪表盘");
+    expect(translate("zh-CN", "settings.distanceSaved", { unit: "公里" })).toBe(
+      "距离单位已改为公里。",
+    );
+  });
+});
