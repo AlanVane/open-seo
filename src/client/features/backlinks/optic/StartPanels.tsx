@@ -19,14 +19,17 @@ import {
   type ResearchScope,
 } from "@/shared/researchScope";
 import { Favicon } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const MAX_COMPETITORS = 3;
 
-const relative = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
 function ago(timestamp: number) {
+  const relative = new Intl.RelativeTimeFormat(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en",
+    { numeric: "auto", style: "short" },
+  );
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
   if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
@@ -44,29 +47,37 @@ function useSuggestedSites(projectId: string) {
   const ownDomain = projectsQuery.data?.find(
     (project) => project.id === projectId,
   )?.domain;
+  const t = getClientT();
   return [
-    ...(ownDomain ? [{ domain: ownDomain, note: "Your website" }] : []),
+    ...(ownDomain ? [{ domain: ownDomain, note: t("bl.yourWebsite") }] : []),
     ...(contextQuery.data?.competitors ?? [])
       .slice(0, MAX_COMPETITORS)
-      .map((competitor) => ({ domain: competitor.domain, note: "Competitor" })),
+      .map((competitor) => ({
+        domain: competitor.domain,
+        note: t("bl.competitor"),
+      })),
   ];
 }
 
-const WHAT_YOU_GET = [
+const WHAT_YOU_GET: {
+  icon: typeof LinkIcon;
+  titleKey: MessageKey;
+  noteKey: MessageKey;
+}[] = [
   {
     icon: LinkIcon,
-    title: "Who links to a site",
-    note: "Every linking site and link, with authority and anchor text",
+    titleKey: "bl.getLinksTitle",
+    noteKey: "bl.getLinksNote",
   },
   {
     icon: TrendUpIcon,
-    title: "Links won and lost",
-    note: "A year of growth, month by month",
+    titleKey: "bl.getWonTitle",
+    noteKey: "bl.getWonNote",
   },
   {
     icon: SparkleIcon,
-    title: "Pages that earn links",
-    note: "The site's most linked pages, to learn from or reclaim",
+    titleKey: "bl.getPagesTitle",
+    noteKey: "bl.getPagesNote",
   },
 ];
 
@@ -84,6 +95,7 @@ export function StartPanels({
   onRemove: (timestamp: number) => void;
   onLookUp: (values: { target: string; scope: ResearchScope }) => void;
 }) {
+  const t = useT();
   const suggested = useSuggestedSites(projectId);
   const firstVisit = historyLoaded && history.length === 0;
 
@@ -103,18 +115,18 @@ export function StartPanels({
             ) : (
               <ClockCounterClockwiseIcon aria-hidden />
             )}
-            {firstVisit ? "What a lookup shows" : "Recent lookups"}
+            {firstVisit ? t("bl.whatShows") : t("bl.recentLookups")}
           </h2>
         </div>
         {firstVisit ? (
           <ul className="o-tiles">
             {WHAT_YOU_GET.map((item) => (
-              <li key={item.title}>
+              <li key={item.titleKey}>
                 <div className="o-tile bl-tile-static">
                   <item.icon aria-hidden />
                   <span className="o-tile-main">
-                    <b>{item.title}</b>
-                    <small>{item.note}</small>
+                    <b>{t(item.titleKey)}</b>
+                    <small>{t(item.noteKey)}</small>
                   </span>
                 </div>
               </li>
@@ -141,7 +153,9 @@ export function StartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.target} from recent lookups`}
+                  aria-label={t("bl.removeRecent", {
+                    target: item.target,
+                  })}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
