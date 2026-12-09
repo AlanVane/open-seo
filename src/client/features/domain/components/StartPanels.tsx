@@ -16,34 +16,40 @@ import { projectContextQueryKey } from "@/client/features/projects/project-conte
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { getProjectContext } from "@/serverFunctions/projectContext";
 import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
-import { RESEARCH_SCOPE_LABELS } from "@/shared/researchScope";
 import { Favicon } from "@/client/components/optic";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import { SCOPE_LABELS } from "../scopeLabels";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const MAX_COMPETITORS = 3;
 
-const WHAT_YOU_GET = [
+const WHAT_YOU_GET: {
+  icon: typeof TrendUpIcon;
+  titleKey: MessageKey;
+  noteKey: MessageKey;
+}[] = [
   {
     icon: TrendUpIcon,
-    title: "Organic traffic",
-    note: "Estimated visits a month from Google, and how many keywords rank",
+    titleKey: "domain.start.trafficTitle",
+    noteKey: "domain.start.trafficNote",
   },
   {
     icon: KeyIcon,
-    title: "Top keywords",
-    note: "Each keyword's rank, traffic, volume and ranking page",
+    titleKey: "domain.start.keywordsTitle",
+    noteKey: "domain.start.keywordsNote",
   },
   {
     icon: FileTextIcon,
-    title: "Top pages",
-    note: "The pages that bring the most traffic, and their keywords",
+    titleKey: "domain.start.pagesTitle",
+    noteKey: "domain.start.pagesNote",
   },
 ];
 
-const relative = new Intl.RelativeTimeFormat("en", {
-  numeric: "auto",
-  style: "short",
-});
-function ago(timestamp: number) {
+function ago(timestamp: number, locale: string) {
+  const relative = new Intl.RelativeTimeFormat(
+    locale === "zh-CN" ? "zh-CN" : "en",
+    { numeric: "auto", style: "short" },
+  );
   const minutes = Math.round((timestamp - Date.now()) / 60_000);
   if (Math.abs(minutes) < 60) return relative.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
@@ -62,10 +68,15 @@ function useSuggestedSites(projectId: string) {
     (project) => project.id === projectId,
   )?.domain;
   return [
-    ...(ownDomain ? [{ domain: ownDomain, note: "Your website" }] : []),
+    ...(ownDomain
+      ? [{ domain: ownDomain, noteKey: "domain.start.yourSite" as MessageKey }]
+      : []),
     ...(contextQuery.data?.competitors ?? [])
       .slice(0, MAX_COMPETITORS)
-      .map((competitor) => ({ domain: competitor.domain, note: "Competitor" })),
+      .map((competitor) => ({
+        domain: competitor.domain,
+        noteKey: "domain.start.competitor" as MessageKey,
+      })),
   ];
 }
 
@@ -85,6 +96,8 @@ export function StartPanels({
   onRemoveHistory: (timestamp: number) => void;
   onLookUp: (domain: string) => void;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const looked = new Set(history.map((item) => item.domain));
   const sites = useSuggestedSites(projectId).filter(
     (site) => !looked.has(site.domain),
@@ -106,7 +119,9 @@ export function StartPanels({
             ) : (
               <MagnifyingGlassIcon aria-hidden />
             )}
-            {hasHistory ? "Recent searches" : "What a lookup shows"}
+            {hasHistory
+              ? t("domain.start.recent")
+              : t("domain.start.whatShows")}
           </h2>
         </div>
         {hasHistory ? (
@@ -122,7 +137,7 @@ export function StartPanels({
                   <span className="o-tile-main">
                     <b>{item.domain}</b>
                     <small>
-                      {RESEARCH_SCOPE_LABELS[item.scope]}
+                      {t(SCOPE_LABELS[item.scope])}
                       {item.locationCode != null ? (
                         <>
                           <span aria-hidden>·</span>
@@ -134,12 +149,16 @@ export function StartPanels({
                       ) : null}
                     </small>
                   </span>
-                  <span className="o-note o-tnum">{ago(item.timestamp)}</span>
+                  <span className="o-note o-tnum">
+                    {ago(item.timestamp, locale)}
+                  </span>
                 </button>
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.domain} from recent searches`}
+                  aria-label={t("domain.start.remove", {
+                    domain: item.domain,
+                  })}
                   onClick={() => onRemoveHistory(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -150,11 +169,11 @@ export function StartPanels({
         ) : (
           <ul className="o-tiles">
             {WHAT_YOU_GET.map((item) => (
-              <li key={item.title} className="o-tile o-dom-static">
+              <li key={item.titleKey} className="o-tile o-dom-static">
                 <item.icon aria-hidden />
                 <span className="o-tile-main">
-                  <b>{item.title}</b>
-                  <small>{item.note}</small>
+                  <b>{t(item.titleKey)}</b>
+                  <small>{t(item.noteKey)}</small>
                 </span>
               </li>
             ))}
@@ -173,7 +192,7 @@ export function StartPanels({
               id="dom-suggested-title"
             >
               <SparkleIcon aria-hidden />
-              Your site and competitors
+              {t("domain.start.suggestedTitle")}
             </h2>
           </div>
           <ul className="o-tiles">
@@ -188,7 +207,7 @@ export function StartPanels({
                   <span className="o-tile-main">
                     <b>{site.domain}</b>
                   </span>
-                  <span className="o-note">{site.note}</span>
+                  <span className="o-note">{t(site.noteKey)}</span>
                   <CaretRightIcon className="o-chev" aria-hidden />
                 </button>
               </li>

@@ -61,6 +61,7 @@ import { shouldValidateFieldOnChange } from "@/client/lib/forms";
 import { buildDomainFiltersClearSearchUpdate } from "@/client/features/domain/domainFilterUtils";
 import { captureClientEvent } from "@/client/lib/posthog";
 import type { DomainOverviewRouteState } from "@/client/features/domain/domainRouteState";
+import { useT } from "@/client/i18n/I18nProvider";
 import type {
   DomainActiveTab,
   DomainSortMode,
@@ -450,6 +451,7 @@ export function DomainOverviewPage({
   navigate,
   onShowRecentSearches,
 }: Props) {
+  const t = useT();
   const state = useDomainOverviewState({
     navigate,
     routeState,
@@ -579,8 +581,8 @@ export function DomainOverviewPage({
         <FailedMessage
           divider={false}
           error={overviewQuery.error}
-          title="This lookup didn't go through"
-          fallback="Lookup failed."
+          title={t("domain.lookupFailedTitle")}
+          fallback={t("domain.lookupFailed")}
           onRetry={() => void overviewQuery.refetch()}
           retrying={overviewQuery.isFetching}
         />
@@ -606,8 +608,8 @@ export function DomainOverviewPage({
             <FailedMessage
               inline
               error={overviewQuery.error}
-              title="This lookup didn't go through"
-              fallback="Lookup failed."
+              title={t("domain.lookupFailedTitle")}
+              fallback={t("domain.lookupFailed")}
               onRetry={() => void overviewQuery.refetch()}
               retrying={overviewQuery.isFetching}
             />
@@ -640,7 +642,7 @@ export function DomainOverviewPage({
         head={
           hasLookup ? (
             <PageHead
-              title="Domain Overview"
+              title={t("domain.title")}
               tabs={
                 <SearchTabs
                   projectId={projectId}
@@ -661,13 +663,13 @@ export function DomainOverviewPage({
                   }}
                 >
                   <ClockCounterClockwiseIcon aria-hidden />
-                  Recent searches
+                  {t("domain.start.recent")}
                 </button>
               }
             />
           ) : (
             <PageHead
-              title="Domain Overview"
+              title={t("domain.title")}
               description="See what brings a site its search traffic."
             />
           )

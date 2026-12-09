@@ -9,16 +9,11 @@ import {
 import { SelectContent, SelectItem } from "@/client/components/ui/select";
 import {
   RESEARCH_SCOPES,
-  RESEARCH_SCOPE_DESCRIPTIONS,
   RESEARCH_SCOPE_EXAMPLES,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
-
-const ITEMS = RESEARCH_SCOPES.map((scope) => ({
-  value: scope,
-  label: RESEARCH_SCOPE_LABELS[scope],
-}));
+import { useT } from "@/client/i18n/I18nProvider";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "../scopeLabels";
 
 /** One icon per scope, from the widest (every subdomain) to one page. */
 export const SCOPE_ICONS: Record<ResearchScope, typeof GlobeIcon> = {
@@ -39,10 +34,15 @@ export function ScopePicker({
   value: ResearchScope;
   onChange: (scope: ResearchScope) => void;
 }) {
+  const t = useT();
+  const items = RESEARCH_SCOPES.map((scope) => ({
+    value: scope,
+    label: t(SCOPE_LABELS[scope]),
+  }));
   const Icon = SCOPE_ICONS[value];
   return (
     <SelectPrimitive.Root
-      items={ITEMS}
+      items={items}
       value={value}
       onValueChange={(scope) => {
         if (scope != null) onChange(scope);
@@ -50,11 +50,13 @@ export function ScopePicker({
     >
       <SelectPrimitive.Trigger
         className="o-btn o-btn-quiet o-dom-scope"
-        aria-label={`Scope: ${RESEARCH_SCOPE_LABELS[value]}`}
-        title={RESEARCH_SCOPE_DESCRIPTIONS[value]}
+        aria-label={t("domain.scopeAria", {
+          label: t(SCOPE_LABELS[value]),
+        })}
+        title={t(SCOPE_DESCRIPTIONS[value])}
       >
         <Icon aria-hidden />
-        {RESEARCH_SCOPE_LABELS[value]}
+        {t(SCOPE_LABELS[value])}
         <CaretDownIcon aria-hidden />
       </SelectPrimitive.Trigger>
       <SelectContent
@@ -69,8 +71,8 @@ export function ScopePicker({
             <SelectItem key={scope} value={scope}>
               <ItemIcon aria-hidden />
               <span className="o-dom-scope-text">
-                <b>{RESEARCH_SCOPE_LABELS[scope]}</b>
-                <small>{RESEARCH_SCOPE_DESCRIPTIONS[scope]}</small>
+                <b>{t(SCOPE_LABELS[scope])}</b>
+                <small>{t(SCOPE_DESCRIPTIONS[scope])}</small>
                 <code>{RESEARCH_SCOPE_EXAMPLES[scope]}</code>
               </span>
             </SelectItem>

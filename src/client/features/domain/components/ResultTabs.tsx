@@ -1,10 +1,12 @@
 import { useRef } from "react";
 import { fmtInt, useLozenge } from "@/client/components/optic";
 import type { DomainActiveTab } from "@/client/features/domain/types";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const TABS: { value: DomainActiveTab; label: string }[] = [
-  { value: "keywords", label: "Top keywords" },
-  { value: "pages", label: "Top pages" },
+const TABS: { value: DomainActiveTab; labelKey: MessageKey }[] = [
+  { value: "keywords", labelKey: "domain.tabs.keywords" },
+  { value: "pages", labelKey: "domain.tabs.pages" },
 ];
 
 /**
@@ -21,6 +23,7 @@ export function ResultTabs({
   count: number | null;
   onChange: (tab: DomainActiveTab) => void;
 }) {
+  const t = useT();
   const box = useRef<HTMLDivElement>(null);
   const lz = useRef<HTMLSpanElement>(null);
   useLozenge(box, lz, `${value}|${count}`);
@@ -29,7 +32,7 @@ export function ResultTabs({
     <div
       ref={box}
       role="tablist"
-      aria-label="Results"
+      aria-label={t("domain.tabs.aria")}
       className="o-seg o-dom-tabs"
       onKeyDown={(event) => {
         const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -57,7 +60,7 @@ export function ResultTabs({
             data-lz-on={on ? "" : undefined}
             onClick={() => onChange(tab.value)}
           >
-            {tab.label}
+            {t(tab.labelKey)}
             {on && count != null ? (
               <span className="o-count">{fmtInt(count)}</span>
             ) : null}

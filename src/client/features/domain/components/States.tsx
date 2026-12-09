@@ -6,6 +6,7 @@ import {
   getErrorCode,
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GHOST_WIDTHS = [62, 48, 70, 40, 56, 66, 44, 58, 50, 64];
 
@@ -24,6 +25,7 @@ export function LoadingPanels({
   target: string;
   tabs: ReactNode;
 }) {
+  const t = useT();
   return (
     <>
       <section className="o-panel o-thick o-cast o-dom-summary" aria-hidden>
@@ -43,10 +45,13 @@ export function LoadingPanels({
       <section
         className="o-panel o-results o-thick o-cast"
         aria-busy
-        aria-label="Top keywords"
+        aria-label={t("domain.states.topKeywordsAria")}
       >
         <header className="o-res-head">{tabs}</header>
-        <TableLoading message={`Looking up “${target}”`} variant="keywords" />
+        <TableLoading
+          message={t("domain.states.loading", { target })}
+          variant="keywords"
+        />
       </section>
     </>
   );
@@ -131,6 +136,7 @@ export function FailedMessage({
   /** A hairline above, when the message follows a panel head. */
   divider?: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   const message = getStandardErrorMessage(error, fallback);
   const action = outOfCredits ? (
@@ -143,7 +149,7 @@ export function FailedMessage({
       disabled={retrying}
     >
       {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("common.retry")}
     </button>
   );
 
@@ -161,7 +167,7 @@ export function FailedMessage({
       <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
         <WarningIcon aria-hidden />
       </span>
-      <h3>{outOfCredits ? "You're out of credits" : title}</h3>
+      <h3>{outOfCredits ? t("domain.states.outOfCredits") : title}</h3>
       <p>{message}</p>
       <div className="o-actions">{action}</div>
     </div>
