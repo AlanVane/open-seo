@@ -15,6 +15,7 @@ import {
 } from "@/client/components/ui/combobox";
 import { InputGroupAddon } from "@/client/components/ui/input-group";
 import { LABS_LOCATION_OPTIONS } from "@/client/features/keywords/locations";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Option = (typeof LABS_LOCATION_OPTIONS)[number];
 type Group = { value: string; items: Option[] };
@@ -45,20 +46,24 @@ export function LabsCountryChip({
   value: number;
   onChange: (locationCode: number) => void;
 }) {
+  const t = useT();
   const selected =
     LABS_LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
   const groups = useMemo<Group[]>(() => {
     const rest = LABS_LOCATION_OPTIONS.filter((option) => option !== selected);
     return [
       { value: "", items: selected ? [selected] : [] },
-      { value: "Popular", items: rest.filter((o) => POPULAR.has(o.code)) },
       {
-        value: "All countries",
+        value: t("domain.country.popular"),
+        items: rest.filter((o) => POPULAR.has(o.code)),
+      },
+      {
+        value: t("domain.country.all"),
         items: rest.filter((o) => !POPULAR.has(o.code)),
       },
     ].filter((group) => group.items.length > 0);
-  }, [selected]);
-  const label = selected?.label ?? "Select country";
+  }, [selected, t]);
+  const label = selected?.label ?? t("domain.country.select");
 
   return (
     <Combobox
@@ -72,7 +77,7 @@ export function LabsCountryChip({
       }}
     >
       <ComboboxTrigger
-        aria-label={`Country: ${label}`}
+        aria-label={t("domain.country.aria", { label })}
         render={
           <button type="button" className="o-btn o-btn-quiet o-country" />
         }
@@ -88,14 +93,14 @@ export function LabsCountryChip({
       >
         <ComboboxInput
           showTrigger={false}
-          placeholder="Search"
-          aria-label="Search countries"
+          placeholder={t("domain.country.search")}
+          aria-label={t("domain.country.searchAria")}
         >
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
         </ComboboxInput>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>{t("domain.country.noMatch")}</ComboboxEmpty>
         <ComboboxList>
           {(group: Group) => (
             <ComboboxGroup key={group.value} items={group.items}>

@@ -5,16 +5,18 @@ import type { DomainOverview } from "@/client/features/domain/hooks/useDomainOve
 import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
 import {
   RESEARCH_SCOPE_DESCRIPTIONS,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
 import { SCOPE_ICONS } from "./ScopePicker";
+import { SCOPE_LABELS } from "../scopeLabels";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const SCOPE_COVERAGE: Record<ResearchScope, string> = {
-  subdomains: "the domain and its subdomains",
-  domain: "this hostname, without subdomains",
-  subfolder: "this folder and the pages under it",
-  exact_url: "this one page",
+const SCOPE_COVERAGE: Record<ResearchScope, MessageKey> = {
+  subdomains: "domain.scope.subdomains",
+  domain: "domain.scope.domain",
+  subfolder: "domain.scope.subfolder",
+  exact_url: "domain.scope.exact_url",
 };
 
 /**
@@ -28,6 +30,7 @@ export function DomainSummary({
   overview: DomainOverview;
   locationCode: number;
 }) {
+  const t = useT();
   const country = LOCATION_OPTIONS.find((o) => o.code === locationCode);
   const ScopeIcon = SCOPE_ICONS[overview.scope];
   // domain_rank_overview can't be narrowed: its numbers always cover the
@@ -50,7 +53,7 @@ export function DomainSummary({
             title={RESEARCH_SCOPE_DESCRIPTIONS[overview.scope]}
           >
             <ScopeIcon aria-hidden />
-            {RESEARCH_SCOPE_LABELS[overview.scope]}
+            {t(SCOPE_LABELS[overview.scope])}
           </span>
           {country ? (
             <span className="o-tag">
@@ -64,14 +67,14 @@ export function DomainSummary({
         <>
           <dl className="o-metrics">
             <div className="o-metric">
-              <dt>Organic traffic</dt>
+              <dt>{t("domain.summary.organicTraffic")}</dt>
               <dd>
                 <span className="o-v">{fmtInt(overview.organicTraffic)}</span>
-                <span className="o-u">visits a month</span>
+                <span className="o-u">{t("domain.summary.visitsMonth")}</span>
               </dd>
             </div>
             <div className="o-metric">
-              <dt>Organic keywords</dt>
+              <dt>{t("domain.summary.organicKeywords")}</dt>
               <dd>
                 <span className="o-v">{fmtInt(overview.organicKeywords)}</span>
               </dd>
@@ -81,9 +84,10 @@ export function DomainSummary({
             <p className="o-dom-note">
               <InfoIcon aria-hidden />
               <span>
-                These numbers cover all of {overview.domain}, including
-                subdomains. The tables below cover{" "}
-                {SCOPE_COVERAGE[overview.scope]}.
+                {t("domain.summary.scopeNote", {
+                  domain: overview.domain,
+                  coverage: t(SCOPE_COVERAGE[overview.scope]),
+                })}
               </span>
             </p>
           ) : null}
@@ -92,8 +96,10 @@ export function DomainSummary({
         <p className="o-notice" role="status">
           <WarningIcon aria-hidden />
           <span>
-            Not enough search data for {overview.displayTarget} in{" "}
-            {country?.label ?? "this country"} yet.
+            {t("domain.summary.noData", {
+              target: overview.displayTarget,
+              country: country?.label ?? t("domain.summary.thisCountry"),
+            })}
           </span>
         </p>
       )}

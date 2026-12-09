@@ -5,6 +5,7 @@ import { getFieldError } from "@/client/lib/forms";
 import type { DomainOverviewControlsForm } from "@/client/features/domain/DomainOverviewPage";
 import type { ResearchScope } from "@/shared/researchScope";
 import { LabsCountryChip } from "./LabsCountryChip";
+import { useT } from "@/client/i18n/I18nProvider";
 import { ScopePicker } from "./ScopePicker";
 
 type Props = {
@@ -27,6 +28,7 @@ export function DomainSearchBar({
   onDomainChange,
   onScopeChange,
 }: Props) {
+  const t = useT();
   const domainError = useStore(controlsForm.store, (state) =>
     getFieldError(state.fieldMeta.domain?.errors ?? []),
   );
@@ -35,7 +37,7 @@ export function DomainSearchBar({
     <form
       noValidate
       role="search"
-      aria-label="Domain lookup"
+      aria-label={t("domain.search.aria")}
       onSubmit={onSubmit}
     >
       <div
@@ -50,8 +52,8 @@ export function DomainSearchBar({
               <input
                 ref={inputRef}
                 value={field.state.value}
-                placeholder="Enter a domain or URL"
-                aria-label="Domain or URL"
+                placeholder={t("domain.search.placeholder")}
+                aria-label={t("domain.search.inputAria")}
                 aria-invalid={domainError ? true : undefined}
                 aria-describedby={
                   domainError ? "domain-input-error" : undefined
@@ -93,7 +95,7 @@ export function DomainSearchBar({
             </controlsForm.Field>
           </div>
           <button type="submit" className="o-btn o-btn-primary">
-            Search
+            {t("domain.search.submit")}
           </button>
         </div>
       </div>

@@ -18,6 +18,7 @@ import {
   en as dashboardTablesEn,
   zhCN as dashboardTablesZh,
 } from "./messages/dashboard-tables";
+import { en as domainEn, zhCN as domainZh } from "./messages/domain";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -41,6 +42,7 @@ export const en = {
   ...dashboardDataEn,
   ...dashboardPanels2En,
   ...dashboardTablesEn,
+  ...domainEn,
   ...authEn,
 } as const;
 
@@ -57,6 +59,7 @@ const zhCN: Record<MessageKey, string> = {
   ...dashboardDataZh,
   ...dashboardPanels2Zh,
   ...dashboardTablesZh,
+  ...domainZh,
   ...authZh,
 };
 
