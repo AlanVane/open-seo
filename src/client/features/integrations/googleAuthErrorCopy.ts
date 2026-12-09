@@ -1,6 +1,16 @@
 import { ACCOUNT_DELETION_SCHEDULED_ERROR } from "@/shared/account-deletion";
 import { CHATGPT_EMAIL_NOT_VERIFIED_CODE } from "@/shared/chatgpt-sign-in";
 import { SIGN_UP_EMAIL_REFUSED_CODE } from "@/shared/sign-up-email";
+import { DEFAULT_LOCALE } from "@/shared/i18n";
+import { translate, type MessageKey } from "@/shared/i18n/messages";
+
+type Translate = (
+  key: MessageKey,
+  params?: Record<string, string | number>,
+) => string;
+
+const englishT: Translate = (key, params) =>
+  translate(DEFAULT_LOCALE, key, params);
 
 /**
  * Plain-language copy for OAuth failures, shared by the connect-surface
@@ -16,64 +26,63 @@ import { SIGN_UP_EMAIL_REFUSED_CODE } from "@/shared/sign-up-email";
 export function googleAuthErrorCopy(
   code: string,
   providerLabel?: string,
+  t: Translate = englishT,
 ): { title: string; description: string } {
-  const what = providerLabel ? `${providerLabel} connection` : "Sign-in";
-  const provider = providerLabel ? "Google" : "the sign-in provider";
+  const what = providerLabel
+    ? t("auth.error.connection", { provider: providerLabel })
+    : t("auth.error.signIn");
+  const provider = providerLabel ?? t("auth.error.theProvider");
 
   switch (code) {
     case ACCOUNT_DELETION_SCHEDULED_ERROR:
       return {
-        title: "This account is being deleted",
-        description:
-          "You asked us to delete this account, so it can't be signed in to. To keep it, email support@openseo.so before the deletion date.",
+        title: t("auth.error.accountDeletionScheduled.title"),
+        description: t("auth.error.accountDeletionScheduled.description"),
       };
     // Sign-in with Google or ChatGPT reached an existing account it may not
     // be attached to: the provider hasn't verified the email, or the account
     // never confirmed its own.
     case "account_not_linked":
       return {
-        title: "This email already has an account",
-        description:
-          "Sign in the way you did before. If that was email and password and you never confirmed your email, confirm it first.",
+        title: t("auth.error.accountNotLinked.title"),
+        description: t("auth.error.accountNotLinked.description"),
       };
     case CHATGPT_EMAIL_NOT_VERIFIED_CODE:
       return {
-        title: "Verify your email with ChatGPT first",
-        description:
-          "OpenAI hasn't verified the email on your ChatGPT account, so we can't create an OpenSEO account from it. Verify it in ChatGPT, or sign up with Google or email.",
+        title: t("auth.error.chatGptEmailNotVerified.title"),
+        description: t("auth.error.chatGptEmailNotVerified.description"),
       };
     case SIGN_UP_EMAIL_REFUSED_CODE:
       return {
-        title: "We can't accept that email address",
-        description: "Sign up with a different one.",
+        title: t("auth.error.signUpEmailRefused.title"),
+        description: t("auth.error.signUpEmailRefused.description"),
       };
     case "state_mismatch":
       return {
-        title: `${what} didn't finish`,
-        description:
-          "The attempt expired or was interrupted. Try again in a single browser tab and finish the steps within 10 minutes. If it keeps happening, make sure your browser allows cookies for this site.",
+        title: t("auth.error.stateMismatch.title", { what }),
+        description: t("auth.error.stateMismatch.description"),
       };
     case "access_denied":
       return {
-        title: `${what} was canceled`,
-        description:
-          "The permission screen was closed or declined. Try again whenever you're ready.",
+        title: t("auth.error.accessDenied.title", { what }),
+        description: t("auth.error.accessDenied.description"),
       };
     case "scope_not_granted":
       return {
-        title: `${what} is missing a permission`,
-        description: `OpenSEO didn't get access to your ${providerLabel ?? "Google"} data because a box on Google's permission screen wasn't checked. Try again and check every box before you continue.`,
+        title: t("auth.error.scopeNotGranted.title", { what }),
+        description: t("auth.error.scopeNotGranted.description", {
+          provider: providerLabel ?? "Google",
+        }),
       };
     case "connection_save_failed":
       return {
-        title: `${what} didn't finish`,
-        description:
-          "We couldn't save the connection. Please try again — if it keeps failing, contact support.",
+        title: t("auth.error.connectionSaveFailed.title", { what }),
+        description: t("auth.error.connectionSaveFailed.description"),
       };
     default:
       return {
-        title: `${what} didn't finish`,
-        description: `Something went wrong while talking to ${provider}. Please try again — if it keeps failing, contact support.`,
+        title: t("auth.error.generic.title", { what }),
+        description: t("auth.error.generic.description", { provider }),
       };
   }
 }

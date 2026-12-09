@@ -5,6 +5,7 @@ import { btnClass } from "@/client/components/optic";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
 import { googleAuthErrorCopy } from "@/client/features/integrations/googleAuthErrorCopy";
 import { pageHead } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const authErrorSearchSchema = z.object({
   error: z.string().optional(),
@@ -24,8 +25,9 @@ export const Route = createFileRoute("/auth-error")({
  * attributed to a specific flow return to the connect surface instead.
  */
 function AuthErrorPage() {
+  const t = useT();
   const { error } = Route.useSearch();
-  const copy = googleAuthErrorCopy(error ?? "unknown");
+  const copy = googleAuthErrorCopy(error ?? "unknown", undefined, t);
 
   return (
     <AuthPageShell>
@@ -33,11 +35,15 @@ function AuthErrorPage() {
         title={copy.title}
         helperText={copy.description}
         footer={
-          error ? <p className="o-auth-code">Code: {error}</p> : undefined
+          error ? (
+            <p className="o-auth-code">
+              {t("auth.error.code", { code: error })}
+            </p>
+          ) : undefined
         }
       >
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-          Back to OpenSEO
+          {t("auth.error.back")}
         </Link>
       </AuthPageCard>
     </AuthPageShell>

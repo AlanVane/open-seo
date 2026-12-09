@@ -16,6 +16,7 @@ import {
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const verificationIssueSchema = z
   .enum(["invalid_token", "token_expired", "user_not_found", "unknown"])
@@ -32,18 +33,19 @@ export const Route = createFileRoute("/verify-email")({
   component: VerifyEmailPage,
 });
 
-function getVerificationErrorMessage(error: string | undefined) {
+function getVerificationErrorMessage(
+  error: string | undefined,
+  t: ReturnType<typeof useT>,
+) {
   switch ((error ?? "").toLowerCase()) {
     case "invalid_token":
-      return "This link is no longer valid. Request a new email to keep going.";
+      return t("auth.invalidLink");
     case "token_expired":
-      return "This link has expired. Request a new email to keep going.";
+      return t("auth.expiredLink");
     case "user_not_found":
-      return "We couldn't find this account anymore. Try creating it again.";
+      return t("auth.accountNotFound");
     default:
-      return error
-        ? "We couldn't confirm this email. Request a new email and try again."
-        : null;
+      return error ? t("auth.couldNotConfirmRetry") : null;
   }
 }
 
@@ -53,38 +55,40 @@ function getVerifyEmailPageCopy({
   isPending,
   isRedirecting,
   email,
+  t,
 }: {
   isHostedMode: boolean;
   errorMessage: string | null;
   isPending: boolean;
   isRedirecting: boolean;
   email: string | undefined;
+  t: ReturnType<typeof useT>;
 }) {
   if (!isHostedMode) {
     return {
-      title: "Verify email",
-      helperText: "Email confirmation isn't available right now.",
+      title: t("auth.verifyEmail"),
+      helperText: t("auth.verifyEmailUnavailable"),
     };
   }
 
   if (errorMessage) {
     return {
-      title: "We couldn't confirm your email",
+      title: t("auth.couldNotConfirmEmail"),
       helperText: undefined,
     };
   }
 
   if (isRedirecting) {
     return {
-      title: "Email confirmed",
-      helperText: "You're all set. Taking you to your account now.",
+      title: t("auth.emailConfirmed"),
+      helperText: t("auth.emailConfirmedHelper"),
     };
   }
 
   if (isPending) {
     return {
-      title: "Verify email",
-      helperText: "Checking your email confirmation.",
+      title: t("auth.verifyEmail"),
+      helperText: t("auth.checkingConfirmation"),
     };
   }
 
@@ -93,20 +97,21 @@ function getVerifyEmailPageCopy({
   // unverified hosted user would be bounced straight back by the verification
   // gate.
   return {
-    title: "Verify your email",
+    title: t("auth.verifyYourEmail"),
     helperText: email
-      ? `Click the link we sent to ${email} to verify your email.`
-      : "Check your inbox for the link to verify your email.",
+      ? t("auth.verifySentToEmail", { email })
+      : t("auth.checkInbox"),
   };
 }
 
 function VerifyEmailPage() {
+  const t = useT();
   const search = Route.useSearch();
   const redirectTo = normalizeAuthRedirect(search.redirect);
   const isHostedMode = isHostedClientAuthMode();
   const { data: session, isPending } = useSession();
   const bypassEmailVerification = isEmailVerificationBypassed();
-  const errorMessage = getVerificationErrorMessage(search.error);
+  const errorMessage = getVerificationErrorMessage(search.error, t);
   const verificationIssueType = search.error
     ? verificationIssueSchema.parse(search.error)
     : null;
@@ -123,6 +128,7 @@ function VerifyEmailPage() {
     isPending,
     isRedirecting,
     email,
+    t,
   });
 
   useEffect(() => {
@@ -175,15 +181,13 @@ function VerifyEmailPage() {
         callbackURL: callbackURL.toString(),
       });
       if (result.error) {
-        toast.error(result.error.message || "We couldn't send another email.");
+        toast.error(result.error.message || t("auth.resendEmailError"));
         return;
       }
       captureClientEvent("auth:verification_resend");
-      toast.success("A new email is on the way.");
+      toast.success(t("auth.newEmailOnWay"));
     } catch {
-      toast.error(
-        "We couldn't send another email right now. Please try again.",
-      );
+      toast.error(t("auth.resendEmailErrorRetry"));
     } finally {
       setIsResending(false);
     }
@@ -201,7 +205,7 @@ function VerifyEmailPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link o-auth-link-quiet"
             >
-              Back to sign in
+              {t("auth.backToSignIn")}
             </Link>
           </p>
         }
@@ -210,7 +214,7 @@ function VerifyEmailPage() {
           <p className="o-auth-error">{errorMessage}</p>
         ) : isPending || isRedirecting ? (
           <div className="flex justify-center py-4">
-            <Spinner label="Loading" />
+            <Spinner label={t("auth.loading")} />
           </div>
         ) : email ? (
           <Btn
@@ -219,7 +223,7 @@ function VerifyEmailPage() {
             pending={isResending}
             onClick={() => void handleResend()}
           >
-            {isResending ? "Sending email..." : "Resend email"}
+            {isResending ? t("auth.sendingEmail") : t("auth.resendEmail")}
           </Btn>
         ) : null}
       </AuthPageCard>
