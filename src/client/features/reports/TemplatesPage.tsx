@@ -18,6 +18,7 @@ import {
   Spinner,
 } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { formatRelativeTime } from "@/client/lib/relative-time";
 import {
@@ -49,6 +50,7 @@ export function TemplatesPage({
   selected: TemplateSelection | undefined;
   onSelect: (selection: TemplateSelection | undefined) => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [dirty, setDirty] = useState(false);
   // A pick made while the editor holds unsaved changes waits for a confirm.
@@ -82,7 +84,7 @@ export function TemplatesPage({
         project_id: projectId,
         template_id: templateId,
       });
-      toast.success("Template deleted");
+      toast.success(t("templates.deleted"));
       setPendingDelete(null);
       setDirty(false);
       await invalidate();
@@ -117,7 +119,7 @@ export function TemplatesPage({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load your templates"
+          title={t("templates.loadErrorTitle")}
           actions={
             <button
               type="button"
@@ -130,14 +132,11 @@ export function TemplatesPage({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("common.retry")}
             </button>
           }
         >
-          {getStandardErrorMessage(
-            templatesQuery.error,
-            "Something went wrong.",
-          )}
+          {getStandardErrorMessage(templatesQuery.error, t("common.error"))}
         </SectionMessage>
       </Panel>
     );
@@ -147,10 +146,13 @@ export function TemplatesPage({
         <Panel className="o-tp-list" labelledBy="tp-list-title">
           <PanelHead
             id="tp-list-title"
-            title="Templates"
+            title={t("templates.listTitle")}
             count={
               templates.length > 0
-                ? `${templates.length} of ${REPORT_TEMPLATE_MAX_PER_PROJECT}`
+                ? t("templates.count", {
+                    count: templates.length,
+                    max: REPORT_TEMPLATE_MAX_PER_PROJECT,
+                  })
                 : null
             }
           />
@@ -159,15 +161,11 @@ export function TemplatesPage({
               <span className="o-tp-intro-ic">
                 <LayoutIcon aria-hidden />
               </span>
-              <h3>No templates yet</h3>
-              <p>
-                A template is a brief for a kind of report you send often: who
-                it is for, which sections it has and how it sounds. Write your
-                first one in the editor.
-              </p>
+              <h3>{t("templates.emptyTitle")}</h3>
+              <p>{t("templates.emptyBody")}</p>
             </div>
           ) : (
-            <ul className="o-tp-items" aria-label="Templates">
+            <ul className="o-tp-items" aria-label={t("templates.listAria")}>
               {templates.map((template) => (
                 <li key={template.id}>
                   <button
@@ -180,7 +178,9 @@ export function TemplatesPage({
                     <b>{template.name}</b>
                     <span>{template.description}</span>
                     <small>
-                      Updated {formatRelativeTime(template.updatedAt)}
+                      {t("templates.updated", {
+                        when: formatRelativeTime(template.updatedAt),
+                      })}
                     </small>
                   </button>
                 </li>
@@ -189,17 +189,14 @@ export function TemplatesPage({
                 <li>
                   <span className="o-tp-item o-tp-draft" aria-current="true">
                     <i className="o-row-lens" aria-hidden />
-                    <b>New template</b>
-                    <span>Not saved yet</span>
+                    <b>{t("templates.newTitle")}</b>
+                    <span>{t("templates.notSaved")}</span>
                   </span>
                 </li>
               ) : null}
             </ul>
           )}
-          <p className="o-tp-note">
-            Your agent follows a template when you name it, or ask for the kind
-            of report it describes.
-          </p>
+          <p className="o-tp-note">{t("templates.listNote")}</p>
         </Panel>
 
         <TemplateEditor
@@ -232,7 +229,7 @@ export function TemplatesPage({
         head={
           <PageHead
             parent={<ReportsCrumb projectId={projectId} />}
-            title="Report templates"
+            title={t("templates.title")}
             actions={
               <div className="o-rd-actions">
                 <button
@@ -241,13 +238,15 @@ export function TemplatesPage({
                   disabled={!templates || atCap || active === "new"}
                   title={
                     atCap
-                      ? `A project holds up to ${REPORT_TEMPLATE_MAX_PER_PROJECT} templates. Delete one to add another.`
+                      ? t("templates.capTitle", {
+                          max: REPORT_TEMPLATE_MAX_PER_PROJECT,
+                        })
                       : undefined
                   }
                   onClick={() => pick("new")}
                 >
                   <PlusIcon aria-hidden />
-                  New template
+                  {t("templates.newAction")}
                 </button>
               </div>
             }
@@ -259,8 +258,8 @@ export function TemplatesPage({
 
       {pendingPick !== null ? (
         <ConfirmAction
-          title="Discard your changes?"
-          confirmLabel="Discard changes"
+          title={t("templates.discardTitle")}
+          confirmLabel={t("templates.discardConfirm")}
           onClose={() => setPendingPick(null)}
           onConfirm={() => {
             setDirty(false);
@@ -272,14 +271,15 @@ export function TemplatesPage({
 
       {pendingDelete ? (
         <ConfirmAction
-          title={`Delete “${pendingDelete.name}”?`}
-          confirmLabel="Delete template"
+          title={t("templates.deleteTitle", {
+            name: pendingDelete.name,
+          })}
+          confirmLabel={t("templates.deleteConfirm")}
           pending={deleteMutation.isPending}
           onClose={() => setPendingDelete(null)}
           onConfirm={() => deleteMutation.mutate(pendingDelete.id)}
         >
-          Agents can no longer follow it. Reports already written from it stay
-          as they are.
+          {t("templates.deleteBody")}
         </ConfirmAction>
       ) : null}
     </div>
@@ -287,10 +287,11 @@ export function TemplatesPage({
 }
 
 function TemplatesLoading() {
+  const t = useT();
   return (
     <div className="o-tp" aria-busy>
       <Panel className="o-tp-list">
-        <PanelHead title="Templates" />
+        <PanelHead title={t("templates.listTitle")} />
         <div className="o-tp-items" aria-hidden>
           {[64, 48].map((width, index) => (
             <div key={index} className={cn("o-tp-item", "o-tp-ghost")}>

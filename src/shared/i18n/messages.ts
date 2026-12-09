@@ -53,6 +53,14 @@ import {
   zhCN as rankTrackingColumnsZh,
 } from "./messages/rank-tracking-columns";
 import { en as reportsEn, zhCN as reportsZh } from "./messages/reports";
+import {
+  en as reportsTemplatesEn,
+  zhCN as reportsTemplatesZh,
+} from "./messages/reports-templates";
+import {
+  en as reportsContextEn,
+  zhCN as reportsContextZh,
+} from "./messages/reports-context";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -87,6 +95,8 @@ export const en = {
   ...rankTrackingNoticesEn,
   ...rankTrackingColumnsEn,
   ...reportsEn,
+  ...reportsTemplatesEn,
+  ...reportsContextEn,
   ...authEn,
 } as const;
 
@@ -114,6 +124,8 @@ const zhCN: Record<MessageKey, string> = {
   ...rankTrackingNoticesZh,
   ...rankTrackingColumnsZh,
   ...reportsZh,
+  ...reportsTemplatesZh,
+  ...reportsContextZh,
   ...authZh,
 };
 

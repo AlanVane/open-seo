@@ -20,7 +20,7 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { getProjectContext } from "@/serverFunctions/projectContext";
 import {
   PROJECT_CONTEXT_SECTION_KEYS,
-  PROJECT_CONTEXT_SECTION_LABELS,
+  type ProjectContextSectionKey,
   type ProjectContextUpdate,
 } from "@/types/schemas/projectContext";
 import {
@@ -33,8 +33,23 @@ import { CompetitorsPanel, KeyPagesPanel } from "./EntryPanels";
 import { CustomSectionsPanel, ResearchLogPanel } from "./NotesPanels";
 import { Outline, type OutlineItem } from "./Outline";
 import { SaveDock } from "./SaveDock";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const BUSINESS_KEYS: BusinessKey[] = ["brand", ...PROJECT_CONTEXT_SECTION_KEYS];
+
+const SECTION_LABEL_KEYS: Record<ProjectContextSectionKey, MessageKey> = {
+  business_overview: "context.section.businessOverview",
+  current_goal: "context.section.currentGoal",
+  positioning: "context.section.positioning",
+  writing_preferences: "context.section.writingPreferences",
+};
+
+function businessLabel(key: BusinessKey, t: ReturnType<typeof useT>) {
+  return key === "brand"
+    ? t("context.outline.brand")
+    : t(SECTION_LABEL_KEYS[key]);
+}
 
 /**
  * What agents know about the project, as one long form: the business in prose,
@@ -43,6 +58,7 @@ const BUSINESS_KEYS: BusinessKey[] = ["brand", ...PROJECT_CONTEXT_SECTION_KEYS];
  * another project.
  */
 export function ContextPage({ projectId }: { projectId: string }) {
+  const t = useT();
   const contextQuery = useQuery({
     queryKey: projectContextQueryKey(projectId),
     queryFn: () => getProjectContext({ data: { projectId } }),
@@ -61,7 +77,7 @@ export function ContextPage({ projectId }: { projectId: string }) {
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load the project context"
+          title={t("context.loadErrorTitle")}
           actions={
             <button
               type="button"
@@ -74,11 +90,11 @@ export function ContextPage({ projectId }: { projectId: string }) {
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("common.retry")}
             </button>
           }
         >
-          {getStandardErrorMessage(contextQuery.error, "Something went wrong.")}
+          {getStandardErrorMessage(contextQuery.error, t("common.error"))}
         </SectionMessage>
       </Panel>
     );
@@ -96,10 +112,11 @@ export function ContextPage({ projectId }: { projectId: string }) {
 }
 
 function Head() {
+  const t = useT();
   return (
     <PageHead
-      title="Context"
-      description="What your agents know about this project. They read it before they work and add what they learn."
+      title={t("context.title")}
+      description={t("context.description")}
     />
   );
 }
@@ -111,6 +128,8 @@ function ContextForm({
   projectId: string;
   context: ProjectContextData;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const queryClient = useQueryClient();
   const update = useContextUpdate(projectId);
   // Only the fields the user touched are pinned; the rest render straight from
@@ -204,32 +223,31 @@ function ContextForm({
   const outline: OutlineItem[] = [
     {
       anchor: "cx-business",
-      label: "The business",
+      label: t("context.outline.business"),
       fields: BUSINESS_KEYS.map((key) => ({
         anchor: key,
-        label:
-          key === "brand" ? "Brand name" : PROJECT_CONTEXT_SECTION_LABELS[key],
+        label: businessLabel(key, t),
         state: filled(key),
       })),
     },
     {
       anchor: "cx-competitors",
-      label: "Competitors",
+      label: t("context.outline.competitors"),
       count: context.competitors.length,
     },
     {
       anchor: "cx-key-pages",
-      label: "Key pages",
+      label: t("context.outline.keyPages"),
       count: context.keyPages.length,
     },
     {
       anchor: "cx-custom",
-      label: "Custom sections",
+      label: t("context.outline.customSections"),
       count: context.customSections.length,
     },
     {
       anchor: "cx-log",
-      label: "Research log",
+      label: t("context.outline.researchLog"),
       count: context.researchLog.length,
     },
   ];
@@ -274,8 +292,12 @@ function ContextForm({
       </PageFrame>
       {confirmDiscard ? (
         <ConfirmAction
-          title={`Discard ${changed.length === 1 ? "this change" : `${changed.length} changes`}?`}
-          confirmLabel="Discard"
+          title={
+            changed.length === 1
+              ? t("context.discardTitleOne")
+              : t("context.discardTitleMany", { count: changed.length })
+          }
+          confirmLabel={t("context.discardConfirm")}
           onClose={() => setConfirmDiscard(false)}
           onConfirm={() => {
             setDrafts({});
@@ -283,13 +305,12 @@ function ContextForm({
           }}
         >
           {changed.length > 1
-            ? `${new Intl.ListFormat("en", { type: "conjunction" }).format(
-                changed.map((key) =>
-                  key === "brand"
-                    ? "Brand name"
-                    : PROJECT_CONTEXT_SECTION_LABELS[key],
-                ),
-              )} go back to what is saved.`
+            ? t("context.discardBody", {
+                fields: new Intl.ListFormat(
+                  locale === "zh-CN" ? "zh-CN" : "en",
+                  { type: "conjunction" },
+                ).format(changed.map((key) => businessLabel(key, t))),
+              })
             : null}
         </ConfirmAction>
       ) : null}

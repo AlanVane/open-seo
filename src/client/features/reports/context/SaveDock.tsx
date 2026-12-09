@@ -1,4 +1,5 @@
 import { Spinner } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Space under a long form for its save bar. It opens while there are unsaved
@@ -17,6 +18,7 @@ export function SaveDock({
   onSave: () => void;
   onDiscard: () => void;
 }) {
+  const t = useT();
   const open = count > 0 || pending;
   return (
     <div className="o-dock" data-selecting={open ? "" : undefined}>
@@ -25,17 +27,24 @@ export function SaveDock({
         data-glass="bar"
         data-off={open ? undefined : ""}
         role="toolbar"
-        aria-label="Unsaved changes"
+        aria-label={t("context.outline.unsaved")}
         aria-hidden={open ? undefined : true}
       >
         <span className="o-count" aria-live="polite">
           <i className="o-cx-dot" aria-hidden />
           <span>
             {pending ? (
-              "Saving"
+              t("context.saveDock.saving")
             ) : (
               <>
-                <b>{count}</b> unsaved {count === 1 ? "change" : "changes"}
+                {t("context.saveDock.unsaved", {
+                  count,
+                  noun: t(
+                    count === 1
+                      ? "context.saveDock.changeOne"
+                      : "context.saveDock.changeMany",
+                  ),
+                })}
               </>
             )}
           </span>
@@ -48,18 +57,18 @@ export function SaveDock({
           tabIndex={open ? undefined : -1}
           onClick={onDiscard}
         >
-          Discard
+          {t("context.saveDock.discard")}
         </button>
         <button
           type="button"
           className="o-btn o-btn-primary"
           disabled={pending}
           tabIndex={open ? undefined : -1}
-          title="Save changes (⌘S)"
+          title={t("context.saveDock.saveTitle")}
           onClick={onSave}
         >
           {pending ? <Spinner size="xs" /> : null}
-          Save changes
+          {t("context.saveDock.save")}
         </button>
       </div>
     </div>

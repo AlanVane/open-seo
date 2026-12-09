@@ -32,6 +32,7 @@ export const en = {
   "common.copiedMany": "Copied {count} {noun}",
   "common.copyError": "Couldn't copy to the clipboard",
   "common.justNow": "just now",
+  "common.remove": "Remove",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -68,4 +69,5 @@ export const zhCN: Record<keyof typeof en, string> = {
   "common.copiedMany": "已复制 {count} {noun}",
   "common.copyError": "无法复制到剪贴板",
   "common.justNow": "刚刚",
+  "common.remove": "移除",
 };

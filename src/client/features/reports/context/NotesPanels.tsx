@@ -18,21 +18,22 @@ import { PROSE_MAX_CHARS } from "@/types/schemas/projectContext";
 import { Field, TextArea, TextInput } from "../fields";
 import { provenance } from "./provenance";
 import { RemoveButton } from "./RemoveButton";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 type CustomSection = ProjectContextData["customSections"][number];
 
 /** Research log entries shown before "Show all". */
 const LOG_PREVIEW = 8;
 
-const dateFormat = new Intl.DateTimeFormat("en-US", {
-  dateStyle: "medium",
-  timeZone: "UTC",
-});
-
 /** "2026-11-28" reads as "Nov 28, 2026". */
 function formatEntryDate(date: string) {
   const parsed = new Date(`${date}T00:00:00Z`);
-  return Number.isNaN(parsed.getTime()) ? date : dateFormat.format(parsed);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return new Intl.DateTimeFormat(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    { dateStyle: "medium", timeZone: "UTC" },
+  ).format(parsed);
 }
 
 /** Notes an agent wrote that fit none of the sections above. */
@@ -43,6 +44,7 @@ export function CustomSectionsPanel({
   projectId: string;
   customSections: CustomSection[];
 }) {
+  const t = useT();
   const update = useContextUpdate(projectId);
   const [editingSlug, setEditingSlug] = useState<string | null>(null);
 
@@ -51,18 +53,17 @@ export function CustomSectionsPanel({
       <div id="cx-custom" className="o-cx-anchor" />
       <PanelHead
         id="cx-custom-title"
-        title="Custom sections"
+        title={t("context.customSectionsTitle")}
         count={customSections.length > 0 ? customSections.length : null}
       />
       {customSections.length === 0 ? (
         <SectionMessage
           compact
           icon={NotePencilIcon}
-          title="Nothing here yet"
+          title={t("context.nothingHere")}
           divider
         >
-          Agents add a section when they learn something important that has
-          nowhere else to live.
+          {t("context.customEmptyBody")}
         </SectionMessage>
       ) : (
         <ul className="o-cx-rows">
@@ -104,15 +105,15 @@ export function CustomSectionsPanel({
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
                     disabled={update.isPending}
-                    aria-label={`Edit ${title}`}
-                    title="Edit"
+                    aria-label={t("context.editAria", { label: title })}
+                    title={t("context.editAria", { label: title })}
                     onClick={() => setEditingSlug(custom.slug)}
                   >
                     <PencilSimpleIcon aria-hidden />
                   </button>
                   <RemoveButton
-                    label={`Delete ${title}`}
-                    confirmLabel="Delete"
+                    label={t("context.deleteAria", { label: title })}
+                    confirmLabel={t("reports.delete")}
                     pending={update.isPending}
                     onConfirm={() =>
                       update.mutate([{ deleteCustomSection: custom.slug }])
@@ -139,6 +140,7 @@ function CustomSectionForm({
   onCancel: () => void;
   onSave: (title: string, content: string) => void;
 }) {
+  const t = useT();
   const id = useId();
   const [title, setTitle] = useState(custom.title ?? "");
   const [content, setContent] = useState(custom.content);
@@ -146,7 +148,9 @@ function CustomSectionForm({
   return (
     <form
       className="o-cx-form"
-      aria-label={`Edit ${custom.title ?? custom.slug}`}
+      aria-label={t("context.editAria", {
+        label: custom.title ?? custom.slug,
+      })}
       onSubmit={(event) => {
         event.preventDefault();
         if (pending || !content.trim()) return;
@@ -156,7 +160,7 @@ function CustomSectionForm({
         if (event.key === "Escape") onCancel();
       }}
     >
-      <Field id={`${id}-title`} label="Title">
+      <Field id={`${id}-title`} label={t("context.titleLabel")}>
         <TextInput
           id={`${id}-title`}
           value={title}
@@ -167,7 +171,7 @@ function CustomSectionForm({
       </Field>
       <Field
         id={`${id}-content`}
-        label="Content"
+        label={t("context.contentLabel")}
         count={{ value: content.length, max: PROSE_MAX_CHARS }}
       >
         <TextArea
@@ -186,7 +190,7 @@ function CustomSectionForm({
           disabled={pending}
           onClick={onCancel}
         >
-          Cancel
+          {t("common.cancel")}
         </button>
         <button
           type="submit"
@@ -194,7 +198,7 @@ function CustomSectionForm({
           disabled={pending || !content.trim()}
         >
           {pending ? <Spinner size="xs" /> : null}
-          Save
+          {t("common.save")}
         </button>
       </div>
     </form>
@@ -209,6 +213,7 @@ export function ResearchLogPanel({
   projectId: string;
   researchLog: ProjectContextData["researchLog"];
 }) {
+  const t = useT();
   const update = useContextUpdate(projectId);
   const [showAll, setShowAll] = useState(false);
   const shown = showAll ? researchLog : researchLog.slice(0, LOG_PREVIEW);
@@ -218,17 +223,17 @@ export function ResearchLogPanel({
       <div id="cx-log" className="o-cx-anchor" />
       <PanelHead
         id="cx-log-title"
-        title="Research log"
+        title={t("context.researchLogTitle")}
         count={researchLog.length > 0 ? researchLog.length : null}
       />
       {researchLog.length === 0 ? (
         <SectionMessage
           compact
           icon={ClockCounterClockwiseIcon}
-          title="Nothing logged yet"
+          title={t("context.nothingLogged")}
           divider
         >
-          Agents record paid research here as they run it.
+          {t("context.researchLogEmptyBody")}
         </SectionMessage>
       ) : (
         <>
@@ -244,8 +249,10 @@ export function ResearchLogPanel({
                 </div>
                 <span className="o-cx-acts">
                   <RemoveButton
-                    label={`Delete log entry from ${entry.entryDate}`}
-                    confirmLabel="Delete"
+                    label={t("context.deleteLogAria", {
+                      date: entry.entryDate,
+                    })}
+                    confirmLabel={t("reports.delete")}
                     pending={update.isPending}
                     onConfirm={() =>
                       update.mutate([{ removeResearchLog: [entry.id] }])
@@ -259,15 +266,20 @@ export function ResearchLogPanel({
             <footer className="o-res-foot">
               <span>
                 {showAll
-                  ? `All ${researchLog.length} entries`
-                  : `Latest ${LOG_PREVIEW} of ${researchLog.length}`}
+                  ? t("context.allEntries", { count: researchLog.length })
+                  : t("context.latestEntries", {
+                      shown: LOG_PREVIEW,
+                      total: researchLog.length,
+                    })}
               </span>
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm"
                 onClick={() => setShowAll(!showAll)}
               >
-                {showAll ? "Show fewer" : `Show all ${researchLog.length}`}
+                {showAll
+                  ? t("context.showFewer")
+                  : t("context.showAll", { count: researchLog.length })}
               </button>
             </footer>
           ) : null}
