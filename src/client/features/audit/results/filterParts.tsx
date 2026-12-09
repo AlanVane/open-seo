@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { XIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /* Pieces of the audit filter sheets: one-of choices, a number range, and the
    applied filters as chips. */
@@ -56,6 +57,7 @@ export function NumberRange({
   step?: string;
   onChange: (min: string, max: string) => void;
 }) {
+  const t = useT();
   const id = useId();
   return (
     <div className="o-fgroup">
@@ -63,7 +65,7 @@ export function NumberRange({
         <b id={id}>{title}</b>
         {min || max ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("common.clear")}
           </button>
         ) : null}
       </div>
@@ -73,22 +75,22 @@ export function NumberRange({
             inputMode="decimal"
             step={step}
             value={min}
-            placeholder="Min"
-            aria-label={`${title}, at least`}
+            placeholder={t("common.min")}
+            aria-label={t("common.minimum", { name: title })}
             onChange={(event) => onChange(clean(event.target.value), max)}
           />
           {unit ? <span className="o-unit">{unit}</span> : null}
         </label>
         <span className="o-to" aria-hidden>
-          to
+          {t("common.to")}
         </span>
         <label className="o-field">
           <input
             inputMode="decimal"
             step={step}
             value={max}
-            placeholder="Max"
-            aria-label={`${title}, at most`}
+            placeholder={t("common.max")}
+            aria-label={t("common.maximum", { name: title })}
             onChange={(event) => onChange(min, clean(event.target.value))}
           />
           {unit ? <span className="o-unit">{unit}</span> : null}
@@ -106,6 +108,7 @@ export type FilterChip = {
 };
 
 export function FilterChips({ chips }: { chips: FilterChip[] }) {
+  const t = useT();
   if (chips.length === 0) return null;
   return (
     <div className="o-filters">
@@ -113,7 +116,7 @@ export function FilterChips({ chips }: { chips: FilterChip[] }) {
         <span key={chip.id} className="o-chip">
           <button
             type="button"
-            title="Edit filters"
+            title={t("common.editFilters")}
             onClick={() =>
               document
                 .querySelector<HTMLButtonElement>(
@@ -128,7 +131,9 @@ export function FilterChips({ chips }: { chips: FilterChip[] }) {
           <button
             type="button"
             className="o-x"
-            aria-label={`Remove ${chip.name.toLowerCase()} filter`}
+            aria-label={t("common.removeFilter", {
+              name: chip.name,
+            })}
             onClick={chip.clear}
           >
             <XIcon aria-hidden />

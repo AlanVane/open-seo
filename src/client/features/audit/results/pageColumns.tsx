@@ -8,6 +8,7 @@ import {
   SeverityTally,
 } from "@/client/features/audit/display";
 import type { IssueSeverity } from "@/shared/audit-issues";
+import { getClientT } from "@/client/i18n/getClientT";
 
 function isRedirect(row: PageRow) {
   return (
@@ -25,10 +26,11 @@ export function pageColumns(
   canonicalHost: string,
   issueCounts: Map<string, Record<IssueSeverity, number>> | null,
 ): GridColumn<PageRow>[] {
+  const t = getClientT();
   return [
     {
       id: "url",
-      header: "Page",
+      header: t("audit.pages.colPage"),
       width: "minmax(140px, 1.1fr)",
       sortable: true,
       cell: (row) => (
@@ -47,7 +49,7 @@ export function pageColumns(
     },
     {
       id: "statusCode",
-      header: "Status",
+      header: t("audit.pages.colStatus"),
       width: "84px",
       sortable: true,
       cell: (row) => (
@@ -56,7 +58,7 @@ export function pageColumns(
     },
     {
       id: "title",
-      header: "Title",
+      header: t("audit.pages.colTitle"),
       width: "minmax(180px, 1.4fr)",
       sortable: true,
       hideBelow: 560,
@@ -67,14 +69,14 @@ export function pageColumns(
               →{" "}
               {row.redirectUrl
                 ? displayPath(row.redirectUrl, canonicalHost)
-                : "redirect"}
+                : t("audit.pages.redirect")}
             </span>
           );
         }
         if (row.title) return <span title={row.title}>{row.title}</span>;
         // Red only when flagged: a 200 that isn't HTML has no title.
         return row.missingTitle ? (
-          <span className="o-missing">Missing</span>
+          <span className="o-missing">{t("audit.pages.missing")}</span>
         ) : (
           <span className="o-nil">–</span>
         );
@@ -84,8 +86,8 @@ export function pageColumns(
       ? [
           {
             id: "issues",
-            header: "Issues",
-            help: "Issues on this page, by severity",
+            header: t("audit.pages.colIssues"),
+            help: t("audit.pages.issuesHelp"),
             width: "132px",
             cell: (row: PageRow) => {
               const counts = issueCounts.get(row.url);
@@ -100,8 +102,8 @@ export function pageColumns(
       : []),
     {
       id: "h1Count",
-      header: "H1",
-      help: "H1 headings on the page",
+      header: t("audit.pages.colH1"),
+      help: t("audit.pages.h1Help"),
       width: "64px",
       align: "end",
       sortable: true,
@@ -115,7 +117,7 @@ export function pageColumns(
     },
     {
       id: "wordCount",
-      header: "Words",
+      header: t("audit.pages.colWords"),
       width: "84px",
       align: "end",
       sortable: true,
@@ -129,8 +131,8 @@ export function pageColumns(
     },
     {
       id: "images",
-      header: "Images",
-      help: "Images on the page; in amber, how many have no alt text",
+      header: t("audit.pages.colImages"),
+      help: t("audit.pages.imagesHelp"),
       width: "96px",
       align: "end",
       sortable: true,
@@ -140,7 +142,10 @@ export function pageColumns(
         return row.imagesMissingAlt > 0 ? (
           <span
             className="o-warn-text"
-            title={`${row.imagesMissingAlt} of ${row.imagesTotal} images have no alt text`}
+            title={t("audit.details.imagesNoAlt", {
+              count: fmtInt(row.imagesMissingAlt),
+              total: fmtInt(row.imagesTotal),
+            })}
           >
             {fmtInt(row.imagesMissingAlt)}
             <span className="o-of"> / {fmtInt(row.imagesTotal)}</span>
@@ -152,8 +157,8 @@ export function pageColumns(
     },
     {
       id: "responseTimeMs",
-      header: "Response",
-      help: "How long the server took to answer",
+      header: t("audit.pages.colResponse"),
+      help: t("audit.pages.responseHelp"),
       width: "96px",
       align: "end",
       sortable: true,

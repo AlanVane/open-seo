@@ -1,4 +1,4 @@
-import { Fragment, useMemo, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { cssVars, fmtInt } from "@/client/components/optic";
 import type {
   AuditLighthouseRow,
@@ -17,6 +17,8 @@ import {
   SEVERITY_META,
 } from "@/client/features/audit/display";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /* ═══════════════ Overview ═══════════════ */
 
@@ -44,7 +46,11 @@ function useLighthouseAverages(lighthouse: AuditLighthouseRow[]) {
   }, [lighthouse]);
 }
 
-const BAND_WORD = { good: "Good", fair: "Needs work", poor: "Poor" } as const;
+const BAND_KEYS: Record<"good" | "fair" | "poor", MessageKey> = {
+  good: "audit.band.good",
+  fair: "audit.band.fair",
+  poor: "audit.band.poor",
+};
 
 function ScoreMetric({
   label,
@@ -53,6 +59,7 @@ function ScoreMetric({
   label: string;
   score: number | null;
 }) {
+  const t = useT();
   const band = scoreBand(score);
   return (
     <div className="o-metric">
@@ -63,7 +70,7 @@ function ScoreMetric({
         </span>
         {band ? (
           <span className="o-band-word" data-band={band}>
-            {BAND_WORD[band]}
+            {t(BAND_KEYS[band])}
           </span>
         ) : null}
       </dd>
@@ -78,6 +85,7 @@ export function Overview({
   data: AuditResultsData;
   groups: IssueGroup[];
 }) {
+  const t = useT();
   const { audit } = data;
   const counts = severityCounts(groups);
   const lighthouse = useLighthouseAverages(data.lighthouse);
@@ -91,51 +99,58 @@ export function Overview({
     <span key="url" className="o-ov-url" title={audit.startUrl}>
       {audit.startUrl}
     </span>,
-    `${fmtInt(audit.config.maxPages)}-page limit`,
-    took != null && took > 0 ? `took ${fmtDuration(took)}` : null,
-    audit.config.renderJavaScript ? "JavaScript rendered" : null,
+    t("audit.overview.pageLimit", { count: fmtInt(audit.config.maxPages) }),
+    took != null && took > 0
+      ? t("audit.overview.took", { duration: fmtDuration(took) })
+      : null,
+    audit.config.renderJavaScript ? t("audit.overview.jsRendered") : null,
     lighthouse.checks > 0 ? (
       <span key="lh">
-        Lighthouse scores average{" "}
-        {fmtInt(lighthouse.checks - lighthouse.failed)} checks
+        {t("audit.overview.lighthouseAverage", {
+          count: fmtInt(lighthouse.checks - lighthouse.failed),
+        })}
         {lighthouse.failed > 0 ? (
           <span className="o-bad-text">
             {" "}
-            ({fmtInt(lighthouse.failed)} failed)
+            {t("audit.overview.failed", {
+              count: fmtInt(lighthouse.failed),
+            })}
           </span>
         ) : null}
       </span>
     ) : null,
     excludePaths.length > 0 ? (
       <span key="skip">
-        Skipped{" "}
-        {excludePaths.map((path, index) => (
-          <Fragment key={path}>
-            {index > 0 ? ", " : null}
-            <code>{path}</code>
-          </Fragment>
-        ))}
-        , so orphan pages weren't checked
+        {t("audit.overview.skipped", {
+          paths: excludePaths.join(", "),
+        })}
       </span>
     ) : null,
   ].filter(Boolean);
 
   return (
-    <section className="o-panel o-thick o-cast o-audit-ov" aria-label="Summary">
+    <section
+      className="o-panel o-thick o-cast o-audit-ov"
+      aria-label={t("audit.overview.summaryAria")}
+    >
       <div className="o-ov-row">
         <dl className="o-metrics">
           <div className="o-metric">
-            <dt>Issues</dt>
+            <dt>{t("audit.overview.issues")}</dt>
             <dd>
               <span className="o-v">{fmtInt(data.issueCount)}</span>
               <span className="o-u">
-                on {fmtInt(data.pageCount)}{" "}
-                {data.pageCount === 1 ? "page" : "pages"} crawled
+                {t("audit.overview.onPages", {
+                  count: fmtInt(data.pageCount),
+                  noun: t(
+                    data.pageCount === 1 ? "audit.page.one" : "audit.page.many",
+                  ),
+                })}
               </span>
             </dd>
           </div>
           <div className="o-metric">
-            <dt>Average response</dt>
+            <dt>{t("audit.overview.averageResponse")}</dt>
             <dd>
               <span className="o-v">
                 {data.pageCount > 0 ? fmtMs(data.averageResponseMs) : "–"}
@@ -144,10 +159,13 @@ export function Overview({
           </div>
           {lighthouse.checks > 0 ? (
             <>
-              <ScoreMetric label="Performance" score={lighthouse.performance} />
+              <ScoreMetric
+                label={t("audit.overview.performance")}
+                score={lighthouse.performance}
+              />
               <ScoreMetric label="SEO" score={lighthouse.seo} />
               <ScoreMetric
-                label="Accessibility"
+                label={t("audit.overview.accessibility")}
                 score={lighthouse.accessibility}
               />
             </>
@@ -176,6 +194,7 @@ function SeverityMix({
   counts: Record<"critical" | "warning" | "info", number>;
   total: number;
 }) {
+  const t = useT();
   return (
     <div className="o-mix">
       <div className="o-mix-bar" aria-hidden>
@@ -204,9 +223,11 @@ function SeverityMix({
           >
             <i className="o-dot" aria-hidden />
             <b className="o-tnum">{fmtInt(counts[severity])}</b>
-            {counts[severity] === 1
-              ? SEVERITY_META[severity].label.toLowerCase()
-              : SEVERITY_META[severity].plural.toLowerCase()}
+            {t(
+              counts[severity] === 1
+                ? SEVERITY_META[severity].labelKey
+                : SEVERITY_META[severity].pluralKey,
+            )}
           </li>
         ))}
       </ul>

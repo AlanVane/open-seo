@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the issue list and its grouped-by-page view share one scroll state */
 import { Fragment, useRef, useState, type KeyboardEvent } from "react";
 import {
   WarningIcon,
@@ -29,6 +30,8 @@ import {
   SeverityTally,
   errorText,
 } from "@/client/features/audit/display";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export const PAGE_PREFIX = "page:";
 const LIST_STEP = 100;
@@ -56,11 +59,16 @@ export function IssuesView({
   current: string | undefined;
   onCurrentChange: (next: string | undefined) => void;
 }) {
+  const t = useT();
   const byPage = current?.startsWith(PAGE_PREFIX) ?? false;
 
   if (groups.length === 0) {
     return (
-      <SectionMessage icon={CheckCircleIcon} title="No issues found" divider />
+      <SectionMessage
+        icon={CheckCircleIcon}
+        title={t("audit.issues.none")}
+        divider
+      />
     );
   }
 
@@ -72,8 +80,12 @@ export function IssuesView({
             <PageCount auditRef={auditRef} issueCount={issueCount} />
           ) : (
             <span className="o-list-count o-tnum">
-              {fmtInt(groups.length)}{" "}
-              {groups.length === 1 ? "issue type" : "issue types"}
+              {t(
+                groups.length === 1
+                  ? "audit.issues.typeOne"
+                  : "audit.issues.typeMany",
+                { count: fmtInt(groups.length) },
+              )}
             </span>
           )}
           <GroupByMenu
@@ -129,9 +141,9 @@ export function IssuesView({
 }
 
 type Grouping = "issue" | "page";
-const GROUPINGS: { value: Grouping; label: string }[] = [
-  { value: "issue", label: "Issue" },
-  { value: "page", label: "Page" },
+const GROUPINGS: { value: Grouping; labelKey: MessageKey }[] = [
+  { value: "issue", labelKey: "audit.issues.groupIssue" },
+  { value: "page", labelKey: "audit.issues.groupPage" },
 ];
 
 /**
@@ -145,6 +157,7 @@ function GroupByMenu({
   value: Grouping;
   onChange: (value: Grouping) => void;
 }) {
+  const t = useT();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -152,8 +165,11 @@ function GroupByMenu({
           <button type="button" className="o-btn o-btn-quiet o-sm o-groupby" />
         }
       >
-        <span className="o-groupby-k">Group by</span>
-        {GROUPINGS.find((option) => option.value === value)?.label}
+        <span className="o-groupby-k">{t("audit.issues.groupBy")}</span>
+        {(() => {
+          const current = GROUPINGS.find((option) => option.value === value);
+          return current ? t(current.labelKey) : null;
+        })()}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -167,7 +183,7 @@ function GroupByMenu({
         >
           {GROUPINGS.map((option) => (
             <DropdownMenuRadioItem key={option.value} value={option.value}>
-              {option.label}
+              {t(option.labelKey)}
             </DropdownMenuRadioItem>
           ))}
         </DropdownMenuRadioGroup>
@@ -184,11 +200,16 @@ function PageCount({
   auditRef: AuditRef;
   issueCount: number;
 }) {
+  const t = useT();
   const { pages } = usePagesWithIssues(auditRef, issueCount);
-  if (!pages) return <span className="o-list-count">Pages</span>;
+  if (!pages)
+    return <span className="o-list-count">{t("audit.issues.pages")}</span>;
   return (
     <span className="o-list-count o-tnum">
-      {fmtInt(pages.length)} {pages.length === 1 ? "page" : "pages"} with issues
+      {t(
+        pages.length === 1 ? "audit.issues.pageOne" : "audit.issues.pageMany",
+        { count: fmtInt(pages.length) },
+      )}
     </span>
   );
 }
@@ -232,6 +253,7 @@ function IssueTypeList({
   pageCount: number;
   onSelect: (issueType: string) => void;
 }) {
+  const t = useT();
   const keys = useRowKeys();
   const sections = SEVERITIES.map((severity) => ({
     severity,
@@ -243,18 +265,22 @@ function IssueTypeList({
       ref={keys.ref}
       className="o-ilist"
       role="list"
-      aria-label="Issue types"
+      aria-label={t("audit.issues.listAria")}
       onKeyDown={keys.onKeyDown}
     >
       {sections.map((section) => (
         <Fragment key={section.severity}>
           <h3 className="o-isec">
             <SeverityLabel severity={section.severity}>
-              {SEVERITY_META[section.severity].plural}
+              {t(SEVERITY_META[section.severity].pluralKey)}
             </SeverityLabel>
             <span className="o-isec-n o-tnum">
-              {fmtInt(section.groups.length)}{" "}
-              {section.groups.length === 1 ? "type" : "types"}
+              {t(
+                section.groups.length === 1
+                  ? "audit.issues.countOne"
+                  : "audit.issues.countMany",
+                { count: fmtInt(section.groups.length) },
+              )}
             </span>
           </h3>
           {section.groups.map((group) => {
@@ -275,10 +301,13 @@ function IssueTypeList({
                 <span className="o-irow-t">{group.title}</span>
                 <span
                   className="o-irow-n o-tnum"
-                  title={`${fmtInt(group.count)} of ${fmtInt(pageCount)} pages`}
+                  title={t("audit.issues.rowTitle", {
+                    count: fmtInt(group.count),
+                    total: fmtInt(pageCount),
+                  })}
                 >
                   {fmtInt(group.count)}
-                  <span className="o-sr"> pages</span>
+                  <span className="o-sr"> {t("audit.issues.pagesSr")}</span>
                 </span>
               </button>
             );
@@ -302,6 +331,7 @@ function PageList({
   currentUrl: string | null;
   onSelect: (url: string) => void;
 }) {
+  const t = useT();
   const keys = useRowKeys();
   const { query, pages, tooMany } = usePagesWithIssues(auditRef, issueCount);
   const [shown, setShown] = useState(LIST_STEP);
@@ -310,11 +340,10 @@ function PageList({
     return (
       <SectionMessage
         icon={TreeStructureIcon}
-        title="Too many issues to group here"
+        title={t("audit.issues.tooManyTitle")}
         compact
       >
-        This audit found {fmtInt(issueCount)} issues. Export them to group by
-        page in a spreadsheet, or open a page's issues from the Pages tab.
+        {t("audit.issues.tooManyBody", { count: fmtInt(issueCount) })}
       </SectionMessage>
     );
   }
@@ -323,7 +352,7 @@ function PageList({
       <SectionMessage
         icon={WarningIcon}
         tone="bad"
-        title="Couldn't group the issues"
+        title={t("audit.issues.groupError")}
         compact
         actions={
           <button
@@ -332,11 +361,11 @@ function PageList({
             onClick={() => void query.refetch()}
           >
             <ArrowClockwiseIcon aria-hidden />
-            Try again
+            {t("common.retry")}
           </button>
         }
       >
-        {errorText(query.error, "Something went wrong.")}
+        {errorText(query.error, t("common.error"))}
       </SectionMessage>
     );
   }
@@ -344,7 +373,7 @@ function PageList({
     return (
       <div className="o-load-line" role="status">
         <Spinner />
-        <span>Grouping {fmtInt(issueCount)} issues by page</span>
+        <span>{t("audit.issues.grouping", { count: fmtInt(issueCount) })}</span>
       </div>
     );
   }
@@ -355,7 +384,7 @@ function PageList({
       ref={keys.ref}
       className="o-ilist"
       role="list"
-      aria-label="Pages with issues"
+      aria-label={t("audit.issues.pagesAria")}
       onKeyDown={keys.onKeyDown}
     >
       {pages.slice(0, shown).map((page) => (
@@ -385,8 +414,10 @@ function PageList({
             className="o-btn o-btn-quiet o-sm"
             onClick={() => setShown((count) => count + LIST_STEP)}
           >
-            Show {fmtInt(Math.min(LIST_STEP, pages.length - shown))} more of{" "}
-            {fmtInt(pages.length - shown)}
+            {t("audit.issues.showMore", {
+              shown: fmtInt(Math.min(LIST_STEP, pages.length - shown)),
+              remaining: fmtInt(pages.length - shown),
+            })}
           </button>
         </div>
       ) : null}

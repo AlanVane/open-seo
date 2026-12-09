@@ -19,80 +19,96 @@ import {
   NumberRange,
   type FilterChip,
 } from "@/client/features/audit/results/filterParts";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const STATUS_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "ok", label: "2xx" },
-  { value: "redirect", label: "3xx" },
-  { value: "error", label: "4xx and 5xx" },
-  { value: "missing", label: "No status" },
+  { value: "all", labelKey: "audit.filter.any" },
+  { value: "ok", labelKey: "audit.pages.status2xx" },
+  { value: "redirect", labelKey: "audit.pages.status3xx" },
+  { value: "error", labelKey: "audit.pages.statusError" },
+  { value: "missing", labelKey: "audit.pages.noStatus" },
 ] as const;
 
 const FETCH_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "ok", label: "Read" },
-  { value: "error", label: "Failed" },
-  { value: "blocked", label: "Blocked" },
-  { value: "rate_limited", label: "Rate limited" },
+  { value: "all", labelKey: "audit.filter.any" },
+  { value: "ok", labelKey: "audit.pages.read" },
+  { value: "error", labelKey: "audit.pages.failed" },
+  { value: "blocked", labelKey: "audit.pages.blocked" },
+  { value: "rate_limited", labelKey: "audit.pages.rateLimited" },
 ] as const;
 
 const ALT_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "yes", label: "Missing alt text" },
-  { value: "no", label: "All have alt text" },
+  { value: "all", labelKey: "audit.filter.any" },
+  { value: "yes", labelKey: "audit.pages.missingAlt" },
+  { value: "no", labelKey: "audit.pages.allAlt" },
 ] as const;
 
+type Translate = (key: MessageKey) => string;
+
 function labelOf<T extends string>(
-  choices: readonly { value: T; label: string }[],
+  choices: readonly { value: T; labelKey: MessageKey }[],
   value: T,
+  t: Translate,
 ) {
-  return choices.find((choice) => choice.value === value)?.label ?? value;
+  const choice = choices.find((item) => item.value === value);
+  return choice ? t(choice.labelKey) : value;
 }
 
-function rangeLabel(min: string, max: string, unit: string) {
-  if (min && max) return `${min}–${max}${unit}`;
-  if (min) return `${min}${unit}+`;
-  return `up to ${max}${unit}`;
+function rangeLabel(min: string, max: string, unit: string, t: Translate) {
+  if (min && max)
+    return t("audit.filter.range" as MessageKey)
+      .replace("{min}", min)
+      .replace("{max}", max)
+      .replace("{unit}", unit);
+  if (min)
+    return t("audit.filter.minPlus" as MessageKey)
+      .replace("{min}", min)
+      .replace("{unit}", unit);
+  return t("audit.filter.upTo" as MessageKey)
+    .replace("{max}", max)
+    .replace("{unit}", unit);
 }
 
 export function chipsFor(
   filters: PagesFilters,
   set: (patch: Partial<PagesFilters>) => void,
+  t: Translate,
 ): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filters.status !== "all")
     chips.push({
       id: "status",
-      name: "Status",
-      value: labelOf(STATUS_CHOICES, filters.status),
+      name: t("audit.pages.status"),
+      value: labelOf(STATUS_CHOICES, filters.status, t),
       clear: () => set({ status: "all" }),
     });
   if (filters.fetchClass !== "all")
     chips.push({
       id: "fetch",
-      name: "Crawl",
-      value: labelOf(FETCH_CHOICES, filters.fetchClass),
+      name: t("audit.pages.crawl"),
+      value: labelOf(FETCH_CHOICES, filters.fetchClass, t),
       clear: () => set({ fetchClass: "all" }),
     });
   if (filters.missingAlt !== "all")
     chips.push({
       id: "alt",
-      name: "Images",
-      value: labelOf(ALT_CHOICES, filters.missingAlt),
+      name: t("audit.pages.images"),
+      value: labelOf(ALT_CHOICES, filters.missingAlt, t),
       clear: () => set({ missingAlt: "all" }),
     });
   if (filters.minWords || filters.maxWords)
     chips.push({
       id: "words",
-      name: "Words",
-      value: rangeLabel(filters.minWords, filters.maxWords, ""),
+      name: t("audit.pages.words"),
+      value: rangeLabel(filters.minWords, filters.maxWords, "", t),
       clear: () => set({ minWords: "", maxWords: "" }),
     });
   if (filters.minResponseMs || filters.maxResponseMs)
     chips.push({
       id: "speed",
-      name: "Response",
-      value: rangeLabel(filters.minResponseMs, filters.maxResponseMs, " ms"),
+      name: t("audit.pages.response"),
+      value: rangeLabel(filters.minResponseMs, filters.maxResponseMs, " ms", t),
       clear: () => set({ minResponseMs: "", maxResponseMs: "" }),
     });
   return chips;
@@ -111,6 +127,7 @@ export function PagesFilterSheet({
   totalCount: number;
   onApply: (filters: PagesFilters) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   // The sheet edits a draft; the table changes when it closes.
   const [draft, setDraft] = useState(filters);
@@ -128,7 +145,7 @@ export function PagesFilterSheet({
       ).totalCount,
   });
   const shown = countQuery.data;
-  const draftChips = chipsFor(draft, set).length;
+  const draftChips = chipsFor(draft, set, t).length;
 
   return (
     <Popover
@@ -154,7 +171,7 @@ export function PagesFilterSheet({
         }
       >
         <FunnelSimpleIcon aria-hidden />
-        {hasChips ? "Edit filters" : "Filter"}
+        {hasChips ? t("common.editFilters") : t("audit.filter.filter")}
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -162,36 +179,45 @@ export function PagesFilterSheet({
         className="o-pop o-area-audit-pop o-sheet gap-0"
       >
         <div className="o-pop-h">
-          <b>Filter pages</b>
-          <span>Applies when you close</span>
+          <b>{t("audit.pages.filterTitle")}</b>
+          <span>{t("audit.filter.applies")}</span>
         </div>
         <div className="o-sheet-body">
           <ChoiceGroup
-            title="Status"
-            choices={STATUS_CHOICES}
+            title={t("audit.pages.status")}
+            choices={STATUS_CHOICES.map((choice) => ({
+              value: choice.value,
+              label: t(choice.labelKey),
+            }))}
             value={draft.status}
             onChange={(status) => set({ status })}
           />
           <ChoiceGroup
-            title="Crawl result"
-            choices={FETCH_CHOICES}
+            title={t("audit.pages.crawl")}
+            choices={FETCH_CHOICES.map((choice) => ({
+              value: choice.value,
+              label: t(choice.labelKey),
+            }))}
             value={draft.fetchClass}
             onChange={(fetchClass) => set({ fetchClass })}
           />
           <ChoiceGroup
-            title="Images"
-            choices={ALT_CHOICES}
+            title={t("audit.pages.images")}
+            choices={ALT_CHOICES.map((choice) => ({
+              value: choice.value,
+              label: t(choice.labelKey),
+            }))}
             value={draft.missingAlt}
             onChange={(missingAlt) => set({ missingAlt })}
           />
           <NumberRange
-            title="Words"
+            title={t("audit.pages.words")}
             min={draft.minWords}
             max={draft.maxWords}
             onChange={(minWords, maxWords) => set({ minWords, maxWords })}
           />
           <NumberRange
-            title="Response time"
+            title={t("audit.pages.responseTime")}
             unit="ms"
             min={draft.minResponseMs}
             max={draft.maxResponseMs}
@@ -209,7 +235,7 @@ export function PagesFilterSheet({
               setDraft({ ...EMPTY_PAGES_FILTERS, query: draft.query })
             }
           >
-            Clear all
+            {t("audit.pages.clearAllFilters")}
           </button>
           <button
             type="button"
@@ -221,12 +247,17 @@ export function PagesFilterSheet({
             }}
           >
             {shown == null
-              ? "Show pages"
+              ? t("audit.pages.showPages")
               : shown === 0
-                ? "No pages match"
+                ? t("audit.pages.noMatch")
                 : shown === totalCount
-                  ? `Show all ${fmtInt(shown)} pages`
-                  : `Show ${fmtInt(shown)} of ${fmtInt(totalCount)} pages`}
+                  ? t("audit.pages.showAllPages", {
+                      count: fmtInt(shown),
+                    })
+                  : t("audit.pages.showSomePages", {
+                      shown: fmtInt(shown),
+                      total: fmtInt(totalCount),
+                    })}
           </button>
         </div>
       </PopoverContent>
@@ -237,11 +268,12 @@ export function PagesFilterSheet({
 const GHOST = [44, 30, 52, 38, 48, 34];
 
 export function PagesGhost() {
+  const t = useT();
   return (
     <div
       className="o-tbl o-skeleton o-pages-ghost"
       aria-busy
-      aria-label="Loading pages"
+      aria-label={t("audit.pages.loading")}
     >
       {GHOST.map((width, index) => (
         <div key={index} className="o-row" aria-hidden>

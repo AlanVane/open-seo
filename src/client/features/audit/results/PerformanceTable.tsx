@@ -32,6 +32,7 @@ import {
   PerformanceFilterSheet,
 } from "@/client/features/audit/results/performanceFilters";
 import { extractPathname } from "@/client/features/audit/shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type SortValue = (row: PerformanceRowData) => string | number | null;
 
@@ -78,6 +79,7 @@ export function PerformanceTable({
   lighthouse: AuditLighthouseRow[];
   canonicalHost: string;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [filters, setFilters] = useState(EMPTY_PERFORMANCE_FILTERS);
   const [sort, setSort] = useState<GridSort>({
@@ -101,7 +103,7 @@ export function PerformanceTable({
   );
   const set = (patch: Partial<PerformanceFilters>) =>
     setFilters((current) => ({ ...current, ...patch }));
-  const chips = chipsFor(filters, set);
+  const chips = chipsFor(filters, set, t);
   const filtered = chips.length > 0 || filters.query.trim() !== "";
   const canOpen = (row: PerformanceRowData) =>
     Boolean(row.r2Key) && !isLighthouseFailure(row);
@@ -109,7 +111,7 @@ export function PerformanceTable({
   const columns: GridColumn<PerformanceRowData>[] = [
     {
       id: "pagePath",
-      header: "Page",
+      header: t("audit.lighthouse.colPage"),
       width: "minmax(160px, 1fr)",
       sortable: true,
       cell: (row) => (
@@ -120,7 +122,7 @@ export function PerformanceTable({
     },
     {
       id: "strategy",
-      header: "Device",
+      header: t("audit.lighthouse.colDevice"),
       width: "104px",
       sortable: true,
       cell: (row) => (
@@ -130,13 +132,17 @@ export function PerformanceTable({
           ) : (
             <MonitorIcon aria-hidden />
           )}
-          {row.strategy === "mobile" ? "Mobile" : "Desktop"}
+          {t(
+            row.strategy === "mobile"
+              ? "audit.lighthouse.mobile"
+              : "audit.lighthouse.desktop",
+          )}
         </span>
       ),
     },
     {
       id: "performanceScore",
-      header: "Performance",
+      header: t("audit.lighthouse.colPerformance"),
       width: "112px",
       align: "end",
       sortable: true,
@@ -145,9 +151,9 @@ export function PerformanceTable({
           <span
             className="o-code"
             data-tone="bad"
-            title={row.errorMessage ?? "Lighthouse returned no category scores"}
+            title={row.errorMessage ?? t("audit.lighthouse.failedTitle")}
           >
-            Failed
+            {t("audit.lighthouse.failed")}
           </span>
         ) : (
           <Score score={row.performanceScore} />
@@ -155,7 +161,7 @@ export function PerformanceTable({
     },
     {
       id: "accessibilityScore",
-      header: "Accessibility",
+      header: t("audit.lighthouse.colAccessibility"),
       width: "112px",
       align: "end",
       sortable: true,
@@ -164,7 +170,7 @@ export function PerformanceTable({
     },
     {
       id: "seoScore",
-      header: "SEO",
+      header: t("audit.lighthouse.colSeo"),
       width: "72px",
       align: "end",
       sortable: true,
@@ -174,7 +180,7 @@ export function PerformanceTable({
     {
       id: "lcpMs",
       header: "LCP",
-      help: "Largest Contentful Paint: when the main content shows",
+      help: t("audit.lighthouse.lcpHelp"),
       width: "80px",
       align: "end",
       sortable: true,
@@ -189,7 +195,7 @@ export function PerformanceTable({
     {
       id: "cls",
       header: "CLS",
-      help: "Cumulative Layout Shift: how much the page jumps while loading",
+      help: t("audit.lighthouse.clsHelp"),
       width: "72px",
       align: "end",
       sortable: true,
@@ -200,7 +206,7 @@ export function PerformanceTable({
     {
       id: "inpMs",
       header: "INP",
-      help: "Interaction to Next Paint: how fast the page answers a click",
+      help: t("audit.lighthouse.inpHelp"),
       width: "80px",
       align: "end",
       sortable: true,
@@ -211,7 +217,7 @@ export function PerformanceTable({
     {
       id: "ttfbMs",
       header: "TTFB",
-      help: "Time to First Byte: how long the server took to start answering",
+      help: t("audit.lighthouse.ttfbHelp"),
       width: "84px",
       align: "end",
       sortable: true,
@@ -237,15 +243,15 @@ export function PerformanceTable({
           <MagnifyingGlassIcon aria-hidden />
           <input
             value={filters.query}
-            placeholder="Search pages"
-            aria-label="Search Lighthouse checks by page"
+            placeholder={t("audit.lighthouse.searchPlaceholder")}
+            aria-label={t("audit.lighthouse.searchAria")}
             onChange={(event) => set({ query: event.target.value })}
           />
           {filters.query ? (
             <button
               type="button"
               className="o-clear"
-              aria-label="Clear search"
+              aria-label={t("audit.lighthouse.clearSearch")}
               onClick={() => set({ query: "" })}
             >
               <XIcon aria-hidden />
@@ -262,14 +268,19 @@ export function PerformanceTable({
         <span className="o-grow" />
         <span className="o-tools-count o-tnum">
           {filtered
-            ? `${fmtInt(visible.length)} of ${fmtInt(rows.length)} checks`
-            : `${fmtInt(rows.length)} checks`}
+            ? t("audit.lighthouse.filtered", {
+                shown: fmtInt(visible.length),
+                total: fmtInt(rows.length),
+              })
+            : t("audit.lighthouse.count", {
+                count: fmtInt(rows.length),
+              })}
         </span>
       </div>
       {visible.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title="No checks match"
+          title={t("audit.lighthouse.noMatch")}
           divider
           actions={
             <button
@@ -277,14 +288,14 @@ export function PerformanceTable({
               className="o-btn o-btn-secondary o-sm"
               onClick={() => setFilters(EMPTY_PERFORMANCE_FILTERS)}
             >
-              Clear search and filters
+              {t("audit.lighthouse.clearAll")}
             </button>
           }
         />
       ) : (
         <>
           <DataGrid
-            label="Lighthouse checks"
+            label={t("audit.lighthouse.gridLabel")}
             columns={columns}
             rows={visible}
             getRowId={(row) => row.id}
@@ -311,7 +322,7 @@ export function PerformanceTable({
                   className="o-btn o-btn-quiet o-sm"
                   onClick={() => open(row)}
                 >
-                  Issues
+                  {t("audit.results.issues")}
                   <CaretRightIcon aria-hidden />
                 </button>
               ) : null
@@ -319,15 +330,15 @@ export function PerformanceTable({
           />
           <footer className="o-res-foot">
             <span>
-              Scores:{" "}
+              {t("audit.lighthouse.scores")}{" "}
               <span className="o-score-key" data-band="good">
-                90+ good
+                {t("audit.lighthouse.scoreGood")}
               </span>
               <span className="o-score-key" data-band="fair">
-                50–89 needs work
+                {t("audit.lighthouse.scoreFair")}
               </span>
               <span className="o-score-key" data-band="poor">
-                under 50 poor
+                {t("audit.lighthouse.scorePoor")}
               </span>
             </span>
           </footer>

@@ -17,6 +17,9 @@ import {
   extractHostname,
   extractPathname,
 } from "@/client/features/audit/shared";
+import { getClientLocale } from "@/client/i18n/getClientT";
+import type { Locale } from "@/shared/i18n";
+import { translate, type MessageKey } from "@/shared/i18n/messages";
 
 export type AuditRef = { projectId: string; auditId: string };
 type IssueGroupSummary = AuditResultsData["issueGroups"][number];
@@ -42,9 +45,12 @@ export function resolveIssueSeverity(issue: {
 }
 
 /** Issue types, worst first, then by how many pages they touch. */
-export function toIssueGroups(summaries: IssueGroupSummary[]): IssueGroup[] {
+export function toIssueGroups(
+  summaries: IssueGroupSummary[],
+  locale = getClientLocale(),
+): IssueGroup[] {
   const groups = summaries.map((summary) => {
-    const descriptor = getIssueDescriptor(summary.issueType);
+    const descriptor = getIssueDescriptor(summary.issueType, locale);
     return {
       issueType: summary.issueType,
       severity: resolveIssueSeverity(summary),
@@ -203,46 +209,69 @@ const str = (value: unknown) => (typeof value === "string" ? value : null);
 const plain = (value: unknown) =>
   typeof value === "string" || typeof value === "number" ? String(value) : "";
 
+type Translate = (
+  key: MessageKey,
+  params?: Record<string, string | number>,
+) => string;
+
 type Describe = (
   d: Record<string, unknown>,
   path: (value: unknown) => string | null,
+  t: Translate,
 ) => string | null;
 
-const textLength: Describe = (d) => {
+const textLength: Describe = (d, _path, t) => {
   const text = str(d.title) ?? str(d.description);
-  const rule = d.max != null ? `max ${num(d.max)}` : `min ${num(d.min)}`;
+  const length =
+    d.length != null
+      ? d.max != null
+        ? t("audit.details.charactersMax", {
+            length: num(d.length) ?? "",
+            max: num(d.max) ?? "",
+          })
+        : t("audit.details.charactersMin", {
+            length: num(d.length) ?? "",
+            min: num(d.min) ?? "",
+          })
+      : null;
   return (
-    [
-      text ? `“${text}”` : null,
-      d.length != null ? `${num(d.length)} characters, ${rule}` : null,
-    ]
-      .filter(Boolean)
-      .join("\u2002·\u2002") || null
+    [text ? `“${text}”` : null, length].filter(Boolean).join("\u2002·\u2002") ||
+    null
   );
 };
 
-const duplicates: Describe = (d, path) => {
+const duplicates: Describe = (d, path, t) => {
   const others = Array.isArray(d.otherUrls)
     ? d.otherUrls.map(path).filter(Boolean)
     : [];
   const count = typeof d.groupSize === "number" ? d.groupSize - 1 : 0;
   if (count <= 0) return null;
   const more = count - others.length;
-  return `Same as ${others.join(", ")}${more > 0 ? ` and ${more} more` : ""}`;
+  const list = others.join(", ");
+  return more > 0
+    ? t("audit.details.sameAsMore", { others: list, more })
+    : t("audit.details.sameAs", { others: list });
 };
 
 const hops: Describe = (d, path) =>
   Array.isArray(d.hops) ? d.hops.map(path).filter(Boolean).join(" → ") : null;
 
-const words: Describe = (d) =>
-  d.wordCount != null ? `${num(d.wordCount)} words` : null;
+const words: Describe = (d, _path, t) =>
+  d.wordCount != null
+    ? t("audit.details.words", { count: num(d.wordCount) ?? "" })
+    : null;
 
-const httpStatus: Describe = (d) =>
-  d.statusCode != null ? `HTTP ${plain(d.statusCode)}` : null;
+const httpStatus: Describe = (d, _path, t) =>
+  d.statusCode != null
+    ? t("audit.details.http", { status: plain(d.statusCode) })
+    : null;
 
-const crawlStop: Describe = (d) =>
+const crawlStop: Describe = (d, _path, t) =>
   d.urlsNotCrawled != null
-    ? `${num(d.pagesCrawled)} pages crawled, ${num(d.urlsNotCrawled)} found but not crawled`
+    ? t("audit.details.crawlStop", {
+        crawled: num(d.pagesCrawled) ?? "",
+        notCrawled: num(d.urlsNotCrawled) ?? "",
+      })
     : null;
 
 const DESCRIBE: Record<string, Describe> = {
@@ -265,28 +294,59 @@ const DESCRIBE: Record<string, Describe> = {
   "crawl-rate-limited": crawlStop,
   "crawl-time-limit": crawlStop,
   "crawl-credits-exhausted": crawlStop,
-  "broken-internal-link": (d, path) =>
-    `Links to ${path(d.targetUrl) ?? "a page"}${d.targetStatus ? ` (${plain(d.targetStatus)})` : ""}`,
-  "slow-response": (d) =>
-    d.responseTimeMs != null ? `Answered in ${num(d.responseTimeMs)} ms` : null,
-  "images-missing-alt": (d) =>
+  "broken-internal-link": (d, path, t) => {
+    const target = path(d.targetUrl) ?? t("audit.details.aPage");
+    return d.targetStatus
+      ? t("audit.details.linksToStatus", {
+          target,
+          status: plain(d.targetStatus),
+        })
+      : t("audit.details.linksTo", { target });
+  },
+  "slow-response": (d, _path, t) =>
+    d.responseTimeMs != null
+      ? t("audit.details.answeredIn", {
+          ms: num(d.responseTimeMs) ?? "",
+        })
+      : null,
+  "images-missing-alt": (d, _path, t) =>
     d.imagesMissingAlt != null
-      ? `${num(d.imagesMissingAlt)} of ${num(d.imagesTotal)} images have no alt text`
+      ? t("audit.details.imagesNoAlt", {
+          count: num(d.imagesMissingAlt) ?? "",
+          total: num(d.imagesTotal) ?? "",
+        })
       : null,
-  "multiple-h1": (d) =>
-    d.h1Count != null ? `${num(d.h1Count)} H1 headings` : null,
-  "deep-page": (d) =>
+  "multiple-h1": (d, _path, t) =>
+    d.h1Count != null
+      ? t("audit.details.h1Count", { count: num(d.h1Count) ?? "" })
+      : null,
+  "deep-page": (d, _path, t) =>
     d.crawlDepth != null
-      ? `${num(d.crawlDepth)} clicks from the start page`
+      ? t("audit.details.crawlDepth", {
+          count: num(d.crawlDepth) ?? "",
+        })
       : null,
-  "canonicalized-page": (d, path) =>
-    d.canonicalUrl ? `Canonical: ${path(d.canonicalUrl)}` : null,
-  "canonical-conflict": (d, path) =>
-    `HTML says ${path(d.htmlCanonical)}, the header says ${path(d.headerCanonical)}`,
-  "noindex-page": (d) =>
+  "canonicalized-page": (d, path, t) =>
+    d.canonicalUrl
+      ? t("audit.details.canonical", {
+          url: path(d.canonicalUrl) ?? "",
+        })
+      : null,
+  "canonical-conflict": (d, path, t) =>
+    t("audit.details.canonicalConflict", {
+      html: path(d.htmlCanonical) ?? "",
+      header: path(d.headerCanonical) ?? "",
+    }),
+  "noindex-page": (d, _path, t) =>
     [
-      str(d.robotsMeta) ? `robots meta: ${str(d.robotsMeta)}` : null,
-      str(d.xRobotsTag) ? `X-Robots-Tag: ${str(d.xRobotsTag)}` : null,
+      str(d.robotsMeta)
+        ? t("audit.details.robotsMeta", { value: str(d.robotsMeta) ?? "" })
+        : null,
+      str(d.xRobotsTag)
+        ? t("audit.details.xRobotsTag", {
+            value: str(d.xRobotsTag) ?? "",
+          })
+        : null,
     ]
       .filter(Boolean)
       .join("\u2002·\u2002") || null,
@@ -301,12 +361,14 @@ export function describeIssue(
   issueType: string,
   detailsJson: string | null,
   canonicalHost: string,
+  locale: Locale = "en",
 ): string | null {
   const d = parseDetails(detailsJson);
   const path = (value: unknown) =>
     typeof value === "string" ? displayPath(value, canonicalHost) : null;
+  const t: Translate = (key, params) => translate(locale, key, params);
   const describe = DESCRIBE[issueType];
-  if (describe) return describe(d, path);
+  if (describe) return describe(d, path, t);
   const entries = Object.entries(d).filter(
     ([, value]) => value !== null && value !== undefined,
   );

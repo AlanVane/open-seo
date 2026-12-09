@@ -30,6 +30,7 @@ import {
 } from "@/client/features/audit/results/issueData";
 import { pageColumns } from "@/client/features/audit/results/pageColumns";
 import { errorText } from "@/client/features/audit/display";
+import { useT } from "@/client/i18n/I18nProvider";
 import { FilterChips } from "@/client/features/audit/results/filterParts";
 import {
   chipsFor,
@@ -56,6 +57,7 @@ export function PagesTable({
   issueCount: number;
   onShowPage: (url: string) => void;
 }) {
+  const t = useT();
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<PagesFilters>(EMPTY_PAGES_FILTERS);
   const [search, setSearch] = useState("");
@@ -98,7 +100,7 @@ export function PagesTable({
   const rows = pagesQuery.data?.rows ?? [];
   const filteredCount = pagesQuery.data?.totalCount ?? 0;
   const pageCount = Math.ceil(filteredCount / PAGE_SIZE);
-  const chips = chipsFor(filters, applyFilters);
+  const chips = chipsFor(filters, applyFilters, t);
   const filtered = chips.length > 0 || filters.query.trim() !== "";
 
   const columns = pageColumns(canonicalHost, issueCounts);
@@ -110,15 +112,15 @@ export function PagesTable({
           <MagnifyingGlassIcon aria-hidden />
           <input
             value={search}
-            placeholder="Search URLs and titles"
-            aria-label="Search pages by URL or title"
+            placeholder={t("audit.pages.searchPlaceholder")}
+            aria-label={t("audit.pages.searchAria")}
             onChange={(event) => setSearch(event.target.value)}
           />
           {search ? (
             <button
               type="button"
               className="o-clear"
-              aria-label="Clear search"
+              aria-label={t("audit.pages.clearSearch")}
               onClick={() => setSearch("")}
             >
               <XIcon aria-hidden />
@@ -136,24 +138,32 @@ export function PagesTable({
         <span className="o-grow" />
         <span className="o-tools-count o-tnum" aria-live="polite">
           {pagesQuery.isFetching && !pagesQuery.isPending ? (
-            <Spinner size="xs" label="Updating" />
+            <Spinner size="xs" label={t("audit.pages.updating")} />
           ) : null}
           {filtered
-            ? `${fmtInt(filteredCount)} of ${fmtInt(totalCount)} pages`
-            : `${fmtInt(totalCount)} pages`}
+            ? t("audit.pages.filtered", {
+                shown: fmtInt(filteredCount),
+                total: fmtInt(totalCount),
+              })
+            : t(
+                totalCount === 1
+                  ? "audit.pages.countOne"
+                  : "audit.pages.countMany",
+                { count: fmtInt(totalCount) },
+              )}
         </span>
       </div>
 
       {pagesQuery.isError && rows.length > 0 ? (
         <div className="o-error-strip" role="alert">
           <WarningIcon aria-hidden />
-          <span>Couldn't update the pages. Showing the last results.</span>
+          <span>{t("audit.pages.updateError")}</span>
           <button
             type="button"
             className="o-btn o-btn-secondary o-sm"
             onClick={() => void pagesQuery.refetch()}
           >
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       ) : null}
@@ -164,7 +174,7 @@ export function PagesTable({
         <SectionMessage
           icon={WarningIcon}
           tone="bad"
-          title="Couldn't load the pages"
+          title={t("audit.pages.loadError")}
           divider
           actions={
             <button
@@ -178,16 +188,16 @@ export function PagesTable({
               ) : (
                 <ArrowClockwiseIcon aria-hidden />
               )}
-              Try again
+              {t("common.retry")}
             </button>
           }
         >
-          {errorText(pagesQuery.error, "Something went wrong.")}
+          {errorText(pagesQuery.error, t("common.error"))}
         </SectionMessage>
       ) : rows.length === 0 ? (
         <SectionMessage
           icon={MagnifyingGlassMinusIcon}
-          title={filtered ? "No pages match" : "No pages crawled"}
+          title={filtered ? t("audit.pages.noMatch") : t("audit.pages.none")}
           divider
           actions={
             filtered ? (
@@ -199,7 +209,7 @@ export function PagesTable({
                   applyFilters({ ...EMPTY_PAGES_FILTERS });
                 }}
               >
-                Clear search and filters
+                {t("audit.pages.clearAll")}
               </button>
             ) : null
           }
@@ -208,7 +218,7 @@ export function PagesTable({
         <>
           <div data-refreshing={pagesQuery.isPlaceholderData ? "" : undefined}>
             <DataGrid
-              label="Pages"
+              label={t("audit.pages.gridLabel")}
               columns={columns}
               rows={rows}
               getRowId={(row) => row.id}
@@ -231,8 +241,10 @@ export function PagesTable({
                   <button
                     type="button"
                     className="o-btn o-btn-quiet o-sm o-icon-btn"
-                    aria-label={`Every issue on ${displayPath(row.url, canonicalHost)}`}
-                    title="Every issue on this page"
+                    aria-label={t("audit.issue.everyIssueAria", {
+                      path: displayPath(row.url, canonicalHost),
+                    })}
+                    title={t("audit.issue.everyIssueTitle")}
                     onClick={() => onShowPage(row.url)}
                   >
                     <TreeStructureIcon aria-hidden />
@@ -244,8 +256,17 @@ export function PagesTable({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {pageCount > 1
-                ? `${fmtInt((page - 1) * PAGE_SIZE + 1)}–${fmtInt(Math.min(page * PAGE_SIZE, filteredCount))} of ${fmtInt(filteredCount)} pages`
-                : `${fmtInt(filteredCount)} ${filteredCount === 1 ? "page" : "pages"}`}
+                ? t("audit.pages.range", {
+                    from: fmtInt((page - 1) * PAGE_SIZE + 1),
+                    to: fmtInt(Math.min(page * PAGE_SIZE, filteredCount)),
+                    total: fmtInt(filteredCount),
+                  })
+                : t(
+                    filteredCount === 1
+                      ? "audit.pages.countOne"
+                      : "audit.pages.countMany",
+                    { count: fmtInt(filteredCount) },
+                  )}
             </span>
             <Pager page={page} pageCount={pageCount} onPage={setPage} />
           </footer>

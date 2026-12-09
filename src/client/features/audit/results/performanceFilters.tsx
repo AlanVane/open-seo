@@ -17,62 +17,83 @@ import {
   NumberRange,
   type FilterChip,
 } from "@/client/features/audit/results/filterParts";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 const DEVICE_CHOICES = [
-  { value: "all", label: "Both" },
-  { value: "mobile", label: "Mobile" },
-  { value: "desktop", label: "Desktop" },
+  { value: "all", labelKey: "audit.lighthouse.deviceBoth" },
+  { value: "mobile", labelKey: "audit.lighthouse.mobile" },
+  { value: "desktop", labelKey: "audit.lighthouse.desktop" },
 ] as const;
 
 const STATUS_CHOICES = [
-  { value: "all", label: "Any" },
-  { value: "ok", label: "Finished" },
-  { value: "failed", label: "Failed" },
+  { value: "all", labelKey: "audit.filter.any" },
+  { value: "ok", labelKey: "audit.lighthouse.finished" },
+  { value: "failed", labelKey: "audit.pages.failed" },
 ] as const;
 
-function range(min: string, max: string) {
-  if (min && max) return `${min}–${max}`;
-  return min ? `${min}+` : `up to ${max}`;
+type Translate = (key: MessageKey) => string;
+
+function range(min: string, max: string, t: Translate) {
+  if (min && max)
+    return t("audit.filter.range")
+      .replace("{min}", min)
+      .replace("{max}", max)
+      .replace("{unit}", "");
+  return min
+    ? t("audit.filter.minPlus").replace("{min}", min).replace("{unit}", "")
+    : t("audit.filter.upTo").replace("{max}", max).replace("{unit}", "");
 }
 
 export function chipsFor(
   filters: PerformanceFilters,
   set: (patch: Partial<PerformanceFilters>) => void,
+  t: Translate,
 ): FilterChip[] {
   const chips: FilterChip[] = [];
   if (filters.device !== "all")
     chips.push({
       id: "device",
-      name: "Device",
-      value: filters.device === "mobile" ? "Mobile" : "Desktop",
+      name: t("audit.lighthouse.colDevice"),
+      value: t(
+        filters.device === "mobile"
+          ? "audit.lighthouse.mobile"
+          : "audit.lighthouse.desktop",
+      ),
       clear: () => set({ device: "all" }),
     });
   if (filters.status !== "all")
     chips.push({
       id: "status",
-      name: "Check",
-      value: filters.status === "ok" ? "Finished" : "Failed",
+      name: t("audit.lighthouse.check"),
+      value: t(
+        filters.status === "ok"
+          ? "audit.lighthouse.finished"
+          : "audit.pages.failed",
+      ),
       clear: () => set({ status: "all" }),
     });
   if (filters.minPerf || filters.maxPerf)
     chips.push({
       id: "perf",
-      name: "Performance",
-      value: range(filters.minPerf, filters.maxPerf),
+      name: t("audit.lighthouse.colPerformance"),
+      value: range(filters.minPerf, filters.maxPerf, t),
       clear: () => set({ minPerf: "", maxPerf: "" }),
     });
   if (filters.minSeo || filters.maxSeo)
     chips.push({
       id: "seo",
-      name: "SEO",
-      value: range(filters.minSeo, filters.maxSeo),
+      name: t("audit.lighthouse.colSeo"),
+      value: range(filters.minSeo, filters.maxSeo, t),
       clear: () => set({ minSeo: "", maxSeo: "" }),
     });
   if (filters.maxLcpSeconds)
     chips.push({
       id: "lcp",
       name: "LCP",
-      value: `up to ${filters.maxLcpSeconds} s`,
+      value: t("audit.filter.upTo")
+        .replace("{max}", filters.maxLcpSeconds)
+        .replace("{unit}", " s"),
       clear: () => set({ maxLcpSeconds: "" }),
     });
   return chips;
@@ -89,12 +110,13 @@ export function PerformanceFilterSheet({
   hasChips: boolean;
   onApply: (filters: PerformanceFilters) => void;
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
   const set = (patch: Partial<PerformanceFilters>) =>
     setDraft((current) => ({ ...current, ...patch }));
   const shown = filterPerformanceRows(rows, draft).length;
-  const draftChips = chipsFor(draft, set).length;
+  const draftChips = chipsFor(draft, set, t).length;
 
   return (
     <Popover
@@ -120,7 +142,7 @@ export function PerformanceFilterSheet({
         }
       >
         <FunnelSimpleIcon aria-hidden />
-        {hasChips ? "Edit filters" : "Filter"}
+        {hasChips ? t("common.editFilters") : t("audit.filter.filter")}
       </PopoverTrigger>
       <PopoverContent
         align="start"
@@ -128,60 +150,66 @@ export function PerformanceFilterSheet({
         className="o-pop o-area-audit-pop o-sheet gap-0"
       >
         <div className="o-pop-h">
-          <b>Filter Lighthouse checks</b>
-          <span>Applies when you close</span>
+          <b>{t("audit.lighthouse.filterTitle")}</b>
+          <span>{t("audit.filter.applies")}</span>
         </div>
         <div className="o-sheet-body">
           <ChoiceGroup
-            title="Device"
-            choices={DEVICE_CHOICES}
+            title={t("audit.lighthouse.colDevice")}
+            choices={DEVICE_CHOICES.map((choice) => ({
+              value: choice.value,
+              label: t(choice.labelKey),
+            }))}
             value={draft.device}
             onChange={(device) => set({ device })}
           />
           <ChoiceGroup
-            title="Check"
-            choices={STATUS_CHOICES}
+            title={t("audit.lighthouse.check")}
+            choices={STATUS_CHOICES.map((choice) => ({
+              value: choice.value,
+              label: t(choice.labelKey),
+            }))}
             value={draft.status}
             onChange={(status) => set({ status })}
           />
           <NumberRange
-            title="Performance score"
+            title={t("audit.lighthouse.performanceScore")}
             min={draft.minPerf}
             max={draft.maxPerf}
             onChange={(minPerf, maxPerf) => set({ minPerf, maxPerf })}
           />
           <NumberRange
-            title="SEO score"
+            title={t("audit.lighthouse.seoScore")}
             min={draft.minSeo}
             max={draft.maxSeo}
             onChange={(minSeo, maxSeo) => set({ minSeo, maxSeo })}
           />
           <div className="o-fgroup">
             <div className="o-fgroup-h">
-              <b>Largest Contentful Paint</b>
+              <b>{t("audit.lighthouse.lcp")}</b>
               {draft.maxLcpSeconds ? (
                 <button
                   type="button"
                   onClick={() => set({ maxLcpSeconds: "" })}
                 >
-                  Clear
+                  {t("common.clear")}
                 </button>
               ) : null}
             </div>
             <label className="o-field o-lcp-field">
-              <span className="o-unit">At most</span>
+              <span className="o-unit">{t("audit.lighthouse.atMost")}</span>
               <input
                 inputMode="decimal"
                 value={draft.maxLcpSeconds}
                 placeholder="2.5"
-                aria-label="Largest Contentful Paint, at most, in seconds"
+                aria-label={t("audit.lighthouse.lcpAria")}
                 onChange={(event) =>
                   set({
                     maxLcpSeconds: event.target.value.replace(/[^\d.]/g, ""),
                   })
                 }
               />
-              <span className="o-unit">seconds</span>
+              <span className="o-unit">{t("audit.lighthouse.seconds")}</span>
             </label>
           </div>
         </div>
@@ -194,7 +222,7 @@ export function PerformanceFilterSheet({
               setDraft({ ...EMPTY_PERFORMANCE_FILTERS, query: draft.query })
             }
           >
-            Clear all
+            {t("audit.pages.clearAllFilters")}
           </button>
           <button
             type="button"
@@ -206,10 +234,15 @@ export function PerformanceFilterSheet({
             }}
           >
             {shown === 0
-              ? "No checks match"
+              ? t("audit.lighthouse.noMatch")
               : shown === rows.length
-                ? `Show all ${fmtInt(shown)} checks`
-                : `Show ${fmtInt(shown)} of ${fmtInt(rows.length)} checks`}
+                ? t("audit.lighthouse.showAll", {
+                    count: fmtInt(shown),
+                  })
+                : t("audit.lighthouse.showSome", {
+                    shown: fmtInt(shown),
+                    total: fmtInt(rows.length),
+                  })}
           </button>
         </div>
       </PopoverContent>
