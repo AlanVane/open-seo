@@ -15,11 +15,11 @@ import { projectsQueryOptions } from "@/client/features/projects/projectQueries"
 import { getProjectContext } from "@/serverFunctions/projectContext";
 import {
   defaultScopeForInput,
-  RESEARCH_SCOPE_LABELS,
   type ResearchScope,
 } from "@/shared/researchScope";
 import { Favicon } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
+import { SCOPE_LABELS } from "./scopeLabels";
 import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 import type { MessageKey } from "@/shared/i18n/messages";
 
@@ -146,7 +146,7 @@ export function StartPanels({
                   <Favicon domain={item.target.split("/")[0] ?? ""} />
                   <span className="o-tile-main">
                     <b>{item.target}</b>
-                    <small>{RESEARCH_SCOPE_LABELS[item.scope]}</small>
+                    <small>{t(SCOPE_LABELS[item.scope])}</small>
                   </span>
                   <span className="o-note o-tnum">{ago(item.timestamp)}</span>
                 </button>

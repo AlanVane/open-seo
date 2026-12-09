@@ -1,28 +1,33 @@
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { safeHttpUrl } from "@/shared/safe-url";
-import {
-  DEFAULT_BACKLINKS_SPAM_THRESHOLD,
-  type BacklinksTab,
-} from "@/types/schemas/backlinks";
+import type { BacklinksTab } from "@/types/schemas/backlinks";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-export const AUTHORITY_HELP =
-  "DataForSEO's score, 0–100, from the links pointing to it.";
-
-export const SPAM_HELP = `${DEFAULT_BACKLINKS_SPAM_THRESHOLD} or higher is likely spam.`;
+type Translate = (
+  key: MessageKey,
+  params?: Record<string, string | number>,
+) => string;
 
 /** What one row of each view is, for counts, exports and messages. */
-export const ROW_NOUN: Record<
+const ROW_NOUN: Record<
   BacklinksTab | "allLinks",
-  { one: string; many: string }
+  { one: MessageKey; many: MessageKey }
 > = {
-  backlinks: { one: "linking domain", many: "linking domains" },
-  allLinks: { one: "link", many: "links" },
-  domains: { one: "referring domain", many: "referring domains" },
-  pages: { one: "page", many: "pages" },
+  backlinks: {
+    one: "bl.noun.linkingDomain.one",
+    many: "bl.noun.linkingDomain.many",
+  },
+  allLinks: { one: "bl.noun.link.one", many: "bl.noun.link.many" },
+  domains: {
+    one: "bl.noun.referringDomain.one",
+    many: "bl.noun.referringDomain.many",
+  },
+  pages: { one: "bl.noun.page.one", many: "bl.noun.page.many" },
 };
 
-export function rowNoun(tab: BacklinksTab, allLinks: boolean) {
-  return ROW_NOUN[tab === "backlinks" && allLinks ? "allLinks" : tab];
+export function rowNoun(tab: BacklinksTab, allLinks: boolean, t: Translate) {
+  const keys = ROW_NOUN[tab === "backlinks" && allLinks ? "allLinks" : tab];
+  return { one: t(keys.one), many: t(keys.many) };
 }
 
 export function plural(count: number, noun: { one: string; many: string }) {

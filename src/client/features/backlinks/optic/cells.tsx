@@ -1,5 +1,6 @@
 import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
 import { fmtInt } from "@/client/components/optic";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 /** DataForSEO's authority scores are 0–100; the meter shows where on that scale. */
 export function Authority({
@@ -9,9 +10,10 @@ export function Authority({
   value: number | null | undefined;
   label: string;
 }) {
+  const t = useT();
   if (value == null) return <span className="o-nil">–</span>;
   return (
-    <span className="o-kd" title={`${label}: ${value} of 100`}>
+    <span className="o-kd" title={t("bl.authorityValue", { label, value })}>
       <span className="o-mini" aria-hidden>
         <i style={{ width: `${Math.max(4, value)}%` }} />
       </span>
@@ -22,9 +24,10 @@ export function Authority({
 
 /** Spam score, 0–100. Likely spam (the "hide spam" cut-off and above) shows in amber. */
 export function SpamScore({ value }: { value: number | null | undefined }) {
+  const t = useT();
   if (value == null)
     return (
-      <span className="o-nil" title="Spam score unknown">
+      <span className="o-nil" title={t("bl.spamUnknown")}>
         –
       </span>
     );
@@ -32,7 +35,7 @@ export function SpamScore({ value }: { value: number | null | undefined }) {
   return (
     <span
       className={likely ? "bl-spam o-tnum" : "o-tnum"}
-      title={likely ? "Likely spam" : undefined}
+      title={likely ? t("bl.likelySpam") : undefined}
     >
       {Math.round(value)}
     </span>
@@ -55,15 +58,28 @@ export function Count({
   );
 }
 
-const dayFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-});
-const dayYearFormat = new Intl.DateTimeFormat(undefined, {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-});
+const dateFormats = new Map<
+  string,
+  { day: Intl.DateTimeFormat; dayYear: Intl.DateTimeFormat }
+>();
+
+function formatsFor(locale: string) {
+  const cached = dateFormats.get(locale);
+  if (cached) return cached;
+  const formats = {
+    day: new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+    }),
+    dayYear: new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+  };
+  dateFormats.set(locale, formats);
+  return formats;
+}
 
 /**
  * The crawler's "2026-11-30 05:09:18 +00:00" as an instant. A bare calendar
@@ -86,12 +102,16 @@ export function SeenDate({
   value: string | null | undefined;
   title?: string;
 }) {
+  const { locale } = useI18n();
+  const formats = formatsFor(locale);
   const date = value ? parseSeen(value) : null;
   if (!date) return <span className="o-nil">–</span>;
   const format =
-    date.getFullYear() === new Date().getFullYear() ? dayFormat : dayYearFormat;
+    date.getFullYear() === new Date().getFullYear()
+      ? formats.day
+      : formats.dayYear;
   return (
-    <span className="o-tnum" title={title ?? dayYearFormat.format(date)}>
+    <span className="o-tnum" title={title ?? formats.dayYear.format(date)}>
       {format.format(date)}
     </span>
   );

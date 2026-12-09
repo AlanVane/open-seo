@@ -1,5 +1,6 @@
 import { Slider } from "@base-ui/react/slider";
 import { rangeText } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 function nearestStop(stops: number[], value: number) {
   let best = 0;
@@ -36,6 +37,7 @@ export function RangeField({
   presets: { label: string; min: string; max: string }[];
   step?: string;
 }) {
+  const t = useT();
   const last = stops.length - 1;
   const lo = min.trim() === "" ? 0 : nearestStop(stops, Number(min));
   const hi = max.trim() === "" ? last : nearestStop(stops, Number(max));
@@ -52,11 +54,11 @@ export function RangeField({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? rangeText(min, max, format) : "Any"}
+          {active ? rangeText(min, max, format) : t("bl.any")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>
-            Clear
+            {t("common.clear")}
           </button>
         ) : null}
       </div>
@@ -77,18 +79,18 @@ export function RangeField({
             <Slider.Thumb
               index={0}
               className="o-range-thumb"
-              getAriaLabel={() => `Minimum ${name}`}
+              getAriaLabel={() => t("common.minimum", { name })}
               getAriaValueText={(_, value) =>
-                value === 0 ? "No minimum" : format(stops[value])
+                value === 0 ? t("common.noMinimum") : format(stops[value])
               }
             />
             <Slider.Thumb
               index={1}
               className="o-range-thumb"
-              getAriaLabel={() => `Maximum ${name}`}
+              getAriaLabel={() => t("common.maximum", { name })}
               getAriaValueText={(_, value) =>
                 value === last && openEnded
-                  ? "No maximum"
+                  ? t("common.noMaximum")
                   : format(stops[value])
               }
             />
@@ -101,8 +103,8 @@ export function RangeField({
             inputMode="decimal"
             value={min}
             step={step}
-            placeholder="Min"
-            aria-label={`Minimum ${name}`}
+            placeholder={t("common.min")}
+            aria-label={t("common.minimum", { name })}
             onChange={(event) =>
               onChange(event.target.value.replace(/[^\d.]/g, ""), max)
             }
@@ -114,8 +116,8 @@ export function RangeField({
             inputMode="decimal"
             value={max}
             step={step}
-            placeholder="Max"
-            aria-label={`Maximum ${name}`}
+            placeholder={t("common.max")}
+            aria-label={t("common.maximum", { name })}
             onChange={(event) =>
               onChange(min, event.target.value.replace(/[^\d.]/g, ""))
             }
