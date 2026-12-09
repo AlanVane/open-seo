@@ -1,0 +1,56 @@
+export const en = {
+  "audit.run.lighthouseTitle": "Running Lighthouse checks",
+  "audit.run.lighthouseDetail": "{done} of {total} checks",
+  "audit.run.failed": "{count} failed",
+  "audit.run.finalizingTitle": "Preparing your report",
+  "audit.run.finalizingDetail":
+    "{count} pages crawled. Checking links between them and grouping the issues.",
+  "audit.run.crawlingTitle": "Crawling pages",
+  "audit.run.crawlingDetail": "{count} of up to {total} pages",
+  "audit.run.findingTitle": "Finding pages",
+  "audit.run.startingTitle": "Starting",
+  "audit.run.startDetail":
+    "Reading the start page and sitemap for links to follow.",
+  "audit.run.stepFind": "Find pages",
+  "audit.run.stepCrawl": "Crawl",
+  "audit.run.stepLighthouse": "Lighthouse",
+  "audit.run.stepReport": "Report",
+  "audit.run.elapsed": "{duration} elapsed",
+  "audit.run.stepsAria": "Steps",
+  "audit.run.stateDone": ", done",
+  "audit.run.stateNow": ", in progress",
+  "audit.run.leave":
+    "You can leave this page. The audit keeps running, and you can come back to it from Site Audit.",
+  "audit.run.latestPages": "Latest pages",
+  "audit.run.updated": "Updated {time}",
+  "audit.run.waiting": "Pages show up here as they are crawled.",
+  "audit.run.feedAria": "Latest pages crawled",
+} as const;
+
+export const zhCN: Record<keyof typeof en, string> = {
+  "audit.run.lighthouseTitle": "正在运行 Lighthouse 检查",
+  "audit.run.lighthouseDetail": "{done}/{total} 项检查",
+  "audit.run.failed": "{count} 项失败",
+  "audit.run.finalizingTitle": "正在准备报告",
+  "audit.run.finalizingDetail":
+    "已抓取 {count} 个页面。正在检查页面之间的链接并分组问题。",
+  "audit.run.crawlingTitle": "正在抓取页面",
+  "audit.run.crawlingDetail": "已抓取 {count} 个，最多 {total} 个页面",
+  "audit.run.findingTitle": "正在查找页面",
+  "audit.run.startingTitle": "正在开始",
+  "audit.run.startDetail": "正在读取起始页面和站点地图，寻找可跟随的链接。",
+  "audit.run.stepFind": "查找页面",
+  "audit.run.stepCrawl": "抓取",
+  "audit.run.stepLighthouse": "Lighthouse",
+  "audit.run.stepReport": "报告",
+  "audit.run.elapsed": "已用 {duration}",
+  "audit.run.stepsAria": "步骤",
+  "audit.run.stateDone": "，已完成",
+  "audit.run.stateNow": "，进行中",
+  "audit.run.leave":
+    "你可以离开此页面。审计会继续运行，之后可从“站点审计”返回查看。",
+  "audit.run.latestPages": "最新页面",
+  "audit.run.updated": "更新于 {time}",
+  "audit.run.waiting": "页面被抓取后会显示在这里。",
+  "audit.run.feedAria": "最新抓取的页面",
+};

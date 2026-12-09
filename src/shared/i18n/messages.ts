@@ -78,6 +78,18 @@ import {
   en as auditLighthouseEn,
   zhCN as auditLighthouseZh,
 } from "./messages/audit-lighthouse";
+import {
+  en as auditLaunchEn,
+  zhCN as auditLaunchZh,
+} from "./messages/audit-launch";
+import {
+  en as auditRunningEn,
+  zhCN as auditRunningZh,
+} from "./messages/audit-running";
+import {
+  en as auditCrawlerEn,
+  zhCN as auditCrawlerZh,
+} from "./messages/audit-crawler";
 import { en as navEn, zhCN as navZh } from "./messages/nav";
 import { en as projectsEn, zhCN as projectsZh } from "./messages/projects";
 import {
@@ -119,6 +131,9 @@ export const en = {
   ...auditResultsEn,
   ...auditPagesEn,
   ...auditLighthouseEn,
+  ...auditLaunchEn,
+  ...auditRunningEn,
+  ...auditCrawlerEn,
   ...authEn,
 } as const;
 
@@ -153,6 +168,9 @@ const zhCN: Record<MessageKey, string> = {
   ...auditResultsZh,
   ...auditPagesZh,
   ...auditLighthouseZh,
+  ...auditLaunchZh,
+  ...auditRunningZh,
+  ...auditCrawlerZh,
   ...authZh,
 };
 

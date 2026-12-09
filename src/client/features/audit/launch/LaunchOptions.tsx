@@ -25,6 +25,8 @@ import {
 import { renderingEstimateText } from "@/shared/audit-rendering";
 import { splitExcludePathsInput } from "@/shared/audit-exclude-paths";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 type Controller = ReturnType<typeof useLaunchController>;
 type LaunchForm = Controller["launchForm"];
@@ -32,6 +34,7 @@ type LaunchForm = Controller["launchForm"];
 const PAGE_PRESETS = [10, 50, 100, 500, 1000, 5000];
 
 export function PagesPicker({ controller }: { controller: Controller }) {
+  const t = useT();
   const { launchForm, maxPagesLimit, commitMaxPagesInput } = controller;
   const inputId = useId();
   const value = useStore(
@@ -55,12 +58,14 @@ export function PagesPicker({ controller }: { controller: Controller }) {
           <button
             type="button"
             className="o-btn o-btn-quiet"
-            aria-label={`Pages to crawl: ${pages}`}
+            aria-label={t("audit.launch.pagesAria", {
+              count: fmtInt(pages),
+            })}
           />
         }
       >
         <span className="o-tnum">{fmtInt(pages)}</span>
-        <span className="o-muted">pages</span>
+        <span className="o-muted">{t("audit.launch.pages")}</span>
         <CaretDownIcon aria-hidden />
       </PopoverTrigger>
       <PopoverContent
@@ -69,9 +74,12 @@ export function PagesPicker({ controller }: { controller: Controller }) {
         className="o-pop o-area-audit-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Pages to crawl</b>
+          <b>{t("audit.launch.pagesTitle")}</b>
           <span>
-            {fmtInt(MIN_PAGES)} to {fmtInt(maxPagesLimit)}
+            {t("audit.launch.pagesRange", {
+              min: fmtInt(MIN_PAGES),
+              max: fmtInt(maxPagesLimit),
+            })}
           </span>
         </div>
         <div className="o-pages-field">
@@ -80,7 +88,7 @@ export function PagesPicker({ controller }: { controller: Controller }) {
               id={inputId}
               type="text"
               inputMode="numeric"
-              aria-label="Max pages"
+              aria-label={t("audit.launch.maxPages")}
               value={value}
               onChange={(event) => {
                 const next = event.target.value;
@@ -98,9 +106,13 @@ export function PagesPicker({ controller }: { controller: Controller }) {
                 }
               }}
             />
-            <span className="o-unit">pages</span>
+            <span className="o-unit">{t("audit.launch.pages")}</span>
           </label>
-          <div className="o-presets" role="group" aria-label="Common sizes">
+          <div
+            className="o-presets"
+            role="group"
+            aria-label={t("audit.launch.commonSizes")}
+          >
             {presets.map((preset) => (
               <button
                 key={preset}
@@ -118,9 +130,11 @@ export function PagesPicker({ controller }: { controller: Controller }) {
           {maxPagesLimit < PAID_MAX_AUDIT_PAGES ? (
             <p className="o-pop-hint">
               <Link to={SUBSCRIBE_ROUTE} search={{ upgrade: true }}>
-                Upgrade
+                {t("audit.launch.upgradeBefore")}
               </Link>{" "}
-              to crawl up to {fmtInt(PAID_MAX_AUDIT_PAGES)}.
+              {t("audit.launch.upgradeAfter", {
+                count: fmtInt(PAID_MAX_AUDIT_PAGES),
+              })}
             </p>
           ) : null}
         </div>
@@ -131,6 +145,7 @@ export function PagesPicker({ controller }: { controller: Controller }) {
 
 /** Lighthouse, rendering and skipped paths. Most audits use none of them. */
 export function LaunchOptions({ controller }: { controller: Controller }) {
+  const t = useT();
   const { launchForm, canRenderJavaScript } = controller;
   const lighthouseId = useId();
   const renderId = useId();
@@ -151,14 +166,14 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
             className="o-btn o-btn-quiet"
             aria-label={
               changedCount > 0
-                ? `Audit options, ${changedCount} on`
-                : "Audit options"
+                ? t("audit.launch.optionsOn", { count: changedCount })
+                : t("audit.launch.optionsTitle")
             }
           />
         }
       >
         <SlidersHorizontalIcon aria-hidden />
-        <span className="o-lbl">Options</span>
+        <span className="o-lbl">{t("audit.launch.options")}</span>
         {changedCount > 0 ? (
           <span className="o-badge">{changedCount}</span>
         ) : null}
@@ -169,14 +184,14 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
         className="o-pop o-area-audit-pop o-options-pop gap-0"
       >
         <div className="o-pop-h">
-          <b>Audit options</b>
+          <b>{t("audit.launch.optionsTitle")}</b>
         </div>
         <launchForm.Field name="runLighthouse">
           {(field) => (
             <ToggleRow
               id={lighthouseId}
-              label="Lighthouse checks"
-              help="Speed, accessibility and SEO scores for up to 10 pages, one of each page type, on mobile and desktop."
+              label={t("audit.launch.lighthouse")}
+              help={t("audit.launch.lighthouseHelp")}
               checked={field.state.value}
               onChange={(checked) => field.handleChange(checked)}
             />
@@ -186,7 +201,7 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
           {(field) => (
             <ToggleRow
               id={renderId}
-              label="Render JavaScript"
+              label={t("audit.launch.render")}
               help={
                 <RenderHelp
                   canRender={canRenderJavaScript}
@@ -216,6 +231,7 @@ function RenderHelp({
   form: LaunchForm;
   maxPagesLimit: number;
 }) {
+  const t = useT();
   const { renderJavaScript, maxPagesInput } = useStore(
     form.store,
     (state) => state.values,
@@ -223,7 +239,7 @@ function RenderHelp({
   if (canRender === false && isEveryAppClientAuthMode()) {
     return (
       <>
-        Not set up on your Every App gateway yet. An owner or admin sets it with{" "}
+        {t("audit.launch.everyAppKey")}{" "}
         <code>pnpm everyapp secret set CONTEXT_API_KEY</code>.
       </>
     );
@@ -231,30 +247,33 @@ function RenderHelp({
   if (canRender === false) {
     return (
       <>
-        This deployment has no browser, so rendering needs a Context.dev API
-        key. Set <code>CONTEXT_API_KEY</code>, restart OpenSEO, then reload.{" "}
+        {t("audit.launch.selfHostKey")} <code>CONTEXT_API_KEY</code>
+        {t("audit.launch.selfHostAfter")}{" "}
         <a
           href="https://github.com/every-app/open-seo/blob/main/docs/SELF_HOSTING_CLOUDFLARE_OPERATIONS.md#render-javascript-in-site-audits"
           target="_blank"
           rel="noreferrer"
         >
-          Setup guide
+          {t("audit.launch.setupGuide")}
         </a>
       </>
     );
   }
   return (
     <>
-      Loads each page in a browser before checking it, for sites that build
-      their pages with JavaScript. Slower.
+      {t("audit.launch.renderHelp")}
       {renderJavaScript && isHostedClientAuthMode()
-        ? ` ${renderingEstimateText(clampMaxPagesInput(maxPagesInput, maxPagesLimit))}`
+        ? ` ${renderingEstimateText(
+            clampMaxPagesInput(maxPagesInput, maxPagesLimit),
+            getClientLocale(),
+          )}`
         : null}
     </>
   );
 }
 
 function ExcludePaths({ form }: { form: LaunchForm }) {
+  const t = useT();
   const id = useId();
   return (
     <form.Field name="excludePathsInput">
@@ -263,7 +282,7 @@ function ExcludePaths({ form }: { form: LaunchForm }) {
         return (
           <div className="o-exclude">
             <label className="o-pop-label" htmlFor={id}>
-              Skip these paths
+              {t("audit.launch.skipPaths")}
             </label>
             <textarea
               id={id}
@@ -283,9 +302,7 @@ function ExcludePaths({ form }: { form: LaunchForm }) {
               </p>
             ) : null}
             <p className="o-pop-hint" id={`${id}-hint`}>
-              One per line. <code>/blog/</code> skips everything under /blog/,
-              and <code>*</code> matches anything. Skipped pages don't count
-              toward the page limit.
+              {t("audit.launch.skipHint")}
             </p>
           </div>
         );

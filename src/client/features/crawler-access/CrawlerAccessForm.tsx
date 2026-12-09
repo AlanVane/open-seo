@@ -14,6 +14,7 @@ import {
   isCrawlerAccessExpired,
   parseSignatureExpiry,
 } from "@/shared/crawler-access";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const crawlerCredentialsQueryKey = ["crawler-credentials"];
 export const saveCrawlerCredentialMutationKey = ["save-crawler-credential"];
@@ -23,10 +24,12 @@ export const saveCrawlerCredentialMutationKey = ["save-crawler-credential"];
  * and the Shopify crawl warning say how to set it instead of failing on save.
  */
 export function CrawlerAccessSetupHint() {
+  const t = useT();
   if (isEveryAppClientAuthMode()) {
     return (
       <>
-        An admin sets <code>CRAWLER_ACCESS_SECRET</code> with{" "}
+        {t("crawler.setupEveryApp")} <code>CRAWLER_ACCESS_SECRET</code>
+        {t("crawler.setupEveryAppAfter")}
         <code>
           pnpm everyapp secret set CRAWLER_ACCESS_SECRET --app openseo
         </code>
@@ -34,12 +37,7 @@ export function CrawlerAccessSetupHint() {
       </>
     );
   }
-  return (
-    <>
-      An admin sets <code>CRAWLER_ACCESS_SECRET</code> to at least 32 random
-      characters in the deployment's environment, then redeploys.
-    </>
-  );
+  return <>{t("crawler.setupSelfHost")}</>;
 }
 
 /** Whether to show the setup hint, once the server has said. */
@@ -47,18 +45,20 @@ export function useCrawlerAccessNeedsSetup(projectId: string) {
   return useAuditCapabilities(projectId).data?.canStoreCrawlerAccess === false;
 }
 
-const signatureSchema = z.object({
-  host: z.string().trim().min(1, "Enter a domain."),
-  signatureInput: z
-    .string()
-    .trim()
-    .min(1, "Enter Signature-Input.")
-    .refine(
-      (value) => !isCrawlerAccessExpired(parseSignatureExpiry(value)),
-      "This signature has already expired. Create a new one in Shopify admin.",
-    ),
-  signature: z.string().trim().min(1, "Enter Signature."),
-});
+function signatureSchema(t: ReturnType<typeof useT>) {
+  return z.object({
+    host: z.string().trim().min(1, t("crawler.domainRequired")),
+    signatureInput: z
+      .string()
+      .trim()
+      .min(1, t("crawler.signatureInputRequired"))
+      .refine(
+        (value) => !isCrawlerAccessExpired(parseSignatureExpiry(value)),
+        t("crawler.signatureExpired"),
+      ),
+    signature: z.string().trim().min(1, t("crawler.signatureRequired")),
+  });
+}
 
 /**
  * The two values a merchant copies out of Shopify admin. `Signature-Agent` is
@@ -76,11 +76,12 @@ export function CrawlerAccessForm({
   lockHost?: boolean;
   onSaved?: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
     mutationKey: saveCrawlerCredentialMutationKey,
-    mutationFn: (values: z.infer<typeof signatureSchema>) =>
+    mutationFn: (values: z.infer<ReturnType<typeof signatureSchema>>) =>
       saveCrawlerCredential({
         data: { projectId, ...values },
       }),
@@ -89,7 +90,7 @@ export function CrawlerAccessForm({
       await queryClient.invalidateQueries({
         queryKey: crawlerCredentialsQueryKey,
       });
-      toast.success(`Crawler access saved for ${result.credential.host}`);
+      toast.success(t("crawler.saved", { host: result.credential.host }));
       onSaved?.();
     },
   });
@@ -97,7 +98,7 @@ export function CrawlerAccessForm({
   const form = useAppForm({
     defaultValues: { host: initialHost, signatureInput: "", signature: "" },
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: signatureSchema },
+    validators: { onDynamic: signatureSchema(t) },
     onSubmit: async ({ value, formApi }) => {
       const result = await saveMutation.mutateAsync(value);
       if ("problem" in result) {
@@ -107,8 +108,11 @@ export function CrawlerAccessForm({
             fields: {
               signatureInput:
                 problem.reason === "wrong_domain"
-                  ? `This signature was created for ${problem.signedHost}, not ${problem.host}. In Shopify admin, create a signature for ${problem.host}.`
-                  : `Shopify won't accept this signature for ${problem.host}. Check that you created it for ${problem.host} and copied both values in full.`,
+                  ? t("crawler.wrongDomain", {
+                      signedHost: problem.signedHost,
+                      host: problem.host,
+                    })
+                  : t("crawler.rejected", { host: problem.host }),
             },
           },
         });
@@ -121,7 +125,7 @@ export function CrawlerAccessForm({
   if (useCrawlerAccessNeedsSetup(projectId)) {
     return (
       <p className="text-sm text-(--o-ink-2)">
-        Crawler access isn't set up yet. <CrawlerAccessSetupHint />
+        {t("crawler.notSetup")} <CrawlerAccessSetupHint />
       </p>
     );
   }
@@ -132,26 +136,29 @@ export function CrawlerAccessForm({
         {!lockHost ? (
           <form.AppField name="host">
             {() => (
-              <SignatureField label="Domain" placeholder="store.example.com" />
+              <SignatureField
+                label={t("crawler.domain")}
+                placeholder={t("crawler.domainPlaceholder")}
+              />
             )}
           </form.AppField>
         ) : null}
         <form.AppField name="signatureInput">
           {() => (
             <SignatureField
-              label="Signature-Input"
+              label={t("crawler.signatureInput")}
               secret
-              placeholder="sig1=(...);expires=..."
+              placeholder={t("crawler.signatureInputPlaceholder")}
             />
           )}
         </form.AppField>
         <form.AppField name="signature">
           {() => (
             <SignatureField
-              label="Signature"
+              label={t("crawler.signature")}
               secret
-              placeholder="sig1=:...:"
-              hint="Shopify also shows a Signature-Agent value. You don't need to paste it: OpenSEO sends it with every request."
+              placeholder={t("crawler.signaturePlaceholder")}
+              hint={t("crawler.signatureHint")}
             />
           )}
         </form.AppField>
@@ -164,7 +171,7 @@ export function CrawlerAccessForm({
                 disabled={!projectId || isSubmitting}
               >
                 {isSubmitting ? <Spinner size="xs" /> : null}
-                Save signature
+                {t("crawler.save")}
               </button>
             </div>
           )}

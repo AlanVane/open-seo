@@ -11,10 +11,9 @@ import { LaunchBar } from "@/client/features/audit/launch/LaunchBar";
 import { useLaunchController } from "@/client/features/audit/launch/useLaunchController";
 import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
-import {
-  RENDERING_COST_NOTE,
-  renderingCostText,
-} from "@/shared/audit-rendering";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
+import { renderingCostText } from "@/shared/audit-rendering";
 
 type LaunchViewProps = {
   projectId: string;
@@ -28,6 +27,7 @@ export function LaunchView({
   initialUrl,
   onAuditStarted,
 }: LaunchViewProps) {
+  const t = useT();
   // The plan only sets the page limit, so the form stays usable while the
   // plan loads. The server enforces the limit regardless.
   const isFreePlan = useHostedPlanGate() === "free";
@@ -45,8 +45,8 @@ export function LaunchView({
       <PageFrame
         head={
           <PageHead
-            title="Site Audit"
-            description="Crawl a site for broken pages, weak titles and pages search engines can't index, then fix the worst first."
+            title={t("audit.launch.title")}
+            description={t("audit.launch.description")}
           />
         }
         band={<LaunchBar controller={controller} inputRef={inputRef} />}
@@ -78,6 +78,7 @@ function LargeCrawlDialog({
   onConfirm: () => void;
   onClose: () => void;
 }) {
+  const t = useT();
   // Only hosted plans pay for rendering, so only they see a price.
   const priced = renderJavaScript && isHostedClientAuthMode();
   if (pages == null) return null;
@@ -87,24 +88,24 @@ function LargeCrawlDialog({
       className="o-area-audit-pop"
       title={
         priced
-          ? `Render up to ${pageCount} pages?`
-          : `Crawl up to ${pageCount} pages?`
+          ? t("audit.launch.renderUpTo", { count: pageCount })
+          : t("audit.launch.crawlUpTo", { count: pageCount })
       }
-      confirmLabel="Start audit"
+      confirmLabel={t("audit.launch.start")}
       tone="default"
       onClose={onClose}
       onConfirm={onConfirm}
       extra={
         priced ? (
           <p className="o-dialog-body o-dialog-cost">
-            {renderingCostText(pages)}
+            {renderingCostText(pages, getClientLocale())}
           </p>
         ) : null
       }
     >
       {priced
-        ? `${RENDERING_COST_NOTE} Rendered audits can take longer than regular audits.`
-        : "A large audit can take a while. It keeps running if you leave this page."}
+        ? `${t("audit.render.note")} ${t("audit.launch.renderNote")}`
+        : t("audit.launch.largeNote")}
     </ConfirmAction>
   );
 }

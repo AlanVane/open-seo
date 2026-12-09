@@ -7,6 +7,8 @@ import { Notice } from "@/client/features/audit/display";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { renderingCostText } from "@/shared/audit-rendering";
 import { AuditStatus } from "@/shared/audit-status";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 /**
  * Shown when Shopify answered an audit's pages with 429. Waiting and a
@@ -23,6 +25,7 @@ export function ShopifyRateLimitAlert({
   audit: AuditResultsData["audit"];
   rateLimitedCount: number;
 }) {
+  const t = useT();
   const capabilitiesQuery = useAuditCapabilities(projectId);
   const rendered = audit.config.renderJavaScript === true;
   const renderOnRerun =
@@ -41,8 +44,13 @@ export function ShopifyRateLimitAlert({
       icon={<ShieldWarningIcon />}
       title={
         audit.status === AuditStatus.Refused
-          ? "Shopify refused our crawler, so this audit couldn't reach any pages"
-          : `Shopify refused our crawler on ${rateLimitedCount} ${rateLimitedCount === 1 ? "page" : "pages"}`
+          ? t("shopify.refusedAll")
+          : t("shopify.refusedCount", {
+              count: rateLimitedCount,
+              noun: t(
+                rateLimitedCount === 1 ? "audit.page.one" : "audit.page.many",
+              ),
+            })
       }
       actions={
         <>
@@ -58,21 +66,19 @@ export function ShopifyRateLimitAlert({
               <ArrowClockwiseIcon aria-hidden />
             )}
             {renderOnRerun && !rendered
-              ? "Run again with Render JavaScript"
-              : "Run again"}
+              ? t("shopify.runWithRender")
+              : t("shopify.runAgain")}
           </button>
           {/* Only hosted plans pay for rendering, so only they see a price. */}
           {renderOnRerun && isHostedClientAuthMode() ? (
             <span className="o-note-meta">
-              {renderingCostText(audit.config.maxPages)}
+              {renderingCostText(audit.config.maxPages, getClientLocale())}
             </span>
           ) : null}
         </>
       }
     >
-      {renderOnRerun && !rendered
-        ? "Shopify lets a browser through where it limits a crawler, so rendering the pages usually gets them."
-        : null}
+      {renderOnRerun && !rendered ? t("shopify.renderHelps") : null}
     </Notice>
   );
 }
