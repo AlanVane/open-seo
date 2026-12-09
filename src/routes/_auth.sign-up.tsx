@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PageLoading } from "@/client/components/Spinner";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Btn } from "@/client/components/optic";
@@ -16,7 +16,7 @@ import {
   TurnstileWidget,
   useTurnstileCaptcha,
 } from "@/client/features/auth/TurnstileWidget";
-import { passwordSchema } from "@/client/features/auth/passwordSchema";
+import { createPasswordSchema } from "@/client/features/auth/passwordSchema";
 import { signUpStatusQueryOptions } from "@/client/features/auth/signUpStatus";
 import { useSocialAuth } from "@/client/features/auth/useSocialAuth";
 import { getFormError } from "@/client/lib/forms";
@@ -29,6 +29,7 @@ import {
 } from "@/lib/auth-redirect";
 import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const UTM_PARAMS = [
   "utm_source",
@@ -36,17 +37,6 @@ const UTM_PARAMS = [
   "utm_campaign",
   "utm_content",
 ] as const;
-
-const signUpSchema = z
-  .object({
-    email: z.string().trim().email("Enter a valid email address."),
-    password: passwordSchema,
-    confirmPassword: z.string(),
-  })
-  .refine((value) => value.password === value.confirmPassword, {
-    message: "Passwords do not match.",
-    path: ["confirmPassword"],
-  });
 
 export const Route = createFileRoute("/_auth/sign-up")({
   head: () => pageHead("Sign up"),
@@ -68,7 +58,23 @@ export const Route = createFileRoute("/_auth/sign-up")({
   component: SignUpPage,
 });
 
+function buildSignUpSchema(t: ReturnType<typeof useT>) {
+  const passwordSchema = createPasswordSchema(t);
+  return z
+    .object({
+      email: z.string().trim().email(t("auth.errorEmail")),
+      password: passwordSchema,
+      confirmPassword: z.string(),
+    })
+    .refine((value) => value.password === value.confirmPassword, {
+      message: t("auth.errorPasswordMismatch"),
+      path: ["confirmPassword"],
+    });
+}
+
 function SignUpPage() {
+  const t = useT();
+  const signUpSchema = useMemo(() => buildSignUpSchema(t), [t]);
   const search = Route.useSearch();
   const navigate = useNavigate();
   const { redirectTo, isHostedMode, isBetterAuthMode, chatGptEnabled } =
@@ -170,7 +176,7 @@ function SignUpPage() {
           if (isTurnstileEnabled) captcha.reset();
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || "Unable to create account.",
+              form: result.error.message || t("auth.unableToCreateAccount"),
               fields: {},
             },
           });
@@ -192,9 +198,7 @@ function SignUpPage() {
           if (signedIn.error) {
             formApi.setErrorMap({
               onSubmit: {
-                form:
-                  signedIn.error.message ||
-                  "Account created. Sign in to continue.",
+                form: signedIn.error.message || t("auth.accountCreatedSignIn"),
                 fields: {},
               },
             });
@@ -210,7 +214,7 @@ function SignUpPage() {
         if (isTurnstileEnabled) captcha.reset();
         formApi.setErrorMap({
           onSubmit: {
-            form: "Unable to create account right now. Please try again.",
+            form: t("auth.unableToCreateAccountRetry"),
             fields: {},
           },
         });
@@ -222,8 +226,8 @@ function SignUpPage() {
     if (signUpStatus.isPending) return <PageLoading />;
     return (
       <AuthPageCard
-        title="Registration is closed"
-        helperText="Ask an administrator for an invitation."
+        title={t("auth.registrationClosed")}
+        helperText={t("auth.registrationClosedHelper")}
         footer={
           <p>
             <Link
@@ -231,7 +235,7 @@ function SignUpPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link o-auth-link-quiet"
             >
-              Back to sign in
+              {t("auth.backToSignIn")}
             </Link>
           </p>
         }
@@ -243,25 +247,29 @@ function SignUpPage() {
 
   return (
     <AuthPageCard
-      title={firstAccount ? "Create the admin account" : "Create your account"}
+      title={
+        firstAccount
+          ? t("auth.createAdminAccount")
+          : t("auth.createYourAccount")
+      }
       helperText={
         firstAccount
-          ? "This installation has no accounts yet. The first one becomes the administrator."
+          ? t("auth.createAdminHelper")
           : invited
-            ? "Use the email address that received the invitation."
+            ? t("auth.invitedHelper")
             : undefined
       }
       footer={
         standalone ? (
           firstAccount ? null : (
             <p>
-              Already have an account?{" "}
+              {t("auth.alreadyHaveAccount")}{" "}
               <Link
                 to="/sign-in"
                 search={getSignInSearch(redirectTo)}
                 className="o-auth-link"
               >
-                Sign in
+                {t("auth.signIn")}
               </Link>
             </p>
           )
@@ -275,17 +283,17 @@ function SignUpPage() {
                 google.clearError();
               }}
             >
-              Back to signup
+              {t("auth.backToSignUp")}
             </button>
           ) : (
             <p>
-              Already have an account?{" "}
+              {t("auth.alreadyHaveAccount")}{" "}
               <Link
                 to="/sign-in"
                 search={getSignInSearch(redirectTo)}
                 className="o-auth-link"
               >
-                Sign in
+                {t("auth.signIn")}
               </Link>
             </p>
           )
@@ -295,7 +303,7 @@ function SignUpPage() {
       {!emailFormVisible ? (
         <>
           <AuthMethodChooser
-            googleLabel="Continue with Google"
+            googleLabel={t("auth.continueWithGoogle")}
             disabled={!isHostedMode}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
@@ -306,7 +314,7 @@ function SignUpPage() {
             }}
           />
           {isHostedMode ? (
-            <TermsAgreementNotice action="By continuing" />
+            <TermsAgreementNotice action={t("auth.byContinuing")} />
           ) : null}
           {(google.error ?? chatGpt.error) ? (
             <p className="o-auth-error">{google.error ?? chatGpt.error}</p>
@@ -318,10 +326,10 @@ function SignUpPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email address"
+                  label={t("auth.emailAddress")}
                   hideLabel
                   type="email"
-                  placeholder="Email address..."
+                  placeholder={t("auth.emailPlaceholder")}
                   autoComplete="email"
                   required
                 />
@@ -330,10 +338,10 @@ function SignUpPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
-                  label="Password"
+                  label={t("auth.password")}
                   hideLabel
                   type="password"
-                  placeholder="Password..."
+                  placeholder={t("auth.passwordPlaceholder")}
                   autoComplete="new-password"
                   required
                 />
@@ -342,10 +350,10 @@ function SignUpPage() {
             <form.AppField name="confirmPassword">
               {(field) => (
                 <field.TextField
-                  label="Confirm password"
+                  label={t("auth.confirmPassword")}
                   hideLabel
                   type="password"
-                  placeholder="Confirm password..."
+                  placeholder={t("auth.confirmPasswordPlaceholder")}
                   autoComplete="new-password"
                   required
                 />
@@ -379,10 +387,14 @@ function SignUpPage() {
                       pending={isSubmitting}
                       disabled={isTurnstileEnabled && !captcha.hasToken}
                     >
-                      {isSubmitting ? "Creating account..." : "Create account"}
+                      {isSubmitting
+                        ? t("auth.creatingAccount")
+                        : t("auth.createAccount")}
                     </Btn>
                     {isHostedMode ? (
-                      <TermsAgreementNotice action="By creating an account" />
+                      <TermsAgreementNotice
+                        action={t("auth.byCreatingAccount")}
+                      />
                     ) : null}
                   </>
                 );

@@ -16,6 +16,8 @@ import { DefaultCatchBoundary } from "@/client/components/DefaultCatchBoundary";
 import { captureGoogleLinkError } from "@/client/features/integrations/googleLinkError";
 import { ExportToSheetsModal } from "@/client/components/table/ExportToSheetsModal";
 import { themePreferenceInitScript } from "@/client/lib/theme";
+import { I18nProvider } from "@/client/i18n/I18nProvider";
+import { localeInitScript } from "@/client/i18n/localeInitScript";
 import { runtimeAuthModeScript } from "@/lib/auth-mode";
 import { NotFound } from "@/client/components/NotFound";
 import { PrivacyBootstrap } from "@/client/components/PrivacyChoices";
@@ -112,41 +114,44 @@ function RootDocument({ children }: { children: React.ReactNode }) {
     import.meta.env.DEV && import.meta.env.VITE_SHOW_DEVTOOLS !== "false";
 
   return (
-    <html suppressHydrationWarning translate="no">
+    <html suppressHydrationWarning translate="no" lang="en">
       <head>
         <ScriptOnce>{themePreferenceInitScript}</ScriptOnce>
+        <ScriptOnce>{localeInitScript}</ScriptOnce>
         <ScriptOnce>{runtimeAuthModeScript()}</ScriptOnce>
         <ScriptOnce>{zodJitlessScript}</ScriptOnce>
         <HeadContent />
       </head>
       <body>
         <ClientOnly>
-          <QueryClientProvider client={queryClient}>
-            <IconContext.Provider value={ICON_DEFAULTS}>
-              <TooltipProvider>
-                <PrivacyBootstrap />
-                {children}
-                <ExportToSheetsModal />
-                <Toaster
-                  position="bottom-right"
-                  mobileOffset={{ bottom: 100 }}
-                />
-                {showDevtools ? (
-                  <TanStackDevtools
-                    config={{ position: "bottom-right" }}
-                    eventBusConfig={{ connectToServerBus: true }}
-                    plugins={[
-                      {
-                        name: "TanStack Router",
-                        render: <TanStackRouterDevtoolsPanel />,
-                        defaultOpen: true,
-                      },
-                    ]}
+          <I18nProvider>
+            <QueryClientProvider client={queryClient}>
+              <IconContext.Provider value={ICON_DEFAULTS}>
+                <TooltipProvider>
+                  <PrivacyBootstrap />
+                  {children}
+                  <ExportToSheetsModal />
+                  <Toaster
+                    position="bottom-right"
+                    mobileOffset={{ bottom: 100 }}
                   />
-                ) : null}
-              </TooltipProvider>
-            </IconContext.Provider>
-          </QueryClientProvider>
+                  {showDevtools ? (
+                    <TanStackDevtools
+                      config={{ position: "bottom-right" }}
+                      eventBusConfig={{ connectToServerBus: true }}
+                      plugins={[
+                        {
+                          name: "TanStack Router",
+                          render: <TanStackRouterDevtoolsPanel />,
+                          defaultOpen: true,
+                        },
+                      ]}
+                    />
+                  ) : null}
+                </TooltipProvider>
+              </IconContext.Provider>
+            </QueryClientProvider>
+          </I18nProvider>
         </ClientOnly>
         <Scripts />
       </body>

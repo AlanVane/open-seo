@@ -3,15 +3,18 @@ import { toast } from "sonner";
 import { Seg } from "@/client/components/optic";
 import { setDistanceUnit } from "@/serverFunctions/distance-unit";
 import { DistanceUnit } from "@/shared/distance-unit";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { distanceUnitQueryOptions } from "./distanceUnitQueries";
 import { Row } from "./optic/layout";
 
-const UNIT_OPTIONS = [
-  { value: DistanceUnit.Mi, label: "Miles" },
-  { value: DistanceUnit.Km, label: "Kilometers" },
+const UNIT_OPTIONS: { value: DistanceUnit; labelKey: MessageKey }[] = [
+  { value: DistanceUnit.Mi, labelKey: "settings.miles" },
+  { value: DistanceUnit.Km, labelKey: "settings.kilometers" },
 ];
 
 export function DistanceUnitSetting() {
+  const t = useT();
   const queryClient = useQueryClient();
   const query = useQuery(distanceUnitQueryOptions());
   const save = useMutation({
@@ -19,19 +22,24 @@ export function DistanceUnitSetting() {
     onSuccess: (_, unit) => {
       queryClient.setQueryData(distanceUnitQueryOptions().queryKey, unit);
       toast.success(
-        `Distances now show in ${unit === DistanceUnit.Mi ? "miles" : "kilometers"}`,
+        t("settings.distanceSaved", {
+          unit: t(
+            unit === DistanceUnit.Mi ? "settings.miles" : "settings.kilometers",
+          ),
+        }),
       );
     },
-    onError: () => toast.error("We couldn't save your distance unit."),
+    onError: () => toast.error(t("settings.distanceSaveError")),
   });
 
   return (
-    <Row label="Distances">
+    <Row label={t("settings.distances")}>
       {query.data ? (
         <Seg
-          label="Distance unit"
+          label={t("settings.distanceUnit")}
           options={UNIT_OPTIONS.map((option) => ({
-            ...option,
+            value: option.value,
+            label: t(option.labelKey),
             disabled: save.isPending,
           }))}
           value={save.isPending ? save.variables : query.data}

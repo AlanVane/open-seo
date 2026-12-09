@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Btn } from "@/client/components/optic";
 import {
@@ -23,11 +23,7 @@ import {
 import { asksForChatGptSignIn } from "@/shared/chatgpt-sign-in";
 import { z } from "zod";
 import { pageHead } from "@/client/lib/pageHead";
-
-const signInSchema = z.object({
-  email: z.string().trim().email("Enter a valid email address."),
-  password: z.string().min(1, "Enter your password."),
-});
+import { useT } from "@/client/i18n/I18nProvider";
 
 const CHATGPT_AUTO_STARTED_KEY = "chatgpt-sign-in-auto-started";
 
@@ -38,6 +34,15 @@ export const Route = createFileRoute("/_auth/sign-in")({
 });
 
 function SignInPage() {
+  const t = useT();
+  const signInSchema = useMemo(
+    () =>
+      z.object({
+        email: z.string().trim().email(t("auth.errorEmail")),
+        password: z.string().min(1, t("auth.errorPassword")),
+      }),
+    [t],
+  );
   const search = Route.useSearch();
   const navigate = useNavigate();
   const {
@@ -133,14 +138,14 @@ function SignInPage() {
 
         formApi.setErrorMap({
           onSubmit: {
-            form: result.error.message || "We couldn't sign you in.",
+            form: result.error.message || t("auth.unableToSignIn"),
             fields: {},
           },
         });
       } catch {
         formApi.setErrorMap({
           onSubmit: {
-            form: "Unable to sign in right now. Please try again.",
+            form: t("auth.unableToSignInRetry"),
             fields: {},
           },
         });
@@ -150,13 +155,10 @@ function SignInPage() {
 
   return (
     <AuthPageCard
-      title="Sign in"
+      title={t("auth.signIn")}
       footer={
         emailOnly ? (
-          <p>
-            Need an account? Ask an administrator for an invitation. Forgot your
-            password? Ask your server administrator to reset it.
-          </p>
+          <p>{t("auth.noAccount")}</p>
         ) : isHostedMode ? (
           <div
             className={showEmailForm ? "flex w-full justify-between" : "w-full"}
@@ -167,7 +169,7 @@ function SignInPage() {
                 search={getSignInSearch(redirectTo)}
                 className="o-auth-link"
               >
-                Forgot password?
+                {t("auth.forgotPassword")}
               </Link>
             ) : null}
             <Link
@@ -175,7 +177,7 @@ function SignInPage() {
               search={getSignInSearch(redirectTo)}
               className="o-auth-link"
             >
-              Create account
+              {t("auth.createAccountLink")}
             </Link>
           </div>
         ) : null
@@ -184,7 +186,7 @@ function SignInPage() {
       {!emailFormVisible ? (
         <>
           <AuthMethodChooser
-            googleLabel="Continue with Google"
+            googleLabel={t("auth.continueWithGoogle")}
             disabled={!isHostedMode}
             google={google}
             chatGpt={chatGptEnabled ? chatGpt : undefined}
@@ -198,8 +200,8 @@ function SignInPage() {
             <TermsAgreementNotice
               action={
                 chatGptEnabled
-                  ? "By continuing with Google or ChatGPT"
-                  : "By continuing with Google"
+                  ? t("auth.byContinuingWithGoogleOrChatGpt")
+                  : t("auth.byContinuingWithGoogle")
               }
             />
           ) : null}
@@ -213,10 +215,10 @@ function SignInPage() {
             <form.AppField name="email">
               {(field) => (
                 <field.TextField
-                  label="Email address"
+                  label={t("auth.emailAddress")}
                   hideLabel
                   type="email"
-                  placeholder="Email address..."
+                  placeholder={t("auth.emailPlaceholder")}
                   autoComplete="email"
                   required
                 />
@@ -225,10 +227,10 @@ function SignInPage() {
             <form.AppField name="password">
               {(field) => (
                 <field.TextField
-                  label="Password"
+                  label={t("auth.password")}
                   hideLabel
                   type="password"
-                  placeholder="Password..."
+                  placeholder={t("auth.passwordPlaceholder")}
                   autoComplete="current-password"
                   required
                 />
@@ -254,7 +256,7 @@ function SignInPage() {
                       className="w-full"
                       pending={isSubmitting}
                     >
-                      {isSubmitting ? "Signing in..." : "Sign in"}
+                      {isSubmitting ? t("auth.signingIn") : t("auth.signIn")}
                     </Btn>
                   </>
                 );

@@ -11,6 +11,9 @@ import { DeleteAccountSettings } from "@/client/features/settings/DeleteAccountS
 import { McpConnectionsSettings } from "@/client/features/settings/McpConnectionsSettings";
 import { PrivacySettings } from "@/client/features/settings/PrivacySettings";
 import { Row, Section } from "@/client/features/settings/optic/layout";
+import { LocaleSetting } from "@/client/features/settings/LocaleSetting";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { type ThemePreference, useThemePreference } from "@/client/lib/theme";
 import {
   isEveryAppClientAuthMode,
@@ -24,16 +27,18 @@ export const Route = createFileRoute("/_app/settings/")({
 });
 
 function PersonalSettings() {
+  const t = useT();
   const isHosted = isHostedClientAuthMode();
   // API keys need Better Auth accounts (hosted or the standalone Docker
   // edition); the analytics choices only exist on hosted.
   const hasAccounts = usesBetterAuthClient();
   return (
     <>
-      <Section title="Appearance">
-        <Row label="Theme">
+      <Section title={t("settings.appearance")}>
+        <Row label={t("settings.theme")}>
           <ThemeSeg />
         </Row>
+        <LocaleSetting />
         <DistanceUnitSetting />
       </Section>
 
@@ -50,8 +55,8 @@ function PersonalSettings() {
       {isHosted ? (
         <PrivacySettings />
       ) : (
-        <Section title="About">
-          <Row label="Version">
+        <Section title={t("settings.about")}>
+          <Row label={t("settings.version")}>
             <span className="o-ws-faint o-tnum">v{version}</span>
           </Row>
         </Section>
@@ -64,27 +69,32 @@ function PersonalSettings() {
 
 const THEME_OPTIONS: {
   value: ThemePreference;
-  label: string;
+  labelKey: MessageKey;
   Icon: typeof SunIcon;
 }[] = [
-  { value: "system", label: "System", Icon: MonitorIcon },
-  { value: "light", label: "Light", Icon: SunIcon },
-  { value: "dark", label: "Dark", Icon: MoonIcon },
+  {
+    value: "system",
+    labelKey: "settings.themeSystem",
+    Icon: MonitorIcon,
+  },
+  { value: "light", labelKey: "settings.themeLight", Icon: SunIcon },
+  { value: "dark", labelKey: "settings.themeDark", Icon: MoonIcon },
 ];
 
 function ThemeSeg() {
+  const t = useT();
   const { themePreference, setThemePreference } = useThemePreference();
   return (
     <Seg
-      label="Theme"
+      label={t("settings.theme")}
       value={themePreference}
       onChange={setThemePreference}
-      options={THEME_OPTIONS.map(({ value, label, Icon }) => ({
+      options={THEME_OPTIONS.map(({ value, labelKey, Icon }) => ({
         value,
         label: (
           <span className="o-ws-seg-opt">
             <Icon aria-hidden />
-            {label}
+            {t(labelKey)}
           </span>
         ),
       }))}
@@ -95,16 +105,17 @@ function ThemeSeg() {
 // Behind an Every App gateway, which owns the account, the team and the AI
 // connections: say so, link back, and take a move from a self-hosted install.
 function EveryAppSettings() {
+  const t = useT();
   const { data: account } = useQuery(everyAppAccountQueryOptions());
   return (
-    <Section title="Every App">
+    <Section title={t("settings.everyApp")}>
       <Row
-        label="Account and team"
-        description="Your account, teammates and AI connections are managed on Every App."
+        label={t("settings.accountAndTeam")}
+        description={t("settings.accountAndTeamDescription")}
       >
         {account?.gatewayUrl ? (
           <a className={btnClass("secondary", "sm")} href={account.gatewayUrl}>
-            Open Every App
+            {t("settings.openEveryApp")}
           </a>
         ) : null}
       </Row>

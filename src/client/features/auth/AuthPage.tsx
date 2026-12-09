@@ -8,6 +8,8 @@ import {
 } from "@/lib/auth-redirect";
 import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
 import { PRIVACY_URL, TERMS_URL } from "@/shared/terms";
+import { useT } from "@/client/i18n/I18nProvider";
+import { LocaleToggle } from "@/client/i18n/LocaleSwitcher";
 import { signUpStatusQueryOptions } from "./signUpStatus";
 import type { useSocialAuth } from "./useSocialAuth";
 
@@ -51,25 +53,28 @@ export function useAuthPageState(redirect: string | undefined) {
 // Clickwrap: shown next to every button that can create an account, so
 // clicking it is the affirmative acceptance the signup hook records.
 export function TermsAgreementNotice({ action }: { action: string }) {
+  const t = useT();
   return (
     <p className="o-auth-foot">
-      {action}, you agree to our{" "}
+      {action}
+      {t("auth.noticeSeparator")}
+      {t("auth.agreement")}{" "}
       <a
         href={TERMS_URL}
         target="_blank"
         rel="noreferrer"
         className="o-auth-link"
       >
-        Terms
+        {t("auth.terms")}
       </a>{" "}
-      and{" "}
+      {t("auth.and")}{" "}
       <a
         href={PRIVACY_URL}
         target="_blank"
         rel="noreferrer"
         className="o-auth-link"
       >
-        Privacy Policy
+        {t("auth.privacyPolicy")}
       </a>
       .
     </p>
@@ -80,7 +85,7 @@ type SocialAuth = ReturnType<typeof useSocialAuth>;
 
 export function AuthMethodChooser({
   googleLabel,
-  emailLabel = "Continue with email",
+  emailLabel,
   disabled,
   google,
   chatGpt,
@@ -94,6 +99,7 @@ export function AuthMethodChooser({
   chatGpt?: SocialAuth;
   onContinueWithEmail: () => void;
 }) {
+  const t = useT();
   const anyBusy = google.isStarting || chatGpt?.isStarting;
   // Google's button is white and ChatGPT's black in both themes, so the two
   // read as different providers at a glance. Both are formats their owners
@@ -110,7 +116,7 @@ export function AuthMethodChooser({
         disabled={disabled || anyBusy}
         icon={<GoogleLogo />}
       >
-        {google.isStarting ? "Opening Google..." : googleLabel}
+        {google.isStarting ? t("auth.openingGoogle") : googleLabel}
       </Btn>
 
       {chatGpt ? (
@@ -128,12 +134,14 @@ export function AuthMethodChooser({
           data-oai-siwc-button-client={CHATGPT_CLIENT_ID}
           icon={<ChatGptLogo />}
         >
-          {chatGpt.isStarting ? "Opening ChatGPT..." : "Continue with ChatGPT"}
+          {chatGpt.isStarting
+            ? t("auth.openingChatGpt")
+            : t("auth.continueWithChatGpt")}
         </Btn>
       ) : null}
 
       <div role="separator" className="o-auth-or">
-        or
+        {t("auth.or")}
       </div>
 
       <Btn
@@ -142,7 +150,7 @@ export function AuthMethodChooser({
         onClick={onContinueWithEmail}
         disabled={disabled || anyBusy}
       >
-        {emailLabel}
+        {emailLabel ?? t("auth.continueWithEmail")}
       </Btn>
     </div>
   );
@@ -222,7 +230,10 @@ export function AuthPageShell({ children }: { children: React.ReactNode }) {
     // auto-margin child centers when it fits but stays fully reachable (top and
     // bottom) when it's taller than the viewport. Plain `justify-center` clips
     // the overflow with no way to scroll to it.
-    <div className="o-area-auth flex h-[100dvh] flex-col items-center overflow-y-auto p-4">
+    <div className="o-area-auth relative flex h-[100dvh] flex-col items-center overflow-y-auto p-4">
+      <div className="absolute right-4 top-4 z-10">
+        <LocaleToggle />
+      </div>
       <OpticFinish />
       <div className="m-auto flex w-full flex-col items-center">{children}</div>
     </div>

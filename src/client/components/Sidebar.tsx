@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import { organizationContextQueryOptions } from "@/client/features/team/organizationQueries";
 import { switchOrganization } from "@/serverFunctions/organization";
+import { useT } from "@/client/i18n/I18nProvider";
 import { clearLastProjectId } from "@/client/lib/active-project";
 import {
   connectNavGroup,
@@ -139,6 +140,7 @@ export function Sidebar({
       : [connectNavGroup];
   const { pathname } = useLocation();
   const { setOpenMobile } = useSidebar();
+  const t = useT();
   // SAM is hidden from navigation: the chat route is only reachable by URL,
   // and while it is open its chat list takes the nav's place.
   const onSamRoute = pathname.includes("/sam");
@@ -177,23 +179,23 @@ export function Sidebar({
           )
         ) : (
           <nav
-            aria-label="Main navigation"
+            aria-label={t("sidebar.mainNavigation")}
             aria-busy={navPlaceholder || undefined}
           >
             {navGroups.map((group) => (
-              <SidebarGroup key={group.label} className="py-1">
+              <SidebarGroup key={group.labelKey} className="py-1">
                 <SidebarGroupLabel className="h-7 uppercase tracking-wider">
-                  {group.label}
+                  {t(group.labelKey)}
                 </SidebarGroupLabel>
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {group.items.map((item) => {
-                      const { icon, label, ...linkProps } = item;
+                      const { icon, labelKey, ...linkProps } = item;
                       return (
                         <SidebarNavLink
                           key={linkProps.to}
                           icon={icon}
-                          label={label}
+                          label={t(labelKey)}
                           linkProps={linkProps}
                           placeholder={navPlaceholder}
                         />
@@ -221,25 +223,27 @@ const everyApp = isEveryAppClientAuthMode();
  * keeps its height while the gateway's URL loads so the header doesn't jump.
  */
 function EveryAppLink() {
+  const t = useT();
   const accountQuery = useQuery(everyAppAccountQueryOptions());
   const gatewayUrl = accountQuery.data?.gatewayUrl;
   if (!accountQuery.isPending && !gatewayUrl) return null;
   return (
     <a
       href={gatewayUrl ?? undefined}
-      aria-label="Back to Every App"
+      aria-label={t("sidebar.backToEveryApp")}
       className={cn(
         "mb-1 inline-flex h-7 w-fit items-center gap-0.5 rounded-md pl-0.5 pr-2 text-sm text-sidebar-foreground/60 transition-colors hover:text-sidebar-foreground",
         accountQuery.isPending && "invisible",
       )}
     >
       <CaretLeftIcon className="size-4" aria-hidden />
-      <span>Every App</span>
+      <span>{t("sidebar.everyApp")}</span>
     </a>
   );
 }
 
 function AccountFooter({ ready }: { ready: boolean }) {
+  const t = useT();
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
   const everyAppAccountQuery = useQuery({
@@ -279,13 +283,13 @@ function AccountFooter({ ready }: { ready: boolean }) {
       <SidebarMenu>
         <SidebarNavLink
           icon={QuestionIcon}
-          label="Help & Community"
+          label={t("sidebar.helpCommunity")}
           linkProps={{ to: "/support" }}
         />
         {everyApp ? (
           <SidebarNavLink
             icon={GearSixIcon}
-            label="Settings"
+            label={t("sidebar.settings")}
             linkProps={{ to: "/settings" }}
           />
         ) : email ? (
@@ -295,7 +299,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                 render={
                   <SidebarMenuButton
                     className={navButtonClass}
-                    aria-label="Open account menu"
+                    aria-label={t("sidebar.openAccountMenu")}
                   />
                 }
               >
@@ -310,7 +314,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     <DropdownMenuGroup>
                       <DropdownMenuLabel className="flex items-center gap-1.5">
                         <ArrowsLeftRightIcon className="size-3" />
-                        Organization
+                        {t("sidebar.organization")}
                       </DropdownMenuLabel>
                       {organizations.map((organization) => (
                         <DropdownMenuItem
@@ -341,7 +345,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                   }
                 >
                   <GearSixIcon className="size-4" />
-                  Settings
+                  {t("sidebar.settings")}
                 </DropdownMenuItem>
                 {isHostedClientAuthMode() ? (
                   <DropdownMenuItem
@@ -353,11 +357,11 @@ function AccountFooter({ ready }: { ready: boolean }) {
                     }
                   >
                     <CreditCardIcon className="size-4" />
-                    Billing
+                    {t("sidebar.billing")}
                   </DropdownMenuItem>
                 ) : null}
                 <DropdownMenuGroup>
-                  <DropdownMenuLabel>Theme</DropdownMenuLabel>
+                  <DropdownMenuLabel>{t("sidebar.theme")}</DropdownMenuLabel>
                   <div className="px-1 pb-1">
                     <ThemePreferenceRadio />
                   </div>
@@ -368,7 +372,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
                   onClick={() => signOutAndRedirect()}
                 >
                   <SignOutIcon className="size-4" />
-                  Sign out
+                  {t("sidebar.signOut")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -376,7 +380,7 @@ function AccountFooter({ ready }: { ready: boolean }) {
         ) : ready ? (
           <SidebarNavLink
             icon={GearSixIcon}
-            label="Settings"
+            label={t("sidebar.settings")}
             linkProps={{ to: "/settings" }}
           />
         ) : (
