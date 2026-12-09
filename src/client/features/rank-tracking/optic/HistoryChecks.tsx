@@ -12,6 +12,7 @@ import { MoveBadge } from "./cells";
 import { useMoreBelow } from "./useMoreBelow";
 import { deviceLabel, longDate, movement, type Device } from "./positions";
 import { copyText } from "@/client/lib/clipboard";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 export type HistoryRow = {
   device: Device;
@@ -77,6 +78,8 @@ export function CheckList({
   depth: number;
   keyword: string;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   // One line per check, with each device side by side.
   const checks = useMemo(() => {
     const byDate = new Map<
@@ -92,7 +95,7 @@ export function CheckList({
   }, [historyRows]);
   const copy = () => {
     void copyText(buildCsv(HISTORY_HEADERS, historyRows.map(exportRow)));
-    toast.success("Copied to clipboard");
+    toast.success(t("common.copiedToClipboard"));
     captureClientEvent("rank_tracking:keyword_trend_copy");
   };
   const download = () => {
@@ -112,7 +115,8 @@ export function CheckList({
     <section className="rt-history-list">
       <div className="o-sub-head">
         <h3 className="o-sub-title">
-          Every check<span className="o-hint">{checks.length}</span>
+          {t("rank.history.everyCheck")}
+          <span className="o-hint">{checks.length}</span>
         </h3>
         <div className="rt-history-actions">
           <button
@@ -121,7 +125,7 @@ export function CheckList({
             onClick={copy}
           >
             <CopyIcon aria-hidden />
-            Copy
+            {t("rank.history.copy")}
           </button>
           <button
             type="button"
@@ -129,7 +133,7 @@ export function CheckList({
             onClick={download}
           >
             <DownloadSimpleIcon aria-hidden />
-            Download CSV
+            {t("rank.history.downloadCsv")}
           </button>
         </div>
       </div>
@@ -141,13 +145,19 @@ export function CheckList({
         <table>
           <thead>
             <tr>
-              <th>Date</th>
+              <th>{t("rank.history.date")}</th>
               {devices.map((device) => (
                 <Fragment key={device}>
                   <th className="rt-num">
-                    {devices.length > 1 ? deviceLabel(device) : "Position"}
+                    {devices.length > 1
+                      ? t(
+                          device === "desktop"
+                            ? "rank.device.desktop"
+                            : "rank.device.mobile",
+                        )
+                      : t("rank.history.position")}
                   </th>
-                  <th className="rt-num rt-chg">Change</th>
+                  <th className="rt-num rt-chg">{t("rank.history.change")}</th>
                 </Fragment>
               ))}
             </tr>
@@ -155,7 +165,7 @@ export function CheckList({
           <tbody>
             {checks.map((check) => (
               <tr key={check.checkedAt}>
-                <td>{longDate(check.checkedAt)}</td>
+                <td>{longDate(check.checkedAt, locale)}</td>
                 {devices.map((device) => {
                   const r = check[device];
                   return (
@@ -166,9 +176,9 @@ export function CheckList({
                         ) : r.position === null ? (
                           <span
                             className="rt-pos-note"
-                            title="Not ranking, or incomplete results"
+                            title={t("rank.history.notRankingTitle")}
                           >
-                            Not in top {depth}
+                            {t("rank.cells.notInTop", { depth })}
                           </span>
                         ) : (
                           r.position

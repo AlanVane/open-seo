@@ -26,7 +26,7 @@ import { CountryFlag } from "@/client/components/CountryFlag";
 import { LOCATIONS } from "@/client/features/keywords/locations";
 import type { getRankTrackingConfigSummaries } from "@/serverFunctions/rank-tracking";
 import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { RankTrackingListSearch } from "@/types/schemas/rank-tracking-search";
 import {
   getDomainListFilterOptions,
@@ -71,6 +71,7 @@ export function TrackerGrid({
   onArchive: (summary: ConfigSummary) => void;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   // The language only tells apart trackers that differ by language alone;
   // otherwise it's noise.
   const showLanguage = (summary: ConfigSummary) =>
@@ -158,7 +159,7 @@ export function TrackerGrid({
               {" "}
               ·{" "}
               {t("rank.next", {
-                date: shortDate(summary.nextCheckAt),
+                date: shortDate(summary.nextCheckAt, locale),
               })}
             </span>
           ) : null}
@@ -205,6 +206,7 @@ export function TrackerGrid({
 
 function LastCheck({ summary }: { summary: ConfigSummary }) {
   const t = useT();
+  const { locale } = useI18n();
   if (summary.lastSkipReason) {
     return (
       <span
@@ -226,7 +228,7 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
   }
   return (
     <span className="rt-status">
-      {shortDate(summary.lastRunCompletedAt)}
+      {shortDate(summary.lastRunCompletedAt, locale)}
       {summary.lastRunIncomplete ? (
         <span
           className="rt-incomplete"

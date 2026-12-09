@@ -20,6 +20,7 @@ import { HistoryMatrix } from "./HistoryMatrix";
 import { KeywordTable } from "./KeywordTable";
 import type { Device } from "./positions";
 import { MoreMenu, TableSkeleton } from "./KeywordsParts";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // A tracker holds thousands of keywords, and a browser can't draw them all at
 // once. Sorting, filters, selection and exports still cover every row.
@@ -94,6 +95,7 @@ export function KeywordsPanel({
   /** Set when a refetch failed with rows still on screen. */
   refetchError: ReactNode;
 }) {
+  const t = useT();
   const filtered = rows.length !== allRows.length;
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const start = (page - 1) * pageSize + 1;
@@ -106,7 +108,7 @@ export function KeywordsPanel({
     >
       <header className="o-res-head">
         <h2 className="o-panel-title" id="rt-kw-title">
-          Keywords
+          {t("rank.kw.title")}
           {status === "ready" ? (
             <span className="o-count">
               {filtered
@@ -118,12 +120,12 @@ export function KeywordsPanel({
         {historyAvailable && status === "ready" && allRows.length > 0 ? (
           <Seg
             size="sm"
-            label="View"
+            label={t("rank.kw.view")}
             value={view}
             onChange={onView}
             options={[
-              { value: "table", label: "Latest" },
-              { value: "history", label: "By check" },
+              { value: "table", label: t("rank.kw.latest") },
+              { value: "history", label: t("rank.kw.byCheck") },
             ]}
           />
         ) : null}
@@ -141,13 +143,24 @@ export function KeywordsPanel({
           <>
             <ExportMenu
               disabled={rows.length === 0}
-              label={`Export ${fmtInt(rows.length)} ${filtered ? "filtered " : ""}keywords`}
+              label={t("rank.kw.export", {
+                count: fmtInt(rows.length),
+                filtered: filtered ? t("rank.kw.filtered") : "",
+              })}
               formats={["csv", "sheets"]}
               onExport={(format) => {
                 if (format !== "excel") onExport(format);
               }}
-              onCopy={() => void copyLines(rows.map((row) => row.keyword))}
-              copyLabel="Copy keywords"
+              onCopy={() =>
+                void copyLines(
+                  rows.map((row) => row.keyword),
+                  {
+                    one: t("keywords.noun.keyword.one"),
+                    many: t("keywords.noun.keyword.many"),
+                  },
+                )
+              }
+              copyLabel={t("rank.kw.copy")}
             />
             {canRefreshMetrics ? (
               <MoreMenu
@@ -168,7 +181,7 @@ export function KeywordsPanel({
         <SectionMessage
           icon={PlusIcon}
           divider
-          title="No keywords yet"
+          title={t("rank.kw.none")}
           actions={
             <button
               type="button"
@@ -176,11 +189,11 @@ export function KeywordsPanel({
               onClick={onAddKeywords}
             >
               <PlusIcon aria-hidden />
-              Add keywords
+              {t("rank.kw.add")}
             </button>
           }
         >
-          Add the keywords you want to track for {config.domain}.
+          {t("rank.kw.noneBody", { domain: config.domain })}
         </SectionMessage>
       ) : rows.length === 0 ? (
         <NoMatches rows={allRows} filters={filters} onFilters={onFilters} />
@@ -212,16 +225,20 @@ export function KeywordsPanel({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {pageCount > 1
-                ? `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(rows.length)} keywords`
-                : `${fmtInt(rows.length)} ${rows.length === 1 ? "keyword" : "keywords"}`}
+                ? t("rank.kw.range", {
+                    from: fmtInt(start),
+                    to: fmtInt(end),
+                    total: fmtInt(rows.length),
+                  })
+                : t("rank.kw.count", { count: fmtInt(rows.length) })}
             </span>
             <div className="o-right">
               {rows.length > PAGE_SIZES[0] ? (
                 <>
-                  <span>Rows</span>
+                  <span>{t("rank.kw.rows")}</span>
                   <Seg
                     size="sm"
-                    label="Rows per page"
+                    label={t("rank.kw.rowsPerPage")}
                     value={pageSize}
                     onChange={onPageSize}
                     options={PAGE_SIZES.map((size) => ({
@@ -249,15 +266,16 @@ function NoMatches({
   filters: Filters;
   onFilters: (filters: Filters) => void;
 }) {
+  const t = useT();
   const best = useMemo(
-    () => bestFilterToRemove(rows, filters),
-    [rows, filters],
+    () => bestFilterToRemove(rows, filters, t),
+    [rows, filters, t],
   );
   return (
     <SectionMessage
       icon={MagnifyingGlassMinusIcon}
       divider
-      title="No keywords match these filters"
+      title={t("rank.kw.noMatch")}
       actions={
         <>
           {best ? (
@@ -266,7 +284,7 @@ function NoMatches({
               className="o-btn o-btn-secondary o-sm"
               onClick={() => onFilters(clearedGroup(filters, best.group))}
             >
-              Remove {best.label}
+              {t("rank.kw.remove", { label: best.label })}
             </button>
           ) : null}
           <button
@@ -274,14 +292,21 @@ function NoMatches({
             className="o-btn o-btn-quiet o-sm"
             onClick={() => onFilters(EMPTY_FILTERS)}
           >
-            Clear all filters
+            {t("rank.kw.clearAll")}
           </button>
         </>
       }
     >
       {best
-        ? `Removing “${best.label}” brings back ${fmtInt(best.gain)} ${best.gain === 1 ? "keyword" : "keywords"}.`
-        : "Try a wider range, or fewer words to include."}
+        ? t("keywords.results.removing", {
+            label: best.label,
+            count: fmtInt(best.gain),
+            noun:
+              best.gain === 1
+                ? t("keywords.noun.keyword.one")
+                : t("keywords.noun.keyword.many"),
+          })
+        : t("rank.kw.widen")}
     </SectionMessage>
   );
 }

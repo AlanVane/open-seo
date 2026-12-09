@@ -1,15 +1,11 @@
 import { shortDate } from "./positions";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { ComponentType, ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, SparkleIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import { isGoogleRedirect } from "@/shared/google-serp-url";
 import type { RankTrackingDeviceResult } from "@/types/schemas/rank-tracking";
-import {
-  FEATURE_SHORT_LABELS,
-  FEATURE_TOOLTIPS,
-  toFullUrl,
-  toPath,
-} from "../RankTrackingTableParts";
+import { FEATURE_LABELS, toFullUrl, toPath } from "../RankTrackingTableParts";
 import { bucketOf, movement, type Movement } from "./positions";
 
 /**
@@ -23,10 +19,12 @@ export function PositionValue({
   result: RankTrackingDeviceResult;
   depth: number;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   if (!result.checkedAt) {
     return (
-      <span className="rt-pos-note" title="Waiting for the first check">
-        Not checked
+      <span className="rt-pos-note" title={t("rank.cells.waiting")}>
+        {t("rank.cells.notChecked")}
       </span>
     );
   }
@@ -34,9 +32,12 @@ export function PositionValue({
     return (
       <span
         className="rt-pos-note"
-        title={`Not in Google's top ${depth} on ${shortDate(result.checkedAt)}`}
+        title={t("rank.cells.notInTopTitle", {
+          depth,
+          date: shortDate(result.checkedAt, locale),
+        })}
       >
-        Not in top {depth}
+        {t("rank.cells.notInTop", { depth })}
       </span>
     );
   }
@@ -44,7 +45,10 @@ export function PositionValue({
     <span
       className="rt-pos"
       data-bucket={bucketOf(result.position)}
-      title={`Position ${result.position} on ${shortDate(result.checkedAt)}`}
+      title={t("rank.cells.positionTitle", {
+        position: result.position,
+        date: shortDate(result.checkedAt, locale),
+      })}
     >
       <i aria-hidden />
       {result.position}
@@ -56,18 +60,30 @@ function changeTitle(
   move: Movement,
   previous: number | null,
   since: string,
+  t: ReturnType<typeof useT>,
 ): string | undefined {
   switch (move.kind) {
     case "up":
-      return `Up ${move.by} from ${previous} since ${since}`;
+      return t("rank.cells.upTitle", {
+        by: move.by,
+        previous: previous ?? "",
+        since,
+      });
     case "down":
-      return `Down ${move.by} from ${previous} since ${since}`;
+      return t("rank.cells.downTitle", {
+        by: move.by,
+        previous: previous ?? "",
+        since,
+      });
     case "same":
-      return `No change since ${since}`;
+      return t("rank.cells.sameTitle", { since });
     case "new":
-      return `Not ranking ${since}, ranking now`;
+      return t("rank.cells.newTitle", { since });
     case "lost":
-      return `Was ${previous} ${since}, out of the results now`;
+      return t("rank.cells.lostTitle", {
+        previous: previous ?? "",
+        since,
+      });
     default:
       return undefined;
   }
@@ -82,23 +98,25 @@ export function ChangeValue({
   /** "last week", "yesterday": read as "since last week". */
   since: string;
 }) {
+  const t = useT();
   const move = movement(result);
   return (
     <MoveBadge
       move={move}
-      title={changeTitle(move, result.previousPosition, since)}
+      title={changeTitle(move, result.previousPosition, since, t)}
     />
   );
 }
 
 export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
+  const t = useT();
   switch (move.kind) {
     case "up":
       return (
         <span className="rt-move" data-dir="up" title={title}>
           <ArrowUpIcon aria-hidden />
           {move.by}
-          <span className="o-sr"> up</span>
+          <span className="o-sr">{t("rank.cells.up")}</span>
         </span>
       );
     case "down":
@@ -106,25 +124,25 @@ export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
         <span className="rt-move" data-dir="down" title={title}>
           <ArrowDownIcon aria-hidden />
           {move.by}
-          <span className="o-sr"> down</span>
+          <span className="o-sr">{t("rank.cells.down")}</span>
         </span>
       );
     case "same":
       return (
         <span className="rt-move" data-dir="same" title={title}>
-          –<span className="o-sr">No change</span>
+          –<span className="o-sr">{t("rank.cells.noChange")}</span>
         </span>
       );
     case "new":
       return (
         <span className="rt-move rt-word" data-dir="up" title={title}>
-          New
+          {t("rank.cells.new")}
         </span>
       );
     case "lost":
       return (
         <span className="rt-move rt-word" data-dir="down" title={title}>
-          Lost
+          {t("rank.cells.lost")}
         </span>
       );
     default:
@@ -140,6 +158,7 @@ export function RankingUrl({
   url: string | null;
   domain: string;
 }) {
+  const t = useT();
   if (!url) return <span className="o-nil">–</span>;
   const href = toFullUrl(url, domain);
   // Until a run resolves them, Google's goto links have no useful path to show.
@@ -150,16 +169,17 @@ export function RankingUrl({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      title={hidden ? "Google hid this page's address" : url}
+      title={hidden ? t("rank.cells.hidden") : url}
       onClick={(event) => event.stopPropagation()}
     >
-      {hidden ? "View page" : toPath(url)}
+      {hidden ? t("rank.cells.viewPage") : toPath(url)}
     </a>
   );
 }
 
 export function SerpTags({ features }: { features: string[] }) {
-  const notable = features.filter((feature) => feature in FEATURE_SHORT_LABELS);
+  const t = useT();
+  const notable = features.filter((feature) => feature in FEATURE_LABELS);
   if (notable.length === 0) return null;
   return (
     <span className="rt-serp">
@@ -167,10 +187,10 @@ export function SerpTags({ features }: { features: string[] }) {
         <span
           key={feature}
           className="rt-serp-tag"
-          title={FEATURE_TOOLTIPS[feature] ?? feature}
+          title={t(FEATURE_LABELS[feature].title)}
         >
           {feature === "ai_overview" ? <SparkleIcon aria-hidden /> : null}
-          {FEATURE_SHORT_LABELS[feature]}
+          {t(FEATURE_LABELS[feature].short)}
         </span>
       ))}
     </span>

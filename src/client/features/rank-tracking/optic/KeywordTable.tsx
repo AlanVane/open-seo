@@ -1,4 +1,5 @@
 import { sort as sortArray } from "remeda";
+import { useT } from "@/client/i18n/I18nProvider";
 import { ArrowSquareOutIcon, StarIcon } from "@phosphor-icons/react";
 import {
   DataGrid,
@@ -14,7 +15,7 @@ import type {
   RankTrackingRow,
 } from "@/types/schemas/rank-tracking";
 import type { RankTrackingDetailSearch } from "@/types/schemas/rank-tracking-search";
-import { FEATURE_SHORT_LABELS } from "../RankTrackingTableParts";
+import { FEATURE_LABELS } from "../RankTrackingTableParts";
 import { ChangeValue, PositionValue, RankingUrl, SerpTags } from "./cells";
 import type { Device } from "./positions";
 
@@ -97,17 +98,18 @@ export function KeywordTable({
   onOpen: (row: RankTrackingRow) => void;
   onSetPinned: (vars: { trackingKeywordId: string; pinned: boolean }) => void;
 }) {
+  const t = useT();
   const depth = config.serpDepth;
   // An empty column adds nothing: show SERP features only when some row has one.
   const anyFeatures = rows.some((row) =>
-    row[device].serpFeatures.some((feature) => feature in FEATURE_SHORT_LABELS),
+    row[device].serpFeatures.some((feature) => feature in FEATURE_LABELS),
   );
   const local = Boolean(config.locationName);
 
   const columns: GridColumn<RankTrackingRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("rank.table.keyword"),
       width: "minmax(220px, 1.3fr)",
       sortable: true,
       cell: (row) => (
@@ -116,10 +118,7 @@ export function KeywordTable({
             {row.keyword}
           </span>
           {row.matchCase ? (
-            <span
-              className="rt-case"
-              title="Tracked exactly as typed, not lowercased"
-            >
+            <span className="rt-case" title={t("rank.table.caseTitle")}>
               Aa
             </span>
           ) : null}
@@ -129,13 +128,13 @@ export function KeywordTable({
             aria-pressed={row.pinned}
             aria-label={
               row.pinned
-                ? `Unpin ${row.keyword}`
-                : `Pin ${row.keyword} to the top`
+                ? t("rank.table.unpin", { keyword: row.keyword })
+                : t("rank.table.pin", { keyword: row.keyword })
             }
             title={
               row.pinned
-                ? "Pinned to the top. Click to unpin"
-                : "Pin to the top"
+                ? t("rank.table.pinnedTitle")
+                : t("rank.table.pinTitle")
             }
             onClick={(event) => {
               event.stopPropagation();
@@ -152,24 +151,24 @@ export function KeywordTable({
     },
     {
       id: "position",
-      header: "Position",
+      header: t("rank.table.position"),
       width: "128px",
       align: "end",
       sortable: true,
-      help: `Google position on the latest check. We look through the top ${depth}.`,
+      help: t("rank.table.positionHelp", { depth }),
       cell: (row) => <PositionValue result={row[device]} depth={depth} />,
     },
     {
       id: "change",
-      header: "Change",
+      header: t("rank.table.change"),
       width: "84px",
       align: "end",
-      help: `Places gained or lost since ${since}`,
+      help: t("rank.table.changeHelp", { since }),
       cell: (row) => <ChangeValue result={row[device]} since={since} />,
     },
     {
       id: "url",
-      header: "Ranking page",
+      header: t("rank.table.rankingPage"),
       width: "minmax(160px, 1fr)",
       hideBelow: 760,
       cell: (row) => (
@@ -178,14 +177,14 @@ export function KeywordTable({
     },
     {
       id: "volume",
-      header: local ? "Local volume" : "Volume",
+      header: local ? t("rank.table.localVolume") : t("rank.table.volume"),
       width: local ? "112px" : "92px",
       align: "end",
       sortable: true,
       hideBelow: 560,
       help: local
-        ? "Estimated monthly searches in the tracked city, from Google Ads"
-        : "Estimated monthly searches, from Google Ads",
+        ? t("rank.table.localVolumeHelp")
+        : t("rank.table.volumeHelp"),
       cell: (row) =>
         row.searchVolume == null ? (
           <span className="o-nil">–</span>
@@ -195,22 +194,22 @@ export function KeywordTable({
     },
     {
       id: "kd",
-      header: "Difficulty",
+      header: t("rank.table.difficulty"),
       width: "104px",
       align: "end",
       sortable: true,
       hideBelow: 900,
-      help: "Organic ranking difficulty, 0–100.",
+      help: t("rank.table.difficultyHelp"),
       cell: (row) => <Difficulty value={row.keywordDifficulty} />,
     },
     {
       id: "cpc",
-      header: "CPC",
+      header: t("rank.table.cpc"),
       width: "76px",
       align: "end",
       sortable: true,
       hideBelow: 1000,
-      help: "Average cost per click in Google Ads, USD",
+      help: t("rank.table.cpcHelp"),
       cell: (row) =>
         row.cpc == null ? <span className="o-nil">–</span> : fmtMoney(row.cpc),
     },
@@ -218,10 +217,10 @@ export function KeywordTable({
       ? [
           {
             id: "serp",
-            header: "SERP features",
+            header: t("rank.table.serp"),
             width: "minmax(112px, 0.7fr)",
             hideBelow: 1180,
-            help: "Special results on the page, like an AI Overview or People Also Ask",
+            help: t("rank.table.serpHelp"),
             cell: (row: RankTrackingRow) => (
               <SerpTags features={row[device].serpFeatures} />
             ),
@@ -232,7 +231,7 @@ export function KeywordTable({
 
   return (
     <DataGrid
-      label="Tracked keywords"
+      label={t("rank.table.keyword")}
       columns={columns}
       rows={rows}
       getRowId={(row) => row.trackingKeywordId}
@@ -253,8 +252,10 @@ export function KeywordTable({
           target="_blank"
           rel="noopener noreferrer"
           tabIndex={-1}
-          aria-label={`Search ${row.keyword} on Google`}
-          title="Search on Google with this tracker's country, city and language"
+          aria-label={t("rank.table.searchAria", {
+            keyword: row.keyword,
+          })}
+          title={t("rank.table.searchTitle")}
         >
           <ArrowSquareOutIcon aria-hidden />
         </a>

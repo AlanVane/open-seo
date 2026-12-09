@@ -22,7 +22,7 @@ import {
   type LocalScheduleTime,
 } from "../scheduleTime";
 import { type SaveConfigInput } from "../useSaveConfigMutations";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 export const LANGUAGE_ITEMS = SERP_LANGUAGE_OPTIONS.map((language) => ({
   value: language.code,
@@ -59,10 +59,15 @@ export type FormValues = Omit<SaveConfigInput, "scheduleTime"> & {
 
 type Schedule = RankTrackingConfig["scheduleInterval"];
 
-const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
-  value: index,
-  label: day,
-}));
+function weekdayItems(locale: "en" | "zh-CN") {
+  return WEEKDAYS.map((_, index) => ({
+    value: index,
+    label: new Date(2024, 0, 7 + index).toLocaleDateString(
+      locale === "zh-CN" ? "zh-CN" : "en-US",
+      { weekday: "long" },
+    ),
+  }));
+}
 
 export function FieldRow({
   label,
@@ -194,7 +199,9 @@ export function ScheduleRow({
   onShowTime: () => void;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const id = useId();
+  const weekdayItemsForLocale = weekdayItems(locale);
   return (
     <div className="rt-field">
       <span className="rt-label">{t("rank.form.schedule")}</span>
@@ -213,7 +220,7 @@ export function ScheduleRow({
       ) : (
         <>
           <p className="rt-hint">
-            {describeSchedule(schedule, time)}
+            {describeSchedule(schedule, time, t, locale)}
             {showTime ? null : (
               <>
                 {" · "}
@@ -227,7 +234,7 @@ export function ScheduleRow({
             <div className="rt-time">
               {schedule === "weekly" ? (
                 <Select
-                  items={WEEKDAY_ITEMS}
+                  items={weekdayItemsForLocale}
                   value={time.weekday}
                   onValueChange={(weekday) => {
                     if (weekday !== null) onTime({ ...time, weekday });
@@ -240,7 +247,7 @@ export function ScheduleRow({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {WEEKDAY_ITEMS.map((item) => (
+                    {weekdayItemsForLocale.map((item) => (
                       <SelectItem key={item.value} value={item.value}>
                         {item.label}
                       </SelectItem>
@@ -269,7 +276,7 @@ export function ScheduleRow({
           ) : null}
           {schedule === "daily" ? (
             <p className="rt-hint" data-tone="warn">
-              Daily checks use 7× the credits of weekly ones.
+              {t("rank.form.dailyWarning")}
             </p>
           ) : null}
         </>

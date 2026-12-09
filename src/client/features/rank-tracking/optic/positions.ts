@@ -1,4 +1,5 @@
 import { sort } from "remeda";
+import type { MessageKey } from "@/shared/i18n/messages";
 import type {
   RankTrackingDeviceResult,
   RankTrackingRow,
@@ -65,11 +66,11 @@ export function bucketOf(position: number | null): Bucket {
   return "top20";
 }
 
-export const COMPARE_LABEL: Record<ComparePeriod, string> = {
-  "1d": "yesterday",
-  "7d": "last week",
-  "30d": "last month",
-  "90d": "90 days ago",
+export const COMPARE_LABEL_KEYS: Record<ComparePeriod, MessageKey> = {
+  "1d": "rank.compare.1d",
+  "7d": "rank.compare.7d",
+  "30d": "rank.compare.30d",
+  "90d": "rank.compare.90d",
 };
 
 type TrackerSummary = {
@@ -164,18 +165,18 @@ export function biggestMoves(
 }
 
 /** "Nov 30" */
-export function shortDate(value: string) {
-  return parseDbTimestamp(value).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+export function shortDate(value: string, locale = "en-US") {
+  return parseDbTimestamp(value).toLocaleDateString(
+    locale === "zh-CN" ? "zh-CN" : "en-US",
+    { month: "short", day: "numeric" },
+  );
 }
 
 /** "Nov 30, 2026" */
-export function longDate(value: string | number | Date) {
+export function longDate(value: string | number | Date, locale = "en-US") {
   const date =
     typeof value === "string" ? parseDbTimestamp(value) : new Date(value);
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(locale === "zh-CN" ? "zh-CN" : "en-US", {
     month: "short",
     day: "numeric",
     year: "numeric",

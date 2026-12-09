@@ -1,4 +1,5 @@
 import { sort } from "remeda";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import { useMemo } from "react";
 import { ProhibitIcon } from "@phosphor-icons/react";
 import { DataGrid, type GridColumn } from "@/client/components/optic";
@@ -57,13 +58,15 @@ export function HistoryMatrix({
   currentId: string | null;
   onOpen: (row: RankTrackingRow) => void;
 }) {
+  const t = useT();
+  const { locale } = useI18n();
   const { runs, byKeyword } = useMemo(() => buildMatrix(cells), [cells]);
   const first = runs[0];
 
   const columns: GridColumn<RankTrackingRow>[] = [
     {
       id: "keyword",
-      header: "Keyword",
+      header: t("rank.matrix.keyword"),
       width: `minmax(${KEYWORD_MIN - 40}px, 1fr)`,
       cell: (row) => (
         <span className="rt-kw">
@@ -78,7 +81,7 @@ export function HistoryMatrix({
       const fromNewest = runs.length - 1 - index;
       return {
         id: run.runId,
-        header: shortDate(run.checkedAt),
+        header: shortDate(run.checkedAt, locale),
         width: `${RUN_COL}px`,
         align: "end",
         hideBelow:
@@ -95,11 +98,13 @@ export function HistoryMatrix({
     }),
     {
       id: "change",
-      header: "Change",
+      header: t("rank.matrix.change"),
       width: `${CHANGE_COL}px`,
       align: "end",
       help: first
-        ? `Places gained or lost since ${shortDate(first.checkedAt)}`
+        ? t("rank.matrix.help", {
+            date: shortDate(first.checkedAt, locale),
+          })
         : undefined,
       cell: (row) => {
         const byRun = byKeyword.get(row.trackingKeywordId);
@@ -118,7 +123,12 @@ export function HistoryMatrix({
               serpFeatures: [],
               checkedAt: to.checkedAt,
             })}
-            title={`${from.position ?? `Not in top ${depth}`} on ${shortDate(from.checkedAt)}, ${to.position ?? `not in top ${depth}`} on ${shortDate(to.checkedAt)}`}
+            title={t("rank.matrix.moveTitle", {
+              from: from.position ?? t("rank.cells.notInTop", { depth }),
+              fromDate: shortDate(from.checkedAt, locale),
+              to: to.position ?? t("rank.cells.notInTop", { depth }),
+              toDate: shortDate(to.checkedAt, locale),
+            })}
           />
         );
       },
@@ -162,7 +172,7 @@ export function HistoryMatrix({
         </span>
       </p>
       <DataGrid
-        label="Positions by check"
+        label={t("rank.matrix.label")}
         columns={columns}
         rows={rows}
         getRowId={(row) => row.trackingKeywordId}
@@ -180,12 +190,13 @@ function MatrixCell({
   cell: RankPositionMatrixCell | undefined;
   depth: number;
 }) {
+  const t = useT();
   // No cell at all means the keyword wasn't tracked yet.
   if (!cell) return null;
   if (!cell.checked) {
     return (
-      <span className="rt-mx-icon" title="No result from Google on this check">
-        <ProhibitIcon aria-label="Not checked" />
+      <span className="rt-mx-icon" title={t("rank.matrix.notCheckedTitle")}>
+        <ProhibitIcon aria-label={t("rank.matrix.notChecked")} />
       </span>
     );
   }

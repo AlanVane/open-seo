@@ -97,7 +97,7 @@ export function DistributionChart({
       role="img"
       aria-label={
         last
-          ? `${label}. Latest check, ${longDate(last.checkedAt)}: ${BUCKETS.map(
+          ? `${label}. Latest check, ${longDate(last.checkedAt, locale)}: ${BUCKETS.map(
               (b) => `${t(b.labelKey)} ${last[b.key]}`,
             ).join(", ")}.`
           : label
@@ -166,7 +166,9 @@ export function DistributionChart({
             >
               {point ? (
                 <>
-                  <span className="o-t-m">{longDate(point.checkedAt)}</span>
+                  <span className="o-t-m">
+                    {longDate(point.checkedAt, locale)}
+                  </span>
                   <ul>
                     {BUCKETS.map((bucket) => (
                       <li

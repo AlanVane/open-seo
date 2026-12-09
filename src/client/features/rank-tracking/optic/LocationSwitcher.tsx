@@ -1,4 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
+import { useT } from "@/client/i18n/I18nProvider";
 import { CaretDownIcon, CheckIcon, PlusIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import {
@@ -32,6 +33,7 @@ export function LocationSwitcher({
   search: RankTrackingDetailSearch;
   onAddLocation: () => void;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const domainLocations = activeConfigs.filter(
     (other) => other.domain === config.domain,
@@ -70,7 +72,8 @@ export function LocationSwitcher({
       >
         {domainLocations.map((other) => {
           const subtitleParts: string[] = [];
-          if (!other.locationName) subtitleParts.push("Whole country");
+          if (!other.locationName)
+            subtitleParts.push(t("rank.location.wholeCountry"));
           if (needsLanguage(other)) {
             subtitleParts.push(languageLabel(other.languageCode));
           }

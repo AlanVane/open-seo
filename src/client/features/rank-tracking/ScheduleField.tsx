@@ -14,6 +14,8 @@ import {
   SelectValue,
 } from "@/client/components/ui/select";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import {
   WEEKDAYS,
   browserTimeZoneLabel,
@@ -23,17 +25,22 @@ import {
 
 type Schedule = RankTrackingConfig["scheduleInterval"];
 
-const SCHEDULE_ITEMS: { value: Schedule; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly (end of month)" },
-  { value: "manual", label: "Manual only" },
+const SCHEDULE_ITEMS: { value: Schedule; labelKey: MessageKey }[] = [
+  { value: "daily", labelKey: "rank.form.schedule.daily" },
+  { value: "weekly", labelKey: "rank.form.schedule.weekly" },
+  { value: "monthly", labelKey: "rank.form.schedule.monthly" },
+  { value: "manual", labelKey: "rank.form.schedule.manual" },
 ];
 
-const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
-  value: index,
-  label: day,
-}));
+function weekdayItems(locale: "en" | "zh-CN") {
+  return WEEKDAYS.map((_, index) => ({
+    value: index,
+    label: new Date(2024, 0, 7 + index).toLocaleDateString(
+      locale === "zh-CN" ? "zh-CN" : "en-US",
+      { weekday: "long" },
+    ),
+  }));
+}
 
 type Props = {
   schedule: Schedule;
@@ -51,15 +58,20 @@ export function ScheduleField({
   onScheduleTimeChange,
   allowManual = true,
 }: Props) {
+  const t = useT();
+  const { locale } = useI18n();
   const id = useId();
-  const items = allowManual
-    ? SCHEDULE_ITEMS
-    : SCHEDULE_ITEMS.filter((item) => item.value !== "manual");
+  const items = (
+    allowManual
+      ? SCHEDULE_ITEMS
+      : SCHEDULE_ITEMS.filter((item) => item.value !== "manual")
+  ).map((item) => ({ value: item.value, label: t(item.labelKey) }));
+  const weekdayItemsForLocale = weekdayItems(locale);
   const [showScheduleTime, setShowScheduleTime] = useState(false);
 
   return (
     <Field>
-      <FieldLabel htmlFor={id}>Schedule</FieldLabel>
+      <FieldLabel htmlFor={id}>{t("rank.form.schedule")}</FieldLabel>
       <Select
         items={items}
         value={schedule}
@@ -80,7 +92,7 @@ export function ScheduleField({
       </Select>
       {schedule !== "manual" && (
         <FieldDescription>
-          {describeSchedule(schedule, scheduleTime)}
+          {describeSchedule(schedule, scheduleTime, t, locale)}
           {!showScheduleTime && (
             <>
               {" "}
@@ -90,7 +102,7 @@ export function ScheduleField({
                 className="o-ws-link"
                 onClick={() => setShowScheduleTime(true)}
               >
-                change
+                {t("rank.form.change")}
               </button>
             </>
           )}
@@ -101,7 +113,7 @@ export function ScheduleField({
           <div className="flex gap-2">
             {schedule === "weekly" && (
               <Select
-                items={WEEKDAY_ITEMS}
+                items={weekdayItemsForLocale}
                 value={scheduleTime.weekday}
                 onValueChange={(weekday) => {
                   if (weekday !== null) {
@@ -109,11 +121,11 @@ export function ScheduleField({
                   }
                 }}
               >
-                <SelectTrigger aria-label="Day of week">
+                <SelectTrigger aria-label={t("rank.form.dayOfWeek")}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {WEEKDAY_ITEMS.map((item) => (
+                  {weekdayItemsForLocale.map((item) => (
                     <SelectItem key={item.value} value={item.value}>
                       {item.label}
                     </SelectItem>
@@ -124,7 +136,7 @@ export function ScheduleField({
             <Input
               type="time"
               className="w-auto"
-              aria-label="Time of day"
+              aria-label={t("rank.form.timeOfDay")}
               value={`${String(scheduleTime.hour).padStart(2, "0")}:${String(scheduleTime.minute).padStart(2, "0")}`}
               onChange={(e) => {
                 const [hour, minute] = e.target.value.split(":").map(Number);
@@ -135,14 +147,16 @@ export function ScheduleField({
             />
           </div>
           <FieldDescription>
-            In your local timezone: {browserTimeZoneLabel()}
+            {t("rank.form.localTimezone", {
+              zone: browserTimeZoneLabel(),
+            })}
           </FieldDescription>
         </>
       )}
       {schedule === "daily" && (
         <p className="flex items-start gap-1.5 text-xs text-warning">
           <InfoIcon className="mt-0.5 size-3.5 shrink-0" />
-          Daily checks use 7x more credits than weekly
+          {t("rank.form.dailyWarning")}
         </p>
       )}
     </Field>

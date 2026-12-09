@@ -5,6 +5,8 @@ import {
   FileXlsIcon,
   TableIcon,
 } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,11 +21,11 @@ type Format = "csv" | "excel" | "sheets";
 
 const FORMATS: Record<
   Format,
-  { label: string; icon: typeof DownloadSimpleIcon }
+  { labelKey: MessageKey; icon: typeof DownloadSimpleIcon }
 > = {
-  csv: { label: "Download CSV", icon: DownloadSimpleIcon },
-  excel: { label: "Download for Excel", icon: FileXlsIcon },
-  sheets: { label: "Open in Google Sheets", icon: TableIcon },
+  csv: { labelKey: "common.downloadCsv", icon: DownloadSimpleIcon },
+  excel: { labelKey: "common.downloadExcel", icon: FileXlsIcon },
+  sheets: { labelKey: "common.openSheets", icon: TableIcon },
 };
 
 /**
@@ -36,7 +38,7 @@ export function ExportMenu({
   onExport,
   formats = ["csv", "excel", "sheets"],
   onCopy,
-  copyLabel = "Copy",
+  copyLabel,
   trigger = "button",
   disabled = false,
 }: {
@@ -49,6 +51,7 @@ export function ExportMenu({
   trigger?: "button" | "dock" | "icon";
   disabled?: boolean;
 }) {
+  const t = useT();
   const triggerEl =
     trigger === "button" ? (
       <button type="button" className="o-btn o-btn-secondary o-sm" />
@@ -67,7 +70,7 @@ export function ExportMenu({
         <DownloadSimpleIcon aria-hidden />
         {trigger === "icon" ? null : (
           <span className={trigger === "dock" ? "o-t" : "o-export-label"}>
-            Export
+            {t("common.export")}
           </span>
         )}
         {trigger === "button" ? <CaretDownIcon aria-hidden /> : null}
@@ -85,7 +88,7 @@ export function ExportMenu({
             return (
               <DropdownMenuItem key={format} onClick={() => onExport(format)}>
                 <Icon aria-hidden />
-                {FORMATS[format].label}
+                {t(FORMATS[format].labelKey)}
               </DropdownMenuItem>
             );
           })}
@@ -94,7 +97,7 @@ export function ExportMenu({
               <DropdownMenuSeparator />
               <DropdownMenuItem onClick={onCopy}>
                 <CopyIcon aria-hidden />
-                {copyLabel}
+                {copyLabel ?? t("common.copy")}
               </DropdownMenuItem>
             </>
           ) : null}
