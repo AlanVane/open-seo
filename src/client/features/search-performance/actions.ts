@@ -10,6 +10,7 @@ import type {
   SearchPerformanceTableRow,
 } from "./SearchPerformanceColumns";
 import { copyText } from "@/client/lib/clipboard";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export type ExportFormat = "csv" | "excel" | "sheets";
 
@@ -85,10 +86,15 @@ export async function copyQueries(queries: string[]) {
       queries.map((query) => normalizeExportValue(query)).join("\n"),
     );
     toast.success(
-      `Copied ${queries.length} ${queries.length === 1 ? "keyword" : "keywords"}`,
+      getClientT()("saved.imported", {
+        count: queries.length,
+        noun: getClientT()(
+          queries.length === 1 ? "saved.keywordOne" : "saved.keywordMany",
+        ),
+      }),
     );
   } catch {
-    toast.error("Couldn't copy to clipboard");
+    toast.error(getClientT()("sp.copyError"));
   }
 }
 

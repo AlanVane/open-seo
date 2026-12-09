@@ -21,20 +21,22 @@ import {
 } from "@/types/schemas/search-performance";
 import { countryName } from "./countries";
 import { formatCount } from "./SearchPerformanceColumns";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-export const TYPE_LABELS: Record<SearchPerformanceType, string> = {
-  web: "Web",
-  discover: "Discover",
-  googleNews: "Google News",
+export const TYPE_LABELS: Record<SearchPerformanceType, MessageKey> = {
+  web: "sp.filter.web",
+  discover: "sp.filter.discover",
+  googleNews: "sp.filter.news",
 };
-export const DEVICE_LABELS: Record<SearchPerformanceDevice, string> = {
-  DESKTOP: "Desktop",
-  MOBILE: "Mobile",
-  TABLET: "Tablet",
+export const DEVICE_LABELS: Record<SearchPerformanceDevice, MessageKey> = {
+  DESKTOP: "sp.filter.desktop",
+  MOBILE: "sp.filter.mobile",
+  TABLET: "sp.filter.tablet",
 };
-export const BRAND_LABELS: Record<GscBrandedClassification, string> = {
-  BRANDED: "Branded",
-  NON_BRANDED: "Non-branded",
+export const BRAND_LABELS: Record<GscBrandedClassification, MessageKey> = {
+  BRANDED: "sp.filter.branded",
+  NON_BRANDED: "sp.filter.nonBranded",
 };
 
 type Match = "contains" | "equals";
@@ -97,9 +99,9 @@ export function searchFromDraft(
   };
 }
 
-const MATCH_OPTIONS: { value: Match; label: string }[] = [
-  { value: "contains", label: "Contains" },
-  { value: "equals", label: "Exactly" },
+const MATCH_OPTIONS: { value: Match; labelKey: MessageKey }[] = [
+  { value: "contains", labelKey: "sp.filter.contains" },
+  { value: "equals", labelKey: "sp.filter.exactly" },
 ];
 
 /**
@@ -122,11 +124,12 @@ export function FilterSheet({
   onApply: () => void;
   onClearAll: () => void;
 }) {
+  const t = useT();
   const id = useId();
   const isWeb = draft.type === "web";
   const hasQuery = draft.queryText.trim() !== "";
   const countryItems = [
-    { value: "", label: "All countries" },
+    { value: "", label: t("sp.filter.allCountries") },
     ...(draft.country && !countries.some((row) => row.key === draft.country)
       ? [{ value: draft.country, label: countryName(draft.country) }]
       : []),
@@ -153,36 +156,36 @@ export function FilterSheet({
       }}
     >
       <div className="o-pop-h">
-        <b>Filter the report</b>
-        <span>Applies when you close</span>
+        <b>{t("sp.filter.title")}</b>
+        <span>{t("sp.filter.applies")}</span>
       </div>
       <div className="sp-sheet-body">
         <div className="sp-frow">
-          <span className="sp-flabel">Search type</span>
+          <span className="sp-flabel">{t("sp.scope.searchType")}</span>
           <Seg
             block
-            label="Search type"
+            label={t("sp.scope.searchType")}
             value={draft.type}
             onChange={(type) => onChange({ type })}
             options={SEARCH_PERFORMANCE_TYPES.map((type) => ({
               value: type,
-              label: TYPE_LABELS[type],
+              label: t(TYPE_LABELS[type]),
             }))}
           />
         </div>
         {draft.type === "discover" ? null : (
           <div className="sp-frow">
-            <span className="sp-flabel">Device</span>
+            <span className="sp-flabel">{t("sp.scope.device")}</span>
             <Seg
               block
-              label="Device"
+              label={t("sp.scope.device")}
               value={draft.device}
               onChange={(device) => onChange({ device })}
               options={[
-                { value: "all" as const, label: "All" },
+                { value: "all" as const, label: t("sp.filter.all") },
                 ...GSC_DEVICES.map((device) => ({
                   value: device,
-                  label: DEVICE_LABELS[device],
+                  label: t(DEVICE_LABELS[device]),
                 })),
               ]}
             />
@@ -190,7 +193,7 @@ export function FilterSheet({
         )}
         <div className="sp-frow">
           <span className="sp-flabel" id={`${id}-country`}>
-            Country
+            {t("sp.scope.country")}
           </span>
           <Select
             items={countryItems}
@@ -210,7 +213,9 @@ export function FilterSheet({
                     <span>{item.label}</span>
                     {"clicks" in item ? (
                       <span className="sp-opt-n">
-                        {formatCount(item.clicks)} clicks
+                        {t("sp.filter.clicks", {
+                          count: formatCount(item.clicks),
+                        })}
                       </span>
                     ) : null}
                   </span>
@@ -221,27 +226,24 @@ export function FilterSheet({
         </div>
         {isWeb && (brandAvailable || draft.brand !== "all") ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Queries</span>
+            <span className="sp-flabel">{t("sp.scope.queries")}</span>
             <div className="sp-fcontrol">
               <Seg
                 block
-                label="Branded queries"
+                label={t("sp.filter.branded")}
                 value={hasQuery ? "all" : draft.brand}
                 onChange={(brand) => onChange({ brand })}
                 options={[
-                  { value: "all" as const, label: "All" },
+                  { value: "all" as const, label: t("sp.filter.all") },
                   ...GSC_BRANDED_CLASSIFICATIONS.map((brand) => ({
                     value: brand,
-                    label: BRAND_LABELS[brand],
+                    label: t(BRAND_LABELS[brand]),
                     disabled: hasQuery,
                   })),
                 ]}
               />
               {hasQuery ? (
-                <p className="sp-fhint">
-                  Google can't split a query filter by brand, so this is off
-                  while the query filter below is set.
-                </p>
+                <p className="sp-fhint">{t("sp.filter.brandHint")}</p>
               ) : null}
             </div>
           </div>
@@ -250,21 +252,24 @@ export function FilterSheet({
         <div className="sp-sheet-sep" />
 
         <div className="sp-frow">
-          <span className="sp-flabel">Page URL</span>
+          <span className="sp-flabel">{t("sp.filter.pageUrl")}</span>
           <div className="sp-text-filter">
             <Seg
-              label="Page URL match"
+              label={t("sp.filter.pageMatch")}
               value={draft.pageMatch}
               onChange={(pageMatch) => onChange({ pageMatch })}
-              options={MATCH_OPTIONS}
+              options={MATCH_OPTIONS.map((option) => ({
+                value: option.value,
+                label: t(option.labelKey),
+              }))}
             />
             <span className="o-field">
               <MagnifyingGlassIcon aria-hidden />
               <input
                 value={draft.pageText}
                 maxLength={4096}
-                placeholder="/blog or a full URL"
-                aria-label="Page URL filter"
+                placeholder={t("sp.filter.pagePlaceholder")}
+                aria-label={t("sp.filter.pageFilter")}
                 onChange={(event) => onChange({ pageText: event.target.value })}
               />
             </span>
@@ -272,21 +277,24 @@ export function FilterSheet({
         </div>
         {isWeb ? (
           <div className="sp-frow">
-            <span className="sp-flabel">Query</span>
+            <span className="sp-flabel">{t("sp.filter.query")}</span>
             <div className="sp-text-filter">
               <Seg
-                label="Query match"
+                label={t("sp.filter.queryMatch")}
                 value={draft.queryMatch}
                 onChange={(queryMatch) => onChange({ queryMatch })}
-                options={MATCH_OPTIONS}
+                options={MATCH_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: t(option.labelKey),
+                }))}
               />
               <span className="o-field">
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={draft.queryText}
                   maxLength={4096}
-                  placeholder="A word or a whole query"
-                  aria-label="Query filter"
+                  placeholder={t("sp.filter.queryPlaceholder")}
+                  aria-label={t("sp.filter.queryFilter")}
                   onChange={(event) =>
                     onChange({ queryText: event.target.value })
                   }
@@ -295,10 +303,7 @@ export function FilterSheet({
             </div>
           </div>
         ) : null}
-        <p className="sp-fhint sp-fnote">
-          Contains ignores case and matches anywhere, including a subfolder.
-          Exactly compares the full URL or query, including case.
-        </p>
+        <p className="sp-fhint sp-fnote">{t("sp.filter.matchNote")}</p>
       </div>
       <div className="o-filter-foot">
         <button
@@ -307,10 +312,10 @@ export function FilterSheet({
           disabled={!hasAny}
           onClick={onClearAll}
         >
-          Clear all
+          {t("sp.filter.clearAll")}
         </button>
         <button type="submit" className="o-btn o-btn-primary o-sm">
-          Apply filters
+          {t("sp.filter.apply")}
         </button>
       </div>
     </form>

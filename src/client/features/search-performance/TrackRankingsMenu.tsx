@@ -1,3 +1,4 @@
+import { useT } from "@/client/i18n/I18nProvider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChartLineIcon } from "@phosphor-icons/react";
@@ -32,6 +33,7 @@ export function TrackRankingsMenu({
   /** A quiet button in the selection dock, or a secondary one in the drawer. */
   trigger?: "dock" | "button";
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const configsQuery = useQuery({
     queryKey: ["rankTrackingConfigs", projectId],
@@ -73,7 +75,7 @@ export function TrackRankingsMenu({
         `Tracking ${result.added} new keyword${result.added === 1 ? "" : "s"}${skipped > 0 ? ` (${skipped} already tracked, too long, or over the limit)` : ""}`,
       );
       if (result.checkScheduledSoon) {
-        toast.info("The scheduled check within the hour covers these keywords");
+        toast.info(t("sp.track.scheduled"));
       }
       onAdded?.();
     },
@@ -113,13 +115,13 @@ export function TrackRankingsMenu({
             }
           >
             {configsQuery.isLoading
-              ? "Loading rank trackers…"
-              : "Set up rank tracking first"}
+              ? t("sp.track.loading")
+              : t("sp.track.setupFirst")}
           </DropdownMenuItem>
         ) : (
           // Base UI needs a label inside a group.
           <DropdownMenuGroup>
-            <DropdownMenuLabel>Add to rank tracker</DropdownMenuLabel>
+            <DropdownMenuLabel>{t("sp.track.add")}</DropdownMenuLabel>
             {configs.map((config) => (
               <DropdownMenuItem
                 key={config.id}

@@ -1,3 +1,5 @@
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
+
 // Search Console names countries by ISO 3166-1 alpha-3 code ("usa"); the
 // browser names regions by alpha-2 ("US"). This maps one to the other.
 const ALPHA2 = new Map(
@@ -22,19 +24,24 @@ const ALPHA2 = new Map(
     .map((pair): [string, string] => [pair.slice(0, 3), pair.slice(4)]),
 );
 
-const regionNames =
-  typeof Intl.DisplayNames === "function"
-    ? new Intl.DisplayNames(["en"], { type: "region" })
+function regionNames() {
+  return typeof Intl.DisplayNames === "function"
+    ? new Intl.DisplayNames(
+        getClientLocale() === "zh-CN" ? ["zh-CN", "en"] : ["en"],
+        { type: "region" },
+      )
     : null;
+}
 
 /** "United States" for "usa"; the code in capitals when it isn't known. */
 export function countryName(alpha3: string): string {
   const code = alpha3.toLowerCase();
-  if (code === "zzz") return "Unknown region";
+  if (code === "zzz") return getClientT()("sp.unknownRegion");
   const alpha2 = ALPHA2.get(code);
-  if (!alpha2 || !regionNames) return code.toUpperCase();
+  const names = regionNames();
+  if (!alpha2 || !names) return code.toUpperCase();
   try {
-    return regionNames.of(alpha2.toUpperCase()) ?? code.toUpperCase();
+    return names.of(alpha2.toUpperCase()) ?? code.toUpperCase();
   } catch {
     return code.toUpperCase();
   }

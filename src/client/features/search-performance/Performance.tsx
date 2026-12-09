@@ -44,7 +44,7 @@ function MetricTiles({
     <div
       className={cn("sp-tiles", compact && "sp-compact")}
       role="group"
-      aria-label="Metrics shown in the chart"
+      aria-label={t("sp.metricsAria")}
       style={cssVars({ "--n": String(metrics.length) })}
     >
       {metrics.map((metric) => {

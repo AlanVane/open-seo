@@ -1,3 +1,4 @@
+import { useT } from "@/client/i18n/I18nProvider";
 import { useMemo, useState } from "react";
 import { MagnifyingGlassMinusIcon, TargetIcon } from "@phosphor-icons/react";
 import {
@@ -46,6 +47,7 @@ export function Opportunities({
   current: DetailSelection | null;
   onOpen: (selection: DetailSelection) => void;
 }) {
+  const t = useT();
   const [sort, setSort] = useState<GridSort>({
     field: "impressions",
     dir: "desc",
@@ -63,7 +65,7 @@ export function Opportunities({
     return filtered ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title="No opportunities match these filters"
+        title={t("sp.opportunities.noneMatch")}
         actions={
           <button
             type="button"
@@ -75,7 +77,7 @@ export function Opportunities({
         }
       />
     ) : (
-      <Message icon={TargetIcon} title="No opportunities in these dates">
+      <Message icon={TargetIcon} title={t("sp.opportunities.none")}>
         Opportunities are queries whose best page ranks 5 to 20, where a better
         page could reach the top results. They appear here once Search Console
         reports some.
@@ -86,7 +88,7 @@ export function Opportunities({
     return (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title="This page is past the end"
+        title={t("sp.opportunities.pastEnd")}
         actions={
           <button
             type="button"
@@ -104,7 +106,7 @@ export function Opportunities({
     <>
       <p className="sp-tab-note">Queries where your best page ranks 5 to 20.</p>
       <DataGrid
-        label="Opportunities"
+        label={t("sp.opportunities.label")}
         columns={columns}
         rows={pageRows}
         getRowId={(row) => row.query}
