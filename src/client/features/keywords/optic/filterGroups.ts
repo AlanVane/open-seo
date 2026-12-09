@@ -2,12 +2,7 @@ import type { KeywordFilterValues } from "@/client/features/keywords/keywordRese
 
 export type FilterKey = keyof KeywordFilterValues;
 export type FilterGroup =
-  | "include"
-  | "exclude"
-  | "volume"
-  | "kd"
-  | "cpc"
-  | "intent";
+  "include" | "exclude" | "volume" | "kd" | "cpc" | "intent";
 
 export const FILTER_KEYS: FilterKey[] = [
   "include",

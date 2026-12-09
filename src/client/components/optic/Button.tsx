@@ -3,11 +3,7 @@ import { cn } from "cn";
 import { Spinner } from "./controls";
 
 export type BtnVariant =
-  | "primary"
-  | "secondary"
-  | "quiet"
-  | "danger"
-  | "destroy";
+  "primary" | "secondary" | "quiet" | "danger" | "destroy";
 export type BtnSize = "sm" | "md" | "lg";
 
 /**

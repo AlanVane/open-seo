@@ -38,12 +38,14 @@ const lockFor100Pages = () =>
   lockRenderingCredits({ customer, auditId: "audit", maxPages: 100 });
 const monthlyLock = {
   lockId: "monthly",
+  customerId: "org",
   featureId: "usage_credits" as const,
   estimatedCredits: 300,
   callIndexes: [],
 };
 const topupLock = {
   lockId: "topup",
+  customerId: "org",
   featureId: "topup_credits" as const,
   estimatedCredits: 84,
   callIndexes: [],
@@ -56,8 +58,14 @@ beforeEach(() => {
     topupRemaining: 1_000,
   });
   mocks.holdCredits.mockImplementation(
-    async ({ featureId, estimatedCredits }) => ({
-      hold: { lockId: featureId, featureId, estimatedCredits, callIndexes: [] },
+    async ({ customerId, featureId, estimatedCredits }) => ({
+      hold: {
+        lockId: featureId,
+        customerId,
+        featureId,
+        estimatedCredits,
+        callIndexes: [],
+      },
       allowed: true,
       balance: null,
     }),

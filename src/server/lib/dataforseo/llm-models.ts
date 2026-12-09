@@ -3,10 +3,7 @@ import { dataforseoGet } from "@/server/lib/dataforseo/core";
 import { assertOk } from "@/server/lib/dataforseo/envelope";
 
 export type LlmResponseModelSlug =
-  | "chat_gpt"
-  | "claude"
-  | "gemini"
-  | "perplexity";
+  "chat_gpt" | "claude" | "gemini" | "perplexity";
 
 /**
  * Model names come from DataForSEO's FREE ($0) per-provider catalog

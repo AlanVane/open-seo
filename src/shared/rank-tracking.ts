@@ -218,9 +218,7 @@ type ScheduledRankTrackingInterval = Exclude<
 // Values written to rank_tracking_configs.last_skip_reason (free-form text in
 // the schema; this union keeps writers and UI comparisons in sync).
 export type RankTrackingSkipReason =
-  | "plan_required"
-  | "no_keywords"
-  | "insufficient_credits";
+  "plan_required" | "no_keywords" | "insufficient_credits";
 
 export function estimateScheduledRankCheckCredits(
   keywords: readonly string[],

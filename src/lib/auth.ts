@@ -405,7 +405,7 @@ function createAuth() {
               return { data: user };
             }
             await assertSignUpEmailAccepted(user.email, ctx?.path);
-            assertChatGptSignUpEmailVerified(user, ctx?.path);
+            assertChatGptSignUpEmailVerified(user, ctx?.path, ctx?.params?.id);
             // Start new accounts with the analytics choice that applies to
             // this browser, so server-side analytics doesn't run for a
             // visitor who hasn't opted in where opt-in is required.

@@ -471,6 +471,7 @@ describe("reserveUsageCredits", () => {
 describe("settleUsageCredits", () => {
   const hold = {
     lockId: "dfs_org_123_lock",
+    customerId: "org_123",
     featureId: AUTUMN_SEO_DATA_BALANCE_FEATURE_ID,
     estimatedCredits: 100,
     callIndexes: [0],

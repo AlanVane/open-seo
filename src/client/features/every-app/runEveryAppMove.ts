@@ -52,8 +52,7 @@ function problemMessage({ problem }: MoveFailure) {
 }
 
 type MoveResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; problem: TransferProblem };
+  { ok: true; value: T } | { ok: false; problem: TransferProblem };
 
 function unwrap<T>(result: MoveResult<T>): T {
   if (!result.ok) throw new MoveStoppedError(result);

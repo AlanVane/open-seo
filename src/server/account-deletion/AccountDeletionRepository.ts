@@ -46,8 +46,7 @@ import { LocalScanStatus } from "@/shared/local-seo";
 const DELETED_USER_ID = "gdpr-deleted-user";
 
 type GoogleProviderId =
-  | typeof GSC_OAUTH_PROVIDER_ID
-  | typeof GA4_OAUTH_PROVIDER_ID;
+  typeof GSC_OAUTH_PROVIDER_ID | typeof GA4_OAUTH_PROVIDER_ID;
 
 const isGoogleProviderId = (value: string): value is GoogleProviderId =>
   value === GSC_OAUTH_PROVIDER_ID || value === GA4_OAUTH_PROVIDER_ID;

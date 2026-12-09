@@ -50,6 +50,7 @@ import { SiteAuditWorkflow } from "./SiteAuditWorkflow";
 const locks = [
   {
     lockId: "lock",
+    customerId: "org",
     featureId: "usage_credits" as const,
     estimatedCredits: 384,
     callIndexes: [],

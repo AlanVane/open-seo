@@ -101,8 +101,7 @@ async function addKeywords(
     ? config.scheduleInterval
     : null;
   let scheduledEstimate:
-    | ReturnType<typeof estimateScheduledRankCheckCredits>
-    | undefined;
+    ReturnType<typeof estimateScheduledRankCheckCredits> | undefined;
   if (rows.length > 0 && scheduleInterval) {
     scheduledEstimate = estimateScheduledRankCheckCredits(
       [...existing, ...rows].map((kw) => kw.keyword),
