@@ -54,6 +54,50 @@ export const en = {
   "dashboard.agent.copyPrompt": "Copy prompt",
   "dashboard.agent.promptCopied": "Prompt copied",
   "dashboard.agent.dismiss": "Dismiss chatbot card",
+  "dashboard.setup.competitor.description":
+    "Explore a competitor's domain to discover the topics they rank for and the websites linking to them.",
+  "dashboard.setup.competitor.label": "Competitor website",
+  "dashboard.setup.competitor.placeholder": "competitor.com",
+  "dashboard.setup.competitor.submit": "Explore competitor",
+  "dashboard.setup.keywords.description":
+    "Start from one keyword that describes what you offer. You'll get related searches with volume and difficulty.",
+  "dashboard.setup.keywords.label": "Seed keyword",
+  "dashboard.setup.keywords.placeholder": "e.g. running shoes",
+  "dashboard.setup.keywords.submit": "Get keyword ideas",
+  "dashboard.setup.keywords.required": "Enter a keyword to start from",
+  "dashboard.setup.audit.description":
+    "Crawl your site to find broken links, missing tags, and pages search engines can't index. You can adjust the crawl size before it starts.",
+  "dashboard.setup.audit.label": "Site URL",
+  "dashboard.setup.audit.placeholder": "https://example.com",
+  "dashboard.setup.audit.submit": "Set up audit",
+  "dashboard.setup.permissionsChecking": "Checking workspace permissions...",
+  "dashboard.setup.permissionsHelp":
+    "Ask an organization owner or admin to help with this step.",
+  "dashboard.setup.project.body":
+    "Keep each website's research, rankings, and connections in its own project. Use the project switcher in the sidebar -> New project anytime.",
+  "dashboard.setup.project.create": "Create another project",
+  "dashboard.setup.project.agentTitle":
+    "Have a list of websites? Let your agent set them up.",
+  "dashboard.setup.project.agentLink": "Connect your agent",
+  "dashboard.setup.project.agentBody":
+    ", then paste this prompt with your list of websites.",
+  "dashboard.setup.project.prompt":
+    "Use OpenSEO to set up a separate project for each website below. List my existing projects first and reuse matches so you don't create duplicates. Set the country and language for each site, and ask me about anything missing.\n\nReplace this list with my websites:\n- Project name - website - country - language",
+  "dashboard.setup.project.copyPrompt": "Copy project prompt",
+  "dashboard.setup.project.promptCopied": "Project prompt copied",
+  "dashboard.setup.team.body":
+    "Bring a teammate into your workspace to share projects, research, and results.",
+  "dashboard.setup.team.invite": "Invite a teammate",
+  "dashboard.setup.skills.description":
+    "Skills guide your agent through complete SEO workflows and save results as reports.",
+  "dashboard.setup.skills.withChats":
+    "Open a chat to check your skills setup and pick one to try.",
+  "dashboard.setup.skills.withoutChats":
+    "Paste this prompt into your agent to check your skills setup and pick one to try.",
+  "dashboard.setup.skills.prompt":
+    "Check whether I have the OpenSEO skills set up in this agent. If not, walk me through installing them using https://openseo.so/docs/skills/setup. Then recommend the single most useful OpenSEO skill to try first{site} and show me how to run it.",
+  "dashboard.setup.skills.siteSuffix": " for {domain}",
+  "dashboard.setup.skills.browse": "Browse skills",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -108,4 +152,44 @@ export const zhCN: Record<keyof typeof en, string> = {
   "dashboard.agent.copyPrompt": "复制提示词",
   "dashboard.agent.promptCopied": "提示词已复制",
   "dashboard.agent.dismiss": "关闭聊天机器人卡片",
+  "dashboard.setup.competitor.description":
+    "查看竞品域名，了解它们排名的话题以及链接到它们的网站。",
+  "dashboard.setup.competitor.label": "竞品网站",
+  "dashboard.setup.competitor.placeholder": "competitor.com",
+  "dashboard.setup.competitor.submit": "研究竞品",
+  "dashboard.setup.keywords.description":
+    "从一个能描述你业务的关键词开始，你会看到相关搜索量和难度。",
+  "dashboard.setup.keywords.label": "种子关键词",
+  "dashboard.setup.keywords.placeholder": "例如：跑鞋",
+  "dashboard.setup.keywords.submit": "获取关键词灵感",
+  "dashboard.setup.keywords.required": "请输入一个起始关键词",
+  "dashboard.setup.audit.description":
+    "抓取你的网站，查找死链、缺失标签和搜索引擎无法索引的页面。开始前可以调整抓取规模。",
+  "dashboard.setup.audit.label": "网站 URL",
+  "dashboard.setup.audit.placeholder": "https://example.com",
+  "dashboard.setup.audit.submit": "设置审计",
+  "dashboard.setup.permissionsChecking": "正在检查工作区权限...",
+  "dashboard.setup.permissionsHelp": "请让组织所有者或管理员协助完成此步骤。",
+  "dashboard.setup.project.body":
+    "每个网站的研究、排名和连接都放在各自的项目里。随时可以使用侧边栏的项目切换器 → 新建项目。",
+  "dashboard.setup.project.create": "再创建一个项目",
+  "dashboard.setup.project.agentTitle": "有一组网站？让你的 Agent 帮你建好。",
+  "dashboard.setup.project.agentLink": "连接你的 Agent",
+  "dashboard.setup.project.agentBody":
+    "，然后把这段提示词和网站列表一起粘贴进去。",
+  "dashboard.setup.project.prompt":
+    "使用 OpenSEO 为下面每个网站建立独立项目。先列出我已有的项目并复用匹配项，避免重复创建。为每个站点设置国家和语言，缺少信息时问我。\n\n把下面的列表替换成我的网站：\n- 项目名称 - 网站 - 国家 - 语言",
+  "dashboard.setup.project.copyPrompt": "复制项目提示词",
+  "dashboard.setup.project.promptCopied": "项目提示词已复制",
+  "dashboard.setup.team.body": "邀请队友加入工作区，一起共享项目、研究和结果。",
+  "dashboard.setup.team.invite": "邀请队友",
+  "dashboard.setup.skills.description":
+    "技能会引导你的 Agent 完成完整的 SEO 工作流，并把结果保存为报告。",
+  "dashboard.setup.skills.withChats": "打开聊天，检查技能配置并选一个试试。",
+  "dashboard.setup.skills.withoutChats":
+    "把这段提示词粘贴给你的 Agent，检查技能配置并选一个试试。",
+  "dashboard.setup.skills.prompt":
+    "检查我是否已在这个 Agent 中配置 OpenSEO 技能。如果没有，请按 https://openseo.so/docs/skills/setup 引导我安装。然后推荐一个最值得先试的 OpenSEO 技能{site}，并演示如何运行。",
+  "dashboard.setup.skills.siteSuffix": "（针对 {domain}）",
+  "dashboard.setup.skills.browse": "浏览技能",
 };

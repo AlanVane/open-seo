@@ -6,9 +6,6 @@ import { useT } from "@/client/i18n/I18nProvider";
 
 export const AGENT_SETUP_DOCS_URL = "https://openseo.so/docs/agent-setup";
 
-export const AGENT_SETUP_DESCRIPTION =
-  "Paste this prompt into your agent to automatically configure OpenSEO for you.";
-
 export function AgentSetupPanel({
   prompt,
   onCopy,
