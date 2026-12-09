@@ -1,5 +1,6 @@
 import { Btn, btnClass, GlassDialog } from "@/client/components/optic";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // Checkout sells the yearly plans to organizations without a plan. A monthly
 // subscriber who picks one on /subscribe is sent to support, who credit what
@@ -13,21 +14,24 @@ export function AnnualPlanDialog({
   planName: string;
   annualPriceUsd: number;
 }) {
+  const t = useT();
   return (
     <GlassDialog
-      title="Switching to yearly is set up by email for now"
+      title={t("billing.annualTitle")}
       description={
         <>
-          Email {SUPPORT_EMAIL} and we&rsquo;ll move you to the {planName} at $
-          {annualPriceUsd.toLocaleString()}/year. We&rsquo;ll credit the rest of
-          your month toward it.
+          {t("billing.annualBody", {
+            email: SUPPORT_EMAIL,
+            plan: planName,
+            price: `$${annualPriceUsd.toLocaleString()}`,
+          })}
         </>
       }
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" onClick={onClose}>
-            Close
+            {t("billing.close")}
           </Btn>
           <a
             className={btnClass("primary")}
@@ -35,7 +39,7 @@ export function AnnualPlanDialog({
               `Yearly ${planName}`,
             )}`}
           >
-            Email us
+            {t("billing.emailUs")}
           </a>
         </>
       }

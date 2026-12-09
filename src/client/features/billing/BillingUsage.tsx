@@ -4,6 +4,8 @@ import type { BillingUsage as BillingUsageData } from "@/server/billing/usage";
 import { SectionMessage } from "@/client/components/optic";
 import { useBillingUsage } from "@/client/features/billing/useBillingUsage";
 import { LoadError, Note } from "@/client/features/settings/optic/layout";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 // Usage events carry a project from Nov 1, 2026. Until that day leaves the
 // 30-day window, older usage still shows as Workspace.
@@ -11,6 +13,7 @@ const PROJECT_USAGE_COMPLETE_AT = Date.parse("2026-12-02T00:00:00Z");
 
 /** The billing Usage tab: the last 30 days by day, feature and project. */
 export function BillingUsage() {
+  const t = useT();
   const usageQuery = useBillingUsage();
 
   if (usageQuery.isPending) return <UsageSkeleton />;
@@ -19,7 +22,7 @@ export function BillingUsage() {
       <div className="o-ws-usage">
         <LoadError
           error={usageQuery.error}
-          fallback="Failed to load usage."
+          fallback={t("billing.usageLoadError")}
           onRetry={() => void usageQuery.refetch()}
           retrying={usageQuery.isFetching}
         />
@@ -32,7 +35,7 @@ export function BillingUsage() {
         <div className="o-ws-usage-alert">
           <LoadError
             error={usageQuery.error}
-            fallback="Failed to refresh usage."
+            fallback={t("billing.usageRefreshError")}
             onRetry={() => void usageQuery.refetch()}
             retrying={usageQuery.isFetching}
           />
@@ -44,13 +47,14 @@ export function BillingUsage() {
 }
 
 function UsageReport({ usage }: { usage: BillingUsageData }) {
+  const t = useT();
   const totalUsd = usage.days.reduce((sum, day) => sum + day.usd, 0);
 
   // Every section would be empty, so one empty state stands for all three.
   if (totalUsd === 0) {
     return (
-      <SectionMessage compact icon={ChartBarIcon} title="No usage recorded yet">
-        Paid research shows up here by day, feature and project.
+      <SectionMessage compact icon={ChartBarIcon} title={t("billing.noUsage")}>
+        {t("billing.noUsageBody")}
       </SectionMessage>
     );
   }
@@ -59,21 +63,19 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
     <div className="o-ws-usage">
       <div className="o-ws-usage-top">
         <div>
-          <p className="o-ws-sum-label">Spent in the last 30 days</p>
+          <p className="o-ws-sum-label">{t("billing.spent30")}</p>
           <p className="o-ws-usage-total o-tnum">${totalUsd.toFixed(2)}</p>
         </div>
         <UsageChart days={usage.days} />
       </div>
 
       {Date.now() < PROJECT_USAGE_COMPLETE_AT ? (
-        <Note>
-          Project tracking started Nov 1, so earlier usage shows as Workspace.
-        </Note>
+        <Note>{t("billing.projectTrackingNote")}</Note>
       ) : null}
 
       <div className="o-ws-breakdowns">
-        <Breakdown title="By feature" rows={usage.features} />
-        <Breakdown title="By project" rows={usage.projects} />
+        <Breakdown title={t("billing.byFeature")} rows={usage.features} />
+        <Breakdown title={t("billing.byProject")} rows={usage.projects} />
       </div>
     </div>
   );
@@ -81,6 +83,7 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
 
 /** Daily spend as bars; hovering or focusing a bar reads it out. */
 function UsageChart({ days }: { days: BillingUsageData["days"] }) {
+  const t = useT();
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(...days.map((day) => day.usd), 0.01);
   const shown = active === null ? null : days[active];
@@ -95,15 +98,16 @@ function UsageChart({ days }: { days: BillingUsageData["days"] }) {
             {formatShortDate(shown.date)}
           </>
         ) : (
-          <>
-            Peak <b className="o-tnum">${max.toFixed(2)}</b> a day
-          </>
+          <>{t("billing.peak", { amount: `$${max.toFixed(2)}` })}</>
         )}
       </p>
       <div
         className="o-ws-bars"
         role="img"
-        aria-label={`Daily spend over the last ${days.length} days, peaking at $${max.toFixed(2)}`}
+        aria-label={t("billing.chartAria", {
+          days: days.length,
+          amount: `$${max.toFixed(2)}`,
+        })}
         onMouseLeave={() => setActive(null)}
       >
         {days.map((day, index) => (
@@ -191,8 +195,8 @@ function UsageSkeleton() {
 }
 
 function formatShortDate(timestamp: number) {
-  return new Date(timestamp).toLocaleDateString("en-US", {
-    month: "short",
-    day: "numeric",
-  });
+  return new Date(timestamp).toLocaleDateString(
+    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
+    { month: "short", day: "numeric" },
+  );
 }
