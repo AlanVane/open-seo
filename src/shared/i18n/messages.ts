@@ -34,7 +34,18 @@ import {
   en as searchPerformanceEn,
   zhCN as searchPerformanceZh,
 } from "./messages/search-performance";
+import {
+  en as agentSetupEn,
+  zhCN as agentSetupZh,
+} from "./messages/agent-setup";
 import { en as commonEn, zhCN as commonZh } from "./messages/common";
+import {
+  en as pageTitlesEn,
+  zhCN as pageTitlesZh,
+} from "./messages/page-titles";
+import { en as researchEn, zhCN as researchZh } from "./messages/research";
+import { en as supportEn, zhCN as supportZh } from "./messages/support";
+import { en as errorsEn, zhCN as errorsZh } from "./messages/errors";
 import { en as sharedUiEn, zhCN as sharedUiZh } from "./messages/shared-ui";
 import { en as dashboardEn, zhCN as dashboardZh } from "./messages/dashboard";
 import {
@@ -139,6 +150,10 @@ import {
 } from "./messages/saved-keywords";
 import { en as billingEn, zhCN as billingZh } from "./messages/billing";
 import {
+  en as billingPageEn,
+  zhCN as billingPageZh,
+} from "./messages/billing-page";
+import {
   en as billingPlansEn,
   zhCN as billingPlansZh,
 } from "./messages/billing-plans";
@@ -160,7 +175,12 @@ import {
  * must provide the same keys, so a missing translation is a type error.
  */
 export const en = {
+  ...agentSetupEn,
   ...commonEn,
+  ...supportEn,
+  ...pageTitlesEn,
+  ...researchEn,
+  ...errorsEn,
   ...sharedUiEn,
   ...navEn,
   ...settingsEn,
@@ -200,6 +220,7 @@ export const en = {
   ...lighthouseEn,
   ...savedKeywordsEn,
   ...billingEn,
+  ...billingPageEn,
   ...billingPlansEn,
   ...localSeoEn,
   ...searchPerformanceEn,
@@ -218,7 +239,12 @@ export const en = {
 export type MessageKey = keyof typeof en;
 
 const zhCN: Record<MessageKey, string> = {
+  ...agentSetupZh,
   ...commonZh,
+  ...supportZh,
+  ...pageTitlesZh,
+  ...researchZh,
+  ...errorsZh,
   ...sharedUiZh,
   ...navZh,
   ...settingsZh,
@@ -258,6 +284,7 @@ const zhCN: Record<MessageKey, string> = {
   ...lighthouseZh,
   ...savedKeywordsZh,
   ...billingZh,
+  ...billingPageZh,
   ...billingPlansZh,
   ...localSeoZh,
   ...searchPerformanceZh,

@@ -8,6 +8,7 @@ import {
   type WidgetSnapshot,
 } from "@/shared/mcp-contracts";
 import { safeHttpUrl } from "@/shared/safe-url";
+import { getClientT } from "@/client/i18n/getClientT";
 import type { WidgetHost } from "./host";
 
 const errorSchema = z.object({ error: z.string() });
@@ -48,7 +49,7 @@ export function useEmbedHost(
       const next = await fetchSnapshot(token, context);
       // Keep the current Search Console table when a later call fails.
       if (shown?.data.ok === true && next.data.ok === false)
-        throw new Error(next.text || "Could not refresh Search Console data.");
+        throw new Error(next.text || getClientT()("ui.widgetRefreshFailed"));
       return next;
     },
     onSuccess: setSnapshot,

@@ -163,7 +163,10 @@ export function Overview({
                 label={t("audit.overview.performance")}
                 score={lighthouse.performance}
               />
-              <ScoreMetric label="SEO" score={lighthouse.seo} />
+              <ScoreMetric
+                label={t("audit.overview.seo")}
+                score={lighthouse.seo}
+              />
               <ScoreMetric
                 label={t("audit.overview.accessibility")}
                 score={lighthouse.accessibility}

@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "@tanstack/react-router";
 import {
   DEFAULT_LOCALE,
   localeCookieString,
@@ -54,6 +55,7 @@ function initialLocale(): Locale {
  * pages. A first visit follows the browser language.
  */
 export function I18nProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
   const [locale, setLocaleState] = useState<Locale>(initialLocale);
 
   useEffect(() => {
@@ -61,10 +63,16 @@ export function I18nProvider({ children }: { children: ReactNode }) {
     document.cookie = localeCookieString(locale);
   }, [locale]);
 
-  const setLocale = useCallback((next: Locale) => {
-    document.cookie = localeCookieString(next);
-    setLocaleState(next);
-  }, []);
+  const setLocale = useCallback(
+    (next: Locale) => {
+      document.cookie = localeCookieString(next);
+      setLocaleState(next);
+      // Route heads read the locale when they are evaluated, so rerun them to
+      // update the browser tab title without a navigation.
+      void router.invalidate();
+    },
+    [router],
+  );
 
   const value = useMemo<I18nValue>(
     () => ({

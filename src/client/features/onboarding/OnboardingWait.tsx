@@ -7,7 +7,7 @@ export function OnboardingWait() {
   return (
     <p className="o-ob-wait">
       <Spinner size="xs" label={t("ui.checking")} />
-      <span aria-hidden>Checking…</span>
+      <span aria-hidden>{t("ui.checking")}</span>
     </p>
   );
 }

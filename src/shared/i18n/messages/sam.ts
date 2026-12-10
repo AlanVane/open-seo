@@ -2,6 +2,8 @@ export const en = {
   "sam.checkingSetup": "Checking AI setup",
   "sam.checkSetupError": "Couldn't check AI setup",
   "sam.setupStatusError": "Could not load AI agent setup status.",
+  "sam.keyMissing":
+    "OPENROUTER_API_KEY isn't set for this deployment yet. Add it to your environment, restart OpenSEO, then confirm here.",
   "sam.loadChatsError": "Couldn't load your chats",
   "sam.loadChatsFailed": "Failed to load your chats.",
   "sam.startChatError": "Couldn't start a new chat",
@@ -79,6 +81,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sam.checkingSetup": "正在检查 AI 设置",
   "sam.checkSetupError": "无法检查 AI 设置",
   "sam.setupStatusError": "无法加载 AI 智能体设置状态。",
+  "sam.keyMissing":
+    "此部署尚未设置 OPENROUTER_API_KEY。请将其添加到环境变量，重启 OpenSEO，然后在此确认。",
   "sam.loadChatsError": "无法加载对话",
   "sam.loadChatsFailed": "无法加载你的对话。",
   "sam.startChatError": "无法开始新对话",

@@ -28,7 +28,7 @@ import {
   toAuthCallbackURL,
 } from "@/lib/auth-redirect";
 import { z } from "zod";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const UTM_PARAMS = [
@@ -39,7 +39,7 @@ const UTM_PARAMS = [
 ] as const;
 
 export const Route = createFileRoute("/_auth/sign-up")({
-  head: () => pageHead("Sign up"),
+  head: () => pageHeadKey("pageTitle.signUp"),
   validateSearch: authRedirectSearchSchema.extend({
     // A site checked with the marketing site's free tool; onboarding
     // prefills it, and the website step validates it on save.
@@ -176,7 +176,7 @@ function SignUpPage() {
           if (isTurnstileEnabled) captcha.reset();
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || t("auth.unableToCreateAccount"),
+              form: t("auth.unableToCreateAccount"),
               fields: {},
             },
           });
@@ -198,7 +198,7 @@ function SignUpPage() {
           if (signedIn.error) {
             formApi.setErrorMap({
               onSubmit: {
-                form: signedIn.error.message || t("auth.accountCreatedSignIn"),
+                form: t("auth.accountCreatedSignIn"),
                 fields: {},
               },
             });

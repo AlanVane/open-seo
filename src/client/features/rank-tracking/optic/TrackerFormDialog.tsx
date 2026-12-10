@@ -25,7 +25,7 @@ import {
   type SaveConfigInput,
 } from "../useSaveConfigMutations";
 import { SuggestionStep } from "./SuggestionStep";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import {
   buildTrackerFormDefaults,
   CopyKeywordsRow,
@@ -37,7 +37,7 @@ import {
   FieldRow,
   SelectRow,
   depthItems,
-  LANGUAGE_ITEMS,
+  languageItems,
   validate,
   ScheduleRow,
   TargetingField,
@@ -121,6 +121,7 @@ function TrackerForm({
   onAddLocation,
 }: Props & { initialMarket: ProjectMarket }) {
   const t = useT();
+  const { locale } = useI18n();
   const id = useId();
   const isEdit = !!existingConfig;
   const isAddLocation = !isEdit && !!addLocationFrom;
@@ -300,7 +301,7 @@ function TrackerForm({
                           <SelectRow
                             label={t("rank.form.language")}
                             id={`${id}-language`}
-                            items={LANGUAGE_ITEMS}
+                            items={languageItems(locale)}
                             value={field.state.value}
                             onChange={field.handleChange}
                           />

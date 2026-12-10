@@ -8,6 +8,7 @@ import { MapContainer, Marker, useMap, useMapEvents } from "react-leaflet";
 import { LocalPointStatus, localPointLabel } from "@/shared/local-seo";
 import { GoogleMapsTiles } from "./GoogleMapsTiles";
 import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import { rankBand } from "./LocalParts";
 import type { LocalGridDisplayPoint } from "./LocalRankGrid";
 
@@ -99,6 +100,8 @@ function RankPin({
   on: boolean;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
+  const locale = getClientLocale();
   const marker = useRef<LeafletMarker>(null);
   const state: PinState = preview
     ? "preview"
@@ -118,7 +121,11 @@ function RankPin({
   const band = rankBand(point.rank);
   const name = preview
     ? ""
-    : `Row ${point.row + 1}, column ${point.col + 1}: ${localPointLabel(point)}`;
+    : t("ls.pinPosition", {
+        row: point.row + 1,
+        column: point.col + 1,
+        label: localPointLabel(point, locale),
+      });
   // A new icon replaces the pin's element and drops keyboard focus, so it is
   // rebuilt only when what the pin says changes, not when it is picked. While
   // a check runs, a pin that just got its rank pops in: the map fills in as
@@ -146,7 +153,7 @@ function RankPin({
       icon={icon}
       keyboard={!preview}
       interactive={!preview}
-      title={preview ? undefined : localPointLabel(point)}
+      title={preview ? undefined : localPointLabel(point, locale)}
       zIndexOffset={on ? 1000 : 0}
       eventHandlers={{ click: () => onSelect(point.id) }}
     />

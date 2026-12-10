@@ -26,7 +26,7 @@ describe("QueryState", () => {
     });
 
     expect(markup).toContain("Server down");
-    expect(markup).toContain("Try again");
+    expect(markup).toContain("Try Again");
     expect(markup).not.toContain("content:");
   });
 

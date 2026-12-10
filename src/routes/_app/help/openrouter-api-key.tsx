@@ -4,13 +4,13 @@ import {
   helpLinkClassName,
   SecretHelpPage,
 } from "@/client/features/help/SecretHelpPage";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const OPENROUTER_KEYS_URL = "https://openrouter.ai/settings/keys";
 
 export const Route = createFileRoute("/_app/help/openrouter-api-key")({
-  head: () => pageHead("OpenRouter API key"),
+  head: () => pageHeadKey("pageTitle.openRouterApiKey"),
   component: OpenrouterApiKeyHelpPage,
 });
 

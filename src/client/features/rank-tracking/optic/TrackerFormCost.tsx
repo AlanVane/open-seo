@@ -4,6 +4,8 @@ import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import {
   isSupportedLocationCode,
   LOCATION_OPTIONS,
+  localizedCountryLabel,
+  localizedLanguageLabel,
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
 import { estimateRankCheckCredits } from "@/shared/rank-tracking";
@@ -12,7 +14,7 @@ import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 import { localScheduleTimeFrom, randomScheduleDate } from "../scheduleTime";
 import { marketLabel, plural } from "./positions";
 import { FieldRow, type FormValues } from "./TrackerFormFields";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 function formatUsd(amount: number) {
   return amount < 0.01 ? amount.toFixed(4) : amount.toFixed(2);
@@ -70,12 +72,19 @@ export function LockedMarketRow({
   onAddLocation?: () => void;
 }) {
   const t = useT();
-  const country =
-    LOCATION_OPTIONS.find((option) => option.code === config.locationCode)
-      ?.label ?? String(config.locationCode);
-  const language =
-    SERP_LANGUAGE_OPTIONS.find((option) => option.code === config.languageCode)
-      ?.label ?? config.languageCode;
+  const { locale } = useI18n();
+  const countryOption = LOCATION_OPTIONS.find(
+    (option) => option.code === config.locationCode,
+  );
+  const languageOption = SERP_LANGUAGE_OPTIONS.find(
+    (option) => option.code === config.languageCode,
+  );
+  const country = countryOption
+    ? localizedCountryLabel(countryOption, locale)
+    : String(config.locationCode);
+  const language = languageOption
+    ? localizedLanguageLabel(languageOption, locale)
+    : config.languageCode;
   const searchArea = config.locationName
     ? marketLabel(config)
     : t("rank.form.cost.wholeCountry");

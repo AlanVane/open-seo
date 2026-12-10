@@ -157,7 +157,9 @@ export function SearchConsoleWidget({
   return (
     <section className="space-y-3">
       <div>
-        <h1 className="text-2xl font-semibold">Search Performance</h1>
+        <h1 className="text-2xl font-semibold">
+          {t("ui.widgetSearchPerformance")}
+        </h1>
         <p className="break-all text-sm text-muted-foreground">
           {data.siteUrl} · {data.startDate} to {data.endDate}
         </p>
@@ -174,7 +176,7 @@ export function SearchConsoleWidget({
           disabled={busy}
         >
           <ArrowLeftIcon />
-          Back to results
+          {t("ui.widgetBackToResults")}
         </Button>
       )}
       <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -246,7 +248,7 @@ export function SearchConsoleWidget({
                 request({ ...input, startRow: 0 }, () => setPageHistory([]))
               }
             >
-              First page
+              {t("ui.widgetFirstPage")}
             </Button>
             <Button
               variant="outline"
@@ -259,7 +261,7 @@ export function SearchConsoleWidget({
                 setPageHistory((history) => history.slice(0, -1));
               }}
             >
-              Previous page
+              {t("ui.widgetPreviousPage")}
             </Button>
             <Button
               variant="outline"
@@ -272,20 +274,22 @@ export function SearchConsoleWidget({
                 )
               }
             >
-              Next page
+              {t("ui.widgetNextPage")}
             </Button>
           </div>
         </div>
       </div>
       {selection.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-3">
-          <span className="mr-auto text-sm">{selection.length} selected</span>
+          <span className="mr-auto text-sm">
+            {t("ui.widgetSelected", { count: selection.length })}
+          </span>
           <Button
             variant="ghost"
             disabled={busy}
             onClick={() => setSelected(new Set())}
           >
-            Clear
+            {t("common.clear")}
           </Button>
           <Button
             variant="outline"
@@ -293,38 +297,35 @@ export function SearchConsoleWidget({
             onClick={() => setConfirmSave(true)}
           >
             <FloppyDiskIcon />
-            Save keywords
+            {t("ui.widgetSaveKeywords")}
           </Button>
           {keywords.length > 100 && (
             <p className="w-full text-xs text-muted-foreground">
-              Select at most 100 unique queries to save at once.
+              {t("ui.widgetSaveLimit")}
             </p>
           )}
         </div>
       )}
       {confirmSave && selection.length > 0 && (
         <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-          <p className="text-sm">
-            Save these queries to this project’s keywords? No tags or rank
-            tracking will be added.
-          </p>
+          <p className="text-sm">{t("ui.widgetSaveConfirm")}</p>
           <div className="flex gap-2">
             <Button pending={busy} onClick={save}>
-              Confirm save ({keywords.length})
+              {t("ui.widgetConfirmSave", { count: keywords.length })}
             </Button>
             <Button
               variant="ghost"
               disabled={busy}
               onClick={() => setConfirmSave(false)}
             >
-              Cancel
+              {t("common.cancel")}
             </Button>
           </div>
         </div>
       )}
       {saved && (
         <p role="status" className="text-sm">
-          Keywords saved to OpenSEO.
+          {t("ui.widgetSaved")}
         </p>
       )}
       {rows.length > 0 && conversation && (

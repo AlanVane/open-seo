@@ -4,7 +4,7 @@ import { z } from "zod";
 import { auditSearchSchema } from "@/types/schemas/audit";
 import { LaunchView } from "@/client/features/audit/launch/LaunchView";
 import { AuditDetail } from "@/client/features/audit/AuditDetail";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 // The open issue type (or `page:<url>`) on the report, so a link can share it.
 const searchSchema = auditSearchSchema.extend({
@@ -12,7 +12,7 @@ const searchSchema = auditSearchSchema.extend({
 });
 
 export const Route = createFileRoute("/_app/p/$projectId/audit/")({
-  head: () => pageHead("Site Audit"),
+  head: () => pageHeadKey("pageTitle.siteAudit"),
   validateSearch: searchSchema,
   component: SiteAuditPage,
 });

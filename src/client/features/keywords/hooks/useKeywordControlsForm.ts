@@ -11,6 +11,7 @@ import {
 } from "@/client/features/keywords/keywordResearchTypes";
 import { parseKeywordInput } from "@/client/features/keywords/state/keywordControllerActions";
 import { keywordWildcardError } from "@/shared/keyword-wildcard";
+import { useI18n } from "@/client/i18n/I18nProvider";
 
 type UseKeywordControlsFormInput = {
   keywordInput: string;
@@ -34,6 +35,8 @@ function getKeywordSearchValidationErrors(
   value: KeywordControlsValues,
   shouldValidateUntouchedField: boolean,
   validateEmptyKeyword: boolean,
+  t: ReturnType<typeof useI18n>["t"],
+  locale: ReturnType<typeof useI18n>["locale"],
 ) {
   const keywords = parseKeywordInput(value.keyword);
 
@@ -41,7 +44,7 @@ function getKeywordSearchValidationErrors(
     if (!validateEmptyKeyword) return null;
     return createFormValidationErrors({
       fields: {
-        keyword: "Please enter at least one keyword.",
+        keyword: t("keywords.validation.enterKeyword"),
       },
     });
   }
@@ -51,13 +54,15 @@ function getKeywordSearchValidationErrors(
   if (keywords.length > MAX_KEYWORDS_PER_SUBMIT) {
     return createFormValidationErrors({
       fields: {
-        keyword: `Please enter no more than ${MAX_KEYWORDS_PER_SUBMIT} keywords (one per line).`,
+        keyword: t("keywords.validation.tooMany", {
+          count: MAX_KEYWORDS_PER_SUBMIT,
+        }),
       },
     });
   }
 
   const wildcardError = keywords
-    .map((keyword) => keywordWildcardError(keyword, value.locationCode))
+    .map((keyword) => keywordWildcardError(keyword, value.locationCode, locale))
     .find(Boolean);
   if (wildcardError) {
     return createFormValidationErrors({ fields: { keyword: wildcardError } });
@@ -70,6 +75,7 @@ export function useKeywordControlsForm(
   input: UseKeywordControlsFormInput,
   onSubmit: (value: KeywordControlsValues) => void,
 ) {
+  const { t, locale } = useI18n();
   const form = useAppForm({
     defaultValues: {
       keyword: input.keywordInput,
@@ -85,9 +91,11 @@ export function useKeywordControlsForm(
           value,
           shouldValidateFieldOnChange(formApi, "keyword"),
           false,
+          t,
+          locale,
         ),
       onSubmit: ({ value }) =>
-        getKeywordSearchValidationErrors(value, true, true),
+        getKeywordSearchValidationErrors(value, true, true, t, locale),
     },
     onSubmit: ({ value }) => {
       onSubmit(value);

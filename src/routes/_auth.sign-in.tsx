@@ -22,13 +22,13 @@ import {
 } from "@/lib/auth-redirect";
 import { asksForChatGptSignIn } from "@/shared/chatgpt-sign-in";
 import { z } from "zod";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const CHATGPT_AUTO_STARTED_KEY = "chatgpt-sign-in-auto-started";
 
 export const Route = createFileRoute("/_auth/sign-in")({
-  head: () => pageHead("Sign in"),
+  head: () => pageHeadKey("pageTitle.signIn"),
   validateSearch: authRedirectSearchSchema,
   component: SignInPage,
 });
@@ -138,7 +138,7 @@ function SignInPage() {
 
         formApi.setErrorMap({
           onSubmit: {
-            form: result.error.message || t("auth.unableToSignIn"),
+            form: t("auth.unableToSignIn"),
             fields: {},
           },
         });

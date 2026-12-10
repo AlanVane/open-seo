@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ContextPage } from "@/client/features/reports/context/ContextPage";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/context")({
-  head: () => pageHead("Context"),
+  head: () => pageHeadKey("pageTitle.context"),
   component: ProjectContextRoute,
 });
 

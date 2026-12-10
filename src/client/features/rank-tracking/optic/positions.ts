@@ -9,7 +9,9 @@ import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import {
   formatLocationLabel,
   LOCATION_OPTIONS,
+  localizedCountryLabel,
 } from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 /*
  * Positions run the wrong way for charts and arrows: 1 is best, so a smaller
@@ -204,8 +206,10 @@ export function marketLabel(config: {
   locationName: string | null;
 }) {
   if (config.locationName) return formatLocationLabel(config.locationName, 2);
-  return (
-    LOCATION_OPTIONS.find((option) => option.code === config.locationCode)
-      ?.label ?? String(config.locationCode)
+  const option = LOCATION_OPTIONS.find(
+    (entry) => entry.code === config.locationCode,
   );
+  return option
+    ? localizedCountryLabel(option, getClientLocale())
+    : String(config.locationCode);
 }

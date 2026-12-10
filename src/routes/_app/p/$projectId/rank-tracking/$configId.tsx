@@ -21,6 +21,7 @@ import {
 import { TrackerPage } from "@/client/features/rank-tracking/optic/TrackerPage";
 import { TrackerFormDialog } from "@/client/features/rank-tracking/optic/TrackerFormDialog";
 import { rankTrackingDetailSearchSchema } from "@/types/schemas/rank-tracking-search";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute(
   "/_app/p/$projectId/rank-tracking/$configId",
@@ -30,6 +31,7 @@ export const Route = createFileRoute(
 });
 
 function RankTrackingConfigRoute() {
+  const t = useT();
   const { projectId, configId } = Route.useParams();
   const navigate = useNavigate();
   const search = Route.useSearch();
@@ -65,7 +67,7 @@ function RankTrackingConfigRoute() {
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="Couldn't load this tracker"
+              title={t("rank.loadError")}
               actions={
                 <button
                   type="button"
@@ -78,30 +80,30 @@ function RankTrackingConfigRoute() {
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("rank.tryAgain")}
                 </button>
               }
             >
               {getStandardErrorMessage(
                 configsQuery.error,
-                "Something went wrong. Try again in a moment.",
+                t("rank.loadErrorBody"),
               )}
             </SectionMessage>
           ) : (
             <SectionMessage
               icon={MagnifyingGlassMinusIcon}
-              title="This tracker isn't here"
+              title={t("rank.detail.missingTitle")}
               actions={
                 <Link
                   className="o-btn o-btn-secondary o-sm"
                   to="/p/$projectId/rank-tracking"
                   params={{ projectId }}
                 >
-                  Back to tracked domains
+                  {t("rank.backToTracked")}
                 </Link>
               }
             >
-              It was archived, or it belongs to another project.
+              {t("rank.detail.missingBody")}
             </SectionMessage>
           )}
         </Panel>

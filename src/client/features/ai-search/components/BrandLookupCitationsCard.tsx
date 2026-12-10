@@ -148,7 +148,7 @@ export function BrandLookupCitations({
     : filterQueries(result.topQueries, toQueries(draft)).length;
 
   const onExport = (format: "csv" | "excel" | "sheets") => {
-    const table = buildBrandLookupExport(tab, pages, queries);
+    const table = buildBrandLookupExport(tab, pages, queries, t);
     void exportRows({
       format,
       feature: `brand_lookup_${tab}`,

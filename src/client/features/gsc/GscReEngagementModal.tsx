@@ -13,6 +13,7 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getGscGrantStatus } from "@/serverFunctions/gsc";
 import { dismissGscNudge } from "@/serverFunctions/onboarding";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * One-time prompt nudging users who finished onboarding without the Search
@@ -31,6 +32,7 @@ export function GscReEngagementModal({
   projectId: string | null;
   suppressed: boolean;
 }) {
+  const t = useT();
   const hosted = isHostedClientAuthMode();
   const queryClient = useQueryClient();
   const [closed, setClosed] = React.useState(false);
@@ -119,11 +121,10 @@ export function GscReEngagementModal({
           </span>
           <div className="flex min-w-0 flex-col gap-1.5">
             <DialogTitle className="text-[15px] leading-5 font-semibold">
-              Connect Google Search Console
+              {t("int.gscNudge.title")}
             </DialogTitle>
             <DialogDescription className="o-dialog-body">
-              Bring your real clicks, impressions, and rankings into OpenSEO and
-              query them from Claude or Codex over MCP. It never uses credits.
+              {t("int.gscNudge.body")}
             </DialogDescription>
           </div>
         </div>
@@ -133,7 +134,7 @@ export function GscReEngagementModal({
             className="o-btn o-btn-quiet"
             onClick={handleDismiss}
           >
-            Maybe later
+            {t("int.gscNudge.later")}
           </button>
           <button
             ref={connectRef}
@@ -145,7 +146,7 @@ export function GscReEngagementModal({
             <span className="sp-nudge-chip" aria-hidden>
               <GoogleGlyph className="size-3.5" />
             </span>
-            Connect with Google
+            {t("int.gscNudge.connect")}
           </button>
         </div>
       </DialogContent>

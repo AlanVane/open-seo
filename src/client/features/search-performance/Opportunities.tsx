@@ -72,15 +72,13 @@ export function Opportunities({
             className="o-btn o-btn-secondary o-sm"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t("sp.clearFilters")}
           </button>
         }
       />
     ) : (
       <Message icon={TargetIcon} title={t("sp.opportunities.none")}>
-        Opportunities are queries whose best page ranks 5 to 20, where a better
-        page could reach the top results. They appear here once Search Console
-        reports some.
+        {t("sp.opportunities.emptyBody")}
       </Message>
     );
   }
@@ -95,7 +93,7 @@ export function Opportunities({
             className="o-btn o-btn-secondary o-sm"
             onClick={() => onPage(1)}
           >
-            Go to the first page
+            {t("sp.firstPage")}
           </button>
         }
       />
@@ -104,7 +102,7 @@ export function Opportunities({
 
   return (
     <>
-      <p className="sp-tab-note">Queries where your best page ranks 5 to 20.</p>
+      <p className="sp-tab-note">{t("sp.opportunities.note")}</p>
       <DataGrid
         label={t("sp.opportunities.label")}
         columns={columns}

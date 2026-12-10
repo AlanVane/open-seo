@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CheckIcon, CopyIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 import { cn } from "cn";
 import { toast } from "sonner";
 import { copyText } from "@/client/lib/clipboard";
@@ -35,8 +36,8 @@ async function writeClipboard(text: Promise<string>) {
 export function CopyButton({
   value,
   successMessage,
-  label = "Copy",
-  loadFailed = "Couldn't load the text to copy. Try again.",
+  label,
+  loadFailed,
   variant = "secondary",
   size = "sm",
   iconOnly = false,
@@ -59,6 +60,9 @@ export function CopyButton({
   onCopy?: () => void;
   className?: string;
 }) {
+  const t = useT();
+  const resolvedLabel = label ?? t("common.copy");
+  const resolvedLoadFailed = loadFailed ?? t("common.copyLoadError");
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
@@ -82,7 +86,7 @@ export function CopyButton({
           )
         : false;
       setState("idle");
-      toast.error(buildFailed ? loadFailed : "Couldn't copy to the clipboard");
+      toast.error(buildFailed ? resolvedLoadFailed : t("common.copyError"));
       return;
     }
     toast.success(successMessage);
@@ -100,8 +104,8 @@ export function CopyButton({
         className,
       )}
       aria-busy={state === "busy" || undefined}
-      aria-label={ariaLabel ?? (iconOnly ? label : undefined)}
-      title={title ?? (iconOnly ? label : undefined)}
+      aria-label={ariaLabel ?? (iconOnly ? resolvedLabel : undefined)}
+      title={title ?? (iconOnly ? resolvedLabel : undefined)}
       onClick={() => void run()}
     >
       {state === "busy" ? (
@@ -111,7 +115,7 @@ export function CopyButton({
       ) : (
         <CopyIcon aria-hidden />
       )}
-      {iconOnly ? null : <span className="o-t">{label}</span>}
+      {iconOnly ? null : <span className="o-t">{resolvedLabel}</span>}
     </button>
   );
 }

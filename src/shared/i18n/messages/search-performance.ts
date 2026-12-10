@@ -176,6 +176,23 @@ export const en = {
   "sp.connect.opportunities": "Opportunities",
   "sp.connect.opportunitiesBody":
     "Queries where you rank 5 to 20, with the page to improve.",
+  "sp.firstPage": "Go to the first page",
+  "sp.dataDelay":
+    "Search Console data can take a few days to appear for a new site.",
+  "sp.opportunities.note": "Queries where your best page ranks 5 to 20.",
+  "sp.opportunities.emptyBody":
+    "Opportunities are queries whose best page ranks 5 to 20, where a better page could reach the top results. They appear here once Search Console reports some.",
+  "sp.saveAsKeywords": "Save as keywords",
+  "sp.track.rankings": "Track rankings",
+  "sp.noun.query": "query",
+  "sp.noun.queries": "queries",
+  "sp.noun.page": "page",
+  "sp.noun.pages": "pages",
+  "sp.loadingNoun": "Loading {noun} from Search Console",
+  "sp.noMatchFilters": "No {noun} match these filters",
+  "sp.noRowsForDates": "No {noun} for these dates",
+  "sp.selectedQuery": "query selected",
+  "sp.selectedQueries": "queries selected",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -348,4 +365,20 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.connect.movedBody": "点击增加或减少最多的查询和页面。",
   "sp.connect.opportunities": "机会",
   "sp.connect.opportunitiesBody": "你排名在 5–20 名的查询，以及可改进的页面。",
+  "sp.firstPage": "转到第一页",
+  "sp.dataDelay": "新网站的 Search Console 数据可能需要几天才会显示。",
+  "sp.opportunities.note": "最佳页面排名在 5 到 20 名之间的查询。",
+  "sp.opportunities.emptyBody":
+    "机会是指最佳页面排名在 5 到 20 名之间、通过改进页面有望进入前列的查询。Search Console 报告数据后，它们会显示在这里。",
+  "sp.saveAsKeywords": "保存为关键词",
+  "sp.track.rankings": "跟踪排名",
+  "sp.noun.query": "查询",
+  "sp.noun.queries": "查询",
+  "sp.noun.page": "页面",
+  "sp.noun.pages": "页面",
+  "sp.loadingNoun": "正在从 Search Console 加载{noun}",
+  "sp.noMatchFilters": "没有符合这些筛选的{noun}",
+  "sp.noRowsForDates": "这些日期没有{noun}",
+  "sp.selectedQuery": "个查询已选",
+  "sp.selectedQueries": "个查询已选",
 };

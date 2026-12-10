@@ -23,7 +23,8 @@ import {
   Section,
   WorkspacePage,
 } from "@/client/features/settings/optic/layout";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const SUPPORT_EMAIL = "support@openseo.so";
 
@@ -36,7 +37,7 @@ const CHECKING_POLL_MS = 1000;
 // one problem, one fix. The Stripe portal both saves the new card as the
 // default and lets the customer pay the open invoice, so it is the only action.
 export const Route = createFileRoute("/_app/billing_/fix-payment")({
-  head: () => pageHead("Billing"),
+  head: () => pageHeadKey("pageTitle.billing"),
   // The loader fills the module-scoped query client, so keep it out of server
   // requests: one worker isolate must not cache another account's billing.
   ssr: false,
@@ -56,6 +57,7 @@ export const Route = createFileRoute("/_app/billing_/fix-payment")({
 });
 
 function FixPaymentPage() {
+  const t = useT();
   const { returned } = Route.useSearch();
   const [isOpeningPortal, setIsOpeningPortal] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -127,21 +129,16 @@ function FixPaymentPage() {
       );
     } catch (err) {
       captureClientError(err, { context: "fix_payment_open_portal" });
-      setError(
-        getStandardErrorMessage(
-          err,
-          "We couldn't open the billing portal. Please try again.",
-        ),
-      );
+      setError(getStandardErrorMessage(err, t("billing.openPortalError")));
       setIsOpeningPortal(false);
     }
   }
 
   if (accountQuery.isPending) {
     return (
-      <Page title="Fix your payment">
-        <Section title="Payment">
-          <GhostRows rows={1} label="Loading your billing details" />
+      <Page title={t("billing.fix.title")}>
+        <Section title={t("billing.fix.paymentSection")}>
+          <GhostRows rows={1} label={t("billing.fix.loadingDetails")} />
         </Section>
       </Page>
     );
@@ -150,10 +147,10 @@ function FixPaymentPage() {
   // A failed refetch keeps the loaded page; only a failed first read stops.
   if (!isLoaded) {
     return (
-      <Page title="Billing unavailable">
+      <Page title={t("billing.fix.unavailableTitle")}>
         <LoadError
           error={accountQuery.error}
-          fallback="We couldn't load your billing details right now. Please try again."
+          fallback={t("billing.loadError")}
           onRetry={() => void accountQuery.refetch()}
           retrying={accountQuery.isFetching}
         />
@@ -164,11 +161,11 @@ function FixPaymentPage() {
   if (isChecking) {
     return (
       <Page
-        title="Checking your payment…"
-        description="Stripe is retrying the charge with your updated card. This usually takes a few seconds."
+        title={t("billing.fix.checkingTitle")}
+        description={t("billing.fix.checkingDescription")}
       >
         <div className="o-ws-checking">
-          <Spinner label="Waiting for Stripe" />
+          <Spinner label={t("billing.fix.waitingForStripe")} />
         </div>
       </Page>
     );
@@ -176,12 +173,18 @@ function FixPaymentPage() {
 
   if (!isPastDue) {
     return (
-      <Page title={returned ? "You're all set" : "Your billing is up to date"}>
+      <Page
+        title={
+          returned
+            ? t("billing.fix.allSetTitle")
+            : t("billing.fix.upToDateTitle")
+        }
+      >
         <Note tone="ok">
           {returned
-            ? "The payment went through and your subscription is active again."
-            : "There's nothing outstanding on your account."}{" "}
-          <Link to={BILLING_ROUTE}>Back to billing</Link>
+            ? t("billing.fix.paymentWentThrough")
+            : t("billing.fix.nothingOutstanding")}{" "}
+          <Link to={BILLING_ROUTE}>{t("billing.fix.backToBilling")}</Link>
         </Note>
       </Page>
     );
@@ -190,32 +193,36 @@ function FixPaymentPage() {
   if (!canManageBilling) {
     return (
       <Page
-        title="Fix your payment"
-        description="A payment for this organization didn’t go through. Only the organization owner can update the card, so please ask them to visit this page."
+        title={t("billing.fix.title")}
+        description={t("billing.fix.ownerOnlyDescription")}
       />
     );
   }
 
   return (
     <Page
-      title={returned ? "Still showing as unpaid" : "Fix your payment"}
+      title={
+        returned ? t("billing.fix.stillUnpaidTitle") : t("billing.fix.title")
+      }
       description={
         returned
-          ? "Your subscription is still marked past due. Stripe can take a few minutes to retry the charge. If you added a new card but the invoice is still listed as open in the portal, you can pay it there directly."
-          : "Your last payment didn't go through. This usually means the card expired or the bank declined the charge. Nothing has been turned off yet."
+          ? t("billing.fix.stillUnpaidDescription")
+          : t("billing.fix.lastPaymentDescription")
       }
     >
-      <Section title="Payment method">
+      <Section title={t("billing.fix.paymentMethodSection")}>
         <Row
-          label="Card on file"
-          description="Add a working card in the billing portal. It becomes your default for future renewals, and the open invoice can be paid on the same screen."
+          label={t("billing.fix.cardOnFileLabel")}
+          description={t("billing.fix.cardOnFileDescription")}
         >
           <Btn
             variant="primary"
             pending={isOpeningPortal}
             onClick={() => void openPortal()}
           >
-            {isOpeningPortal ? "Opening Stripe…" : "Open billing portal"}
+            {isOpeningPortal
+              ? t("billing.fix.openingStripe")
+              : t("billing.fix.openPortal")}
           </Btn>
         </Row>
         {error ? (
@@ -237,11 +244,12 @@ function Page({
   description?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <WorkspacePage title={title} description={description}>
       {children}
       <p className="o-ws-page-foot">
-        Something look wrong? Email {SUPPORT_EMAIL}.
+        {t("billing.fix.footer", { email: SUPPORT_EMAIL })}
       </p>
     </WorkspacePage>
   );

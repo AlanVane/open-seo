@@ -10,6 +10,8 @@ import {
 } from "@/client/components/ui/table";
 import { safeHttpUrl } from "@/shared/safe-url";
 import type { SearchConsoleData } from "@/shared/mcp-contracts";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 type Row = NonNullable<SearchConsoleData["rows"]>[number] & { index: number };
 
@@ -31,20 +33,29 @@ export function SearchConsoleTable({
   /** Rows can be picked to save or send to the assistant. */
   selectable: boolean;
 }) {
+  const t = useT();
   const queryIndex = dimensions.indexOf("query");
   const showSelection = selectable && queryIndex >= 0;
   const pageIndex = dimensions.indexOf("page");
-  const number = new Intl.NumberFormat("en-US");
+  const number = new Intl.NumberFormat(getClientLocale());
   return (
     <Table>
       <TableHeader>
         <TableRow>
           {showSelection && <TableHead className="w-8" />}
-          <TableHead>{dimensions.join(" / ") || "Result"}</TableHead>
-          <TableHead className="text-right">Impressions</TableHead>
-          <TableHead className="text-right">Clicks</TableHead>
-          <TableHead className="text-right">CTR</TableHead>
-          <TableHead className="text-right">Position</TableHead>
+          <TableHead>
+            {dimensions.join(" / ") || t("ui.widgetResultColumn")}
+          </TableHead>
+          <TableHead className="text-right">
+            {t("sp.metric.impressions")}
+          </TableHead>
+          <TableHead className="text-right">{t("sp.metric.clicks")}</TableHead>
+          <TableHead className="text-right">
+            {t("sp.metric.ctrShort")}
+          </TableHead>
+          <TableHead className="text-right">
+            {t("sp.metric.positionShort")}
+          </TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -57,7 +68,9 @@ export function SearchConsoleTable({
               <TableCell>
                 <Checkbox
                   checked={selected.has(row.index)}
-                  aria-label={`Select ${row.keys?.[queryIndex]}`}
+                  aria-label={t("ui.widgetSelectRow", {
+                    value: row.keys?.[queryIndex] ?? "",
+                  })}
                   onCheckedChange={(checked) =>
                     setSelected((current) => {
                       const next = new Set(current);

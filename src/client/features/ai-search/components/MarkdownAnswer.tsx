@@ -2,6 +2,7 @@ import { CaretRightIcon } from "@phosphor-icons/react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { MARKDOWN_COMPONENTS } from "@/client/components/Markdown";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A model's Markdown answer, set for reading. Reasoning models' `<think>`
@@ -11,13 +12,12 @@ import { MARKDOWN_COMPONENTS } from "@/client/components/Markdown";
  * MARKDOWN_COMPONENTS): LLMs can be coaxed into emitting either.
  */
 export function MarkdownAnswer({ text }: { text: string }) {
+  const t = useT();
   const { thinking, body } = extractThinkingBlocks(text);
   const normalized = normalizeLlmMarkdown(body);
 
   if (normalized.trim().length === 0 && thinking.length === 0) {
-    return (
-      <p className="pe-empty-answer">The model returned an empty answer.</p>
-    );
+    return <p className="pe-empty-answer">{t("aiPrompt.emptyAnswer")}</p>;
   }
 
   return (
@@ -26,7 +26,7 @@ export function MarkdownAnswer({ text }: { text: string }) {
         <details key={index} className="pe-think">
           <summary>
             <CaretRightIcon aria-hidden />
-            How it reasoned
+            {t("aiPrompt.reasoning")}
           </summary>
           <pre>{block}</pre>
         </details>

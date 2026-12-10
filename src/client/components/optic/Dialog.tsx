@@ -141,6 +141,7 @@ export function ConfirmAction({
   /** Shown between the description and the buttons, e.g. a warning or a cost. */
   extra?: ReactNode;
 }) {
+  const t = useT();
   const [typed, setTyped] = useState("");
   const matches =
     typeToConfirm === undefined ||
@@ -168,7 +169,9 @@ export function ConfirmAction({
         {extra}
         {typeToConfirm !== undefined ? (
           <label className="o-dialog-type">
-            <span>{typeLabel ?? `Type ${typeToConfirm} to confirm`}</span>
+            <span>
+              {typeLabel ?? t("ui.typeToConfirm", { value: typeToConfirm })}
+            </span>
             <input
               className="o-input"
               value={typed}
@@ -182,7 +185,7 @@ export function ConfirmAction({
         ) : null}
         <div className="o-dialog-actions">
           <Btn variant="quiet" disabled={pending} onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Btn>
           <Btn
             variant={tone === "danger" ? "destroy" : "primary"}

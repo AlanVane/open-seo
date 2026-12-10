@@ -84,7 +84,7 @@ export function SavedKeywordsFilterPanel({
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={values.include}
-                  placeholder="audit, checker"
+                  placeholder={t("saved.includePlaceholder")}
                   aria-label={t("saved.includeAria")}
                   onChange={(event) =>
                     onChange({ include: event.target.value })
@@ -98,7 +98,7 @@ export function SavedKeywordsFilterPanel({
                 <MinusIcon aria-hidden />
                 <input
                   value={values.exclude}
-                  placeholder="jobs, free"
+                  placeholder={t("saved.excludePlaceholder")}
                   aria-label={t("saved.excludeAria")}
                   onChange={(event) =>
                     onChange({ exclude: event.target.value })

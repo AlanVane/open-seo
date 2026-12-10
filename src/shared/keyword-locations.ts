@@ -1,4 +1,6 @@
 /* eslint-disable max-lines -- country data table */
+import type { Locale } from "./i18n";
+
 /**
  * Supported keyword-data countries and their data provider.
  *
@@ -42,6 +44,51 @@ export function formatLocationLabel(
  * 3166-1 alpha-2 is the United Kingdom ("UK" reads better, ISO is "GB").
  */
 const ISO_COUNTRY_OVERRIDES: Record<string, string> = { UK: "GB" };
+
+const displayNames = new Map<
+  Locale,
+  { region: Intl.DisplayNames; language: Intl.DisplayNames }
+>();
+
+function getDisplayNames(locale: Locale) {
+  let names = displayNames.get(locale);
+  if (!names) {
+    names = {
+      region: new Intl.DisplayNames([locale], { type: "region" }),
+      language: new Intl.DisplayNames([locale], { type: "language" }),
+    };
+    displayNames.set(locale, names);
+  }
+  return names;
+}
+
+/** The country name in the UI language, falling back to the data label. */
+export function localizedCountryLabel(
+  option: Pick<LocationOption, "label" | "shortLabel">,
+  locale: Locale,
+): string {
+  if (locale === "en") return option.label;
+  const code = ISO_COUNTRY_OVERRIDES[option.shortLabel] ?? option.shortLabel;
+  return getDisplayNames(locale).region.of(code) ?? option.label;
+}
+
+/** The language name in the UI language, falling back to the data label. */
+export function localizedLanguageLabel(
+  option: Pick<(typeof SERP_LANGUAGE_OPTIONS)[number], "code" | "label">,
+  locale: Locale,
+): string {
+  if (locale === "en") return option.label;
+  return getDisplayNames(locale).language.of(option.code) ?? option.label;
+}
+
+/** The country name for a DataForSEO location code, in the UI language. */
+export function localizedLocationName(
+  locationCode: number,
+  locale: Locale,
+): string {
+  const option = LOCATION_OPTIONS.find((entry) => entry.code === locationCode);
+  return option ? localizedCountryLabel(option, locale) : String(locationCode);
+}
 
 /**
  * Lowercase ISO 3166-1 alpha-2 code for a country location_code — the format

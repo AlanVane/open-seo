@@ -153,7 +153,9 @@ export function DataGrid<T>({
         {selection ? (
           <span className="o-cell o-cb" role="columnheader">
             <Checkbox
-              label={allHere ? "Clear selection" : "Select all rows"}
+              label={
+                allHere ? t("common.clearSelection") : t("ui.selectAllRows")
+              }
               checked={allHere}
               indeterminate={selectedHere > 0 && !allHere}
               onChange={() => {
@@ -206,7 +208,7 @@ export function DataGrid<T>({
         })}
         {rowActions ? (
           <span role="columnheader">
-            <span className="o-sr">Actions</span>
+            <span className="o-sr">{t("ui.actions")}</span>
           </span>
         ) : null}
       </div>

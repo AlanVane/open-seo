@@ -50,10 +50,11 @@ import {
   savedKeywordsSearchSchema,
   type SavedKeywordsSearch,
 } from "@/types/schemas/keywords";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_app/p/$projectId/saved")({
-  head: () => pageHead("Saved Keywords"),
+  head: () => pageHeadKey("pageTitle.savedKeywords"),
   validateSearch: savedKeywordsSearchSchema,
   // The project switcher keeps this page; selections and dialogs must not
   // follow.
@@ -74,6 +75,7 @@ export const Route = createFileRoute("/_app/p/$projectId/saved")({
 type OpenDialog = "import" | "tag" | "delete" | "manage" | null;
 
 function SavedKeywordsPage() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -266,8 +268,8 @@ function SavedKeywordsPage() {
       <PageFrame
         head={
           <PageHead
-            title="Saved Keywords"
-            description="Keywords you saved from research or imported. Tag them into lists, then export the ones you’ll work on."
+            title={t("saved.savedTitle")}
+            description={t("saved.description")}
             actions={
               total ? (
                 <SavedKeywordsHeadActions
@@ -310,7 +312,7 @@ function SavedKeywordsPage() {
               ? {
                   message: getStandardErrorMessage(
                     savedKeywordsQuery.error,
-                    "Saved keywords didn't load.",
+                    t("saved.loadError"),
                   ),
                   retry: () => void savedKeywordsQuery.refetch(),
                   retrying: savedKeywordsQuery.isFetching,

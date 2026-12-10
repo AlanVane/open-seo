@@ -1,5 +1,7 @@
 import { parse as parseTld } from "tldts";
 import { z } from "zod";
+import type { Locale } from "./i18n";
+import { translate } from "./i18n/messages";
 
 /**
  * True when `host` resolves to a real registrable domain (public-suffix list),
@@ -32,24 +34,9 @@ export type ResearchScope = (typeof RESEARCH_SCOPES)[number];
 
 export const researchScopeSchema = z.enum(RESEARCH_SCOPES);
 
-export const RESEARCH_SCOPE_LABELS: Record<ResearchScope, string> = {
-  exact_url: "Exact URL",
-  subfolder: "Subfolder",
-  domain: "Domain",
-  subdomains: "Subdomains",
-};
-
 /** Base wording for MCP `scope` params; tools append their own caveats. */
 export const RESEARCH_SCOPE_PARAM_DESCRIPTION =
   "Research scope: 'domain' (hostname without subdomains), 'subdomains' (hostname plus all subdomains), 'subfolder' (path and its children), or 'exact_url' (one page). Defaults to 'subdomains' for root inputs and 'subfolder' when the input has a path.";
-
-/** One-line explanations shown in the scope dropdown. */
-export const RESEARCH_SCOPE_DESCRIPTIONS: Record<ResearchScope, string> = {
-  exact_url: "One page only",
-  subfolder: "The path and everything under it",
-  domain: "The hostname, without subdomains",
-  subdomains: "The domain plus all its subdomains",
-};
 
 /** Wildcard-style pattern examples shown under each scope option. */
 export const RESEARCH_SCOPE_EXAMPLES: Record<ResearchScope, string> = {
@@ -116,10 +103,11 @@ export function toScopeSearchParam(
 export function parseResearchTarget(
   input: string,
   requestedScope?: ResearchScope,
+  locale: Locale = "en",
 ): ParseResearchTargetResult {
   const trimmed = input.trim();
   if (!trimmed) {
-    return { ok: false, message: "Enter a domain or URL" };
+    return { ok: false, message: translate(locale, "research.input.required") };
   }
 
   const withProtocol = /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(trimmed)
@@ -130,13 +118,16 @@ export function parseResearchTarget(
   try {
     parsed = new URL(withProtocol);
   } catch {
-    return { ok: false, message: "Enter a valid domain like example.com" };
+    return {
+      ok: false,
+      message: translate(locale, "research.input.invalidDomain"),
+    };
   }
 
   if (parsed.username || parsed.password) {
     return {
       ok: false,
-      message: "URLs with embedded credentials are not supported",
+      message: translate(locale, "research.input.credentials"),
     };
   }
 
@@ -150,7 +141,10 @@ export function parseResearchTarget(
     !/^[a-z\d.-]+$/.test(hostname) ||
     !isValidDomainHost(hostname)
   ) {
-    return { ok: false, message: "Enter a valid domain like example.com" };
+    return {
+      ok: false,
+      message: translate(locale, "research.input.invalidDomain"),
+    };
   }
 
   // Query strings and fragments never create separate research scopes.
@@ -159,7 +153,7 @@ export function parseResearchTarget(
   if (requestedScope === "subfolder" && path === "") {
     return {
       ok: false,
-      message: "Add a path to use Subfolder (e.g. example.com/blog)",
+      message: translate(locale, "research.input.subfolderPath"),
     };
   }
 
@@ -186,13 +180,13 @@ export function parseResearchTarget(
 export function parseBacklinksTarget(
   input: string,
   requestedScope?: ResearchScope,
+  locale: Locale = "en",
 ): ParseResearchTargetResult {
-  const parsed = parseResearchTarget(input, requestedScope);
+  const parsed = parseResearchTarget(input, requestedScope, locale);
   if (parsed.ok && parsed.target.scope === "exact_url" && /[?#]/.test(input)) {
     return {
       ok: false,
-      message:
-        "Remove the query string or fragment (? or #) to look up an exact page",
+      message: translate(locale, "research.input.exactPageQuery"),
     };
   }
   return parsed;

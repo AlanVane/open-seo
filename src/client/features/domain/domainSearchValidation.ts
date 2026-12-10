@@ -1,4 +1,4 @@
-import { getClientT } from "@/client/i18n/getClientT";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 import { parseResearchTarget } from "@/shared/researchScope";
 import { createFormValidationErrors } from "@/client/lib/forms";
 import type { DomainControlsValues } from "@/client/features/domain/types";
@@ -12,7 +12,11 @@ export function getDomainSearchValidationErrors(value: DomainControlsValues) {
     });
   }
 
-  const parsed = parseResearchTarget(value.domain, value.scope);
+  const parsed = parseResearchTarget(
+    value.domain,
+    value.scope,
+    getClientLocale(),
+  );
   if (!parsed.ok) {
     return createFormValidationErrors({
       fields: {

@@ -23,13 +23,6 @@ export type HistoryRow = {
   first: boolean;
 };
 
-const HISTORY_HEADERS = [
-  "Date (UTC)",
-  "Device",
-  "Position",
-  "Change vs previous",
-];
-
 /** One row per check (newest first) with the previous check's position on the same device. */
 export function buildHistoryRows(
   points: RankKeywordHistoryPoint[],
@@ -93,8 +86,14 @@ export function CheckList({
     }
     return [...byDate.values()];
   }, [historyRows]);
+  const historyHeaders = [
+    t("rank.history.dateUtc"),
+    t("rank.history.device"),
+    t("rank.history.position"),
+    t("rank.history.changeVsPrevious"),
+  ];
   const copy = () => {
-    void copyText(buildCsv(HISTORY_HEADERS, historyRows.map(exportRow)));
+    void copyText(buildCsv(historyHeaders, historyRows.map(exportRow)));
     toast.success(t("common.copiedToClipboard"));
     captureClientEvent("rank_tracking:keyword_trend_copy");
   };
@@ -102,7 +101,7 @@ export function CheckList({
     void exportRows({
       format: "csv",
       feature: "rank_tracking_keyword_trend",
-      headers: HISTORY_HEADERS,
+      headers: historyHeaders,
       rows: historyRows.map(exportRow),
       filename: `rank-history-${slugify(keyword)}`,
     });

@@ -9,15 +9,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
-import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
+import {
+  localizedLanguageLabel,
+  SERP_LANGUAGE_OPTIONS,
+} from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 import type { RankTrackingDetailSearch } from "@/types/schemas/rank-tracking-search";
 import { marketLabel } from "./positions";
 
 function languageLabel(code: string) {
-  return (
-    SERP_LANGUAGE_OPTIONS.find((option) => option.code === code)?.label ?? code
-  );
+  const option = SERP_LANGUAGE_OPTIONS.find((entry) => entry.code === code);
+  return option ? localizedLanguageLabel(option, getClientLocale()) : code;
 }
 
 export function LocationSwitcher({
@@ -113,7 +116,7 @@ export function LocationSwitcher({
         <DropdownMenuSeparator />
         <DropdownMenuItem className="rt-loc-add" onClick={onAddLocation}>
           <PlusIcon aria-hidden />
-          Add location
+          {t("rank.form.addLocation")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

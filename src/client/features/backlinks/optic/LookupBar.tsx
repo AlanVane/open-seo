@@ -1,4 +1,5 @@
 import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import { useEffect, useState } from "react";
 import { useForm, useStore } from "@tanstack/react-form";
@@ -42,7 +43,11 @@ function validate(
     });
   }
   if (validateFormat) {
-    const parsed = parseBacklinksTarget(value.target, value.scope);
+    const parsed = parseBacklinksTarget(
+      value.target,
+      value.scope,
+      getClientLocale(),
+    );
     if (!parsed.ok) {
       return createFormValidationErrors({ fields: { target: parsed.message } });
     }

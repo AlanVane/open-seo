@@ -74,7 +74,7 @@ export function TablePagination<TSize extends number>({
     <div className="flex flex-col gap-3 border-t border-border px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-center gap-2 text-sm text-muted-foreground tabular-nums">
         <span className="whitespace-nowrap">
-          {formatRange(currentPage, pageSize, totalCount, pageRange)}
+          {formatRange(currentPage, pageSize, totalCount, pageRange, t)}
         </span>
         {isLoading ? <Spinner className="size-3.5" /> : null}
       </div>
@@ -110,14 +110,18 @@ export function TablePagination<TSize extends number>({
 
         <div className="flex items-center gap-2">
           <span className="whitespace-nowrap text-sm tabular-nums text-muted-foreground">
-            Page {currentPage.toLocaleString()}
-            {totalPages != null ? ` of ${totalPages.toLocaleString()}` : ""}
+            {totalPages != null
+              ? t("ui.pageOf", {
+                  page: currentPage.toLocaleString(),
+                  total: totalPages.toLocaleString(),
+                })
+              : currentPage.toLocaleString()}
           </span>
           <div className="flex items-center gap-1">
             {renderPageButton({
               page: currentPage - 1,
               disabled: !canGoPrev || isLoading,
-              label: "Previous page",
+              label: t("ui.previousPage"),
               children: <CaretLeftIcon />,
               onPageChange,
             })}
@@ -135,7 +139,7 @@ export function TablePagination<TSize extends number>({
               renderPageButton({
                 page: currentPage + 1,
                 disabled: !canGoNext || isLoading,
-                label: "Next page",
+                label: t("ui.nextPage"),
                 children: <CaretRightIcon />,
                 onPageChange,
               })
@@ -172,6 +176,7 @@ function formatRange(
   pageSize: number,
   totalCount: number | null,
   pageRange: Props<number>["pageRange"],
+  t: ReturnType<typeof useT>,
 ) {
   if (totalCount === 0) return "0";
   const start = pageRange?.start ?? (page - 1) * pageSize + 1;
@@ -180,5 +185,9 @@ function formatRange(
     return `${start.toLocaleString()}–${pageEnd.toLocaleString()}`;
   }
   const end = Math.min(totalCount, pageEnd);
-  return `${start.toLocaleString()}–${end.toLocaleString()} of ${totalCount.toLocaleString()}`;
+  return t("ui.rangeOf", {
+    start: start.toLocaleString(),
+    end: end.toLocaleString(),
+    total: totalCount.toLocaleString(),
+  });
 }

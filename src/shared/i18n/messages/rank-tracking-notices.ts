@@ -14,6 +14,8 @@ export const en = {
   "rank.notice.failedCreditsTitle": "Your last rank check didn't run.",
   "rank.notice.failedCreditsBody": "There weren't enough credits for it.",
   "rank.notice.failedTitle": "Your last rank check didn't run.",
+  "rank.notice.unsupportedLocationBody":
+    "Google doesn't return rankings for this tracker's country. Edit the tracker and choose another country.",
   "rank.notice.delayedFailedTitle": "We couldn't finish your last check.",
   "rank.notice.delayedFailedBody":
     "Our search data provider didn't return Google's results within 6 hours. Please try again later.",
@@ -41,6 +43,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.notice.failedCreditsTitle": "上次排名检查没有运行。",
   "rank.notice.failedCreditsBody": "额度不足。",
   "rank.notice.failedTitle": "上次排名检查没有运行。",
+  "rank.notice.unsupportedLocationBody":
+    "Google 不返回此跟踪器所在国家/地区的排名。请编辑跟踪器并选择其他国家/地区。",
   "rank.notice.delayedFailedTitle": "无法完成上次检查。",
   "rank.notice.delayedFailedBody":
     "搜索数据提供方在 6 小时内没有返回 Google 结果。请稍后重试。",

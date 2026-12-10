@@ -120,12 +120,12 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
         .filter((host) => host.status === "submitted")
         .reduce((count, host) => count + host.urlCount, 0);
 
-      for (const host of failed) {
+      failed.forEach(() => {
         toast.error(t("settings.indexNowSubmitError"), {
-          description: host.message,
+          description: t("settings.indexNowSubmitErrorBody"),
           duration: 10_000,
         });
-      }
+      });
       if (sent > 0)
         toast.success(t("settings.submittedCount", { count: sent }));
       if (result.skipped.length > 0) {

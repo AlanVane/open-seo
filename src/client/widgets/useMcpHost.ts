@@ -48,14 +48,16 @@ export function useMcpHost(): WidgetHost {
         setNotice(undefined);
         try {
           if (result.isError)
-            throw new Error(resultText(result) || "OpenSEO request failed.");
+            throw new Error(
+              resultText(result) || getClientT()("ui.widgetRequestFailed"),
+            );
           setSnapshot(widgetSnapshotSchema.parse(result._meta?.openSeoWidget));
           setHostError(undefined);
         } catch (cause) {
           setHostError(
             cause instanceof Error
               ? cause.message
-              : "Could not read the OpenSEO result.",
+              : getClientT()("ui.widgetCouldNotReadResult"),
           );
         }
       });
@@ -92,9 +94,7 @@ export function useMcpHost(): WidgetHost {
         const next = readSnapshot(result, context);
         // Preserve the current table and navigation when a GSC refresh fails.
         if (snapshot?.data.ok === true && next.data.ok === false)
-          throw new Error(
-            next.text || "Could not refresh Search Console data.",
-          );
+          throw new Error(next.text || getClientT()("ui.widgetRefreshFailed"));
         setSnapshot(next);
         setHostError(undefined);
       },
@@ -107,10 +107,7 @@ export function useMcpHost(): WidgetHost {
       const url = safeHttpUrl(href);
       if (!url) throw new Error(getClientT()("ui.widgetInvalidLink"));
       const result = await host.openLink({ url });
-      if (result.isError)
-        throw new Error(
-          "The link could not be opened. Try the OpenSEO link again.",
-        );
+      if (result.isError) throw new Error(getClientT()("ui.widgetLinkFailed"));
     });
 
   const ask = (prompt: string, context: unknown) =>

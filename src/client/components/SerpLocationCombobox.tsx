@@ -37,7 +37,10 @@ function useDebounce<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-function useSerpLocationSearch(countryCode: string) {
+function useSerpLocationSearch(
+  countryCode: string,
+  t: ReturnType<typeof useT>,
+) {
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
   const debounced = useDebounce(trimmed, 350);
@@ -55,12 +58,12 @@ function useSerpLocationSearch(countryCode: string) {
   const results = searching || !trimmed ? [] : (searchQuery.data ?? []);
 
   const emptyMessage = !trimmed
-    ? "Type a city, county, or region"
+    ? t("ui.typeLocation")
     : searching
-      ? "Searching..."
+      ? t("ui.searching")
       : searchQuery.isError
-        ? "Unable to load locations"
-        : `No locations found for "${trimmed}"`;
+        ? t("ui.locationsLoadError")
+        : t("ui.noLocationsFound", { query: trimmed });
 
   return { setQuery, searching, results, emptyMessage };
 }
@@ -107,8 +110,10 @@ export function SerpLocationChip({
   renderClear: (props: { onClick: () => void; label: string }) => ReactNode;
 }) {
   const t = useT();
-  const { setQuery, searching, results, emptyMessage } =
-    useSerpLocationSearch(countryCode);
+  const { setQuery, searching, results, emptyMessage } = useSerpLocationSearch(
+    countryCode,
+    t,
+  );
 
   return (
     <div className="flex min-w-0">
@@ -134,7 +139,13 @@ export function SerpLocationChip({
         }}
       >
         <ComboboxTrigger
-          aria-label={value ? `${label}: ${formatLocationLabel(value)}` : label}
+          aria-label={
+            value
+              ? t("ui.locationAria", {
+                  location: formatLocationLabel(value),
+                })
+              : label
+          }
           render={trigger}
         >
           <MapPinIcon />
@@ -146,7 +157,7 @@ export function SerpLocationChip({
           <ComboboxInput
             showTrigger={false}
             placeholder={t("ui.search")}
-            aria-label={`Search ${label.toLowerCase()}`}
+            aria-label={t("ui.searchAria", { label })}
           >
             <InputGroupAddon>
               {searching ? (
@@ -163,7 +174,7 @@ export function SerpLocationChip({
       {value
         ? renderClear({
             onClick: () => onChange(undefined),
-            label: `Clear ${label.toLowerCase()}`,
+            label: t("ui.clearAria", { label }),
           })
         : null}
     </div>

@@ -2,14 +2,14 @@ import { WarningIcon, InfoIcon } from "@phosphor-icons/react";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { fmtInt, Favicon } from "@/client/components/optic";
 import type { DomainOverview } from "@/client/features/domain/hooks/useDomainOverviewQuery";
-import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
 import {
-  RESEARCH_SCOPE_DESCRIPTIONS,
-  type ResearchScope,
-} from "@/shared/researchScope";
+  localizedCountryLabel,
+  LOCATION_OPTIONS,
+} from "@/shared/keyword-locations";
+import type { ResearchScope } from "@/shared/researchScope";
 import { SCOPE_ICONS } from "./ScopePicker";
 import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 const SCOPE_COVERAGE: Record<ResearchScope, MessageKey> = {
@@ -17,6 +17,13 @@ const SCOPE_COVERAGE: Record<ResearchScope, MessageKey> = {
   domain: "domain.scope.domain",
   subfolder: "domain.scope.subfolder",
   exact_url: "domain.scope.exact_url",
+};
+
+const SCOPE_DESCRIPTIONS: Record<ResearchScope, MessageKey> = {
+  subdomains: "domain.scopeDescription.subdomains",
+  domain: "domain.scopeDescription.domain",
+  subfolder: "domain.scopeDescription.subfolder",
+  exact_url: "domain.scopeDescription.exact_url",
 };
 
 /**
@@ -31,6 +38,7 @@ export function DomainSummary({
   locationCode: number;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const country = LOCATION_OPTIONS.find((o) => o.code === locationCode);
   const ScopeIcon = SCOPE_ICONS[overview.scope];
   // domain_rank_overview can't be narrowed: its numbers always cover the
@@ -48,17 +56,14 @@ export function DomainSummary({
           {overview.displayTarget}
         </h2>
         <span className="o-dom-tags">
-          <span
-            className="o-tag"
-            title={RESEARCH_SCOPE_DESCRIPTIONS[overview.scope]}
-          >
+          <span className="o-tag" title={t(SCOPE_DESCRIPTIONS[overview.scope])}>
             <ScopeIcon aria-hidden />
             {t(SCOPE_LABELS[overview.scope])}
           </span>
           {country ? (
             <span className="o-tag">
               <CountryFlag locationCode={country.code} />
-              {country.label}
+              {localizedCountryLabel(country, locale)}
             </span>
           ) : null}
         </span>
@@ -98,7 +103,9 @@ export function DomainSummary({
           <span>
             {t("domain.summary.noData", {
               target: overview.displayTarget,
-              country: country?.label ?? t("domain.summary.thisCountry"),
+              country: country
+                ? localizedCountryLabel(country, locale)
+                : t("domain.summary.thisCountry"),
             })}
           </span>
         </p>

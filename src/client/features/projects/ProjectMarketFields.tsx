@@ -13,8 +13,11 @@ import {
   getLanguageOptions,
 } from "@/client/features/keywords/locations";
 import type { ProjectMarket } from "@/client/features/projects/types";
-import type { LOCATION_OPTIONS } from "@/shared/keyword-locations";
-import { useT } from "@/client/i18n/I18nProvider";
+import {
+  localizedLanguageLabel,
+  type LOCATION_OPTIONS,
+} from "@/shared/keyword-locations";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A market: country plus the language served for it. Shared by project
@@ -35,10 +38,14 @@ export function ProjectMarketFields({
   countryOptions?: typeof LOCATION_OPTIONS;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const countryId = useId();
   const languageId = useId();
   const languageItems = getLanguageOptions(value.locationCode).map(
-    (option) => ({ value: option.code, label: option.label }),
+    (option) => ({
+      value: option.code,
+      label: localizedLanguageLabel(option, locale),
+    }),
   );
   // Most countries have exactly one language DataForSEO serves, so the
   // select is only a real choice where there's more than one.

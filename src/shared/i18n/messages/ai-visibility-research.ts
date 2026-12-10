@@ -116,6 +116,18 @@ export const en = {
   "aiRes.runFinished": "finished",
   "aiRes.runLine": "Run {status} · {completed} of {expected} answers collected",
   "aiRes.runFailedExtra": ", {count} failed",
+  "aiRes.plan.feature": "Prompt Research",
+  "aiRes.plan.description":
+    "Find questions people ask about your market, see how ChatGPT answers them, and check which sites the answers cite.",
+  "aiRes.plan.questionsTitle": "Questions about your market",
+  "aiRes.plan.questionsBody":
+    "See the questions people ask about a keyword, most common first, with ChatGPT's answer to each.",
+  "aiRes.plan.citedTitle": "Who gets cited",
+  "aiRes.plan.citedBody":
+    "See which sites ChatGPT cited when it answered, and whether yours is one of them.",
+  "aiRes.plan.trackTitle": "Track the ones that matter",
+  "aiRes.plan.trackBody":
+    "Pick the questions worth watching and add them to Prompt Tracking in one step.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -229,4 +241,15 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiRes.runFinished": "完成",
   "aiRes.runLine": "运行{status} · 已采集 {completed} / {expected} 个回答",
   "aiRes.runFailedExtra": "，{count} 个失败",
+  "aiRes.plan.feature": "提示词研究",
+  "aiRes.plan.description":
+    "找出人们就你的市场提出的问题，查看 ChatGPT 如何回答，并检查这些回答引用了哪些网站。",
+  "aiRes.plan.questionsTitle": "关于你的市场的问题",
+  "aiRes.plan.questionsBody":
+    "查看人们围绕某个关键词提出的问题，按常见程度排序，并附上 ChatGPT 对每个问题的回答。",
+  "aiRes.plan.citedTitle": "谁被引用",
+  "aiRes.plan.citedBody":
+    "查看 ChatGPT 回答时引用了哪些网站，以及其中是否有你的网站。",
+  "aiRes.plan.trackTitle": "跟踪重要的提示词",
+  "aiRes.plan.trackBody": "选择值得关注的提示词，一步添加到提示词跟踪。",
 };

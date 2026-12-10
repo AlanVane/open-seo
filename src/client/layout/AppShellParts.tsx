@@ -126,7 +126,7 @@ function MissingSeoSetupModal({ onClose }: { onClose: () => void }) {
             onClick={onClose}
             className={btnClass("primary")}
           >
-            Open setup guide
+            {t("ui.openSetupGuide")}
             <ArrowSquareOutIcon aria-hidden />
           </Link>
         </>

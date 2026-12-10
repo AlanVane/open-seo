@@ -3,43 +3,54 @@ import { LinkIcon, ListPlusIcon, ChatsIcon } from "@phosphor-icons/react";
 import { z } from "zod";
 import { PromptResearchPage } from "@/client/features/ai-visibility/PromptResearchPage";
 import { PlanGate } from "@/client/features/billing/PlanGate";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export const Route = createFileRoute(
   "/_app/p/$projectId/ai-visibility/research",
 )({
-  head: () => pageHead("Prompt Research"),
+  head: () => pageHeadKey("pageTitle.promptResearch"),
   validateSearch: z.object({ q: z.string().trim().max(100).optional() }),
   component: AiResearchRoute,
 });
 
-const PROMPT_RESEARCH_FEATURES = [
+const PROMPT_RESEARCH_FEATURES: {
+  icon: typeof ChatsIcon;
+  title: MessageKey;
+  body: MessageKey;
+}[] = [
   {
     icon: ChatsIcon,
-    title: "Questions about your market",
-    body: "See the questions people ask about a keyword, most common first, with ChatGPT's answer to each.",
+    title: "aiRes.plan.questionsTitle",
+    body: "aiRes.plan.questionsBody",
   },
   {
     icon: LinkIcon,
-    title: "Who gets cited",
-    body: "See which sites ChatGPT cited when it answered, and whether yours is one of them.",
+    title: "aiRes.plan.citedTitle",
+    body: "aiRes.plan.citedBody",
   },
   {
     icon: ListPlusIcon,
-    title: "Track the ones that matter",
-    body: "Pick the questions worth watching and add them to Prompt Tracking in one step.",
+    title: "aiRes.plan.trackTitle",
+    body: "aiRes.plan.trackBody",
   },
 ];
 
 function AiResearchRoute() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const { q } = Route.useSearch();
   return (
     <PlanGate
       projectId={projectId}
-      feature="Prompt Research"
-      description="Find questions people ask about your market, see how ChatGPT answers them, and check which sites the answers cite."
-      features={PROMPT_RESEARCH_FEATURES}
+      feature={t("aiRes.plan.feature")}
+      description={t("aiRes.plan.description")}
+      features={PROMPT_RESEARCH_FEATURES.map((feature) => ({
+        ...feature,
+        title: t(feature.title),
+        body: t(feature.body),
+      }))}
     >
       <PromptResearchPage key={projectId} projectId={projectId} keyword={q} />
     </PlanGate>

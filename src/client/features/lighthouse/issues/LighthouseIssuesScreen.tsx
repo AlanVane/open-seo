@@ -11,7 +11,10 @@ import {
   getAuditLighthouseIssues,
 } from "@/serverFunctions/lighthouse";
 import { downloadFile } from "@/client/lib/download";
-import { getErrorCode } from "@/client/lib/error-messages";
+import {
+  getErrorCode,
+  getStandardErrorMessage,
+} from "@/client/lib/error-messages";
 import { exportRows } from "@/client/lib/exportRows";
 import {
   PageFrame,
@@ -264,9 +267,7 @@ function useLighthouseIssuesActions({
       downloadFile(exported.content, exported.filename, "application/json");
       toast.success(t("lighthouse.downloadStarted"));
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : t("lighthouse.exportFailed");
-      toast.error(message);
+      toast.error(getStandardErrorMessage(error, t("lighthouse.exportFailed")));
     }
   };
 
@@ -289,9 +290,7 @@ function useLighthouseIssuesActions({
       await copyText(exported.content);
       toast.success(toastMessage);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : t("lighthouse.copyFailed");
-      toast.error(message);
+      toast.error(getStandardErrorMessage(error, t("lighthouse.copyFailed")));
     }
   };
 

@@ -1,4 +1,4 @@
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { ChartLineIcon } from "@phosphor-icons/react";
@@ -12,7 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
-import { LOCATIONS } from "@/client/features/keywords/locations";
+import { localizedLocationName } from "@/shared/keyword-locations";
 import { captureClientEvent } from "@/client/lib/posthog";
 import {
   addTrackingKeywords,
@@ -34,6 +34,7 @@ export function TrackRankingsMenu({
   trigger?: "dock" | "button";
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const queryClient = useQueryClient();
   const configsQuery = useQuery({
     queryKey: ["rankTrackingConfigs", projectId],
@@ -98,7 +99,7 @@ export function TrackRankingsMenu({
       >
         {add.isPending ? <Spinner size="xs" /> : <ChartLineIcon aria-hidden />}
         <span className={trigger === "dock" ? "o-t" : undefined}>
-          Track rankings
+          {t("sp.track.rankings")}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent
@@ -131,8 +132,7 @@ export function TrackRankingsMenu({
                 <span className="truncate">
                   {config.domain} ·{" "}
                   {config.locationName ??
-                    LOCATIONS[config.locationCode] ??
-                    config.locationCode}
+                    localizedLocationName(config.locationCode, locale)}
                 </span>
               </DropdownMenuItem>
             ))}

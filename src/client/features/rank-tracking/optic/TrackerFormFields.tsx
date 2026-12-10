@@ -1,4 +1,8 @@
-import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
+import {
+  localizedLanguageLabel,
+  SERP_LANGUAGE_OPTIONS,
+} from "@/shared/keyword-locations";
+import type { Locale } from "@/shared/i18n";
 import { pagesToDepth } from "@/shared/rank-tracking";
 import { domainField } from "@/types/schemas/domain";
 import { useId, type ReactNode } from "react";
@@ -24,10 +28,12 @@ import {
 import { type SaveConfigInput } from "../useSaveConfigMutations";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
-export const LANGUAGE_ITEMS = SERP_LANGUAGE_OPTIONS.map((language) => ({
-  value: language.code,
-  label: language.label,
-}));
+export function languageItems(locale: Locale) {
+  return SERP_LANGUAGE_OPTIONS.map((language) => ({
+    value: language.code,
+    label: localizedLanguageLabel(language, locale),
+  }));
+}
 
 export function depthItems(t: ReturnType<typeof useT>) {
   return Array.from({ length: 10 }, (_, i) => i + 1).map((pages) => ({

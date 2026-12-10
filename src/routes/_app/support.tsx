@@ -9,49 +9,51 @@ import type { ReactNode } from "react";
 import { CopyButton, Panel } from "@/client/components/optic";
 import { WorkspacePage } from "@/client/features/settings/optic/layout";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const DISCORD_URL = "https://discord.gg/c9uGs3cFXr";
 const GITHUB_URL = "https://github.com/every-app/open-seo";
 
 export const Route = createFileRoute("/_app/support")({
-  head: () => pageHead("Help & Community"),
+  head: () => pageHeadKey("pageTitle.helpCommunity"),
   component: SupportPage,
 });
 
 function SupportPage() {
+  const t = useT();
   return (
     <WorkspacePage
-      title="Help & Community"
-      description="We're super open to feedback and want to learn how you work, so we can make OpenSEO better."
+      title={t("sidebar.helpCommunity")}
+      description={t("support.description")}
     >
       <div className="o-ws-channels">
         <Channel
           icon={<EnvelopeSimpleIcon aria-hidden />}
-          title="Email"
-          description="Send ideas, problems, questions, or feedback directly."
+          title={t("support.emailTitle")}
+          description={t("support.emailDescription")}
           action={
             <CopyButton
               value={SUPPORT_EMAIL}
               label={SUPPORT_EMAIL}
-              successMessage="Email copied to clipboard"
+              successMessage={t("support.emailCopied")}
               size="md"
             />
           }
         />
         <Channel
           icon={<ChatsIcon aria-hidden />}
-          title="Discord"
-          description="Ask for help, share ideas and learn from the community."
+          title={t("support.discordTitle")}
+          description={t("support.discordDescription")}
           href={DISCORD_URL}
-          cta="Join the Discord"
+          cta={t("support.discordCta")}
         />
         <Channel
           icon={<GithubLogoIcon aria-hidden />}
-          title="GitHub Issues"
-          description="Report bugs or request features on GitHub."
+          title={t("support.githubTitle")}
+          description={t("support.githubDescription")}
           href={`${GITHUB_URL}/issues`}
-          cta="Open an issue"
+          cta={t("support.githubCta")}
         />
       </div>
     </WorkspacePage>

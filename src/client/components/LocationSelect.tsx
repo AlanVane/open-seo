@@ -14,8 +14,12 @@ import {
   ComboboxTrigger,
 } from "@/client/components/ui/combobox";
 import { InputGroupAddon } from "@/client/components/ui/input-group";
-import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
-import { useT } from "@/client/i18n/I18nProvider";
+import {
+  LOCATION_OPTIONS,
+  localizedCountryLabel,
+} from "@/shared/keyword-locations";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { Locale } from "@/shared/i18n";
 
 type LocationOption = (typeof LOCATION_OPTIONS)[number];
 type LocationGroup = { value: string; items: LocationOption[] };
@@ -30,26 +34,35 @@ const POPULAR_LOCATION_CODES = new Set([
   2036, 2076, 2124, 2250, 2276, 2356, 2528, 2724, 2826, 2840,
 ]);
 
-function matches(option: LocationOption, query: string): boolean {
+function matches(
+  option: LocationOption,
+  query: string,
+  locale: Locale,
+): boolean {
   const needle = query.trim().toLowerCase();
   if (!needle) return true;
   return (
+    localizedCountryLabel(option, locale).toLowerCase().includes(needle) ||
     option.label.toLowerCase().includes(needle) ||
     option.shortLabel.toLowerCase().includes(needle)
   );
 }
 
-function groupLocationOptions(selected: LocationOption | null) {
+function groupLocationOptions(
+  selected: LocationOption | null,
+  popularLabel: string,
+  allLabel: string,
+) {
   const rest = LOCATION_OPTIONS.filter((option) => option !== selected);
   const groups: LocationGroup[] = [
     // The selected country needs no heading: it sits first with its check.
     { value: "", items: selected ? [selected] : [] },
     {
-      value: "Popular",
+      value: popularLabel,
       items: rest.filter((option) => POPULAR_LOCATION_CODES.has(option.code)),
     },
     {
-      value: "All countries",
+      value: allLabel,
       items: rest.filter((option) => !POPULAR_LOCATION_CODES.has(option.code)),
     },
   ];
@@ -66,23 +79,39 @@ export function LocationChipSelect({
   trigger: ReactElement;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const selected =
     LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
-  const groups = useMemo(() => groupLocationOptions(selected), [selected]);
-  const label = selected?.label ?? "Select country";
+  const groups = useMemo(
+    () =>
+      groupLocationOptions(
+        selected,
+        t("ui.popularCountries"),
+        t("ui.allCountries"),
+      ),
+    [selected, t],
+  );
+  const label = selected
+    ? localizedCountryLabel(selected, locale)
+    : t("ui.selectCountry");
 
   return (
     <Combobox
       items={groups}
       value={selected}
-      itemToStringLabel={(option: LocationOption) => option.label}
+      itemToStringLabel={(option: LocationOption) =>
+        localizedCountryLabel(option, locale)
+      }
       autoHighlight
-      filter={matches}
+      filter={(option, query) => matches(option, query, locale)}
       onValueChange={(option: LocationOption | null) => {
         if (option) onChange(option.code);
       }}
     >
-      <ComboboxTrigger aria-label={`Country: ${label}`} render={trigger}>
+      <ComboboxTrigger
+        aria-label={t("ui.countryAria", { country: label })}
+        render={trigger}
+      >
         <CountryFlag locationCode={value} />
         {label}
       </ComboboxTrigger>
@@ -107,7 +136,7 @@ export function LocationChipSelect({
                 {(option: LocationOption) => (
                   <ComboboxItem key={option.code} value={option}>
                     <CountryFlag locationCode={option.code} />
-                    {option.label}
+                    {localizedCountryLabel(option, locale)}
                   </ComboboxItem>
                 )}
               </ComboboxCollection>

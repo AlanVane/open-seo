@@ -1,8 +1,6 @@
 import { sortBy } from "remeda";
 import type { MonthlySearch } from "@/types/keywords";
 
-export { LOCATIONS } from "./locations";
-
 /** The most recent 12 months of a trend, oldest first. */
 export function lastTwelveMonths(trend: MonthlySearch[]): MonthlySearch[] {
   return sortBy(trend, (item) => item.year * 100 + item.month).slice(-12);

@@ -15,7 +15,10 @@ import type { DomainSearchHistoryItem } from "@/client/hooks/useDomainSearchHist
 import { projectContextQueryKey } from "@/client/features/projects/project-context/shared";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { getProjectContext } from "@/serverFunctions/projectContext";
-import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
+import {
+  localizedCountryLabel,
+  LOCATION_OPTIONS,
+} from "@/shared/keyword-locations";
 import { Favicon } from "@/client/components/optic";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
@@ -142,9 +145,14 @@ export function StartPanels({
                         <>
                           <span aria-hidden>·</span>
                           <CountryFlag locationCode={item.locationCode} />
-                          {LOCATION_OPTIONS.find(
-                            (option) => option.code === item.locationCode,
-                          )?.label ?? item.locationCode}
+                          {(() => {
+                            const country = LOCATION_OPTIONS.find(
+                              (option) => option.code === item.locationCode,
+                            );
+                            return country
+                              ? localizedCountryLabel(country, locale)
+                              : item.locationCode;
+                          })()}
                         </>
                       ) : null}
                     </small>

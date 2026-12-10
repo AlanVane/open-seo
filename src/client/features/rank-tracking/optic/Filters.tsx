@@ -219,7 +219,7 @@ function FilterPanel({
                 <MagnifyingGlassIcon aria-hidden />
                 <input
                   value={values.include}
-                  placeholder="audit, checker"
+                  placeholder={t("rank.filters.includePlaceholder")}
                   aria-label={t("rank.filters.includeAria")}
                   onChange={(event) =>
                     onChange({ include: event.target.value })
@@ -233,7 +233,7 @@ function FilterPanel({
                 <MinusIcon aria-hidden />
                 <input
                   value={values.exclude}
-                  placeholder="free, jobs"
+                  placeholder={t("rank.filters.excludePlaceholder")}
                   aria-label={t("rank.filters.excludeAria")}
                   onChange={(event) =>
                     onChange({ exclude: event.target.value })

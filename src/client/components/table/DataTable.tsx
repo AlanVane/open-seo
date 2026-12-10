@@ -270,7 +270,7 @@ export function DataTable<TData>({
                             size="sm"
                             onClick={onClearFilters}
                           >
-                            Clear filters
+                            {t("ui.clearFilters")}
                           </Button>
                         ) : undefined
                       }

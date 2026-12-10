@@ -1,4 +1,6 @@
 import { type DistanceUnit, formatDistance } from "@/shared/distance-unit";
+import type { Locale } from "@/shared/i18n";
+import { translate } from "@/shared/i18n/messages";
 
 export enum LocalScanStatus {
   Queued = "queued",
@@ -111,11 +113,17 @@ type RankedPoint = {
   resultsCount: number | null;
 };
 
-export function localPointLabel(point: RankedPoint) {
-  if (point.status === LocalPointStatus.Pending) return "Pending";
-  if (point.status === LocalPointStatus.Failed) return "Search failed";
+export function localPointLabel(point: RankedPoint, locale: Locale = "en") {
+  if (point.status === LocalPointStatus.Pending) {
+    return translate(locale, "ls.pending");
+  }
+  if (point.status === LocalPointStatus.Failed) {
+    return translate(locale, "ls.searchFailed");
+  }
   if (point.rank != null) return `#${point.rank}`;
   return (point.resultsCount ?? 0) >= LOCAL_RANK_DEPTH
-    ? "Not in returned top 20"
-    : `Not found · ${point.resultsCount ?? 0} listings returned`;
+    ? translate(locale, "ls.notInReturnedTop")
+    : translate(locale, "ls.notFoundListings", {
+        count: point.resultsCount ?? 0,
+      });
 }

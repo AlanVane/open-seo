@@ -14,6 +14,7 @@ import {
   type SearchPerformanceTableRow,
 } from "./SearchPerformanceColumns";
 import type { DetailSelection } from "./searchPerformanceQueries";
+import type { MessageKey } from "@/shared/i18n/messages";
 import {
   ErrorStrip,
   Footer,
@@ -28,9 +29,9 @@ export type TableQuery = UseQueryResult<
   Awaited<ReturnType<typeof getSearchPerformanceTable>>
 >;
 
-const NOUN = {
-  query: { one: "query", many: "queries" },
-  page: { one: "page", many: "pages" },
+const NOUN: Record<"query" | "page", { one: MessageKey; many: MessageKey }> = {
+  query: { one: "sp.noun.query", many: "sp.noun.queries" },
+  page: { one: "sp.noun.page", many: "sp.noun.pages" },
 };
 
 function dimensionValue(row: SearchPerformanceTableRow, field: string) {
@@ -79,7 +80,10 @@ export function DimensionTable({
     () => (data ? sortRows(data.rows, sort, dimensionValue) : []),
     [data, sort],
   );
-  const noun = NOUN[dimension];
+  const noun = {
+    one: t(NOUN[dimension].one),
+    many: t(NOUN[dimension].many),
+  };
 
   const error = query.isError ? (
     <ErrorStrip
@@ -94,7 +98,7 @@ export function DimensionTable({
       <>
         <div className="o-load-line sp-load-line" role="status">
           <Spinner />
-          <span>Loading {noun.many} from Search Console</span>
+          <span>{t("sp.loadingNoun", { noun: noun.many })}</span>
         </div>
         <GhostRows cols={showPosition ? 5 : 4} />
       </>
@@ -120,30 +124,30 @@ export function DimensionTable({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => onPage(1)}
               >
-                Go to the first page
+                {t("sp.firstPage")}
               </button>
             }
           />
         ) : filtered ? (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={`No ${noun.many} match these filters`}
+            title={t("sp.noMatchFilters", { noun: noun.many })}
             actions={
               <button
                 type="button"
                 className="o-btn o-btn-secondary o-sm"
                 onClick={onClearFilters}
               >
-                Clear filters
+                {t("sp.clearFilters")}
               </button>
             }
           />
         ) : (
           <Message
             icon={MagnifyingGlassMinusIcon}
-            title={`No ${noun.many} for these dates`}
+            title={t("sp.noRowsForDates", { noun: noun.many })}
           >
-            Search Console data can take a few days to appear for a new site.
+            {t("sp.dataDelay")}
           </Message>
         )}
       </>

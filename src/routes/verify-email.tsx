@@ -15,7 +15,7 @@ import {
 } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const verificationIssueSchema = z
@@ -28,7 +28,7 @@ const verifyEmailSearchSchema = authRedirectSearchSchema.extend({
 });
 
 export const Route = createFileRoute("/verify-email")({
-  head: () => pageHead("Verify email"),
+  head: () => pageHeadKey("pageTitle.verifyEmail"),
   validateSearch: verifyEmailSearchSchema,
   component: VerifyEmailPage,
 });
@@ -181,7 +181,7 @@ function VerifyEmailPage() {
         callbackURL: callbackURL.toString(),
       });
       if (result.error) {
-        toast.error(result.error.message || t("auth.resendEmailError"));
+        toast.error(t("auth.resendEmailError"));
         return;
       }
       captureClientEvent("auth:verification_resend");

@@ -383,7 +383,7 @@ describe("saved local SEO scans", () => {
     expect(state.scans.find((row) => row.id === scan.id)).toMatchObject({
       summary: { completed: 7, found: 1, averageRank: 2, top3Percent: 14 },
     });
-    expect(saved.points.slice(0, 4).map(localPointLabel)).toEqual([
+    expect(saved.points.slice(0, 4).map((p) => localPointLabel(p))).toEqual([
       "Search failed",
       "#2",
       "Search failed",

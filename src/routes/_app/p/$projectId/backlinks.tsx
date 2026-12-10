@@ -5,10 +5,10 @@ import {
   backlinksSearchSchema,
 } from "@/types/schemas/backlinks";
 import { defaultScopeForInput } from "@/shared/researchScope";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/backlinks")({
-  head: () => pageHead("Backlinks"),
+  head: () => pageHeadKey("pageTitle.backlinks"),
   validateSearch: backlinksSearchSchema,
   component: BacklinksRoute,
 });
