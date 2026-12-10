@@ -98,7 +98,7 @@ export function KeywordResearchLayout({
           ) : (
             <PageHead
               title={t("keywords.title")}
-              description="Find keyword ideas, how often people search for them, and who ranks today."
+              description={t("keywords.description")}
             />
           )
         }

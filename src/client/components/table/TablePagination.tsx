@@ -1,6 +1,7 @@
 import { CaretLeftIcon, CaretRightIcon } from "@phosphor-icons/react";
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/client/components/ui/button";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   Select,
   SelectContent,
@@ -53,6 +54,7 @@ export function TablePagination<TSize extends number>({
   onPageSizeChange,
   renderPageButton = PageButton,
 }: Props<TSize>) {
+  const t = useT();
   const totalPages =
     pageRange?.pageCount ??
     (totalCount != null ? Math.max(1, Math.ceil(totalCount / pageSize)) : null);
@@ -80,7 +82,7 @@ export function TablePagination<TSize extends number>({
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
         {pageSizes && onPageSizeChange ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
-            <span className="whitespace-nowrap">Rows per page</span>
+            <span className="whitespace-nowrap">{t("ui.rowsPerPage")}</span>
             <Select
               value={pageSize}
               onValueChange={(value) => {
@@ -91,7 +93,7 @@ export function TablePagination<TSize extends number>({
               <SelectTrigger
                 size="sm"
                 className="w-20"
-                aria-label="Rows per page"
+                aria-label={t("ui.rowsPerPage")}
               >
                 <SelectValue />
               </SelectTrigger>

@@ -10,6 +10,7 @@ import type {
   RankCheckScheduleTime,
   RankTrackingConfig,
 } from "@/types/schemas/rank-tracking";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export type SaveConfigInput = {
   domain: string;
@@ -65,9 +66,9 @@ export function useSaveConfigMutations(input: {
           `Location added with ${result.copiedKeywords} keyword${result.copiedKeywords === 1 ? "" : "s"}`,
         );
       } else if (isAddLocation) {
-        toast.success("Location added");
+        toast.success(getClientT()("ui.locationAdded"));
       } else {
-        toast.success("Domain added for rank tracking");
+        toast.success(getClientT()("ui.domainAdded"));
       }
       if (result.overLimit) {
         const { notAdded, limit } = result.overLimit;
@@ -76,7 +77,7 @@ export function useSaveConfigMutations(input: {
         );
       }
       if (result.checkScheduledSoon) {
-        toast.info("The scheduled check within the hour covers these keywords");
+        toast.info(getClientT()("ui.scheduledCheckCovers"));
       }
       onCreated(result.id, { copiedFromSource });
     },
@@ -97,7 +98,7 @@ export function useSaveConfigMutations(input: {
       }),
     onSuccess: () => {
       captureClientEvent("rank_tracking:config_update");
-      toast.success("Configuration updated");
+      toast.success(getClientT()("ui.configUpdated"));
       onUpdated();
     },
   });

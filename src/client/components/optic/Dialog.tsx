@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { XIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 import { cn } from "cn";
 import {
   Dialog,
@@ -49,6 +50,7 @@ export function GlassDialog({
   className?: string;
   children?: ReactNode;
 }) {
+  const t = useT();
   return (
     <Dialog
       open={open}
@@ -88,7 +90,7 @@ export function GlassDialog({
         {closeButton ? (
           <DialogClose
             disabled={busy}
-            aria-label="Close"
+            aria-label={t("common.close")}
             className={cn(btnClass("quiet", "sm"), "o-icon-btn o-dialog-x")}
           >
             <XIcon aria-hidden />

@@ -15,6 +15,7 @@ import { InputGroupAddon } from "@/client/components/ui/input-group";
 import { searchSerpLocations } from "@/serverFunctions/serp-locations";
 import { formatLocationLabel } from "@/shared/keyword-locations";
 import type { SerpLocationResult } from "@/server/lib/dataforseo/serp-locations";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // The selected value is only a location name, so it has no type badge.
 type LocationItem = Pick<SerpLocationResult, "locationName" | "displayLabel"> &
@@ -105,6 +106,7 @@ export function SerpLocationChip({
   /** The clear control shown while a location is chosen. */
   renderClear: (props: { onClick: () => void; label: string }) => ReactNode;
 }) {
+  const t = useT();
   const { setQuery, searching, results, emptyMessage } =
     useSerpLocationSearch(countryCode);
 
@@ -143,12 +145,12 @@ export function SerpLocationChip({
         <ComboboxContent className="w-80">
           <ComboboxInput
             showTrigger={false}
-            placeholder="Search"
+            placeholder={t("ui.search")}
             aria-label={`Search ${label.toLowerCase()}`}
           >
             <InputGroupAddon>
               {searching ? (
-                <Spinner label="Loading" />
+                <Spinner label={t("common.loading")} />
               ) : (
                 <MagnifyingGlassIcon />
               )}

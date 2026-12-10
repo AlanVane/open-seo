@@ -35,6 +35,7 @@ import {
   zhCN as searchPerformanceZh,
 } from "./messages/search-performance";
 import { en as commonEn, zhCN as commonZh } from "./messages/common";
+import { en as sharedUiEn, zhCN as sharedUiZh } from "./messages/shared-ui";
 import { en as dashboardEn, zhCN as dashboardZh } from "./messages/dashboard";
 import {
   en as dashboardPanelsEn,
@@ -160,6 +161,7 @@ import {
  */
 export const en = {
   ...commonEn,
+  ...sharedUiEn,
   ...navEn,
   ...settingsEn,
   ...settingsExtraEn,
@@ -217,6 +219,7 @@ export type MessageKey = keyof typeof en;
 
 const zhCN: Record<MessageKey, string> = {
   ...commonZh,
+  ...sharedUiZh,
   ...navZh,
   ...settingsZh,
   ...settingsExtraZh,
