@@ -6,19 +6,24 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/client/components/ui/combobox";
-import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
-import { useT } from "@/client/i18n/I18nProvider";
+import {
+  LOCATION_OPTIONS,
+  localizedCountryLabel,
+} from "@/shared/keyword-locations";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { Locale } from "@/shared/i18n";
 
 type LocationOption = (typeof LOCATION_OPTIONS)[number];
 
-// Matches the start of the name or of any word in it, so "uni" finds United
-// States, not Tunisia, and "united states" still finds United States.
-function matchesCountry(option: LocationOption, query: string) {
+// Matches the localized name or its ISO code, so the picker works in either
+// language.
+function matchesCountry(option: LocationOption, query: string, locale: Locale) {
   const needle = query.trim().toLowerCase();
-  const label = option.label.toLowerCase();
+  const label = localizedCountryLabel(option, locale).toLowerCase();
   return (
     label.startsWith(needle) ||
     label.split(/[\s-]+/).some((word) => word.startsWith(needle)) ||
+    option.label.toLowerCase().includes(needle) ||
     option.shortLabel.toLowerCase().startsWith(needle)
   );
 }
@@ -37,15 +42,16 @@ export function CountryCombobox({
   options?: readonly LocationOption[];
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const country = options.find((option) => option.code === value) ?? null;
 
   return (
     <Combobox
       items={options}
       value={country}
-      itemToStringLabel={(option) => option.label}
+      itemToStringLabel={(option) => localizedCountryLabel(option, locale)}
       autoHighlight
-      filter={matchesCountry}
+      filter={(option, query) => matchesCountry(option, query, locale)}
       onValueChange={(option) => {
         if (option) onChange(option.code);
       }}
@@ -60,7 +66,7 @@ export function CountryCombobox({
         <ComboboxList>
           {(option: LocationOption) => (
             <ComboboxItem key={option.code} value={option}>
-              {option.label}
+              {localizedCountryLabel(option, locale)}
             </ComboboxItem>
           )}
         </ComboboxList>

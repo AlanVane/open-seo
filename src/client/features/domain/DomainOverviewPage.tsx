@@ -20,10 +20,9 @@ import {
   DEFAULT_DOMAIN_KEYWORDS_PAGE_SIZE,
   type DomainSearchParams,
 } from "@/types/schemas/domain";
-import {
-  LOCATIONS,
-  isLabsLocationCode,
-} from "@/client/features/keywords/locations";
+import { isLabsLocationCode } from "@/client/features/keywords/locations";
+import { localizedLocationName } from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import { useDomainSearchHistory } from "@/client/hooks/useDomainSearchHistory";
 import type { DomainSearchHistoryItem } from "@/client/hooks/useDomainSearchHistory";
 import {
@@ -51,12 +50,13 @@ import {
   toSortSearchParam,
 } from "@/client/features/domain/utils";
 import {
-  RESEARCH_SCOPE_LABELS,
   defaultScopeForPath,
   parseResearchTarget,
   toScopeSearchParam,
   type ResearchScope,
 } from "@/shared/researchScope";
+import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
+import { getClientT } from "@/client/i18n/getClientT";
 import { shouldValidateFieldOnChange } from "@/client/lib/forms";
 import { buildDomainFiltersClearSearchUpdate } from "@/client/features/domain/domainFilterUtils";
 import { captureClientEvent } from "@/client/lib/posthog";
@@ -508,11 +508,11 @@ export function DomainOverviewPage({
           input.locationCode == null ||
           input.locationCode === routeState.defaultLocationCode
             ? ""
-            : ` ${LOCATIONS[input.locationCode] ?? input.locationCode}`;
+            : ` ${localizedLocationName(input.locationCode, getClientLocale())}`;
         // A scope other than the input's own (Exact URL for a path) is named,
         // so two lookups of one URL don't share a label.
         const scopeSuffix = toScopeSearchParam(input.domain, input.scope)
-          ? ` · ${RESEARCH_SCOPE_LABELS[input.scope]}`
+          ? ` · ${getClientT()(SCOPE_LABELS[input.scope])}`
           : "";
         return `${input.domain}${scopeSuffix}${locationSuffix}`;
       },

@@ -1,4 +1,11 @@
 export const en = {
+  "keywords.validation.enterKeyword": "Please enter at least one keyword.",
+  "keywords.validation.tooMany":
+    "Please enter no more than {count} keywords (one per line).",
+  "keywords.wildcard.needWord":
+    "Add at least one word besides *, like best * for dogs.",
+  "keywords.wildcard.unsupportedCountry":
+    "Wildcard search isn't available for this country.",
   "keywords.title": "Keyword Research",
   "keywords.description":
     "Find keyword ideas, how often people search for them, and who ranks today.",
@@ -82,6 +89,11 @@ export const en = {
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
+  "keywords.validation.enterKeyword": "请至少输入一个关键词。",
+  "keywords.validation.tooMany": "最多输入 {count} 个关键词（每行一个）。",
+  "keywords.wildcard.needWord":
+    "请在 * 之外至少添加一个词，例如 best * for dogs。",
+  "keywords.wildcard.unsupportedCountry": "此国家不支持通配符搜索。",
   "keywords.title": "关键词研究",
   "keywords.description": "查找关键词灵感、搜索频率，以及当前排名情况。",
   "keywords.recentSearches": "最近查询",

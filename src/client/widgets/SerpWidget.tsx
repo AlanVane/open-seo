@@ -20,10 +20,14 @@ import {
   TableRow,
 } from "@/client/components/ui/table";
 import { safeHttpUrl } from "@/shared/safe-url";
-import { LOCATIONS } from "@/shared/keyword-locations";
+import {
+  localizedLanguageLabel,
+  localizedLocationName,
+  SERP_LANGUAGE_OPTIONS,
+} from "@/shared/keyword-locations";
 import type { SerpData } from "@/shared/mcp-contracts";
 import type { WidgetHost } from "./host";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 export function SerpWidget({
   host,
@@ -33,6 +37,7 @@ export function SerpWidget({
   data: SerpData;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const [query, setQuery] = useState(0);
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [filter, setFilter] = useState("");
@@ -113,9 +118,16 @@ export function SerpWidget({
                 {[
                   result.locationName,
                   result.locationCode
-                    ? LOCATIONS[result.locationCode]
+                    ? localizedLocationName(result.locationCode, locale)
                     : t("ui.projectDefaultMarket"),
-                  result.languageCode,
+                  (() => {
+                    const language = SERP_LANGUAGE_OPTIONS.find(
+                      (option) => option.code === result.languageCode,
+                    );
+                    return language
+                      ? localizedLanguageLabel(language, locale)
+                      : result.languageCode;
+                  })(),
                   result.device ?? t("ui.desktop"),
                 ]
                   .filter(Boolean)

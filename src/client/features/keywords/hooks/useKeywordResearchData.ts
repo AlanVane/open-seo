@@ -2,8 +2,11 @@ import { useEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { captureClientEvent } from "@/client/lib/posthog";
-import { LOCATIONS } from "@/client/features/keywords/utils";
-import { formatLocationLabel } from "@/shared/keyword-locations";
+import {
+  formatLocationLabel,
+  localizedLocationName,
+} from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import { parseKeywordInput } from "@/client/features/keywords/state/keywordControllerActions";
 import { researchKeywords } from "@/serverFunctions/keywords";
 import type {
@@ -180,7 +183,7 @@ export function useKeywordResearchData(
       displayedLocationCode,
       request.locationName
         ? formatLocationLabel(request.locationName)
-        : LOCATIONS[displayedLocationCode] || "Unknown",
+        : localizedLocationName(displayedLocationCode, getClientLocale()),
       request.locationName,
     );
   }, [

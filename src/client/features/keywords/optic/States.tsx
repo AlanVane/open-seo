@@ -5,7 +5,8 @@ import {
 } from "@phosphor-icons/react";
 import { getErrorCode } from "@/client/lib/error-messages";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
-import { LOCATIONS } from "@/client/features/keywords/utils";
+import { localizedLocationName } from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
 import { Spinner } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -226,8 +227,10 @@ export function NoResults({
           {t("keywords.states.noDataBody", {
             keyword: lastSearchKeyword,
             location:
-              LOCATIONS[lastSearchLocationCode] ||
-              t("keywords.states.thisLocation"),
+              localizedLocationName(
+                lastSearchLocationCode,
+                getClientLocale(),
+              ) || t("keywords.states.thisLocation"),
           })}
         </p>
       </div>

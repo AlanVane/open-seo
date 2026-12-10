@@ -1,5 +1,16 @@
 export const en = {
   "aiBrand.title": "Brand Lookup",
+  "aiBrand.export.url": "URL",
+  "aiBrand.export.domain": "Domain",
+  "aiBrand.export.platform": "Platform",
+  "aiBrand.export.sourceMentions": "Source mentions",
+  "aiBrand.export.sourceAiSearchVolume": "Source AI search volume",
+  "aiBrand.export.fetchedSamplePromptExamples":
+    "Fetched-sample prompt examples",
+  "aiBrand.export.query": "Query",
+  "aiBrand.export.aiSearchVolume": "AI search volume",
+  "aiBrand.export.firstSeen": "First seen",
+  "aiBrand.export.lastSeen": "Last seen",
   "aiBrand.description":
     "See how often AI answers cite a brand or domain, for which prompts, and next to whom.",
   "aiBrand.recentLookups": "Recent lookups",
@@ -193,6 +204,16 @@ export const en = {
 
 export const zhCN: Record<keyof typeof en, string> = {
   "aiBrand.title": "品牌查询",
+  "aiBrand.export.url": "URL",
+  "aiBrand.export.domain": "域名",
+  "aiBrand.export.platform": "平台",
+  "aiBrand.export.sourceMentions": "来源提及次数",
+  "aiBrand.export.sourceAiSearchVolume": "来源 AI 搜索量",
+  "aiBrand.export.fetchedSamplePromptExamples": "抓取样本提示词示例",
+  "aiBrand.export.query": "查询",
+  "aiBrand.export.aiSearchVolume": "AI 搜索量",
+  "aiBrand.export.firstSeen": "首次出现",
+  "aiBrand.export.lastSeen": "最近出现",
   "aiBrand.description":
     "查看 AI 回答引用某个品牌或域名的频率、相关提示词，以及同时被引用的对象。",
   "aiBrand.recentLookups": "最近查询",

@@ -312,7 +312,7 @@ function SavedKeywordsPage() {
               ? {
                   message: getStandardErrorMessage(
                     savedKeywordsQuery.error,
-                    "Saved keywords didn't load.",
+                    t("saved.loadError"),
                   ),
                   retry: () => void savedKeywordsQuery.refetch(),
                   retrying: savedKeywordsQuery.isFetching,

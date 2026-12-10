@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- active and archived lists share the page's columns and actions */
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
@@ -41,7 +42,10 @@ import { useOrgPermission } from "@/client/features/team/organizationQueries";
 import {
   getLanguageOptions,
   LOCATION_OPTIONS,
+  localizedCountryLabel,
+  localizedLanguageLabel,
 } from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
@@ -57,12 +61,19 @@ function marketLabel(
   project: Pick<ProjectSummary, "locationCode" | "languageCode">,
   t: ReturnType<typeof useT>,
 ) {
-  const country =
-    LOCATION_OPTIONS.find((option) => option.code === project.locationCode)
-      ?.label ?? t("projects.unknownMarket");
-  const language = getLanguageOptions(project.locationCode).find(
+  const locale = getClientLocale();
+  const countryOption = LOCATION_OPTIONS.find(
+    (option) => option.code === project.locationCode,
+  );
+  const country = countryOption
+    ? localizedCountryLabel(countryOption, locale)
+    : t("projects.unknownMarket");
+  const languageOption = getLanguageOptions(project.locationCode).find(
     (option) => option.code === project.languageCode,
-  )?.label;
+  );
+  const language = languageOption
+    ? localizedLanguageLabel(languageOption, locale)
+    : undefined;
   return language ? `${country} · ${language}` : country;
 }
 

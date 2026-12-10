@@ -22,9 +22,9 @@ import {
 } from "@/client/components/ui/combobox";
 import { cn } from "cn";
 import { Btn, btnClass } from "@/client/components/optic";
-import { LOCATIONS } from "@/shared/keyword-locations";
+import { LOCATIONS, localizedLocationName } from "@/shared/keyword-locations";
 import type { ProjectSummary } from "./types";
-import { useT } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
 const SEARCH_THRESHOLD = 8;
 
@@ -61,6 +61,7 @@ export function ProjectSwitcher({
   onCloseDrawer?: () => void;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
   const canCreateProject = useOrgPermission({ project: ["create"] });
@@ -188,7 +189,7 @@ export function ProjectSwitcher({
                 {sharesDomainAcrossCountries(project, projects) &&
                 LOCATIONS[project.locationCode] ? (
                   <span className="ml-auto shrink-0 text-xs text-muted-foreground">
-                    {LOCATIONS[project.locationCode]}
+                    {localizedLocationName(project.locationCode, locale)}
                   </span>
                 ) : null}
               </ComboboxItem>

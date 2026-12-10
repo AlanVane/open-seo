@@ -23,9 +23,13 @@ import {
   SelectValue,
 } from "@/client/components/ui/select";
 import { CountryFlag } from "@/client/components/CountryFlag";
-import { LOCATIONS } from "@/client/features/keywords/locations";
 import type { getRankTrackingConfigSummaries } from "@/serverFunctions/rank-tracking";
-import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
+import {
+  localizedLanguageLabel,
+  localizedLocationName,
+  SERP_LANGUAGE_OPTIONS,
+} from "@/shared/keyword-locations";
+import { getClientLocale } from "@/client/i18n/getClientT";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { RankTrackingListSearch } from "@/types/schemas/rank-tracking-search";
 import {
@@ -52,9 +56,8 @@ function scheduleKey(interval: ConfigSummary["scheduleInterval"]): MessageKey {
 }
 
 function languageLabel(code: string) {
-  return (
-    SERP_LANGUAGE_OPTIONS.find((option) => option.code === code)?.label ?? code
-  );
+  const option = SERP_LANGUAGE_OPTIONS.find((entry) => entry.code === code);
+  return option ? localizedLanguageLabel(option, getClientLocale()) : code;
 }
 
 export function TrackerGrid({
@@ -269,7 +272,7 @@ export function ListFilters({
     if (loc && !next.locations.some((o) => o.value === String(loc))) {
       next.locations.push({
         value: String(loc),
-        label: LOCATIONS[loc] ?? String(loc),
+        label: localizedLocationName(loc, getClientLocale()),
       });
     }
     return next;

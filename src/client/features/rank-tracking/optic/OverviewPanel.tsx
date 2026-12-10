@@ -6,7 +6,10 @@ import { Seg } from "@/client/components/optic";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import { getRankConfigTrend } from "@/serverFunctions/rank-tracking";
-import { SERP_LANGUAGE_OPTIONS } from "@/shared/keyword-locations";
+import {
+  localizedLanguageLabel,
+  SERP_LANGUAGE_OPTIONS,
+} from "@/shared/keyword-locations";
 import type {
   RankTrackingConfig,
   RankTrackingRow,
@@ -166,10 +169,14 @@ function TrackerMeta({
   costUsd: number | undefined;
 }) {
   const t = useT();
+  const { locale } = useI18n();
   const market = marketLabel(config);
-  const language =
-    SERP_LANGUAGE_OPTIONS.find((option) => option.code === config.languageCode)
-      ?.label ?? config.languageCode;
+  const languageOption = SERP_LANGUAGE_OPTIONS.find(
+    (option) => option.code === config.languageCode,
+  );
+  const language = languageOption
+    ? localizedLanguageLabel(languageOption, locale)
+    : config.languageCode;
   const items: ReactNode[] = [
     <span
       key="market"

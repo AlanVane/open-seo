@@ -1,6 +1,6 @@
 import { sort } from "remeda";
-import { LOCATIONS } from "@/client/features/keywords/locations";
-import { devicesLabel } from "@/shared/rank-tracking";
+import { localizedLocationName } from "@/shared/keyword-locations";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 import type {
   RankTrackingConfig,
   RankTrackingRow,
@@ -100,18 +100,25 @@ export function getDomainListFilterOptions(configs: DomainFilterableConfig[]): {
   locations: DomainListFilterOption[];
 } {
   const deviceValues = new Set(configs.map((config) => config.devices));
+  const locale = getClientLocale();
+  const t = getClientT();
   const devices = DEVICE_FILTER_ORDER.filter((device) =>
     deviceValues.has(device),
   ).map((device) => ({
     value: device,
-    label: devicesLabel(device),
+    label:
+      device === "both"
+        ? t("rank.device.both")
+        : device === "desktop"
+          ? t("rank.device.desktop")
+          : t("rank.device.mobile"),
   }));
 
   const locationMap = new Map<number, string>();
   for (const config of configs) {
     locationMap.set(
       config.locationCode,
-      LOCATIONS[config.locationCode] ?? String(config.locationCode),
+      localizedLocationName(config.locationCode, locale),
     );
   }
 

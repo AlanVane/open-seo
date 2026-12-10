@@ -1,4 +1,6 @@
 import { isLabsLocationCode } from "./keyword-locations";
+import type { Locale } from "./i18n";
+import { translate } from "./i18n/messages";
 
 /**
  * Wildcard seeds like "best * for dogs", where `*` stands for any word or
@@ -21,13 +23,14 @@ export function wildcardAnchor(seed: string): string {
 export function keywordWildcardError(
   seed: string,
   locationCode: number,
+  locale: Locale = "en",
 ): string | null {
   if (!hasKeywordWildcard(seed)) return null;
   if (!wildcardAnchor(seed)) {
-    return "Add at least one word besides *, like best * for dogs.";
+    return translate(locale, "keywords.wildcard.needWord");
   }
   if (!isLabsLocationCode(locationCode)) {
-    return "Wildcard search isn't available for this country.";
+    return translate(locale, "keywords.wildcard.unsupportedCountry");
   }
   return null;
 }

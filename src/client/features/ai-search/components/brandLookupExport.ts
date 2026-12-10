@@ -1,5 +1,6 @@
 import type { CsvValue } from "@/client/lib/csv";
 import { formatPlatformLabel } from "@/client/features/ai-search/platformLabels";
+import type { MessageKey } from "@/shared/i18n/messages";
 import type { BrandLookupResult } from "@/types/schemas/ai-search";
 
 type CitationTab = "queries" | "pages";
@@ -11,16 +12,17 @@ export function buildBrandLookupExport(
   tab: CitationTab,
   sortedPages: PageRow[],
   sortedQueries: QueryRow[],
+  t: (key: MessageKey) => string,
 ): { headers: string[]; rows: CsvValue[][] } {
   if (tab === "pages") {
     return {
       headers: [
-        "URL",
-        "Domain",
-        "Platform",
-        "Source mentions",
-        "Source AI search volume",
-        "Fetched-sample prompt examples",
+        t("aiBrand.export.url"),
+        t("aiBrand.export.domain"),
+        t("aiBrand.export.platform"),
+        t("aiBrand.export.sourceMentions"),
+        t("aiBrand.export.sourceAiSearchVolume"),
+        t("aiBrand.export.fetchedSamplePromptExamples"),
       ],
       rows: sortedPages.map((row) => [
         row.url,
@@ -34,11 +36,11 @@ export function buildBrandLookupExport(
   }
   return {
     headers: [
-      "Query",
-      "Platform",
-      "AI search volume",
-      "First seen",
-      "Last seen",
+      t("aiBrand.export.query"),
+      t("aiBrand.export.platform"),
+      t("aiBrand.export.aiSearchVolume"),
+      t("aiBrand.export.firstSeen"),
+      t("aiBrand.export.lastSeen"),
     ],
     rows: sortedQueries.map((row) => [
       row.question,
