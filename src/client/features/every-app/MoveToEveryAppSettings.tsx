@@ -13,6 +13,8 @@ import {
   type MoveState,
 } from "@/client/features/every-app/runEveryAppMove";
 import { parseTransferCode } from "@/shared/every-app-transfer";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 enum GatewayPath {
   SetUp = "set-up",
@@ -21,6 +23,7 @@ enum GatewayPath {
 
 /** Settings → Move to Every App, on self-hosted installs, for owners. */
 export function MoveToEveryAppSettings() {
+  const t = useT();
   const { data: organization } = useQuery(organizationContextQueryOptions());
   const [open, setOpen] = useState(false);
   if (
@@ -30,27 +33,26 @@ export function MoveToEveryAppSettings() {
     return null;
   }
   return (
-    <Section title="Every App">
+    <Section title={t("everyApp.title")}>
       <Row
-        label="Move to Every App"
+        label={t("everyApp.moveTitle")}
         description={
           <>
-            Get team sign-in and all your apps in one place. Every project,
-            history and chat moves over intact.{" "}
+            {t("everyApp.moveDescription")}{" "}
             <a
               className="o-ws-link"
               href="https://everyapp.com/docs/apps/openseo"
               target="_blank"
               rel="noreferrer"
             >
-              About Every App
+              {t("everyApp.about")}
               <ArrowUpRightIcon aria-hidden />
             </a>
           </>
         }
       >
         <Btn size="sm" onClick={() => setOpen(true)}>
-          Move to Every App
+          {t("everyApp.moveTitle")}
         </Btn>
       </Row>
       {open ? <MoveDialog onClose={() => setOpen(false)} /> : null}
@@ -59,6 +61,7 @@ export function MoveToEveryAppSettings() {
 }
 
 function MoveDialog({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const [path, setPath] = useState(GatewayPath.SetUp);
   const [state, setState] = useState<MoveState>({ status: "idle" });
   const stopped = useRef(false);
@@ -71,8 +74,8 @@ function MoveDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <GlassDialog
-      title="Move to Every App"
-      description="Copies your projects and their history to OpenSEO on your Gateway. Nothing is removed here."
+      title={t("everyApp.moveTitle")}
+      description={t("everyApp.moveDialogDescription")}
       // A click outside or Escape mustn't stop a move halfway.
       busy={moving}
       onClose={close}
@@ -85,15 +88,21 @@ function MoveDialog({ onClose }: { onClose: () => void }) {
       ) : (
         <>
           <div className="o-ws-fields">
-            <p>Do you already have an Every App Gateway?</p>
+            <p>{t("everyApp.gatewayQuestion")}</p>
             <Seg
-              label="Gateway"
+              label={t("everyApp.gateway")}
               block
               value={path}
               onChange={setPath}
               options={[
-                { value: GatewayPath.SetUp, label: "Set up my Gateway" },
-                { value: GatewayPath.Existing, label: "I have a Gateway" },
+                {
+                  value: GatewayPath.SetUp,
+                  label: t("everyApp.setUpGateway"),
+                },
+                {
+                  value: GatewayPath.Existing,
+                  label: t("everyApp.haveGateway"),
+                },
               ]}
             />
           </div>
@@ -115,7 +124,13 @@ function MoveDialog({ onClose }: { onClose: () => void }) {
           variant={state.status === "done" ? "primary" : "quiet"}
           onClick={close}
         >
-          {state.status === "done" ? "Done" : moving ? "Stop" : "Cancel"}
+          {t(
+            state.status === "done"
+              ? "everyApp.done"
+              : moving
+                ? "everyApp.stop"
+                : "common.cancel",
+          )}
         </Btn>
       </div>
     </GlassDialog>
@@ -123,29 +138,19 @@ function MoveDialog({ onClose }: { onClose: () => void }) {
 }
 
 function GatewaySetupSteps({ onReady }: { onReady: () => void }) {
+  const t = useT();
   return (
     <ol className="o-ws-steps">
-      <Step title="Get Every App">
+      <Step title={t("everyApp.getEveryApp")}>
         <CommandBlock command="npm install -g everyapp@latest" />
       </Step>
-      <Step title="Create your Gateway">
+      <Step title={t("everyApp.createGateway")}>
         <CommandBlock command="everyapp setup" />
-        <p>
-          Needs{" "}
-          <a
-            className="o-ws-link"
-            href="https://dash.cloudflare.com/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Cloudflare Workers Paid
-          </a>{" "}
-          and a domain on Cloudflare DNS.
-        </p>
+        <p>{t("everyApp.needsPaid")}</p>
       </Step>
-      <Step title="Come back here">
+      <Step title={t("everyApp.comeBack")}>
         <Btn size="sm" className="o-ws-fit" onClick={onReady}>
-          My Gateway is ready
+          {t("everyApp.gatewayReady")}
         </Btn>
       </Step>
     </ol>
@@ -159,22 +164,20 @@ function MoveSteps({
   failure: string | null;
   onMove: (code: string) => void;
 }) {
+  const t = useT();
   const inputId = useId();
   const [code, setCode] = useState("");
   const codeIsValid = parseTransferCode(code) !== null;
 
   return (
     <ol className="o-ws-steps">
-      <Step title="Install OpenSEO on your Gateway">
+      <Step title={t("everyApp.installOnGateway")}>
         <CommandBlock command="everyapp install https://github.com/every-app/open-seo" />
       </Step>
-      <Step title="Make a transfer code">
-        <p>
-          In OpenSEO on your Gateway, open Settings and click Import from
-          self-hosted OpenSEO.
-        </p>
+      <Step title={t("everyApp.makeCode")}>
+        <p>{t("everyApp.makeCodeBody")}</p>
       </Step>
-      <Step title={<label htmlFor={inputId}>Paste the code here</label>}>
+      <Step title={<label htmlFor={inputId}>{t("everyApp.pasteCode")}</label>}>
         <form
           className="o-ws-inline-form"
           onSubmit={(event) => {
@@ -193,7 +196,7 @@ function MoveSteps({
             data-ph-mask
           />
           <Btn type="submit" variant="primary" disabled={!codeIsValid}>
-            Move my data
+            {t("everyApp.moveMyData")}
           </Btn>
         </form>
         {failure ? <Note tone="bad">{failure}</Note> : null}
@@ -202,10 +205,10 @@ function MoveSteps({
   );
 }
 
-const PHASE_LABELS: Record<MovePhase, string> = {
-  [MovePhase.Data]: "Moving projects and history",
-  [MovePhase.Chats]: "Moving SAM chats",
-  [MovePhase.Files]: "Moving audit and export files",
+const PHASE_LABELS: Record<MovePhase, MessageKey> = {
+  [MovePhase.Data]: "everyApp.phase.data",
+  [MovePhase.Chats]: "everyApp.phase.chats",
+  [MovePhase.Files]: "everyApp.phase.files",
 };
 
 function MoveProgress({
@@ -213,6 +216,7 @@ function MoveProgress({
 }: {
   state: Extract<MoveState, { status: "moving" }>;
 }) {
+  const t = useT();
   const files = state.phase === MovePhase.Files;
   const share = files
     ? null
@@ -223,7 +227,9 @@ function MoveProgress({
         <span>{PHASE_LABELS[state.phase]}</span>
         {files ? (
           <span className="o-ws-faint o-tnum">
-            {state.done.toLocaleString()} files
+            {t("everyApp.filesCount", {
+              count: state.done.toLocaleString(),
+            })}
           </span>
         ) : null}
       </div>
@@ -238,26 +244,22 @@ function MoveProgress({
       >
         <i style={share == null ? undefined : { width: `${share}%` }} />
       </div>
-      <p className="o-ws-faint">Keep this page open until it finishes.</p>
+      <p className="o-ws-faint">{t("everyApp.keepOpen")}</p>
     </div>
   );
 }
 
 function MoveDone({ origin }: { origin: string }) {
+  const t = useT();
   return (
     <div className="o-ws-fields">
-      <Note tone="ok">Your data is on Every App.</Note>
+      <Note tone="ok">{t("everyApp.success")}</Note>
       <ul className="o-ws-bullets">
-        <li>
-          Everyone connects Google again there for Search Console and Analytics.
-        </li>
-        <li>
-          This install still runs scheduled checks. Turn it off once you're
-          happy with the move, or they'll run twice.
-        </li>
+        <li>{t("everyApp.reconnectGoogle")}</li>
+        <li>{t("everyApp.oldInstall")}</li>
       </ul>
       <a className="o-ws-link" href={origin} target="_blank" rel="noreferrer">
-        Open OpenSEO on your Gateway
+        {t("everyApp.openGateway")}
         <ArrowUpRightIcon aria-hidden />
       </a>
     </div>
