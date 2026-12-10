@@ -16,6 +16,7 @@ import { EngineFilter } from "./EngineFilter";
 import { EngineMark, pct, useWidth } from "./marks";
 import { SuggestedCompetitors } from "./SuggestedCompetitors";
 import { AiQueryError } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Brands ranked by how often the latest run's answers name them, like the
@@ -56,6 +57,7 @@ export function CompetitorsView({
   collecting: boolean;
   views: ReactNode;
 }) {
+  const t = useT();
   const [selected, setSelected] = useState<AiEngine[] | null>(null);
   const engines = selected ?? state.engines;
   // Narrow panels drop the per-model columns, then citations and position.
@@ -94,13 +96,20 @@ export function CompetitorsView({
         </span>
         <h3>
           {competitors.length
-            ? `${competitors.length} ${competitors.length === 1 ? "competitor" : "competitors"} saved`
-            : "No competitors saved yet"}
+            ? t(
+                competitors.length === 1
+                  ? "aiVis.competitorsSavedOne"
+                  : "aiVis.competitorsSavedMany",
+                { count: competitors.length },
+              )
+            : t("aiVis.noCompetitorsSaved")}
         </h3>
         <p>
           {competitors.length
-            ? `${competitors.map((brand) => brand.name).join(", ")}. Run your prompts to see how often AI answers name and cite each one.`
-            : "Add the brands you compete with in project context, then run your prompts to compare."}
+            ? t("aiVis.competitorListBody", {
+                names: competitors.map((brand) => brand.name).join(", "),
+              })
+            : t("aiVis.addBrands")}
         </p>
       </div>
     );
@@ -116,12 +125,10 @@ export function CompetitorsView({
     body = (
       <div className="o-msg o-msg-divider o-compact">
         <h3>
-          {collecting ? "Collecting answers" : "No answers match this filter"}
+          {collecting ? t("aiVis.collecting") : t("aiVis.noAnswersMatch")}
         </h3>
         <p>
-          {collecting
-            ? "Brands appear here as answers arrive."
-            : "Choose more AI models to compare brands."}
+          {collecting ? t("aiVis.brandsAppear") : t("aiVis.chooseMoreModels")}
         </p>
       </div>
     );
@@ -130,27 +137,22 @@ export function CompetitorsView({
       <div
         className="o-tbl av-ctbl"
         role="table"
-        aria-label="Brands in AI answers"
+        aria-label={t("aiVis.brandsAria")}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
-          <Th>Brand</Th>
-          <Th help="This brand's share of every tracked brand's mentions">
-            Share of voice
-          </Th>
-          <Th end help="Answers that name the brand">
-            Mentioned
+          <Th>{t("aiVis.brand")}</Th>
+          <Th help={t("aiVis.shareHelp")}>{t("aiVis.shareOfVoice")}</Th>
+          <Th end help={t("aiVis.answersHelp")}>
+            {t("aiVis.mentioned")}
           </Th>
           {columns.detail ? (
             <>
-              <Th end help="Answers that cite the brand's site">
-                Cited
+              <Th end help={t("aiVis.brandCitedHelp")}>
+                {t("aiVis.cited")}
               </Th>
-              <Th
-                end
-                help="Where answers name the brand, on average (1 = first)"
-              >
-                Avg. position
+              <Th end help={t("aiVis.avgPositionHelp")}>
+                {t("aiVis.avgPosition")}
               </Th>
             </>
           ) : null}
@@ -158,7 +160,9 @@ export function CompetitorsView({
             <Th
               key={engine}
               end
-              help={`Mentioned in ${AI_ENGINE_LABELS[engine]}`}
+              help={t("aiVis.mentionedIn", {
+                engine: AI_ENGINE_LABELS[engine],
+              })}
             >
               <EngineMark engine={engine} />
               <span className="o-sr">{AI_ENGINE_LABELS[engine]}</span>
@@ -185,7 +189,7 @@ export function CompetitorsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Competitors
+          {t("aiVis.tab.competitors")}
         </h2>
         {views}
         <span className="o-grow" />
@@ -194,20 +198,18 @@ export function CompetitorsView({
           params={{ projectId }}
           className="o-btn o-btn-secondary o-sm"
         >
-          Manage competitors
+          {t("aiVis.manageCompetitors")}
         </Link>
       </header>
       {runId && state.engines.length > 1 ? (
         <div className="av-toolbar">
           <EngineFilter
-            label="Filter AI models"
+            label={t("aiVis.filterModels")}
             engines={state.engines}
             value={engines}
             onChange={setSelected}
           />
-          <span className="av-toolbar-note">
-            Non-branded prompts in the latest run
-          </span>
+          <span className="av-toolbar-note">{t("aiVis.nonBrandedLatest")}</span>
         </div>
       ) : null}
       <div ref={boxRef}>{body}</div>
@@ -256,6 +258,7 @@ function BrandRow({
   detail: boolean;
   perEngine: Map<AiEngine, Map<string, AiBrandSummary>>;
 }) {
+  const t = useT();
   const share = pct(brand.mentions, total) ?? 0;
   return (
     <div
@@ -268,7 +271,9 @@ function BrandRow({
         <span className="av-brand">
           <Favicon domain={brand.domain} />
           <span className="av-brand-name">{aiBrandLabel(brand)}</span>
-          {brand.own ? <span className="av-pill av-pill-you">You</span> : null}
+          {brand.own ? (
+            <span className="av-pill av-pill-you">{t("aiVis.you")}</span>
+          ) : null}
         </span>
       </span>
       <span className="o-cell" role="cell">
@@ -282,7 +287,10 @@ function BrandRow({
       <span
         className="o-cell o-num"
         role="cell"
-        title={`${brand.mentions} of ${brand.answers} answers`}
+        title={t("aiVis.answersCount", {
+          count: brand.mentions,
+          eligible: brand.answers,
+        })}
       >
         {pct(brand.mentions, brand.answers) ?? "–"}
         {brand.answers ? "%" : ""}
@@ -292,7 +300,10 @@ function BrandRow({
           <span
             className="o-cell o-num"
             role="cell"
-            title={`${brand.citations} of ${brand.answers} answers`}
+            title={t("aiVis.answersCount", {
+              count: brand.citations,
+              eligible: brand.answers,
+            })}
           >
             {pct(brand.citations, brand.answers) ?? "–"}
             {brand.answers ? "%" : ""}
@@ -317,8 +328,11 @@ function BrandRow({
             style={cssVars({ "--v": String(value ?? 0) })}
             title={
               summary
-                ? `${AI_ENGINE_LABELS[engine]}: ${summary.mentions} of ${summary.answers} answers`
-                : `${AI_ENGINE_LABELS[engine]}: no answers`
+                ? `${AI_ENGINE_LABELS[engine]}: ${t("aiVis.answersCount", {
+                    count: summary.mentions,
+                    eligible: summary.answers,
+                  })}`
+                : `${AI_ENGINE_LABELS[engine]}: ${t("aiVis.noAnswers")}`
             }
           >
             {value == null ? <span className="o-nil">–</span> : `${value}%`}

@@ -2,6 +2,9 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { AiTrend } from "@/shared/ai-visibility";
 import { aiDate, aiDay } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type Point = {
   time: number;
@@ -14,10 +17,22 @@ const HEIGHT = 196;
 const PAD = { left: 40, right: 16, top: 10, bottom: 26 };
 const TICKS = [0, 25, 50, 75, 100];
 
-export const SERIES = [
-  { key: "mention", label: "Brand mentions", className: "av-s-mention" },
-  { key: "citation", label: "Owned citations", className: "av-s-citation" },
-] as const;
+export const SERIES: {
+  key: "mention" | "citation";
+  labelKey: MessageKey;
+  className: string;
+}[] = [
+  {
+    key: "mention",
+    labelKey: "aiVis.series.mentions",
+    className: "av-s-mention",
+  },
+  {
+    key: "citation",
+    labelKey: "aiVis.series.citations",
+    className: "av-s-citation",
+  },
+];
 
 /**
  * One point per calendar day, from the run that collected the most answers
@@ -40,7 +55,10 @@ export function trendPoints(trend: AiTrend): Point[] {
     time: Date.parse(run.createdAt),
     mention: run.mentionRate,
     citation: run.citationRate,
-    collected: `${run.coverage.answered} of ${run.coverage.expected} answers`,
+    collected: getClientT()("aiVis.collected", {
+      answered: run.coverage.answered,
+      expected: run.coverage.expected,
+    }),
   }));
 }
 
@@ -49,6 +67,7 @@ export function trendPoints(trend: AiTrend): Point[] {
  * scale. Hover or arrow keys show one run in a glass tooltip.
  */
 export function VisibilityChart({ points }: { points: Point[] }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
   const [active, setActive] = useState(-1);
@@ -140,7 +159,17 @@ export function VisibilityChart({ points }: { points: Point[] }) {
       className="av-chart"
       tabIndex={0}
       role="img"
-      aria-label={`Brand mention and owned citation rate, ${points.length} ${points.length === 1 ? "run" : "runs"}${point ? `. ${aiDay(point.time)}: mentions ${point.mention ?? "–"}%, citations ${point.citation ?? "–"}%` : ""}`}
+      aria-label={t("aiVis.chartAria", {
+        count: points.length,
+        runs: t(points.length === 1 ? "aiVis.runOne" : "aiVis.runMany"),
+        point: point
+          ? t("aiVis.chartAriaPoint", {
+              date: aiDay(point.time),
+              mentions: point.mention ?? "–",
+              citations: point.citation ?? "–",
+            })
+          : "",
+      })}
       onMouseMove={(event) => pick(event.clientX)}
       onMouseLeave={() => setActive(-1)}
       onBlur={() => setActive(-1)}
@@ -256,7 +285,7 @@ export function VisibilityChart({ points }: { points: Point[] }) {
                       className={`av-t-row ${series.className}`}
                     >
                       <i />
-                      {series.label}
+                      {t(series.labelKey)}
                       <b>
                         {point[series.key] == null
                           ? "–"

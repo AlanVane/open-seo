@@ -6,6 +6,7 @@ import { updateProjectContext } from "@/serverFunctions/projectContext";
 import type { AiTrackerState } from "@/shared/ai-visibility";
 import { aiVisibilityKey } from "./shared";
 import { Favicon } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Third-party domains cited most often in the run; add them to shared context. */
 export function SuggestedCompetitors({
@@ -17,6 +18,7 @@ export function SuggestedCompetitors({
   state: AiTrackerState;
   runId: string;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const sources = useQuery({
     queryKey: [...aiVisibilityKey(projectId), "sources", "suggested", runId],
@@ -39,7 +41,7 @@ export function SuggestedCompetitors({
       });
     },
     onSuccess: (_, domain) => {
-      toast.success(`${domain} added as a competitor`);
+      toast.success(t("aiVis.addedCompetitor", { domain }));
       void Promise.all([
         queryClient.invalidateQueries({ queryKey: aiVisibilityKey(projectId) }),
         queryClient.invalidateQueries({
@@ -62,11 +64,9 @@ export function SuggestedCompetitors({
     <section className="av-suggest" aria-labelledby="av-suggest-title">
       <div className="av-suggest-head">
         <h3 className="o-sub-title" id="av-suggest-title">
-          Suggested competitors
+          {t("aiVis.suggestedCompetitors")}
         </h3>
-        <span className="o-hint">
-          Other sites AI answers cite most for your prompts
-        </span>
+        <span className="o-hint">{t("aiVis.suggestedHint")}</span>
       </div>
       <ul className="av-suggest-list">
         {top.map((row) => (
@@ -74,8 +74,9 @@ export function SuggestedCompetitors({
             <Favicon domain={row.domain} />
             <span className="av-suggest-domain">{row.domain}</span>
             <span className="av-suggest-count">
-              Cited in {row.answerCount}{" "}
-              {row.answerCount === 1 ? "answer" : "answers"}
+              {t("aiVis.citedInAnswersCount", {
+                count: row.answerCount,
+              })}
             </span>
             <button
               type="button"
@@ -84,7 +85,7 @@ export function SuggestedCompetitors({
               onClick={() => add.mutate(row.domain)}
             >
               <PlusIcon aria-hidden />
-              Add
+              {t("aiVis.add")}
             </button>
           </li>
         ))}

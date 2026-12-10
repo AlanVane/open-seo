@@ -1,4 +1,5 @@
 import { Seg } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export enum PromptRange {
   Last7 = "last_7_days",
@@ -58,10 +59,11 @@ export function PromptDateRange({
   value: PromptPeriod;
   onChange: (period: PromptPeriod) => void;
 }) {
+  const t = useT();
   return (
     <div className="av-range">
       <Seg
-        label="Period"
+        label={t("aiVis.period")}
         size="sm"
         value={value.preset}
         onChange={(preset) =>
@@ -72,11 +74,11 @@ export function PromptDateRange({
           )
         }
         options={[
-          { value: PromptRange.Last7, label: "7 days" },
-          { value: PromptRange.Last28, label: "28 days" },
-          { value: PromptRange.Last90, label: "90 days" },
-          { value: PromptRange.All, label: "All" },
-          { value: PromptRange.Custom, label: "Custom" },
+          { value: PromptRange.Last7, label: t("aiVis.days.7") },
+          { value: PromptRange.Last28, label: t("aiVis.days.28") },
+          { value: PromptRange.Last90, label: t("aiVis.days.90") },
+          { value: PromptRange.All, label: t("aiVis.all") },
+          { value: PromptRange.Custom, label: t("aiVis.custom") },
         ]}
       />
       {value.preset === PromptRange.Custom ? (
@@ -84,7 +86,7 @@ export function PromptDateRange({
           <label className="o-field av-date">
             <input
               type="date"
-              aria-label="Period start date"
+              aria-label={t("aiVis.periodStart")}
               value={value.start}
               max={value.end || undefined}
               aria-invalid={!periodIsValid(value) || undefined}
@@ -93,11 +95,11 @@ export function PromptDateRange({
               }
             />
           </label>
-          <span className="av-dates-to">to</span>
+          <span className="av-dates-to">{t("common.to")}</span>
           <label className="o-field av-date">
             <input
               type="date"
-              aria-label="Period end date"
+              aria-label={t("aiVis.periodEnd")}
               value={value.end}
               min={value.start || undefined}
               aria-invalid={!periodIsValid(value) || undefined}

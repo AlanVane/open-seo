@@ -34,6 +34,7 @@ import {
   PromptTable,
 } from "./PromptTable";
 import { AiQueryError, aiDate } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** The Prompts view of the tracking page's main panel. */
 export function PromptsView({
@@ -68,6 +69,7 @@ export function PromptsView({
   onReview: (patch: AiTrackerPatch) => void;
   reducePending: boolean;
 }) {
+  const t = useT();
   const [search, setSearch] = useState("");
   const [branded, setBranded] = useState<BrandedFilter>(BrandedFilter.All);
   // Archiving keeps a prompt's history for when it is added back; archived
@@ -81,7 +83,7 @@ export function PromptsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Tracked prompts
+          {t("aiVis.trackedPrompts")}
         </h2>
         {views}
         <span className="o-grow" />
@@ -94,7 +96,7 @@ export function PromptsView({
           onClick={onSetup}
         >
           <PlusIcon aria-hidden />
-          Add prompts
+          {t("aiVis.addPrompts")}
         </button>
       </header>
       <div className="av-toolbar">
@@ -135,12 +137,17 @@ export function PromptsView({
       />
       <footer className="o-res-foot">
         <span>
-          {shownCount < prompts.length ? `${shownCount} of ` : ""}
-          {prompts.length} {prompts.length === 1 ? "prompt" : "prompts"}
+          {shownCount < prompts.length ? `${shownCount} / ` : ""}
+          {t("aiVis.promptCount", {
+            count: prompts.length,
+            noun: t("aiVis.prompt"),
+          })}
           {collecting
-            ? " · collecting the latest answers"
+            ? t("aiVis.collectingLatest")
             : currentRun
-              ? ` · answers from ${aiDate(currentRun.completedAt ?? currentRun.createdAt)}`
+              ? t("aiVis.answersFromDate", {
+                  date: aiDate(currentRun.completedAt ?? currentRun.createdAt),
+                })
               : null}
         </span>
         <ResultLegend />
@@ -157,6 +164,7 @@ function ExportAnswersMenu({
   projectId: string;
   runId: string;
 }) {
+  const t = useT();
   const exportMutation = useMutation({
     mutationFn: (format: "json" | "csv") =>
       exportAiVisibilityData({
@@ -165,7 +173,7 @@ function ExportAnswersMenu({
     onSuccess: (result) => {
       const url = safeHttpUrl(result.url);
       if (!url) {
-        toast.error("The export link was invalid.");
+        toast.error(t("aiVis.exportInvalid"));
         return;
       }
       const link = document.createElement("a");
@@ -183,19 +191,19 @@ function ExportAnswersMenu({
         render={<button type="button" className="o-btn o-btn-secondary o-sm" />}
       >
         <DownloadSimpleIcon aria-hidden />
-        <span className="o-export-label">Export</span>
+        <span className="o-export-label">{t("common.export")}</span>
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8} className="w-60 p-1.5">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>Export the latest run's answers</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("aiVis.exportLatest")}</DropdownMenuLabel>
           <DropdownMenuItem onClick={() => exportMutation.mutate("csv")}>
             <DownloadSimpleIcon aria-hidden />
-            Download CSV
+            {t("common.downloadCsv")}
           </DropdownMenuItem>
           <DropdownMenuItem onClick={() => exportMutation.mutate("json")}>
             <BracketsCurlyIcon aria-hidden />
-            Download JSON
+            {t("aiVis.downloadJson")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
       </DropdownMenuContent>

@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { Btn, GlassDialog } from "@/client/components/optic";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Renames a topic. A saved topic's name moves its prompts into that topic. */
 export function RenameTopicDialog({
@@ -13,11 +14,16 @@ export function RenameTopicDialog({
   onClose: () => void;
   onRename: (name: string) => void;
 }) {
+  const t = useT();
   const inputId = useId();
   const [name, setName] = useState(topic);
   const next = name.trim();
   return (
-    <GlassDialog title="Rename topic" closeButton onClose={onClose}>
+    <GlassDialog
+      title={t("aiVis.renameTopicTitle")}
+      closeButton
+      onClose={onClose}
+    >
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -25,7 +31,7 @@ export function RenameTopicDialog({
         }}
       >
         <Field>
-          <FieldLabel htmlFor={inputId}>Topic name</FieldLabel>
+          <FieldLabel htmlFor={inputId}>{t("aiVis.topicName")}</FieldLabel>
           <Input
             id={inputId}
             autoFocus
@@ -36,14 +42,14 @@ export function RenameTopicDialog({
         </Field>
         <div className="o-dialog-actions">
           <Btn variant="quiet" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Btn>
           <Btn
             type="submit"
             variant="primary"
             disabled={!next || next === topic}
           >
-            Rename
+            {t("aiVis.rename")}
           </Btn>
         </div>
       </form>

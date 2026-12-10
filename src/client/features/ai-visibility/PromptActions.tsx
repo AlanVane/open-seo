@@ -5,6 +5,7 @@ import {
   PencilSimpleIcon,
   PlayIcon,
 } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +34,10 @@ export function PromptActionsMenu({
   onTogglePause: () => void;
   onArchive: () => void;
 }) {
+  const t = useT();
+  const kindLabel = t(
+    kind === "topic" ? "aiVis.kind.topic" : "aiVis.kind.prompt",
+  );
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -50,7 +55,7 @@ export function PromptActionsMenu({
         {onEdit && (
           <DropdownMenuItem onClick={onEdit}>
             <PencilSimpleIcon />
-            {kind === "topic" ? "Rename topic" : "Edit prompt"}
+            {t(kind === "topic" ? "aiVis.renameTopic" : "aiVis.editPrompt")}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem
@@ -58,7 +63,9 @@ export function PromptActionsMenu({
           onClick={onTogglePause}
         >
           {paused ? <PlayIcon /> : <PauseIcon />}
-          {paused ? `Resume ${kind}` : `Pause ${kind}`}
+          {t(paused ? "aiVis.resumeKind" : "aiVis.pauseKind", {
+            kind: kindLabel,
+          })}
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
@@ -66,7 +73,7 @@ export function PromptActionsMenu({
           onClick={onArchive}
         >
           <ArchiveIcon />
-          Archive {kind}
+          {t("aiVis.archiveKind", { kind: kindLabel })}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

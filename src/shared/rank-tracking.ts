@@ -437,15 +437,6 @@ export function devicesLabel(devices: RankTrackingConfig["devices"]): string {
   return devices === "desktop" ? "Desktop" : "Mobile";
 }
 
-export function scheduleLabel(
-  interval: RankTrackingConfig["scheduleInterval"],
-): string {
-  if (interval === "daily") return "Daily";
-  if (interval === "weekly") return "Weekly";
-  if (interval === "monthly") return "Monthly";
-  return "Manual";
-}
-
 /** Older failed runs stored "AppError: Insufficient credits for rank check". */
 export function isOutOfCreditsRunError(errorMessage: string | null): boolean {
   return /insufficient.credits/i.test(errorMessage ?? "");

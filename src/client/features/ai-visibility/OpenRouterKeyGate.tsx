@@ -4,6 +4,7 @@ import { KeyIcon } from "@phosphor-icons/react";
 import { Btn, btnClass, Panel } from "@/client/components/optic";
 import { QueryError } from "@/client/components/QueryState";
 import { useSamAccess } from "@/client/features/sam/useSamAccess";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * AI visibility setup researches the brand and suggests prompts through
@@ -17,6 +18,7 @@ export function OpenRouterKeyGate({
   projectId: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const access = useSamAccess(projectId);
   if (access.status === "ready") return children;
   if (access.status === "checking") return null;
@@ -24,7 +26,7 @@ export function OpenRouterKeyGate({
     return (
       <QueryError
         error={access.error}
-        fallback="Could not check the OpenRouter API key."
+        fallback={t("aiVis.openRouterCheck")}
         onRetry={access.onRetry}
         isRetrying={access.isRetrying}
       />
@@ -35,20 +37,14 @@ export function OpenRouterKeyGate({
         <span className="o-setup-ic o-warn">
           <KeyIcon aria-hidden />
         </span>
-        <h2 className="o-setup-heading">Add an OpenRouter API key</h2>
+        <h2 className="o-setup-heading">{t("aiVis.openRouterTitle")}</h2>
+        <p className="o-setup-lede">{t("aiVis.openRouterBody")}</p>
         <p className="o-setup-lede">
-          AI visibility uses OpenRouter to research your brand and suggest the
-          prompts worth tracking, so you don&apos;t have to write them yourself.
-          The tracking results, what ChatGPT and other AI engines actually
-          answer, come from your DataForSEO account.
-        </p>
-        <p className="o-setup-lede">
-          Create a key on OpenRouter, set it as <code>OPENROUTER_API_KEY</code>,
-          restart OpenSEO, then confirm here. The{" "}
+          {t("aiVis.openRouterCreatePrefix")}{" "}
           <Link to="/help/openrouter-api-key">
-            OpenRouter API key setup guide
+            {t("aiVis.openRouterGuide")}
           </Link>{" "}
-          has the steps for each deployment.
+          {t("aiVis.openRouterCreateSuffix")}
         </p>
         <div className="o-setup-actions mt-5">
           <Btn
@@ -57,7 +53,7 @@ export function OpenRouterKeyGate({
             pending={access.isRefetching}
             onClick={access.onRetry}
           >
-            Confirm API Key
+            {t("aiVis.confirmApiKey")}
           </Btn>
           <a
             href="https://openrouter.ai/settings/keys"
@@ -65,7 +61,7 @@ export function OpenRouterKeyGate({
             rel="noreferrer"
             className={btnClass("secondary", "lg")}
           >
-            Open OpenRouter Keys
+            {t("aiVis.openRouterKeys")}
           </a>
         </div>
       </Panel>

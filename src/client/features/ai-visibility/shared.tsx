@@ -16,6 +16,8 @@ import {
   listAiResearchKeywords,
 } from "@/serverFunctions/ai-visibility";
 import type { AiRun, AiTrackerState } from "@/shared/ai-visibility";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 
 export const aiVisibilityKey = (projectId: string) => [
   "aiVisibility",
@@ -173,17 +175,15 @@ export function AiQueryError({
   retry?: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   return (
     <div className="o-error-strip av-error" role="alert">
       <WarningIcon aria-hidden />
       <span>
         {outOfCredits
-          ? "You're out of credits."
-          : getStandardErrorMessage(
-              error,
-              "Could not load AI visibility. Please try again.",
-            )}
+          ? t("aiVis.outOfCreditsPeriod")
+          : getStandardErrorMessage(error, t("aiVis.loadError"))}
       </span>
       {outOfCredits ? (
         <GetCreditsButton />
@@ -199,7 +199,7 @@ export function AiQueryError({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          Try again
+          {t("common.retry")}
         </button>
       ) : null}
     </div>
@@ -218,13 +218,14 @@ export function AiLoadFailed({
   retry: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   if (getErrorCode(error) === "INSUFFICIENT_CREDITS")
     return (
       <div className="o-msg" role="alert">
         <span className="o-ic o-warn">
           <WarningIcon aria-hidden />
         </span>
-        <h3>You're out of credits</h3>
+        <h3>{t("aiVis.outOfCredits")}</h3>
         <div className="o-actions">
           <GetCreditsButton />
         </div>
@@ -236,12 +237,7 @@ export function AiLoadFailed({
         <WarningIcon aria-hidden />
       </span>
       <h3>{title}</h3>
-      <p>
-        {getStandardErrorMessage(
-          error,
-          "Could not load AI visibility. Please try again.",
-        )}
-      </p>
+      <p>{getStandardErrorMessage(error, t("aiVis.loadError"))}</p>
       <div className="o-actions">
         <button
           type="button"
@@ -254,7 +250,7 @@ export function AiLoadFailed({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          Try again
+          {t("common.retry")}
         </button>
       </div>
     </div>
@@ -262,50 +258,68 @@ export function AiLoadFailed({
 }
 
 /** A small waiting line, for a dialog or a section that loads on its own. */
-export function AiLoading({ label = "Loading" }: { label?: string }) {
+export function AiLoading({ label }: { label?: string }) {
+  const t = useT();
   return (
     <div className="o-load-line av-loading" role="status">
       <OpticSpinner />
-      <span>{label}</span>
+      <span>{label ?? t("aiVis.loading")}</span>
     </div>
   );
 }
 
-const dateTime = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-const dateTimeYear = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-});
-const day = new Intl.DateTimeFormat("en-US", {
-  month: "short",
-  day: "numeric",
-});
+type DateFormats = {
+  dateTime: Intl.DateTimeFormat;
+  dateTimeYear: Intl.DateTimeFormat;
+  day: Intl.DateTimeFormat;
+};
+const dateFormats = new Map<string, DateFormats>();
+
+function formatsFor(locale: string) {
+  const cached = dateFormats.get(locale);
+  if (cached) return cached;
+  const formats = {
+    dateTime: new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+    dateTimeYear: new Intl.DateTimeFormat(locale, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }),
+    day: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }),
+  };
+  dateFormats.set(locale, formats);
+  return formats;
+}
+
+function appLocale() {
+  return getClientLocale() === "zh-CN" ? "zh-CN" : "en-US";
+}
 
 /** "Nov 29, 9:22 AM", with the year when it isn't this year. */
 export function aiDate(value: string | null) {
   if (!value) return "–";
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unavailable";
+  if (Number.isNaN(date.getTime())) return getClientT()("aiVis.unavailable");
+  const formats = formatsFor(appLocale());
   return date.getFullYear() === new Date().getFullYear()
-    ? dateTime.format(date)
-    : dateTimeYear.format(date);
+    ? formats.dateTime.format(date)
+    : formats.dateTimeYear.format(date);
 }
 
 /** "Nov 29" */
 export function aiDay(value: string | number) {
-  return day.format(new Date(value));
+  return formatsFor(appLocale()).day.format(new Date(value));
 }
 
 export function aiMoney(value: number) {
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat(appLocale(), {
     style: "currency",
     currency: "USD",
     minimumFractionDigits: 2,

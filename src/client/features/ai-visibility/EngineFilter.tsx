@@ -7,6 +7,7 @@ import {
 } from "@/client/components/ui/dropdown-menu";
 import type { AiEngine } from "@/shared/ai-visibility";
 import { EngineMark, EngineName } from "./marks";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Picks which AI models a view counts. */
 export function EngineFilter({
@@ -20,6 +21,7 @@ export function EngineFilter({
   onChange: (value: AiEngine[]) => void;
   label: string;
 }) {
+  const t = useT();
   const all = value.length === engines.length;
   return (
     <DropdownMenu>
@@ -39,14 +41,14 @@ export function EngineFilter({
                 <EngineMark key={engine} engine={engine} />
               ))}
             </span>
-            All AI models
+            {t("aiVis.engineAll")}
           </>
         ) : value.length === 1 && value[0] ? (
           <EngineName engine={value[0]} />
         ) : value.length ? (
-          `${value.length} AI models`
+          t("aiVis.engineCount", { count: value.length })
         ) : (
-          "No AI models"
+          t("aiVis.engineNone")
         )}
         <CaretDownIcon aria-hidden />
       </DropdownMenuTrigger>

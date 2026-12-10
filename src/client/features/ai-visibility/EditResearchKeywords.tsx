@@ -12,6 +12,7 @@ import { keywordSuggestionsQueryOptions } from "@/client/features/keywords/page/
 import { updateAiResearchKeywords } from "@/serverFunctions/ai-visibility";
 import { MAX_AI_RESEARCH_KEYWORDS } from "@/types/schemas/aiPromptResearch";
 import { aiResearchKeywordsQueryOptions } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** "Edit" button and dialog for the Relevant keywords list. */
 export function EditResearchKeywordsButton({
@@ -22,6 +23,7 @@ export function EditResearchKeywordsButton({
   /** The keywords the list holds besides the tracker's topics. */
   saved: string[];
 }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -31,7 +33,7 @@ export function EditResearchKeywordsButton({
         onClick={() => setOpen(true)}
       >
         <PencilSimpleIcon aria-hidden />
-        Edit keywords
+        {t("aiVis.editKeywords")}
       </button>
       {open ? (
         <EditResearchKeywordsDialog
@@ -53,6 +55,7 @@ function EditResearchKeywordsDialog({
   saved: string[];
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const save = useMutation({
     // Replacing every saved keyword keeps the order of the fields.
@@ -80,13 +83,13 @@ function EditResearchKeywordsDialog({
   });
   return (
     <GlassDialog
-      title="Edit keywords"
+      title={t("aiVis.editKeywords")}
       closeButton
       onClose={onClose}
       actions={
         <>
           <Btn variant="secondary" disabled={save.isPending} onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Btn>
           <Btn
             type="submit"
@@ -94,7 +97,7 @@ function EditResearchKeywordsDialog({
             variant="primary"
             pending={save.isPending}
           >
-            Save keywords
+            {t("aiVis.saveKeywords")}
           </Btn>
         </>
       }
@@ -106,9 +109,9 @@ function EditResearchKeywordsDialog({
               <KeywordFields
                 value={field.state.value}
                 onChange={field.handleChange}
-                label="Keywords"
-                description="Topics from your tracker are always listed and aren't edited here."
-                placeholder="e.g. running shoes"
+                label={t("aiVis.keywords")}
+                description={t("aiVis.topicsNotEdited")}
+                placeholder={t("aiVis.keywordPlaceholder")}
                 max={MAX_AI_RESEARCH_KEYWORDS}
                 maxLength={100}
               />
@@ -119,7 +122,7 @@ function EditResearchKeywordsDialog({
       {save.isError && (
         <QueryError
           error={save.error}
-          fallback="Could not save these keywords."
+          fallback={t("aiVis.saveKeywordsError")}
         />
       )}
     </GlassDialog>

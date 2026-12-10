@@ -8,11 +8,13 @@ import {
   type AiPrompt,
   type AiSourceRow,
 } from "@/shared/ai-visibility";
+import { getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-const OWNER_LABEL: Record<AiSourceRow["ownership"], string> = {
-  own: "Yours",
-  competitor: "Competitor",
-  other: "Third party",
+const OWNER_LABEL: Record<AiSourceRow["ownership"], MessageKey> = {
+  own: "aiVis.ownerOwn",
+  competitor: "aiVis.ownerCompetitor",
+  other: "aiVis.ownerOther",
 };
 
 export function Th({
@@ -57,6 +59,7 @@ export function SourceRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const t = getClientT();
   const url = safeHttpUrl(row.url || `https://${row.domain}`);
   const name = row.title || row.url || row.domain;
   const path = row.url
@@ -97,7 +100,7 @@ export function SourceRow({
                 target="_blank"
                 rel="noreferrer noopener"
                 className="o-btn o-btn-quiet o-sm o-icon-btn av-ext"
-                aria-label={`Open ${name}`}
+                aria-label={t("aiVis.openName", { name })}
                 onClick={(event) => event.stopPropagation()}
               >
                 <ArrowSquareOutIcon aria-hidden />
@@ -108,7 +111,7 @@ export function SourceRow({
         {owner ? (
           <span className="o-cell" role="cell">
             <span className="av-owner" data-owner={row.ownership}>
-              {OWNER_LABEL[row.ownership]}
+              {t(OWNER_LABEL[row.ownership])}
             </span>
           </span>
         ) : null}
@@ -130,7 +133,10 @@ export function SourceRow({
               key={engine}
               className="o-cell o-num"
               role="cell"
-              title={`${AI_ENGINE_LABELS[engine]}: ${count ?? 0} ${count === 1 ? "answer" : "answers"}`}
+              title={`${AI_ENGINE_LABELS[engine]}: ${t(
+                "aiVis.answerCountOnly",
+                { count: count ?? 0 },
+              )}`}
             >
               {count && counted ? count : <span className="o-nil">–</span>}
             </span>
@@ -141,8 +147,10 @@ export function SourceRow({
         <div className="av-cited-in" role="row">
           <span role="cell">
             <span className="av-cited-h">
-              Cited in answers to {prompts.length}{" "}
-              {prompts.length === 1 ? "prompt" : "prompts"}
+              {t("aiVis.citedInAnswers", {
+                count: prompts.length,
+                prompts: t("aiVis.prompt"),
+              })}
             </span>
             <ul>
               {prompts.map((prompt) => (

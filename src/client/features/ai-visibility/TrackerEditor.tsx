@@ -27,6 +27,7 @@ import {
 } from "./TrackerSetupReview";
 import { AiQueryError } from "./shared";
 import type { ProjectMarket } from "@/client/features/projects/types";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export enum TrackerEditorMode {
   Prompts = "prompts",
@@ -55,6 +56,7 @@ export function TrackerEditor({
   onClose: () => void;
   onSaved: (state: AiTrackerState, run?: AiRun) => void;
 }) {
+  const t = useT();
   const adding = mode === TrackerEditorMode.Prompts;
   const [generating, setGenerating] = useState(false);
   const [review, setReview] = useState<TrackerSetupReviewData | null>(null);
@@ -130,7 +132,7 @@ export function TrackerEditor({
         return;
       }
       if (adding && !parsed.data.prompts?.length) {
-        setValidationError(new Error("Add at least one prompt."));
+        setValidationError(new Error(t("aiVis.addAtLeastOne")));
         return;
       }
       prepare.mutate(parsed.data);
@@ -138,7 +140,7 @@ export function TrackerEditor({
   });
   return (
     <GlassDialog
-      title={adding ? "Add prompts" : "Tracking settings"}
+      title={t(adding ? "aiVis.addPrompts" : "aiVis.trackingSettings")}
       open={open}
       busy={save.isPending || generating}
       closeButton
@@ -147,23 +149,20 @@ export function TrackerEditor({
     >
       {!adding && !review && (
         <p className="text-(--o-ink-2)">
-          Brand details and competitors come from{" "}
+          {t("aiVis.brandDetailsPrefix")}{" "}
           <Link
             to="/p/$projectId/context"
             params={{ projectId }}
             className="o-ws-link"
           >
-            project context
+            {t("aiVis.projectContext")}
           </Link>
-          .
+          {t("aiVis.brandDetailsSuffix")}
         </p>
       )}
       {!adding && !review && schedule}
       {!state.providerConfigured && (
-        <Note tone="warn">
-          An administrator needs to configure the DataForSEO API key before we
-          can collect data.
-        </Note>
+        <Note tone="warn">{t("aiVis.providerWarning")}</Note>
       )}
       {review ? (
         <TrackerSetupReview
@@ -215,15 +214,15 @@ export function TrackerEditor({
                         onGeneratingChange={setGenerating}
                       />
                       <p className="text-xs text-(--o-ink-2)">
-                        Manage the active AI engines and country in{" "}
+                        {t("aiVis.manageEnginesPrefix")}{" "}
                         <button
                           type="button"
                           className="o-ws-link"
                           onClick={onManageTracking}
                         >
-                          Tracking settings
+                          {t("aiVis.trackingSettings")}
                         </button>
-                        .
+                        {t("aiVis.manageEnginesSuffix")}
                       </p>
                     </>
                   )}
@@ -248,7 +247,7 @@ export function TrackerEditor({
               disabled={generating}
               pending={prepare.isPending}
             >
-              {adding ? "Review prompts" : "Review changes"}
+              {t(adding ? "aiVis.reviewPrompts" : "aiVis.reviewChanges")}
             </Btn>
           </div>
         </form>

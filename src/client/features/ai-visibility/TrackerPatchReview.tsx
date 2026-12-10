@@ -11,6 +11,7 @@ import type { AiTrackerPatch } from "@/types/schemas/ai-visibility";
 import type { AiPrompt, AiTrackerState } from "@/shared/ai-visibility";
 import { TopicField } from "./TopicField";
 import { AiLoading, AiQueryError, aiVisibilityKey } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function TrackerPatchReview({
   projectId,
@@ -31,6 +32,7 @@ export function TrackerPatchReview({
   onClose: () => void;
   onSaved: (state: AiTrackerState) => void;
 }) {
+  const t = useT();
   const estimate = useQuery({
     queryKey: [...aiVisibilityKey(projectId), "changeEstimate", patch],
     queryFn: () => estimateAiVisibilityCost({ data: { projectId, patch } }),
@@ -52,7 +54,7 @@ export function TrackerPatchReview({
   const needsEstimate = state.tracker?.enabled;
   return (
     <GlassDialog
-      title="Review tracking change"
+      title={t("aiVis.reviewTrackingChange")}
       busy={save.isPending}
       closeButton
       onClose={onClose}
@@ -81,7 +83,7 @@ export function TrackerPatchReview({
           {save.error && <AiQueryError error={save.error} />}
           <div className="o-dialog-actions">
             <Btn variant="quiet" disabled={save.isPending} onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </Btn>
             <Btn
               variant="primary"
@@ -89,7 +91,7 @@ export function TrackerPatchReview({
               pending={save.isPending}
               onClick={() => save.mutate()}
             >
-              Save change
+              {t("aiVis.saveChange")}
             </Btn>
           </div>
         </>
@@ -116,15 +118,21 @@ export function PromptEditor({
   /** A topic change keeps the prompt and its answers, so it saves directly. */
   onMove: (patch: AiTrackerPatch) => void;
 }) {
+  const t = useT();
   const [text, setText] = useState(prompt.text);
   const [topic, setTopic] = useState(prompt.topic);
   const textId = useId();
   // The server compares trimmed wording, so whitespace alone is no rewording.
   const reworded = text.trim() !== prompt.text;
   return (
-    <GlassDialog title="Edit prompt" size="lg" closeButton onClose={onClose}>
+    <GlassDialog
+      title={t("aiVis.editPromptTitle")}
+      size="lg"
+      closeButton
+      onClose={onClose}
+    >
       <Field>
-        <FieldLabel htmlFor={textId}>Exact prompt</FieldLabel>
+        <FieldLabel htmlFor={textId}>{t("aiVis.exactPrompt")}</FieldLabel>
         <Textarea
           id={textId}
           className="min-h-28"
@@ -137,7 +145,7 @@ export function PromptEditor({
       <TopicField topics={state.topics} value={topic} onChange={setTopic} />
       <div className="o-dialog-actions">
         <Btn variant="quiet" onClick={onClose}>
-          Cancel
+          {t("common.cancel")}
         </Btn>
         <Btn
           variant="primary"
@@ -153,7 +161,7 @@ export function PromptEditor({
             else onMove(patch);
           }}
         >
-          {reworded ? "Review change" : "Save"}
+          {t(reworded ? "aiVis.reviewChange" : "aiVis.save")}
         </Btn>
       </div>
     </GlassDialog>
