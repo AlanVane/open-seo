@@ -1,11 +1,16 @@
 import { useNavigate } from "@tanstack/react-router";
 import { Seg } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
-export const PROMPT_TRACKING_TABS = [
-  { value: "prompts", label: "Prompts" },
-  { value: "competitors", label: "Competitors" },
-  { value: "citations", label: "Citations" },
-] as const;
+export const PROMPT_TRACKING_TABS: {
+  value: "prompts" | "competitors" | "citations";
+  labelKey: MessageKey;
+}[] = [
+  { value: "prompts", labelKey: "aiVis.tab.prompts" },
+  { value: "competitors", labelKey: "aiVis.tab.competitors" },
+  { value: "citations", labelKey: "aiVis.tab.citations" },
+];
 export type PromptTrackingTab = (typeof PROMPT_TRACKING_TABS)[number]["value"];
 
 /**
@@ -22,10 +27,11 @@ export function ViewSwitch({
   tab: PromptTrackingTab;
   counts: Partial<Record<PromptTrackingTab, number>>;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   return (
     <Seg
-      label="View"
+      label={t("aiVis.view")}
       value={tab}
       onChange={(next) =>
         void navigate({
@@ -40,7 +46,7 @@ export function ViewSwitch({
         value: item.value,
         label: (
           <>
-            {item.label}
+            {t(item.labelKey)}
             {counts[item.value] != null ? (
               <span className="av-seg-count">{counts[item.value]}</span>
             ) : null}

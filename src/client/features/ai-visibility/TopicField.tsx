@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   Select,
   SelectContent,
@@ -19,18 +20,19 @@ export function TopicField({
   value: string;
   onChange: (topic: string) => void;
 }) {
+  const t = useT();
   const topicId = useId();
   // Kept separately so typing a saved topic's name doesn't hide the input.
   const [creating, setCreating] = useState(!topics.includes(value));
   const items = [
     ...topics.map((name) => ({ value: name, label: name })),
-    { value: "", label: "New topic" },
+    { value: "", label: t("aiVis.newTopic") },
   ];
   return (
     <>
       {topics.length > 0 && (
         <Field>
-          <FieldLabel>Topic</FieldLabel>
+          <FieldLabel>{t("aiVis.topic")}</FieldLabel>
           <Select
             items={items}
             value={creating ? "" : value}
@@ -39,7 +41,7 @@ export function TopicField({
               onChange(name ?? "");
             }}
           >
-            <SelectTrigger className="w-full" aria-label="Topic">
+            <SelectTrigger className="w-full" aria-label={t("aiVis.topic")}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -54,12 +56,12 @@ export function TopicField({
       )}
       {creating && (
         <Field>
-          <FieldLabel htmlFor={topicId}>Topic name</FieldLabel>
+          <FieldLabel htmlFor={topicId}>{t("aiVis.topicName")}</FieldLabel>
           <Input
             id={topicId}
             required
             maxLength={100}
-            placeholder="e.g. SEO tools"
+            placeholder={t("aiVis.topicPlaceholder")}
             value={value}
             onChange={(event) => onChange(event.target.value)}
           />

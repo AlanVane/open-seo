@@ -28,6 +28,7 @@ import {
   type RowActions,
 } from "./PromptRows";
 import { RenameTopicDialog } from "./RenameTopicDialog";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export enum BrandedFilter {
   All = "all",
@@ -63,13 +64,14 @@ export function PromptFilters({
   branded: BrandedFilter;
   onBranded: (value: BrandedFilter) => void;
 }) {
+  const t = useT();
   return (
     <>
       <label className="o-field av-search">
         <MagnifyingGlassIcon aria-hidden />
         <input
-          aria-label="Search tracked prompts"
-          placeholder="Search prompts"
+          aria-label={t("aiVis.searchPromptsAria")}
+          placeholder={t("aiVis.searchPrompts")}
           value={search}
           onChange={(event) => onSearch(event.target.value)}
         />
@@ -77,7 +79,7 @@ export function PromptFilters({
           <button
             type="button"
             className="av-field-clear"
-            aria-label="Clear search"
+            aria-label={t("aiVis.clearSearch")}
             onClick={() => onSearch("")}
           >
             <XIcon aria-hidden />
@@ -85,13 +87,16 @@ export function PromptFilters({
         ) : null}
       </label>
       <Seg
-        label="Branded prompts"
+        label={t("aiVis.brandedFilter")}
         value={branded}
         onChange={onBranded}
         options={[
-          { value: BrandedFilter.All, label: "All" },
-          { value: BrandedFilter.NonBranded, label: "Non-branded" },
-          { value: BrandedFilter.Branded, label: "Branded" },
+          { value: BrandedFilter.All, label: t("aiVis.all") },
+          {
+            value: BrandedFilter.NonBranded,
+            label: t("aiVis.nonBranded"),
+          },
+          { value: BrandedFilter.Branded, label: t("aiVis.branded") },
         ]}
       />
     </>
@@ -138,6 +143,7 @@ export function PromptTable({
   onReview: (patch: AiTrackerPatch) => void;
   onClearFilters: () => void;
 }) {
+  const t = useT();
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const [sort, setSort] = useState<Sort>(null);
   const [archiving, setArchiving] = useState<{
@@ -215,11 +221,11 @@ export function PromptTable({
         <span className="o-ic">
           <MagnifyingGlassIcon aria-hidden />
         </span>
-        <h3>No prompts match</h3>
+        <h3>{t("aiVis.noPromptsMatch")}</h3>
         <p>
           {search
-            ? `Nothing tracked contains “${search}”.`
-            : "No tracked prompts match this filter."}
+            ? t("aiVis.nothingTracked", { search })
+            : t("aiVis.noTrackedMatch")}
         </p>
         <div className="o-actions">
           <button
@@ -227,7 +233,7 @@ export function PromptTable({
             className="o-btn o-btn-secondary o-sm"
             onClick={onClearFilters}
           >
-            Clear filters
+            {t("aiVis.clearFilters")}
           </button>
         </div>
       </div>
@@ -261,7 +267,7 @@ export function PromptTable({
         ref={boxRef}
         className="o-tbl av-ptbl"
         role="table"
-        aria-label="Tracked prompts"
+        aria-label={t("aiVis.trackedPrompts")}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
@@ -284,25 +290,21 @@ export function PromptTable({
           ))}
           {header(
             "mentioned",
-            width >= 560 ? "Mentioned" : "Named",
-            "Share of answers in the latest run that name your brand",
+            width >= 560 ? t("aiVis.mentioned") : t("aiVis.named"),
+            t("aiVis.mentionedHelp"),
           )}
           {columns.cited
-            ? header(
-                "cited",
-                "Cited",
-                "Share of answers in the latest run that cite your site",
-              )
+            ? header("cited", t("aiVis.cited"), t("aiVis.citedHelp"))
             : null}
           {columns.competitors
             ? header(
                 "competitors",
-                "Competitors",
-                "Competitors the latest answers name",
+                t("aiVis.competitors"),
+                t("aiVis.competitorsHelp"),
               )
             : null}
           <span role="columnheader">
-            <span className="o-sr">Actions</span>
+            <span className="o-sr">{t("aiVis.actions")}</span>
           </span>
         </div>
         {topics.map((topic) => {
@@ -381,19 +383,26 @@ export function PromptTable({
       )}
       {archiving && (
         <ConfirmAction
-          title={`Archive ${archiving.kind}?`}
-          confirmLabel="Archive"
+          title={t("aiVis.archiveTitle", {
+            kind: t(
+              archiving.kind === "topic"
+                ? "aiVis.kind.topic"
+                : "aiVis.kind.prompt",
+            ),
+          })}
+          confirmLabel={t("aiVis.archive")}
           onConfirm={() => {
             onReduce({ archivePromptIds: archiving.promptIds });
             setArchiving(null);
           }}
           onClose={() => setArchiving(null)}
         >
-          {archiving.kind === "topic"
-            ? `This stops tracking every prompt in "${archiving.name}".`
-            : `This stops tracking "${archiving.name}".`}{" "}
-          You can't view archived prompts yet. Their answer history is kept and
-          returns if you add the same prompt again.
+          {t(
+            archiving.kind === "topic"
+              ? "aiVis.archiveTopicBody"
+              : "aiVis.archivePromptBody",
+            { name: archiving.name },
+          )}
         </ConfirmAction>
       )}
     </>

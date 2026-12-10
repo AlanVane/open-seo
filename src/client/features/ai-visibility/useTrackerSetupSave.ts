@@ -8,6 +8,7 @@ import {
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import type { AiRun, AiTrackerState } from "@/shared/ai-visibility";
 import type { TrackerSetupReviewData } from "./TrackerSetupReview";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export function useTrackerSetupSave({
   projectId,
@@ -47,7 +48,11 @@ export function useTrackerSetupSave({
       onSaved(result.state, result.run);
       if (result.scheduleError)
         toast.error(
-          `${result.state.tracker?.enabled ? "Weekly tracking is on, but the first check couldn't start." : "Prompts saved. We couldn't start weekly tracking."} ${getStandardErrorMessage(result.scheduleError)}`,
+          `${getClientT()(
+            result.state.tracker?.enabled
+              ? "aiVis.weeklyTrackingError"
+              : "aiVis.promptsSavedError",
+          )} ${getStandardErrorMessage(result.scheduleError)}`,
         );
     },
   });

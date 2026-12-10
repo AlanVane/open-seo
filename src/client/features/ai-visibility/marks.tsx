@@ -3,10 +3,11 @@ import { XIcon } from "@phosphor-icons/react";
 import { cn } from "cn";
 import {
   AI_ENGINE_LABELS,
-  aiNoAnswerLabel,
   type AiEngine,
   type AiObservationRow,
 } from "@/shared/ai-visibility";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 import { EngineIcon } from "./EngineIcon";
 
 /** What one AI model's answer did for the brand, as one mark. */
@@ -38,23 +39,28 @@ export function answerResult(
 }
 
 export function answerResultLabel(engine: AiEngine, result: AnswerResult) {
+  const t = getClientT();
   switch (result) {
     case "mentioned-cited":
-      return "Mentioned and cited";
+      return t("aiVis.result.mentionedCited");
     case "mentioned":
-      return "Mentioned, not cited";
+      return t("aiVis.result.mentioned");
     case "cited":
-      return "Cited, not mentioned";
+      return t("aiVis.result.cited");
     case "absent":
-      return "Not mentioned";
+      return t("aiVis.result.absent");
     case "no-answer":
-      return aiNoAnswerLabel(engine);
+      return t(
+        engine === "google_ai_overview"
+          ? "aiVis.noAiOverview"
+          : "aiVis.noSubstantiveAnswer",
+      );
     case "failed":
-      return "Collection failed";
+      return t("aiVis.result.failed");
     case "pending":
-      return "Collecting";
+      return t("aiVis.result.pending");
     case "none":
-      return "Not collected";
+      return t("aiVis.result.none");
   }
 }
 
@@ -77,11 +83,12 @@ export function ResultMark({ result }: { result: AnswerResult }) {
 
 /** The marks' key, for a table footer. */
 export function ResultLegend() {
+  const t = useT();
   const items: [AnswerResult, string][] = [
-    ["mentioned-cited", "Mentioned and cited"],
-    ["mentioned", "Mentioned"],
-    ["absent", "Not mentioned"],
-    ["no-answer", "No answer"],
+    ["mentioned-cited", t("aiVis.result.mentionedCited")],
+    ["mentioned", t("aiVis.result.legendMentioned")],
+    ["absent", t("aiVis.result.absent")],
+    ["no-answer", t("aiVis.result.legendNoAnswer")],
   ];
   return (
     <span className="av-legend">
@@ -150,6 +157,7 @@ export function Delta({
   /** Leave off the unit where a heading already names it. */
   short?: boolean;
 }) {
+  const t = useT();
   if (change == null) return null;
   const rounded = Math.round(change * 10) / 10;
   const dir = rounded > 0 ? "up" : rounded < 0 ? "down" : "flat";
@@ -157,11 +165,20 @@ export function Delta({
     <span
       className="av-delta"
       data-dir={dir}
-      title={`${dir === "down" ? "Down" : dir === "up" ? "Up" : "No change"} ${Math.abs(rounded).toFixed(1)} percentage points on the period before`}
+      title={t("aiVis.delta.title", {
+        direction: t(
+          dir === "down"
+            ? "aiVis.delta.down"
+            : dir === "up"
+              ? "aiVis.delta.up"
+              : "aiVis.delta.flat",
+        ),
+        value: Math.abs(rounded).toFixed(1),
+      })}
     >
       {dir === "up" ? "+" : dir === "down" ? "−" : "±"}
       {Math.abs(rounded).toFixed(1)}
-      {short ? null : <small> pts</small>}
+      {short ? null : <small> {t("aiVis.pts")}</small>}
     </span>
   );
 }

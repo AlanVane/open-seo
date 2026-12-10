@@ -12,6 +12,7 @@ import { WebsiteResearchProgress } from "@/client/features/projects/WebsiteResea
 import { OpenRouterKeyGate } from "./OpenRouterKeyGate";
 import { WebsiteSetupReview } from "@/client/features/projects/WebsiteSetupReview";
 import { startAiResearchSetup } from "@/serverFunctions/ai-visibility";
+import { useT } from "@/client/i18n/I18nProvider";
 import { updateProjectContext } from "@/serverFunctions/projectContext";
 import { saveProjectWebsiteSetup } from "@/serverFunctions/projectWebsite";
 import { PROSE_MAX_CHARS } from "@/types/schemas/projectContext";
@@ -40,6 +41,7 @@ export function AiResearchSetupGate({
   projectId: string;
   children: ReactNode;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const setupOptions = aiResearchSetupQueryOptions(projectId);
   const setup = useQuery(setupOptions);
@@ -159,7 +161,7 @@ export function AiResearchSetupGate({
           <WebsiteResearchProgress
             missingOverview={data.missingOverview}
             missingCompetitors={data.missingCompetitors}
-            note="You can leave the page."
+            note={t("aiVis.leavePage")}
           />
         </div>
       );
@@ -178,34 +180,33 @@ export function AiResearchSetupGate({
             id="ai-setup-title"
             className="text-(length:--o-t-lg) leading-7 font-semibold tracking-tight"
           >
-            See when AI recommends you
+            {t("aiVis.setupTitle")}
           </h1>
           <p className="mt-2 text-(length:--o-t-md) leading-[22px] text-(--o-ink-2)">
-            We’ll research your brand, suggest the questions your customers ask
-            AI, and track which answers mention or cite you.
+            {t("aiVis.setupBody")}
           </p>
           {getErrorCode(start.error) === "INSUFFICIENT_CREDITS" ? (
             <div className="mt-5">
-              <InsufficientCreditsError title="We couldn’t set up AI visibility" />
+              <InsufficientCreditsError title={t("aiVis.setupCreditsTitle")} />
             </div>
           ) : failed ? (
             <div className="o-error-strip av-error mt-5" role="alert">
               <WarningIcon aria-hidden />
               <span>
                 {unreadable
-                  ? "We couldn’t read this website. Its bot protection may be blocking us. Describe your business below and try again, or check the URL in project settings."
+                  ? t("aiVis.setupUnreadable")
                   : !start.isError && data.failure === "subrequest_limit"
-                    ? "Setup needs more outgoing requests than Cloudflare Workers Free allows (50). Upgrade to Workers Paid or run the Docker edition, then try again."
+                    ? t("aiVis.setupSubrequest")
                     : isEveryAppClientAuthMode()
-                      ? "We couldn’t finish setting up AI visibility. It needs DataForSEO and OpenRouter on your Every App gateway: if they aren’t set up yet, an owner or admin runs pnpm everyapp secret set DATAFORSEO_API_KEY OPENROUTER_API_KEY (or TREG_API_TOKEN in place of DATAFORSEO_API_KEY). Then try again."
-                      : "We couldn’t finish setting up AI visibility. Try again."}
+                      ? t("aiVis.setupEveryApp")
+                      : t("aiVis.setupFailed")}
               </span>
             </div>
           ) : null}
           {unreadable && (
             <Field className="mt-5">
               <FieldLabel htmlFor="business-overview">
-                What you sell, who buys it, and where
+                {t("aiVis.businessOverview")}
               </FieldLabel>
               <Textarea
                 id="business-overview"
@@ -216,7 +217,7 @@ export function AiResearchSetupGate({
               />
               {saveOverview.isError && (
                 <p className="text-sm text-(--o-bad)">
-                  We couldn’t save your description. Try again.
+                  {t("aiVis.saveOverviewError")}
                 </p>
               )}
             </Field>
@@ -230,12 +231,14 @@ export function AiResearchSetupGate({
             }
           >
             {saveOverview.isPending ? <Spinner size="xs" /> : null}
-            {failed ? "Try again" : "Start research"}
+            {t(failed ? "common.retry" : "aiVis.startResearch")}
           </button>
           <p className="mt-2.5 text-(length:--o-t-xs) leading-[18px] text-(--o-ink-2)">
-            {isEveryAppClientAuthMode()
-              ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
-              : "Research and a first run of your prompts use a small amount of usage credits."}
+            {t(
+              isEveryAppClientAuthMode()
+                ? "aiVis.setupCostEveryApp"
+                : "aiVis.setupCostCredits",
+            )}
           </p>
         </section>
       </div>

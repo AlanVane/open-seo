@@ -30,6 +30,7 @@ import {
   withBrowserTimeZone,
 } from "@/client/features/rank-tracking/scheduleTime";
 import { AiLoading, AiQueryError, aiMoney, aiVisibilityKey } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const costEstimateQueryOptions = ({
   projectId,
@@ -97,6 +98,7 @@ export function TrackingCostReview({
   onClose: () => void;
   onStarted: (run: AiRun | null) => void;
 }) {
+  const t = useT();
   const [scheduleInterval, setScheduleInterval] = useState<AiScheduleInterval>(
     tracker.scheduleInterval,
   );
@@ -124,7 +126,7 @@ export function TrackingCostReview({
     (mode === "check" ? cost?.runNowCostUsd : cost?.costUsd) ?? 0;
   const start = useMutation({
     mutationFn: async () => {
-      if (!cost) throw new Error("Review the estimate before starting.");
+      if (!cost) throw new Error(t("aiVis.reviewEstimate"));
       if (mode === "schedule") {
         const result = await setAiVisibilitySchedule({
           data: {
@@ -159,16 +161,16 @@ export function TrackingCostReview({
       busy={start.isPending}
       title={
         mode === "check"
-          ? "Run now"
+          ? t("aiVis.runNow")
           : tracker.enabled
-            ? "Change tracking schedule"
-            : "Schedule tracking"
+            ? t("aiVis.changeSchedule")
+            : t("aiVis.scheduleTrackingButton")
       }
       onClose={onClose}
       actions={
         <>
           <Btn variant="quiet" disabled={start.isPending} onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </Btn>
           <Btn
             variant="primary"
@@ -183,10 +185,10 @@ export function TrackingCostReview({
             onClick={() => start.mutate()}
           >
             {mode === "check"
-              ? "Run now"
+              ? t("aiVis.runNow")
               : tracker.enabled
-                ? "Save schedule"
-                : "Start tracking"}
+                ? t("aiVis.saveSchedule")
+                : t("aiVis.startTracking")}
           </Btn>
         </>
       }
@@ -219,19 +221,36 @@ export function TrackingCostReview({
             )}
             <Field>
               <FieldLabel>
-                {mode === "schedule" ? "Cost per run" : "Cost"}
+                {t(mode === "schedule" ? "aiVis.costPerRun" : "aiVis.cost")}
               </FieldLabel>
               <span className="text-2xl font-semibold tabular-nums">
                 {aiMoney(runCostUsd)}
               </span>
               <FieldDescription>
                 {/* No per-answer price: engines cost different amounts. */}
-                {`${cost.observations} ${cost.observations === 1 ? "answer" : "answers"}${mode === "schedule" ? ` · about ${aiMoney(cost.monthlyCostUsd)} a month (${cost.checksPerMonth} ${cost.checksPerMonth === 1 ? "run" : "runs"})` : ` · live answers, ready in ${aiLiveRunDuration(cost.observations)}`}`}
+                {mode === "schedule"
+                  ? t("aiVis.estimateRuns", {
+                      answers: t("aiVis.answerCountOnly", {
+                        count: cost.observations,
+                      }),
+                      cost: aiMoney(cost.monthlyCostUsd),
+                      runs: `${cost.checksPerMonth} ${t(
+                        cost.checksPerMonth === 1
+                          ? "aiVis.estimateRunOne"
+                          : "aiVis.estimateRunMany",
+                      )}`,
+                    })
+                  : t("aiVis.estimateLive", {
+                      answers: t("aiVis.answerCountOnly", {
+                        count: cost.observations,
+                      }),
+                      duration: aiLiveRunDuration(cost.observations),
+                    })}
               </FieldDescription>
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
               {mode === "check" && tracker.nextCheckAt && (
                 <FieldDescription>
-                  Your scheduled tracking doesn't change.
+                  {t("aiVis.scheduledUnchanged")}
                 </FieldDescription>
               )}
             </Field>

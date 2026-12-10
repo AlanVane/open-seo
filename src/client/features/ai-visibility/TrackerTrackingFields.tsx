@@ -6,6 +6,7 @@ import {
   TooltipTrigger,
 } from "@/client/components/ui/tooltip";
 import { ProjectMarketFields } from "@/client/features/projects/ProjectMarketFields";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   AI_UNSUPPORTED_LOCATIONS,
   aiCountryLabel,
@@ -32,6 +33,7 @@ export function TrackerTrackingFields({
   value: TrackerDraft;
   onChange: (value: TrackerDraft) => void;
 }) {
+  const t = useT();
   const country = aiCountryLabel(value.locationCode);
   const engineGroup = (
     title: string,
@@ -46,7 +48,9 @@ export function TrackerTrackingFields({
             render={
               <button
                 type="button"
-                aria-label={`About ${title.toLowerCase()}`}
+                aria-label={t("aiVis.aboutTitle", {
+                  title: title.toLowerCase(),
+                })}
                 className="text-(--o-ink-2)"
               />
             }
@@ -93,7 +97,10 @@ export function TrackerTrackingFields({
                 )}
               </TooltipTrigger>
               <TooltipContent>
-                {capability.label} can't collect answers in {country}.
+                {t("aiVis.cantCollect", {
+                  engine: capability.label,
+                  country,
+                })}
               </TooltipContent>
             </Tooltip>
           );
@@ -104,13 +111,13 @@ export function TrackerTrackingFields({
   return (
     <section className="space-y-5">
       {engineGroup(
-        "Scraped responses",
-        "Answers as users see them in each AI app.",
+        t("aiVis.scrapedResponses"),
+        t("aiVis.scrapedHelp"),
         state.capabilities.filter((capability) => !capability.modelApi),
       )}
       {engineGroup(
-        "API responses",
-        "Answers from each model's API, with web search.",
+        t("aiVis.apiResponses"),
+        t("aiVis.apiHelp"),
         state.capabilities.filter((capability) => capability.modelApi),
       )}
       <ProjectMarketFields

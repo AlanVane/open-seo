@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- tracker state, dialogs and run actions share one page component */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -35,7 +36,7 @@ import { TrackerEditor, TrackerEditorMode } from "./TrackerEditor";
 import { prefetchRunNowCost, TrackingCostReview } from "./TrackingCostReview";
 import { TrackingOverview } from "./TrackingOverview";
 import {
-  DESCRIPTION,
+  DESCRIPTION_KEY,
   engineList,
   RunNotices,
   shareOfVoice,
@@ -45,6 +46,7 @@ import {
 } from "./TrackingParts";
 import { TrackingScheduleSummary } from "./TrackingScheduleSummary";
 import { PromptEditor, TrackerPatchReview } from "./TrackerPatchReview";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   AiLoadFailed,
   aiRunResultsQueryOptions,
@@ -61,6 +63,7 @@ export function PromptTrackingPage({
   projectId: string;
   tab: PromptTrackingTab;
 }) {
+  const t = useT();
   const query = useAiVisibilityTracker(projectId);
   const projects = useQuery(projectsQueryOptions());
   const project = projects.data?.find((item) => item.id === projectId);
@@ -69,11 +72,13 @@ export function PromptTrackingPage({
   if (failed)
     return (
       <PageFrame
-        head={<PageHead title="Prompt Tracking" description={DESCRIPTION} />}
+        head={
+          <PageHead title={t("aiVis.title")} description={t(DESCRIPTION_KEY)} />
+        }
       >
         <Panel>
           <AiLoadFailed
-            title="Prompt Tracking didn't load"
+            title={t("aiVis.promptTrackingError")}
             error={failed.error}
             retry={() => void failed.refetch()}
             retrying={failed.isFetching}
@@ -106,6 +111,7 @@ function PromptTrackingContent({
   state: AiTrackerState;
   defaultMarket: ProjectMarket;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [editorMode, setEditorMode] = useState<TrackerEditorMode | null>(null);
   const [managingTracking, setManagingTracking] = useState(false);
@@ -113,7 +119,6 @@ function PromptTrackingContent({
   const [costMode, setCostMode] = useState<"check" | "schedule" | null>(null);
   const [editingPrompt, setEditingPrompt] = useState<AiPrompt | null>(null);
   const [change, setChange] = useState<AiTrackerPatch | null>(null);
-  // A run started here shows at once, before the tracker refetch lists it.
   // Once listed, the newest run wins, so a later scheduled run takes over.
   const currentRun =
     (selectedRun && !state.recentRuns.some((run) => run.id === selectedRun.id)
@@ -135,7 +140,7 @@ function PromptTrackingContent({
     setEditingPrompt(null);
     setChange(null);
     if (run) setSelectedRun(run);
-    toast.success(run ? "Run started" : "Prompt tracking saved");
+    toast.success(run ? t("aiVis.runStarted") : t("aiVis.trackingSaved"));
   };
   const pauseSchedule = useMutation({
     mutationFn: () =>
@@ -145,7 +150,7 @@ function PromptTrackingContent({
     onSuccess: (result) => {
       saved(result.state);
       setManagingTracking(false);
-      toast.success("Tracking paused");
+      toast.success(t("aiVis.trackingPaused"));
     },
     onError: (error) => toast.error(getStandardErrorMessage(error)),
   });
@@ -180,7 +185,6 @@ function PromptTrackingContent({
       }}
     />
   );
-
   const share = results.isLoading
     ? undefined
     : shareOfVoice(results.data, state);
@@ -207,12 +211,12 @@ function PromptTrackingContent({
       <PageFrame
         head={
           <PageHead
-            title="Prompt Tracking"
+            title={t("aiVis.title")}
             description={
               state.configured ? (
                 <StatusLine run={liveRun} tracker={tracker} />
               ) : (
-                DESCRIPTION
+                t(DESCRIPTION_KEY)
               )
             }
             actions={
@@ -224,7 +228,7 @@ function PromptTrackingContent({
                     onClick={() => setEditorMode(TrackerEditorMode.Settings)}
                   >
                     <SlidersHorizontalIcon aria-hidden />
-                    Tracking settings
+                    {t("aiVis.trackingSettings")}
                   </button>
                   <RunNowAction
                     run={liveRun}
@@ -243,7 +247,7 @@ function PromptTrackingContent({
           <Panel>
             <SectionMessage
               icon={ChatCenteredTextIcon}
-              title="Add the questions your customers ask AI"
+              title={t("aiVis.addQuestions")}
               actions={
                 <button
                   type="button"
@@ -251,11 +255,11 @@ function PromptTrackingContent({
                   onClick={() => setEditorMode(TrackerEditorMode.Prompts)}
                 >
                   <PlusIcon aria-hidden />
-                  Add prompts
+                  {t("aiVis.addPrompts")}
                 </button>
               }
             >
-              We run them on a schedule.
+              {t("aiVis.weRunSchedule")}
             </SectionMessage>
           </Panel>
         ) : (
@@ -264,19 +268,19 @@ function PromptTrackingContent({
               <Panel>
                 <SectionMessage
                   icon={ChatCenteredTextIcon}
-                  title="No answers yet"
+                  title={t("aiVis.noAnswersTitle")}
                 >
-                  Use Run now to ask {engineList(state)} your{" "}
-                  {activePrompts.length}{" "}
-                  {activePrompts.length === 1 ? "prompt" : "prompts"} and see
-                  which answers name or cite you. Tracking settings can run them
-                  on a schedule.
+                  {t("aiVis.noAnswersBody", {
+                    engines: engineList(state),
+                    count: activePrompts.length,
+                    prompts: t("aiVis.tab.prompts"),
+                  })}
                 </SectionMessage>
               </Panel>
             ) : (
               <TrackingOverview
                 projectId={projectId}
-                brand={ownBrand ? aiBrandLabel(ownBrand) : "Your brand"}
+                brand={ownBrand ? aiBrandLabel(ownBrand) : t("aiVis.yourBrand")}
                 collecting={busy}
                 share={share}
                 notices={
@@ -370,10 +374,10 @@ function PromptTrackingContent({
             });
             toast.success(
               run
-                ? "Run started"
+                ? t("aiVis.runStarted")
                 : tracker.enabled
-                  ? "Tracking schedule saved"
-                  : "Tracking scheduled",
+                  ? t("aiVis.trackingScheduleSaved")
+                  : t("aiVis.trackingScheduled"),
             );
           }}
         />

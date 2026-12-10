@@ -12,6 +12,7 @@ import { SourceRow, Th } from "./CitationRow";
 import { EngineFilter } from "./EngineFilter";
 import { EngineMark, useWidth } from "./marks";
 import { AiQueryError, aiVisibilityKey } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const PAGE = 25;
 
@@ -31,6 +32,7 @@ export function CitationsView({
   collecting: boolean;
   views: ReactNode;
 }) {
+  const t = useT();
   const [groupBy, setGroupBy] = useState<"url" | "domain">("url");
   const [ownership, setOwnership] = useState<Ownership>("all");
   const [selected, setSelected] = useState<AiEngine[] | null>(null);
@@ -96,8 +98,8 @@ export function CitationsView({
         <span className="o-ic">
           <LinkIcon aria-hidden />
         </span>
-        <h3>No citations yet</h3>
-        <p>Run your prompts to see which pages AI answers cite.</p>
+        <h3>{t("aiVis.noCitationsYet")}</h3>
+        <p>{t("aiVis.runPromptsCitations")}</p>
       </div>
     );
   } else if (query.isError && !data) {
@@ -133,11 +135,13 @@ export function CitationsView({
   } else if (!data.rows.length) {
     body = (
       <div className="o-msg o-msg-divider o-compact">
-        <h3>{collecting ? "Collecting answers" : "No citations match"}</h3>
+        <h3>
+          {collecting ? t("aiVis.collecting") : t("aiVis.noCitationsMatch")}
+        </h3>
         <p>
           {collecting
-            ? "Cited pages appear here as answers arrive."
-            : "Try another owner or more AI models."}
+            ? t("aiVis.citedPagesAppear")
+            : t("aiVis.tryAnotherOwner")}
         </p>
       </div>
     );
@@ -146,23 +150,29 @@ export function CitationsView({
       <div
         className="o-tbl av-stbl"
         role="table"
-        aria-label={groupBy === "domain" ? "Cited sites" : "Cited pages"}
+        aria-label={t(
+          groupBy === "domain"
+            ? "aiVis.citedSitesAria"
+            : "aiVis.citedPagesAria",
+        )}
         aria-busy={query.isFetching}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
           <span role="columnheader">
-            <span className="o-sr">Expand</span>
+            <span className="o-sr">{t("aiVis.expand")}</span>
           </span>
-          <Th>{groupBy === "domain" ? "Site" : "Cited page"}</Th>
-          {columns.owner ? <Th>Owner</Th> : null}
-          <Th end>Answers</Th>
-          {columns.prompts ? <Th end>Prompts</Th> : null}
+          <Th>{t(groupBy === "domain" ? "aiVis.site" : "aiVis.citedPage")}</Th>
+          {columns.owner ? <Th>{t("aiVis.owner")}</Th> : null}
+          <Th end>{t("aiVis.answers")}</Th>
+          {columns.prompts ? <Th end>{t("aiVis.prompts")}</Th> : null}
           {columns.models.map((engine) => (
             <Th
               key={engine}
               end
-              help={`Answers from ${AI_ENGINE_LABELS[engine]}`}
+              help={t("aiVis.answersFrom", {
+                engine: AI_ENGINE_LABELS[engine],
+              })}
             >
               <EngineMark engine={engine} />
               <span className="o-sr">{AI_ENGINE_LABELS[engine]}</span>
@@ -197,41 +207,41 @@ export function CitationsView({
     <Panel className="o-results av-view" labelledBy="av-view-title">
       <header className="o-res-head">
         <h2 className="o-sr" id="av-view-title">
-          Citations
+          {t("aiVis.tab.citations")}
         </h2>
         {views}
       </header>
       {runId ? (
         <div className="av-toolbar">
           <Seg
-            label="Group citations by"
+            label={t("aiVis.groupCitations")}
             value={groupBy}
             onChange={(value) => {
               setGroupBy(value);
               reset();
             }}
             options={[
-              { value: "url", label: "Pages" },
-              { value: "domain", label: "Sites" },
+              { value: "url", label: t("aiVis.pages") },
+              { value: "domain", label: t("aiVis.sites") },
             ]}
           />
           <Seg
-            label="Owner"
+            label={t("aiVis.owner")}
             value={ownership}
             onChange={(value) => {
               setOwnership(value);
               reset();
             }}
             options={[
-              { value: "all", label: "All owners" },
-              { value: "own", label: "Yours" },
-              { value: "competitor", label: "Competitors" },
-              { value: "other", label: "Third party" },
+              { value: "all", label: t("aiVis.allOwners") },
+              { value: "own", label: t("aiVis.yours") },
+              { value: "competitor", label: t("aiVis.competitors") },
+              { value: "other", label: t("aiVis.thirdParty") },
             ]}
           />
           {state.engines.length > 1 ? (
             <EngineFilter
-              label="Filter AI models"
+              label={t("aiVis.filterModels")}
               engines={state.engines}
               value={engines}
               onChange={(next) => {
@@ -255,8 +265,12 @@ export function CitationsView({
       {data && data.totalCount > 0 ? (
         <footer className="o-res-foot">
           <span>
-            {(page - 1) * PAGE + 1}–{Math.min(page * PAGE, data.totalCount)} of{" "}
-            {data.totalCount} {groupBy === "domain" ? "sites" : "pages"}
+            {t("aiVis.footRange", {
+              from: (page - 1) * PAGE + 1,
+              to: Math.min(page * PAGE, data.totalCount),
+              total: data.totalCount,
+              noun: t(groupBy === "domain" ? "aiVis.sites" : "aiVis.pages"),
+            })}
           </span>
           <Pager
             page={page}

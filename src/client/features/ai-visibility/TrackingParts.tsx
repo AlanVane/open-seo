@@ -5,23 +5,39 @@ import {
   AI_ENGINE_LABELS,
   aiLiveRunDuration,
   type AiRun,
+  type AiScheduleInterval,
   type AiTrackerState,
 } from "@/shared/ai-visibility";
-import { scheduleLabel } from "@/shared/rank-tracking";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { brandShares } from "./CompetitorsView";
 import { pct } from "./marks";
 import type { ShareOfVoice } from "./TrackingOverview";
 import { AiQueryError, aiDate, isRunPending } from "./shared";
 
-export const DESCRIPTION =
-  "See how often AI answers name and cite your business, and who they name instead.";
+export const DESCRIPTION_KEY: MessageKey = "aiVis.description";
+
+const SCHEDULE_KEYS: Record<AiScheduleInterval, MessageKey> = {
+  daily: "aiVis.schedule.daily",
+  weekly: "aiVis.schedule.weekly",
+  monthly: "aiVis.schedule.monthly",
+};
+
+export function scheduleText(
+  interval: AiScheduleInterval,
+  t: ReturnType<typeof useT>,
+) {
+  return t(SCHEDULE_KEYS[interval]);
+}
 
 /** "ChatGPT and Gemini", "ChatGPT, Gemini and Perplexity". */
 export function engineList(state: AiTrackerState) {
+  const t = getClientT();
   const names = state.engines.map((engine) => AI_ENGINE_LABELS[engine]);
   return names.length > 1
-    ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
-    : (names[0] ?? "AI models");
+    ? `${names.slice(0, -1).join(", ")}${t("aiVis.enginesAnd")}${names.at(-1)}`
+    : (names[0] ?? t("aiVis.aiModels"));
 }
 
 export function shareOfVoice(
@@ -53,13 +69,14 @@ export function RunNowAction({
   disabled: boolean;
   onRun: () => void;
 }) {
+  const t = useT();
   if (run && isRunPending(run))
     return (
       <JobMeter
-        label="Collecting answers"
+        label={t("aiVis.collecting")}
         done={run.completed + run.failed}
         total={run.expected}
-        unit="answers"
+        unit={t("aiVis.answersUnit")}
       />
     );
   return (
@@ -70,7 +87,7 @@ export function RunNowAction({
       onClick={onRun}
     >
       <PlayIcon aria-hidden />
-      Run now
+      {t("aiVis.runNow")}
     </button>
   );
 }
@@ -83,18 +100,21 @@ export function StatusLine({
   run: AiRun | null;
   tracker: AiTrackerState["tracker"];
 }) {
+  const t = useT();
   // While a run collects, the head's meter shows its progress; this line
   // only says when the answers should be in.
   if (run && isRunPending(run)) {
     const left = Math.max(run.expected - run.completed - run.failed, 1);
     return (
       <span className="av-status" role="status">
-        <span>Collecting answers</span>
+        <span>{t("aiVis.collecting")}</span>
         {run.trigger === "manual" ? (
           <>
             <Sep />
             <span className="av-status-dim">
-              ready in {aiLiveRunDuration(left)}
+              {t("aiVis.readyIn", {
+                duration: aiLiveRunDuration(left),
+              })}
             </span>
           </>
         ) : null}
@@ -110,14 +130,16 @@ export function StatusLine({
       />
       <span>
         {tracker?.enabled
-          ? `${scheduleLabel(tracker.scheduleInterval)} tracking`
-          : "Not scheduled"}
+          ? t("aiVis.scheduleTracking", {
+              schedule: scheduleText(tracker.scheduleInterval, t),
+            })
+          : t("aiVis.notScheduled")}
       </span>
       {tracker?.enabled ? (
         <>
           <Sep />
           <span className="av-status-dim">
-            Next run {aiDate(tracker.nextCheckAt)}
+            {t("aiVis.nextRun", { date: aiDate(tracker.nextCheckAt) })}
           </span>
         </>
       ) : null}
@@ -125,7 +147,9 @@ export function StatusLine({
         <>
           <Sep />
           <span className="av-status-dim">
-            Updated {aiDate(run.completedAt ?? run.createdAt)}
+            {t("aiVis.updated", {
+              date: aiDate(run.completedAt ?? run.createdAt),
+            })}
           </span>
         </>
       ) : null}
@@ -134,8 +158,8 @@ export function StatusLine({
           <Sep />
           <span className="av-status-warn">
             {run.status === "failed"
-              ? "The last run failed"
-              : `${run.failed} ${run.failed === 1 ? "answer" : "answers"} failed in the last run`}
+              ? t("aiVis.lastRunFailed")
+              : t("aiVis.answersFailed", { count: run.failed })}
           </span>
         </>
       ) : null}
@@ -152,9 +176,12 @@ function Sep() {
 }
 
 export function TrackingSkeleton() {
+  const t = useT();
   return (
     <PageFrame
-      head={<PageHead title="Prompt Tracking" description={DESCRIPTION} />}
+      head={
+        <PageHead title={t("aiVis.title")} description={t(DESCRIPTION_KEY)} />
+      }
     >
       <section
         className="o-panel o-thick o-cast o-overview av-overview"
@@ -215,6 +242,7 @@ export function RunNotices({
   /** Why the last scheduled run was skipped; stale while a run collects. */
   skipReason: string | null;
 }) {
+  const t = useT();
   return (
     <>
       {error ? (
@@ -227,8 +255,8 @@ export function RunNotices({
           <WarningIcon aria-hidden />
           <span>
             {skipReason === "INSUFFICIENT_CREDITS"
-              ? "The last scheduled run was skipped: you were out of credits."
-              : `The last scheduled run was skipped: ${skipReason}`}
+              ? t("aiVis.skippedCredits")
+              : t("aiVis.skippedReason", { reason: skipReason })}
           </span>
           {skipReason === "INSUFFICIENT_CREDITS" ? <GetCreditsButton /> : null}
         </p>

@@ -14,6 +14,7 @@ import {
   type TrackerDraft,
 } from "./TrackerTrackingFields";
 import { TopicField } from "./TopicField";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function TrackerPromptFields({
   projectId,
@@ -28,6 +29,7 @@ export function TrackerPromptFields({
   onChange: (value: TrackerDraft) => void;
   onGeneratingChange: (pending: boolean) => void;
 }) {
+  const t = useT();
   const promptsId = useId();
   const group = value.topic;
   const topicPrompts = state.prompts.filter(
@@ -70,7 +72,7 @@ export function TrackerPromptFields({
     while (next.length < 3) next.push("");
     update({ prompts: next });
     if (accepted.length < prompts.length)
-      toast.info(`Added ${accepted.length} prompts`);
+      toast.info(t("aiVis.addedPrompts", { count: accepted.length }));
   };
   return (
     <section className="space-y-4">
@@ -81,14 +83,13 @@ export function TrackerPromptFields({
       />
       {topicPrompts.length > 0 &&
         topicPrompts.every((prompt) => prompt.paused) && (
-          <p className="text-xs text-(--o-ink-2)">
-            Every prompt in this topic is paused. Prompts you add here will
-            still run.
-          </p>
+          <p className="text-xs text-(--o-ink-2)">{t("aiVis.pausedTopic")}</p>
         )}
-      <Field aria-label="Prompts to track">
+      <Field aria-label={t("aiVis.promptsToTrack")}>
         <div className="flex items-center justify-between gap-3">
-          <FieldLabel htmlFor={`${promptsId}-0`}>Prompts to track</FieldLabel>
+          <FieldLabel htmlFor={`${promptsId}-0`}>
+            {t("aiVis.promptsToTrack")}
+          </FieldLabel>
           <Btn
             variant="secondary"
             size="sm"
@@ -100,7 +101,7 @@ export function TrackerPromptFields({
             icon={<SparkleIcon aria-hidden />}
             onClick={() => generate.mutate()}
           >
-            {generate.isPending ? "Generating…" : "Generate"}
+            {t(generate.isPending ? "aiVis.generating" : "aiVis.generate")}
           </Btn>
         </div>
         <div className="space-y-2">
@@ -108,8 +109,8 @@ export function TrackerPromptFields({
             <Input
               key={index}
               id={`${promptsId}-${index}`}
-              aria-label={`Prompt ${index + 1}`}
-              placeholder={`Prompt ${index + 1}`}
+              aria-label={t("aiVis.promptN", { n: index + 1 })}
+              placeholder={t("aiVis.promptN", { n: index + 1 })}
               value={text}
               onChange={(event) =>
                 update({
@@ -145,7 +146,7 @@ export function TrackerPromptFields({
           icon={<PlusIcon aria-hidden />}
           onClick={() => update({ prompts: [...group.prompts, ""] })}
         >
-          Add prompt
+          {t("aiVis.addPrompt")}
         </Btn>
       </Field>
       {generate.isError && <AiQueryError error={generate.error} />}
