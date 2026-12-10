@@ -272,7 +272,9 @@ export function PromptTable({
       >
         <div className="o-thead" role="row">
           <span role="columnheader">
-            <span className="o-th o-static av-prompt-th">Prompt</span>
+            <span className="o-th o-static av-prompt-th">
+              {t("aiVis.prompt")}
+            </span>
           </span>
           {engines.map((engine) => (
             <span key={engine} role="columnheader" className="av-eng-th">

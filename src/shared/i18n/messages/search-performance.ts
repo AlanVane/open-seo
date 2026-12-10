@@ -183,6 +183,7 @@ export const en = {
   "sp.opportunities.emptyBody":
     "Opportunities are queries whose best page ranks 5 to 20, where a better page could reach the top results. They appear here once Search Console reports some.",
   "sp.saveAsKeywords": "Save as keywords",
+  "sp.track.rankings": "Track rankings",
   "sp.noun.query": "query",
   "sp.noun.queries": "queries",
   "sp.noun.page": "page",
@@ -370,6 +371,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.opportunities.emptyBody":
     "机会是指最佳页面排名在 5 到 20 名之间、通过改进页面有望进入前列的查询。Search Console 报告数据后，它们会显示在这里。",
   "sp.saveAsKeywords": "保存为关键词",
+  "sp.track.rankings": "跟踪排名",
   "sp.noun.query": "查询",
   "sp.noun.queries": "查询",
   "sp.noun.page": "页面",

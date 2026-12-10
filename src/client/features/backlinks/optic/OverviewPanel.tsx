@@ -252,11 +252,12 @@ function Metric({
 
 /** A 0–100 score, with its scale beside it. */
 function Score({ value }: { value: number | null }) {
+  const t = useT();
   if (value == null) return <span className="o-v o-nil">–</span>;
   return (
     <>
       <span className="o-v">{Math.round(value)}</span>
-      <span className="o-u">of 100</span>
+      <span className="o-u">{t("bl.of100")}</span>
     </>
   );
 }

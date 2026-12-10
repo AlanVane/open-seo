@@ -31,6 +31,7 @@ export const en = {
   "settings.unknown": "Unknown",
   "settings.crawlerRemoved": "Crawler access removed",
   "settings.shopify": "Shopify",
+  "settings.shopifySignature": "Shopify signature",
   "settings.shopifyDescription":
     "Let the audit crawler through Shopify's bot protection.",
   "settings.connect": "Connect",
@@ -189,6 +190,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "settings.unknown": "未知",
   "settings.crawlerRemoved": "爬虫访问已移除",
   "settings.shopify": "Shopify",
+  "settings.shopifySignature": "Shopify 签名",
   "settings.shopifyDescription": "让审计爬虫通过 Shopify 的机器人防护。",
   "settings.connect": "连接",
   "settings.loadCrawlerError": "无法加载爬虫访问配置。",

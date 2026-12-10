@@ -98,7 +98,7 @@ export function TrackRankingsMenu({
       >
         {add.isPending ? <Spinner size="xs" /> : <ChartLineIcon aria-hidden />}
         <span className={trigger === "dock" ? "o-t" : undefined}>
-          Track rankings
+          {t("sp.track.rankings")}
         </span>
       </DropdownMenuTrigger>
       <DropdownMenuContent

@@ -113,7 +113,7 @@ export function LocationSwitcher({
         <DropdownMenuSeparator />
         <DropdownMenuItem className="rt-loc-add" onClick={onAddLocation}>
           <PlusIcon aria-hidden />
-          Add location
+          {t("rank.form.addLocation")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

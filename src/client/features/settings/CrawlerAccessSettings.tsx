@@ -41,7 +41,9 @@ function columns(): GridColumn<Credential>[] {
       header: t("settings.crawlerType"),
       width: "150px",
       hideBelow: 560,
-      cell: () => <span className="o-ws-muted">Shopify signature</span>,
+      cell: () => (
+        <span className="o-ws-muted">{t("settings.shopifySignature")}</span>
+      ),
     },
     {
       id: "added",

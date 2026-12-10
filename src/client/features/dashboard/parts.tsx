@@ -10,7 +10,6 @@ import {
 import { cn } from "cn";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
-import { getClientT } from "@/client/i18n/getClientT";
 import { safeHttpUrl } from "@/shared/safe-url";
 import { fmtInt } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -317,6 +316,7 @@ export function PanelError({
   retrying?: boolean;
   icon?: ComponentType<{ "aria-hidden"?: boolean }>;
 }) {
+  const t = useT();
   return (
     <div className="o-msg o-compact o-dash-fill" role="alert">
       {Icon ? (
@@ -326,7 +326,7 @@ export function PanelError({
       ) : null}
       <h3>{title}</h3>
       {error ? (
-        <p>{getStandardErrorMessage(error, getClientT()("common.error"))}</p>
+        <p>{getStandardErrorMessage(error, t("common.error"))}</p>
       ) : null}
       {onRetry ? (
         <div className="o-actions">
@@ -336,7 +336,7 @@ export function PanelError({
             disabled={retrying}
             onClick={onRetry}
           >
-            Try again
+            {t("ui.tryAgain")}
           </button>
         </div>
       ) : null}
