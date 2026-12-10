@@ -50,11 +50,11 @@ import {
   savedKeywordsSearchSchema,
   type SavedKeywordsSearch,
 } from "@/types/schemas/keywords";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_app/p/$projectId/saved")({
-  head: () => pageHead("Saved Keywords"),
+  head: () => pageHeadKey("pageTitle.savedKeywords"),
   validateSearch: savedKeywordsSearchSchema,
   // The project switcher keeps this page; selections and dialogs must not
   // follow.

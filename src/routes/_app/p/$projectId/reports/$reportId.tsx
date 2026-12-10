@@ -2,14 +2,14 @@ import { useCallback } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { ReportDetailPage } from "@/client/features/reports/ReportDetailPage";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 // Expand lives in the URL, not in state, so a refresh (or a link someone
 // pasted) comes back expanded.
 const reportDetailSearchSchema = z.object({ full: z.boolean().optional() });
 
 export const Route = createFileRoute("/_app/p/$projectId/reports/$reportId")({
-  head: () => pageHead("Reports"),
+  head: () => pageHeadKey("pageTitle.reports"),
   validateSearch: reportDetailSearchSchema,
   component: ReportDetailRoute,
 });

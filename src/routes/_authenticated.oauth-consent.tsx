@@ -21,12 +21,12 @@ import { Note } from "@/client/features/settings/optic/layout";
 import { organizationContextQueryOptions } from "@/client/features/team/organizationQueries";
 import { getMcpConsentRequest } from "@/serverFunctions/mcp-connections";
 import { switchOrganization } from "@/serverFunctions/organization";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 export const Route = createFileRoute("/_authenticated/oauth-consent")({
-  head: () => pageHead("Authorize MCP access"),
+  head: () => pageHeadKey("pageTitle.authorizeMcp"),
   // Reads the authorize params from window.location, which only the browser
   // has.
   ssr: false,

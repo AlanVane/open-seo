@@ -9,14 +9,14 @@ import type { ReactNode } from "react";
 import { CopyButton, Panel } from "@/client/components/optic";
 import { WorkspacePage } from "@/client/features/settings/optic/layout";
 import { SUPPORT_EMAIL } from "@/client/lib/support";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const DISCORD_URL = "https://discord.gg/c9uGs3cFXr";
 const GITHUB_URL = "https://github.com/every-app/open-seo";
 
 export const Route = createFileRoute("/_app/support")({
-  head: () => pageHead("Help & Community"),
+  head: () => pageHeadKey("pageTitle.helpCommunity"),
   component: SupportPage,
 });
 

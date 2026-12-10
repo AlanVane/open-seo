@@ -1,6 +1,6 @@
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 import {
   NavSeg,
@@ -9,7 +9,7 @@ import {
 } from "@/client/features/settings/optic/layout";
 
 export const Route = createFileRoute("/_app/settings")({
-  head: () => pageHead("Settings"),
+  head: () => pageHeadKey("pageTitle.settings"),
   component: SettingsLayout,
 });
 

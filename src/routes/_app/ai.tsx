@@ -19,7 +19,7 @@ import {
   Section,
   WorkspacePage,
 } from "@/client/features/settings/optic/layout";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
@@ -47,7 +47,7 @@ const aiSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/_app/ai")({
-  head: () => pageHead("Agent setup"),
+  head: () => pageHeadKey("pageTitle.agentSetup"),
   validateSearch: aiSearchSchema,
   component: AiPage,
 });

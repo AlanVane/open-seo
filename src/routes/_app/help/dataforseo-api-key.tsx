@@ -4,14 +4,14 @@ import {
   helpLinkClassName,
   SecretHelpPage,
 } from "@/client/features/help/SecretHelpPage";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const DATAFORSEO_API_ACCESS_URL = "https://app.dataforseo.com/api-access";
 const TREG_URL = "https://treg.to";
 
 export const Route = createFileRoute("/_app/help/dataforseo-api-key")({
-  head: () => pageHead("DataForSEO API key"),
+  head: () => pageHeadKey("pageTitle.dataForSeoApiKey"),
   component: DataforseoApiKeyHelpPage,
 });
 

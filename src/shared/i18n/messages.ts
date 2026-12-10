@@ -39,6 +39,10 @@ import {
   zhCN as agentSetupZh,
 } from "./messages/agent-setup";
 import { en as commonEn, zhCN as commonZh } from "./messages/common";
+import {
+  en as pageTitlesEn,
+  zhCN as pageTitlesZh,
+} from "./messages/page-titles";
 import { en as supportEn, zhCN as supportZh } from "./messages/support";
 import { en as errorsEn, zhCN as errorsZh } from "./messages/errors";
 import { en as sharedUiEn, zhCN as sharedUiZh } from "./messages/shared-ui";
@@ -173,6 +177,7 @@ export const en = {
   ...agentSetupEn,
   ...commonEn,
   ...supportEn,
+  ...pageTitlesEn,
   ...errorsEn,
   ...sharedUiEn,
   ...navEn,
@@ -235,6 +240,7 @@ const zhCN: Record<MessageKey, string> = {
   ...agentSetupZh,
   ...commonZh,
   ...supportZh,
+  ...pageTitlesZh,
   ...errorsZh,
   ...sharedUiZh,
   ...navZh,

@@ -5,14 +5,14 @@ import {
   TemplatesPage,
   type TemplateSelection,
 } from "@/client/features/reports/TemplatesPage";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 // The template open in the editor ("new" for an unsaved one), so a refresh or
 // a pasted link opens the same template.
 const templatesSearchSchema = z.object({ t: z.string().optional() });
 
 export const Route = createFileRoute("/_app/p/$projectId/reports/templates")({
-  head: () => pageHead("Report templates"),
+  head: () => pageHeadKey("pageTitle.reportTemplates"),
   validateSearch: templatesSearchSchema,
   component: ReportTemplatesRoute,
 });

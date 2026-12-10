@@ -3,14 +3,14 @@ import { LinkIcon, ListPlusIcon, ChatsIcon } from "@phosphor-icons/react";
 import { z } from "zod";
 import { PromptResearchPage } from "@/client/features/ai-visibility/PromptResearchPage";
 import { PlanGate } from "@/client/features/billing/PlanGate";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 export const Route = createFileRoute(
   "/_app/p/$projectId/ai-visibility/research",
 )({
-  head: () => pageHead("Prompt Research"),
+  head: () => pageHeadKey("pageTitle.promptResearch"),
   validateSearch: z.object({ q: z.string().trim().max(100).optional() }),
   component: AiResearchRoute,
 });

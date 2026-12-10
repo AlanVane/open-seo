@@ -8,11 +8,11 @@ import {
   TurnstileWidget,
 } from "@/client/features/auth/TurnstileWidget";
 import { getSignInHref, OAUTH_AUTHORIZE_PATH } from "@/lib/auth-redirect";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/connect")({
-  head: () => pageHead("Connect"),
+  head: () => pageHeadKey("pageTitle.connect"),
   // Reads the authorize params from window.location, which only the browser
   // has; the page has nothing worth server-rendering anyway.
   ssr: false,

@@ -31,7 +31,7 @@ import { useCanManageBilling } from "@/client/features/team/organizationQueries"
 import { SUPPORT_EMAIL } from "@/client/lib/support";
 import { Btn, Seg } from "@/client/components/optic";
 import { LoadError } from "@/client/features/settings/optic/layout";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { isMonthlyPlan } from "@/shared/billing";
 import { useT } from "@/client/i18n/I18nProvider";
 
@@ -41,7 +41,7 @@ const FINALIZING_TIMEOUT_MS = 30_000;
 const FINALIZING_POLL_MS = 1000;
 
 export const Route = createFileRoute("/_authenticated/subscribe")({
-  head: () => pageHead("Choose a plan"),
+  head: () => pageHeadKey("pageTitle.choosePlan"),
   // The loader fills the module-scoped query client, so keep it out of server
   // requests: one worker isolate must not cache another account's billing.
   ssr: false,

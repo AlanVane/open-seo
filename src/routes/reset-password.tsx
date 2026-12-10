@@ -15,7 +15,7 @@ import { authClient } from "@/lib/auth-client";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 const resetPasswordSearchSchema = authRedirectSearchSchema.extend({
@@ -24,7 +24,7 @@ const resetPasswordSearchSchema = authRedirectSearchSchema.extend({
 });
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => pageHead("Reset password"),
+  head: () => pageHeadKey("pageTitle.resetPassword"),
   validateSearch: resetPasswordSearchSchema,
   component: ResetPasswordPage,
 });

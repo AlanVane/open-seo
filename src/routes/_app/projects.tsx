@@ -42,11 +42,11 @@ import {
   getLanguageOptions,
   LOCATION_OPTIONS,
 } from "@/shared/keyword-locations";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_app/projects")({
-  head: () => pageHead("Projects"),
+  head: () => pageHeadKey("pageTitle.projects"),
   component: ProjectsPage,
 });
 

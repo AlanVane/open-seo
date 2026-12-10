@@ -1,12 +1,12 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import leafletCss from "leaflet/dist/leaflet.css?url";
 import { distanceUnitQueryOptions } from "@/client/features/settings/distanceUnitQueries";
 import { queryClient } from "@/client/tanstack-db/queryClient";
 
 export const Route = createFileRoute("/_app/p/$projectId/local-seo")({
   head: () => ({
-    ...pageHead("Local SEO"),
+    ...pageHeadKey("pageTitle.localSeo"),
     links: [{ rel: "stylesheet", href: leafletCss }],
   }),
   // Distances show in the user's unit (see useDistanceUnit).

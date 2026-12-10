@@ -40,11 +40,11 @@ import {
   TOP_UP_MAX_USD,
   TOP_UP_MIN_USD,
 } from "@/shared/billing";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_app/billing")({
-  head: () => pageHead("Billing"),
+  head: () => pageHeadKey("pageTitle.billing"),
   validateSearch: z.object({
     tab: z
       .enum(BILLING_TABS.map((item) => item.value))

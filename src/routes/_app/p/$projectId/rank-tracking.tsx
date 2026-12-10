@@ -1,8 +1,8 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/rank-tracking")({
-  head: () => pageHead("Rank Tracking"),
+  head: () => pageHeadKey("pageTitle.rankTracking"),
   component: RankTrackingLayout,
 });
 
