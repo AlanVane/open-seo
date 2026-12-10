@@ -110,6 +110,42 @@ export const en = {
   "ui.rowsReturned": "{shown} of {total} returned rows",
   "ui.askPlan": "Ask for a plan",
   "ui.askClientPlan": "Ask {client} for a plan",
+  "ui.noDataExport": "No data to export",
+  "ui.copiedData": "Copied data",
+  "ui.useCheckNow": "Use “Check now” to check these keywords",
+  "ui.keywordsAdded": "{count} keywords added",
+  "ui.keywordAdded": "1 keyword added",
+  "ui.keywordsNotAdded": "{count} keywords not added.",
+  "ui.keywordsNotCopied": "{count} keywords not copied.",
+  "ui.keywordLimitReached": "This tracker is at its limit of {limit} keywords.",
+  "ui.keywordLimitPro":
+    "The Pro plan allows {pro} per tracker and the Max plan {max}.",
+  "ui.keywordLimitMax": "The Max plan allows {max} per tracker.",
+  "ui.analyticsSaveError": "We couldn't save your analytics setting.",
+  "ui.widgetNotReady": "The client connection is not ready. Try again.",
+  "ui.widgetInvalidLink": "OpenSEO returned an invalid link.",
+  "ui.widgetConversationError":
+    "The conversation could not be updated. Try again.",
+  "ui.widgetSetupTitle": "Set up Google Search Console",
+  "ui.widgetConnectTitle": "Connect Google Search Console",
+  "ui.widgetLoadFailedTitle": "Couldn’t load Search Console data",
+  "ui.widgetSetupBody":
+    "This self-hosted OpenSEO instance needs Google OAuth configuration before you can connect a property.",
+  "ui.widgetConnectBody":
+    "Connect Google and choose a Search Console property in OpenSEO. Then return here and check the connection. Your Google sign-in stays in OpenSEO.",
+  "ui.widgetSetupInstructions": "Setup instructions",
+  "ui.widgetConnectInOpenseo": "Connect in OpenSEO",
+  "ui.widgetCheckInOpenseo": "Check connection in OpenSEO",
+  "ui.widgetCheckConnection": "Check connection",
+  "ui.widgetResearchKeyword": "Research a keyword instead",
+  "ui.loadingResults": "Loading OpenSEO results…",
+  "ui.widgetCouldNotReadAssistant":
+    "Could not read these results. Ask your assistant to run the OpenSEO tool again.",
+  "ui.widgetCouldNotReadRefresh":
+    "Could not read these results. Refresh to try again.",
+  "ui.widgetRequestCancelled": "The request was cancelled.",
+  "ui.widgetSelectionSent": "Selection sent to the conversation.",
+  "ui.widgetSaveKeywordsError": "Could not save keywords.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -220,4 +256,38 @@ export const zhCN: Record<keyof typeof en, string> = {
   "ui.rowsReturned": "已返回 {total} 行中的 {shown} 行",
   "ui.askPlan": "请求方案",
   "ui.askClientPlan": "向 {client} 请求方案",
+  "ui.noDataExport": "没有可导出的数据",
+  "ui.copiedData": "已复制数据",
+  "ui.useCheckNow": "使用“立即检查”检查这些关键词",
+  "ui.keywordsAdded": "已添加 {count} 个关键词",
+  "ui.keywordAdded": "已添加 1 个关键词",
+  "ui.keywordsNotAdded": "{count} 个关键词未添加。",
+  "ui.keywordsNotCopied": "{count} 个关键词未复制。",
+  "ui.keywordLimitReached": "此跟踪器已达到 {limit} 个关键词的上限。",
+  "ui.keywordLimitPro":
+    "Pro 计划每个跟踪器允许 {pro} 个，Max 计划允许 {max} 个。",
+  "ui.keywordLimitMax": "Max 计划每个跟踪器允许 {max} 个。",
+  "ui.analyticsSaveError": "无法保存你的分析设置。",
+  "ui.widgetNotReady": "客户端连接尚未就绪，请重试。",
+  "ui.widgetInvalidLink": "OpenSEO 返回了无效链接。",
+  "ui.widgetConversationError": "无法更新对话，请重试。",
+  "ui.widgetSetupTitle": "设置 Google Search Console",
+  "ui.widgetConnectTitle": "连接 Google Search Console",
+  "ui.widgetLoadFailedTitle": "无法加载 Search Console 数据",
+  "ui.widgetSetupBody":
+    "此自托管 OpenSEO 实例需要先配置 Google OAuth，才能连接资源。",
+  "ui.widgetConnectBody":
+    "在 OpenSEO 中连接 Google 并选择 Search Console 资源，然后返回此处检查连接。你的 Google 登录仍保留在 OpenSEO 中。",
+  "ui.widgetSetupInstructions": "设置说明",
+  "ui.widgetConnectInOpenseo": "在 OpenSEO 中连接",
+  "ui.widgetCheckInOpenseo": "在 OpenSEO 中检查连接",
+  "ui.widgetCheckConnection": "检查连接",
+  "ui.widgetResearchKeyword": "改为研究关键词",
+  "ui.loadingResults": "正在加载 OpenSEO 结果…",
+  "ui.widgetCouldNotReadAssistant":
+    "无法读取这些结果。请让助手重新运行 OpenSEO 工具。",
+  "ui.widgetCouldNotReadRefresh": "无法读取这些结果。请刷新后重试。",
+  "ui.widgetRequestCancelled": "请求已取消。",
+  "ui.widgetSelectionSent": "已将选择发送到对话。",
+  "ui.widgetSaveKeywordsError": "无法保存关键词。",
 };

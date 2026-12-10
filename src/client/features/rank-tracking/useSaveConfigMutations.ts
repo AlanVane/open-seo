@@ -5,7 +5,7 @@ import {
   updateRankTrackingConfig,
 } from "@/serverFunctions/rank-tracking";
 import { captureClientEvent } from "@/client/lib/posthog";
-import { keywordLimitMessage } from "@/shared/rank-tracking";
+import { keywordLimitText } from "./keywordLimitText";
 import type {
   RankCheckScheduleTime,
   RankTrackingConfig,
@@ -73,7 +73,9 @@ export function useSaveConfigMutations(input: {
       if (result.overLimit) {
         const { notAdded, limit } = result.overLimit;
         toast.warning(
-          `${notAdded} keyword${notAdded === 1 ? "" : "s"} not copied. ${keywordLimitMessage(limit)}`,
+          `${getClientT()("ui.keywordsNotCopied", {
+            count: notAdded,
+          })} ${keywordLimitText(limit)}`,
         );
       }
       if (result.checkScheduledSoon) {

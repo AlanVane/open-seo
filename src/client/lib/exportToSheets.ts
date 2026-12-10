@@ -7,6 +7,7 @@ import {
 import type { CsvValue } from "@/client/lib/csv";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { captureClientEvent } from "@/client/lib/posthog";
+import { getClientT } from "@/client/i18n/getClientT";
 
 type ModalState = { isOpen: false } | { isOpen: true; rowCount: number };
 
@@ -53,7 +54,7 @@ export async function exportTableToSheets(args: {
 }) {
   const { headers, rows, feature } = args;
   if (rows.length === 0) {
-    toast.error("No data to export");
+    toast.error(getClientT()("ui.noDataExport"));
     return;
   }
   try {

@@ -8,6 +8,7 @@ import {
   type WidgetSnapshot,
 } from "@/shared/mcp-contracts";
 import type { WidgetHost } from "./host";
+import { getClientT } from "@/client/i18n/getClientT";
 
 type ToolResult = Awaited<ReturnType<App["callServerTool"]>>;
 
@@ -59,7 +60,7 @@ export function useMcpHost(): WidgetHost {
         }
       });
       host.addEventListener("toolcancelled", () =>
-        setHostError("The request was cancelled."),
+        setHostError(getClientT()("ui.widgetRequestCancelled")),
       );
       host.addEventListener("hostcontextchanged", (context) =>
         theme(context.theme),
@@ -75,7 +76,7 @@ export function useMcpHost(): WidgetHost {
   const action = useMutation({
     mutationFn: async (run: (host: App) => Promise<void>) => {
       if (!app || !isConnected)
-        throw new Error("The client connection is not ready. Try again.");
+        throw new Error(getClientT()("ui.widgetNotReady"));
       setNotice(undefined);
       await run(app);
     },
@@ -104,7 +105,7 @@ export function useMcpHost(): WidgetHost {
     action.mutate(async (host) => {
       // MCP Apps use the host to open links, with SafeExternalLink's validator.
       const url = safeHttpUrl(href);
-      if (!url) throw new Error("OpenSEO returned an invalid link.");
+      if (!url) throw new Error(getClientT()("ui.widgetInvalidLink"));
       const result = await host.openLink({ url });
       if (result.isError)
         throw new Error(
@@ -124,8 +125,8 @@ export function useMcpHost(): WidgetHost {
         ],
       });
       if (result.isError)
-        throw new Error("The conversation could not be updated. Try again.");
-      setNotice("Selection sent to the conversation.");
+        throw new Error(getClientT()("ui.widgetConversationError"));
+      setNotice(getClientT()("ui.widgetSelectionSent"));
     });
 
   const saveKeywords = (
@@ -139,7 +140,9 @@ export function useMcpHost(): WidgetHost {
         arguments: { projectId, keywords },
       });
       if (result.isError)
-        throw new Error(resultText(result) || "Could not save keywords.");
+        throw new Error(
+          resultText(result) || getClientT()("ui.widgetSaveKeywordsError"),
+        );
       onSaved();
     });
 

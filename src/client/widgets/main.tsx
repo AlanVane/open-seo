@@ -23,6 +23,7 @@ import {
 import type { WidgetHost } from "./host";
 import { useEmbedHost } from "./useEmbedHost";
 import { useMcpHost } from "./useMcpHost";
+import { useT } from "@/client/i18n/I18nProvider";
 import { RankTrackerWidget } from "./RankTrackerWidget";
 import { SearchConsoleWidget } from "./SearchConsoleWidget";
 import { SerpWidget } from "./SerpWidget";
@@ -33,6 +34,7 @@ import "./widgets.css";
 
 /** One widget, drawn from its host's latest snapshot, whichever host it is. */
 function WidgetBody({ host }: { host: WidgetHost }) {
+  const t = useT();
   const snapshot = host.snapshot;
   const tool = snapshot?.context.tool;
   const search =
@@ -57,7 +59,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
       {!snapshot && !host.error ? (
         <div role="status" aria-busy="true" className="space-y-3">
           <span className="text-sm text-muted-foreground">
-            Loading OpenSEO results…
+            {t("ui.loadingResults")}
           </span>
           <Skeleton className="h-10" />
           <Skeleton className="h-24" />
@@ -70,9 +72,11 @@ function WidgetBody({ host }: { host: WidgetHost }) {
         <RankTrackerWidget host={host} data={rank.data} />
       ) : snapshot ? (
         <p role="alert">
-          {host.conversation
-            ? "Could not read these results. Ask your assistant to run the OpenSEO tool again."
-            : "Could not read these results. Refresh to try again."}
+          {t(
+            host.conversation
+              ? "ui.widgetCouldNotReadAssistant"
+              : "ui.widgetCouldNotReadRefresh",
+          )}
         </p>
       ) : null}
       {host.notice && (
