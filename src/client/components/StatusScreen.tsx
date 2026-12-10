@@ -13,6 +13,7 @@ const WIDTHS = {
  * redirects, or a failure. It centers its content and scrolls when
  * the content is taller than the page.
  */
+import { useT } from "@/client/i18n/I18nProvider";
 export function StatusScreen({
   logo = false,
   title,
@@ -34,6 +35,7 @@ export function StatusScreen({
   /** The width of the content: `sm` for auth screens. */
   size?: keyof typeof WIDTHS;
 }) {
+  const t = useT();
   return (
     // The auto-margin child centers when it fits and stays reachable when it
     // is taller than the page. Plain `justify-center` would clip the overflow.
@@ -55,7 +57,7 @@ export function StatusScreen({
         {title ? (
           <h1 className="text-center text-xl font-semibold">{title}</h1>
         ) : null}
-        {pending ? <Spinner label="Loading" /> : null}
+        {pending ? <Spinner label={t("common.loading")} /> : null}
         {description ? (
           <p className="text-center text-sm text-muted-foreground">
             {description}

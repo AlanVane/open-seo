@@ -15,6 +15,7 @@ import {
 } from "@/client/components/ui/combobox";
 import { InputGroupAddon } from "@/client/components/ui/input-group";
 import { LOCATION_OPTIONS } from "@/shared/keyword-locations";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type LocationOption = (typeof LOCATION_OPTIONS)[number];
 type LocationGroup = { value: string; items: LocationOption[] };
@@ -64,6 +65,7 @@ export function LocationChipSelect({
   /** The trigger element. */
   trigger: ReactElement;
 }) {
+  const t = useT();
   const selected =
     LOCATION_OPTIONS.find((option) => option.code === value) ?? null;
   const groups = useMemo(() => groupLocationOptions(selected), [selected]);
@@ -87,14 +89,14 @@ export function LocationChipSelect({
       <ComboboxContent className="w-64">
         <ComboboxInput
           showTrigger={false}
-          placeholder="Search"
-          aria-label="Search countries"
+          placeholder={t("ui.search")}
+          aria-label={t("ui.searchCountries")}
         >
           <InputGroupAddon>
             <MagnifyingGlassIcon />
           </InputGroupAddon>
         </ComboboxInput>
-        <ComboboxEmpty>No countries match.</ComboboxEmpty>
+        <ComboboxEmpty>{t("ui.noCountries")}</ComboboxEmpty>
         <ComboboxList>
           {(group: LocationGroup) => (
             <ComboboxGroup key={group.value} items={group.items}>

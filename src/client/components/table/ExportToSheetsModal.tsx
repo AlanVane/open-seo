@@ -8,7 +8,9 @@ import {
   useExportToSheetsModalState,
 } from "@/client/lib/exportToSheets";
 
+import { useT } from "@/client/i18n/I18nProvider";
 export function ExportToSheetsModal() {
+  const t = useT();
   const state = useExportToSheetsModalState();
   // Close any stale modal when the user navigates away mid-flow. Deps must
   // be `[pathname]` only — adding `isOpen` would close the modal the instant
@@ -37,13 +39,13 @@ export function ExportToSheetsModal() {
           <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
             <CheckIcon className="size-4" aria-hidden />
           </span>
-          Copied {rowCount} row{rowCount === 1 ? "" : "s"} to your clipboard
+          {t("ui.copiedRows", { count: rowCount })}
         </span>
       }
-      description="Open a new Google Sheet and paste to fill it."
+      description={t("ui.openSheetDescription")}
       actions={
         <Btn variant="primary" onClick={handleOpenSheet}>
-          Open new Google Sheet
+          {t("ui.openNewSheet")}
           <ArrowSquareOutIcon aria-hidden />
         </Btn>
       }

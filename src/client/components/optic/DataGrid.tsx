@@ -13,6 +13,7 @@ import {
 import { cn } from "cn";
 import { Checkbox } from "./controls";
 import { cssVars } from "./format";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export type GridColumn<T> = {
   id: string;
@@ -76,6 +77,7 @@ export function DataGrid<T>({
   /** Indented rows that belong to the row above them. */
   isChildRow?: (row: T) => boolean;
 }) {
+  const t = useT();
   const boxRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const anchor = useRef<string | null>(null);
@@ -264,7 +266,7 @@ export function DataGrid<T>({
               {selection ? (
                 <span className="o-cell o-cb" role="cell">
                   <Checkbox
-                    label="Select row"
+                    label={t("ui.selectRow")}
                     checked={checked}
                     onChange={(next, event) => toggle(id, next, event.shiftKey)}
                   />
@@ -307,13 +309,14 @@ export function Pager({
   pageCount: number;
   onPage: (page: number) => void;
 }) {
+  const t = useT();
   if (pageCount <= 1) return null;
   return (
     <div className="o-pager">
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Previous page"
+        aria-label={t("ui.previousPage")}
         disabled={page <= 1}
         onClick={() => onPage(page - 1)}
       >
@@ -325,7 +328,7 @@ export function Pager({
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
-        aria-label="Next page"
+        aria-label={t("ui.nextPage")}
         disabled={page >= pageCount}
         onClick={() => onPage(page + 1)}
       >

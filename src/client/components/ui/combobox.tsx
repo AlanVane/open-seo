@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Combobox as ComboboxPrimitive } from "@base-ui/react";
 import { cn } from "cn";
+import { useT } from "@/client/i18n/I18nProvider";
 
 import { Button } from "@/client/components/ui/button";
 import {
@@ -245,6 +246,7 @@ function ComboboxChip({
 }: ComboboxPrimitive.Chip.Props & {
   showRemove?: boolean;
 }) {
+  const t = useT();
   return (
     <ComboboxPrimitive.Chip
       data-slot="combobox-chip"
@@ -260,7 +262,7 @@ function ComboboxChip({
           render={<Button variant="ghost" size="icon-xs" />}
           className="-ml-1 opacity-50 hover:opacity-100"
           data-slot="combobox-chip-remove"
-          aria-label="Remove"
+          aria-label={t("common.remove")}
         >
           <XIcon className="pointer-events-none" />
         </ComboboxPrimitive.ChipRemove>

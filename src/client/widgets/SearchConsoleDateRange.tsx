@@ -1,3 +1,5 @@
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import {
   Select,
   SelectContent,
@@ -16,14 +18,14 @@ enum DateRange {
   Last16Months = "last_16_months",
 }
 
-const LABELS: Record<DateRange, string> = {
-  [DateRange.Custom]: "Custom range",
-  [DateRange.Last7Days]: "Last 7 days",
-  [DateRange.Last28Days]: "Last 28 days",
-  [DateRange.Last3Months]: "Last 3 months",
-  [DateRange.Last6Months]: "Last 6 months",
-  [DateRange.Last12Months]: "Last 12 months",
-  [DateRange.Last16Months]: "Last 16 months",
+const LABELS: Record<DateRange, MessageKey> = {
+  [DateRange.Custom]: "ui.customRange",
+  [DateRange.Last7Days]: "ui.last7Days",
+  [DateRange.Last28Days]: "ui.last28Days",
+  [DateRange.Last3Months]: "ui.last3Months",
+  [DateRange.Last6Months]: "ui.last6Months",
+  [DateRange.Last12Months]: "ui.last12Months",
+  [DateRange.Last16Months]: "ui.last16Months",
 };
 
 export function SearchConsoleDateRange({
@@ -35,9 +37,12 @@ export function SearchConsoleDateRange({
   disabled: boolean;
   onChange: (value: string) => void;
 }) {
+  const t = useT();
   return (
     <Select
-      items={LABELS}
+      items={Object.fromEntries(
+        Object.entries(LABELS).map(([value, key]) => [value, t(key)]),
+      )}
       value={
         input.startDate && input.endDate
           ? DateRange.Custom
@@ -50,7 +55,10 @@ export function SearchConsoleDateRange({
         if (value != null) onChange(value);
       }}
     >
-      <SelectTrigger aria-label="Date range" className="w-44 bg-card pr-3">
+      <SelectTrigger
+        aria-label={t("ui.dateRange")}
+        className="w-44 bg-card pr-3"
+      >
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -60,7 +68,7 @@ export function SearchConsoleDateRange({
             value={value}
             disabled={value === DateRange.Custom}
           >
-            {LABELS[value]}
+            {t(LABELS[value])}
           </SelectItem>
         ))}
       </SelectContent>

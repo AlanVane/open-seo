@@ -670,7 +670,7 @@ export function DomainOverviewPage({
           ) : (
             <PageHead
               title={t("domain.title")}
-              description="See what brings a site its search traffic."
+              description={t("ui.domainOverviewDescription")}
             />
           )
         }

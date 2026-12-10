@@ -18,6 +18,8 @@ import {
   type ReactNode,
 } from "react";
 import { cn } from "cn";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 import { EmptyState } from "@/client/components/EmptyState";
 import { Button } from "@/client/components/ui/button";
 import { Checkbox } from "@/client/components/ui/checkbox";
@@ -73,7 +75,7 @@ export function useDataTable<TData>(options: UseDataTableOptions<TData>) {
 export function makeSelectionColumn<TData>(
   anchorRef: MutableRefObject<SelectionAnchor | null>,
   /** Names each row checkbox for screen readers. */
-  rowLabel: (row: Row<TData>) => string = () => "Select row",
+  rowLabel: (row: Row<TData>) => string = () => getClientT()("ui.selectRow"),
 ): ColumnDef<TData> {
   return {
     id: "select",
@@ -88,7 +90,7 @@ export function makeSelectionColumn<TData>(
         }
         disabled={!table.getRowModel().rows.some((row) => row.getCanSelect())}
         onCheckedChange={(checked) => table.toggleAllRowsSelected(checked)}
-        aria-label="Select all rows"
+        aria-label={getClientT()("ui.selectAllRows")}
       />
     ),
     cell: ({ row, table }) => (
@@ -199,6 +201,7 @@ export function DataTable<TData>({
   /** Details shown in a full-width row under an expanded row. */
   renderExpandedRow?: (row: Row<TData>) => ReactNode;
 }) {
+  const t = useT();
   const columns = table.getVisibleLeafColumns();
   const rows = table.getRowModel().rows;
 
@@ -258,8 +261,8 @@ export function DataTable<TData>({
                     <EmptyState
                       kind="filtered"
                       variant="plain"
-                      title="No rows match these filters"
-                      description="Change or clear the filters to see more rows."
+                      title={t("ui.noRowsMatch")}
+                      description={t("ui.noRowsMatchDescription")}
                       action={
                         onClearFilters ? (
                           <Button

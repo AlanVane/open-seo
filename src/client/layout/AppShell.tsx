@@ -23,6 +23,7 @@ import {
   useSidebar,
 } from "@/client/components/ui/sidebar";
 
+import { useT } from "@/client/i18n/I18nProvider";
 export function AuthenticatedAppLayout({
   children,
   projectId,
@@ -147,6 +148,7 @@ export function AuthenticatedAppLayout({
 }
 
 function MobileTopBar() {
+  const t = useT();
   const { toggleSidebar } = useSidebar();
   return (
     // The installed iOS app draws under the status bar (viewport-fit=cover with
@@ -154,7 +156,7 @@ function MobileTopBar() {
     <div className="flex shrink-0 items-center gap-1 border-b border-border bg-card px-2 pt-[calc(env(safe-area-inset-top)+--spacing(1.5))] pb-1.5 md:hidden">
       <button
         type="button"
-        aria-label="Toggle sidebar"
+        aria-label={t("ui.toggleSidebar")}
         className={cn(btnClass("quiet", "sm"), "o-icon-btn")}
         onClick={toggleSidebar}
       >

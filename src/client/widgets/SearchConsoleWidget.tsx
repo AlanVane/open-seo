@@ -17,6 +17,7 @@ import {
   type WidgetSnapshot,
 } from "@/shared/mcp-contracts";
 import type { WidgetHost } from "./host";
+import { useT } from "@/client/i18n/I18nProvider";
 
 enum View {
   Striking = "striking",
@@ -59,6 +60,7 @@ export function SearchConsoleWidget({
   host: WidgetHost;
   data: SearchConsoleData;
 }) {
+  const t = useT();
   const [filter, setFilter] = useState("");
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [confirmSave, setConfirmSave] = useState(false);
@@ -180,13 +182,13 @@ export function SearchConsoleWidget({
           <Tabs value={view} onValueChange={changeView}>
             <TabsList variant="line" className="max-w-full flex-wrap">
               <TabsTrigger value={View.Striking} disabled={busy}>
-                Striking distance
+                {t("ui.strikingDistance")}
               </TabsTrigger>
               <TabsTrigger value={View.Queries} disabled={busy}>
-                Queries
+                {t("ui.queries")}
               </TabsTrigger>
               <TabsTrigger value={View.Pages} disabled={busy}>
-                Pages
+                {t("ui.pages")}
               </TabsTrigger>
             </TabsList>
           </Tabs>
@@ -194,13 +196,16 @@ export function SearchConsoleWidget({
         <div className="flex flex-wrap items-center gap-2 border-b border-border p-3">
           <Input
             className="h-8 w-48"
-            aria-label="Filter returned rows"
-            placeholder="Filter returned rows…"
+            aria-label={t("ui.filterRows")}
+            placeholder={t("ui.filterRowsPlaceholder")}
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
           />
           <span className="text-xs text-muted-foreground">
-            {matching.length} of {rows.length} returned rows
+            {t("ui.rowsReturned", {
+              shown: matching.length,
+              total: rows.length,
+            })}
           </span>
         </div>
         <SearchConsoleTable
@@ -214,9 +219,7 @@ export function SearchConsoleWidget({
         />
         {!matching.length && (
           <p className="p-5 text-sm text-muted-foreground">
-            {rows.length
-              ? "No rows match this filter."
-              : "No Search Console rows in this scope. Try another range or view."}
+            {t(rows.length ? "ui.noRowsFilter" : "ui.noSearchConsoleRows")}
           </p>
         )}
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
@@ -344,8 +347,8 @@ export function SearchConsoleWidget({
         >
           <ChatCenteredIcon />
           {conversation.clientName
-            ? `Ask ${conversation.clientName} for a plan`
-            : "Ask for a plan"}
+            ? t("ui.askClientPlan", { client: conversation.clientName })
+            : t("ui.askPlan")}
         </Button>
       )}
     </section>

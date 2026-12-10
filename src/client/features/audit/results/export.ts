@@ -5,7 +5,7 @@ import type {
   AuditPageRow,
 } from "@/client/features/audit/results/types";
 import { getIssueDescriptor } from "@/shared/audit-issues";
-import { getClientLocale } from "@/client/i18n/getClientT";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 import type { CsvValue } from "@/client/lib/csv";
 import { exportRows } from "@/client/lib/exportRows";
 import { getAuditIssues, getAuditPages } from "@/serverFunctions/audit";
@@ -30,11 +30,11 @@ async function fetchAllRows<T>(
 }
 
 async function withExportToast(run: () => Promise<void>) {
-  const toastId = toast.loading("Preparing export…");
+  const toastId = toast.loading(getClientT()("ui.preparingExport"));
   try {
     await run();
   } catch {
-    toast.error("Could not export the audit results");
+    toast.error(getClientT()("ui.auditExportError"));
   } finally {
     toast.dismiss(toastId);
   }
