@@ -1,32 +1,37 @@
 import { Btn, btnClass } from "@/client/components/optic";
 import { Note } from "@/client/features/settings/optic/layout";
 import type { GooglePickerAccount } from "./GooglePropertyPicker";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export function GscPropertySetupHelp({
   accounts,
 }: {
   accounts: GooglePickerAccount[];
 }) {
+  const t = useT();
   return (
     <Note>
-      <h2 className="font-medium">We couldn’t find your website</h2>
+      <h2 className="font-medium">{t("int.gscNoWebsiteTitle")}</h2>
       <p className="break-words">
-        We checked{" "}
-        {accounts
-          .map(
-            (account) =>
-              account.email ??
-              `Google account · ${account.accountId.slice(-6)}`,
-          )
-          .join(", ")}
-        .
+        {t("int.gscChecked", {
+          accounts: accounts
+            .map(
+              (account) =>
+                account.email ??
+                getClientT()("int.googleAccountFallback", {
+                  id: account.accountId.slice(-6),
+                }),
+            )
+            .join(", "),
+        })}
       </p>
       <p>
-        Add your site to Search Console, or ask whoever manages it to give
-        {accounts.length === 1
-          ? " this account"
-          : " one of these accounts"}{" "}
-        access.
+        {t("int.gscAddSite", {
+          accounts: t(
+            accounts.length === 1 ? "int.thisAccount" : "int.oneOfAccounts",
+          ),
+        })}
       </p>
       <div className="flex flex-wrap gap-x-4 gap-y-2">
         <a
@@ -35,7 +40,7 @@ export function GscPropertySetupHelp({
           rel="noopener noreferrer"
           className="o-ws-link"
         >
-          Open Search Console ↗
+          {t("int.openSearchConsole")}
         </a>
         <a
           href="https://openseo.so/blogs/google-search-console-setup"
@@ -43,7 +48,7 @@ export function GscPropertySetupHelp({
           rel="noopener noreferrer"
           className="o-ws-link"
         >
-          Setup guide
+          {t("int.setupGuide")}
         </a>
       </div>
     </Note>
@@ -71,10 +76,11 @@ export function GscSetupActions({
   onRetry: () => void;
   onReconnect: () => void;
 }) {
+  const t = useT();
   return (
     <>
       <Btn variant="primary" size="sm" onClick={onRetry} disabled={busy}>
-        Refresh
+        {t("int.refresh")}
       </Btn>
       {!canSwitchAccount ? null : manageAccountsUrl ? (
         <a
@@ -83,7 +89,7 @@ export function GscSetupActions({
           rel="noopener noreferrer"
           className={btnClass("quiet", "sm")}
         >
-          Use a different Google account ↗
+          {t("int.useDifferentAccount")} ↗
         </a>
       ) : (
         <Btn
@@ -93,7 +99,7 @@ export function GscSetupActions({
           disabled={busy}
           pending={linking}
         >
-          {linking ? "Opening Google…" : "Use a different Google account"}
+          {t(linking ? "int.openingGoogle" : "int.useDifferentAccount")}
         </Btn>
       )}
     </>

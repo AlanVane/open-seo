@@ -3,6 +3,7 @@ import { toast } from "sonner";
 import { updateProjectContext } from "@/serverFunctions/projectContext";
 import type { getProjectContext } from "@/serverFunctions/projectContext";
 import type { ProjectContextUpdate } from "@/types/schemas/projectContext";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export type ProjectContextData = Awaited<ReturnType<typeof getProjectContext>>;
 export type ContextCompetitor = ProjectContextData["competitors"][number];
@@ -29,7 +30,7 @@ export function useContextUpdate(projectId: string) {
     onMutate: () => queryClient.cancelQueries({ queryKey }),
     onSuccess: (context) => {
       queryClient.setQueryData(queryKey, context);
-      toast.success("Project context updated");
+      toast.success(getClientT()("proj.contextUpdated"));
     },
     // The page instantiates this mutation per section, so two concurrent
     // patches can settle out of order and the slower (earlier-snapshotted)

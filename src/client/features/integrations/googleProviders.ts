@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/shared/i18n/messages";
 import { queryOptions, type QueryKey } from "@tanstack/react-query";
 import {
   ChartLineIcon,
@@ -49,7 +50,7 @@ type ProviderConfig = {
   title: string;
   name: string;
   /** What the dashboard's connect state promises. */
-  pitch: { icon: PhosphorIcon; title: string };
+  pitch: { icon: PhosphorIcon; titleKey: MessageKey };
   Logo: typeof GoogleSearchConsoleLogo;
   docsUrl: string;
   getConnection: (projectId: string) => Promise<GoogleConnection>;
@@ -117,7 +118,7 @@ export const googleProviders: Record<GoogleProvider, ProviderConfig> = {
     name: "Search Console",
     pitch: {
       icon: MagnifyingGlassIcon,
-      title: "See how people find you on Google",
+      titleKey: "int.pitch.gsc",
     },
     Logo: GoogleSearchConsoleLogo,
     docsUrl: GSC_SELF_HOSTED_SETUP_DOCS_URL,
@@ -160,7 +161,7 @@ export const googleProviders: Record<GoogleProvider, ProviderConfig> = {
     name: "Google Analytics",
     pitch: {
       icon: ChartLineIcon,
-      title: "See your organic traffic and conversions",
+      titleKey: "int.pitch.ga4",
     },
     Logo: GoogleAnalyticsLogo,
     docsUrl: GA4_SELF_HOSTED_SETUP_DOCS_URL,

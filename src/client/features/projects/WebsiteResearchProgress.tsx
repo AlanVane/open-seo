@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { CircleIcon, CheckCircleIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // Research reports no progress, so steps advance on a timer. The last step
 // stays in progress until the run finishes.
@@ -16,10 +17,11 @@ export function WebsiteResearchProgress({
   missingCompetitors: boolean;
   note?: string;
 }) {
+  const t = useT();
   const steps = [
-    ...(missingOverview ? ["Researching your website"] : []),
-    ...(missingCompetitors ? ["Finding competitors"] : []),
-    "Preparing topics and prompts",
+    ...(missingOverview ? [t("proj.researching")] : []),
+    ...(missingCompetitors ? [t("proj.findingCompetitors")] : []),
+    t("proj.preparing"),
   ];
   const [current, setCurrent] = useState(0);
   useEffect(() => {
@@ -37,7 +39,10 @@ export function WebsiteResearchProgress({
           aria-atomic="true"
           className="text-xs font-medium text-muted-foreground"
         >
-          Step {current + 1} of {steps.length}
+          {t("proj.step", {
+            current: current + 1,
+            total: steps.length,
+          })}
           <span className="sr-only">: {steps[current]}</span>
         </p>
       )}
@@ -62,7 +67,8 @@ export function WebsiteResearchProgress({
         ))}
       </ol>
       <p className="max-w-sm text-xs text-muted-foreground">
-        This can take a few minutes.{note ? ` ${note}` : ""}
+        {t("proj.canTakeMinutes")}
+        {note ? ` ${note}` : ""}
       </p>
     </div>
   );

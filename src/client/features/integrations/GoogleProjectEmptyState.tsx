@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { type Icon as PhosphorIcon } from "@phosphor-icons/react";
 import { GoogleGlyph } from "@/client/features/gsc/GoogleGlyph";
 import { Btn } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 export function GoogleProjectEmptyState({
   name,
@@ -16,7 +18,7 @@ export function GoogleProjectEmptyState({
 }: {
   name: string;
   /** Sells the connection with the standard empty state, as on the dashboard. */
-  pitch?: { icon: PhosphorIcon; title: string };
+  pitch?: { icon: PhosphorIcon; titleKey: MessageKey };
   /** Under a centred title that already says to connect: just the button. */
   start?: boolean;
   hasGrant: boolean;
@@ -26,16 +28,17 @@ export function GoogleProjectEmptyState({
   onLink: () => void;
   children?: ReactNode;
 }) {
+  const t = useT();
   const description = hasGrant
-    ? `Choose a ${name} property to finish connecting this project.`
-    : `Connect ${name} to see this project’s data.`;
+    ? t("int.choosePropertyDescription", { provider: name })
+    : t("int.connectDescription", { provider: name });
   const label = disabled
-    ? "Opening Google…"
+    ? t("int.openingGoogle")
     : canManage
       ? hasGrant
-        ? "Choose property"
-        : "Connect"
-      : "Manage Google accounts";
+        ? t("int.chooseProperty")
+        : t("int.connect")
+      : t("int.manageGoogleAccounts");
   const canAct = canManage || hasGrant;
   const onClick = hasGrant ? onChoose : onLink;
   const showGlyph = !disabled && !hasGrant;
@@ -77,7 +80,7 @@ export function GoogleProjectEmptyState({
         <span className="o-ic">
           <Icon aria-hidden />
         </span>
-        <h3>{pitch.title}</h3>
+        <h3>{t(pitch.titleKey)}</h3>
         <p>{description}</p>
         <div className="o-actions">
           {children}

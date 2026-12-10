@@ -18,6 +18,7 @@ import type {
   SaveProjectWebsiteSetup,
   WebsiteResearch,
 } from "@/types/schemas/projectWebsite";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function WebsiteSetupReview({
   projectId,
@@ -35,6 +36,7 @@ export function WebsiteSetupReview({
   /** Omit when there is no earlier step to return to. */
   onBack?: () => void;
 }) {
+  const t = useT();
   const [brandName, setBrandName] = useState(research.name);
   const [competitors, setCompetitors] = useState<WebsiteCompetitor[]>(
     research.competitors.map(({ name, domain, notes }) => ({
@@ -67,21 +69,25 @@ export function WebsiteSetupReview({
       >
         <div>
           <h1 className="o-setup-title">
-            {research.preserveCompetitors
-              ? "Complete project setup"
-              : "Edit your brand and competitors"}
+            {t(
+              research.preserveCompetitors
+                ? "proj.completeSetup"
+                : "proj.editBrand",
+            )}
           </h1>
           <p className="o-setup-lede">
-            You can edit your{" "}
+            {t("proj.editContextPrefix")}{" "}
             <Link to="/p/$projectId/context" params={{ projectId }}>
-              project context
-            </Link>{" "}
-            at any time.
+              {t("proj.projectContext")}
+            </Link>
+            {t("proj.editContextSuffix")}
           </p>
         </div>
         <fieldset disabled={saving} className="min-w-0 space-y-5">
           <Field>
-            <FieldLabel htmlFor="setup-brand-name">Brand name</FieldLabel>
+            <FieldLabel htmlFor="setup-brand-name">
+              {t("proj.brandName")}
+            </FieldLabel>
             <Input
               id="setup-brand-name"
               value={brandName}
@@ -89,23 +95,19 @@ export function WebsiteSetupReview({
               maxLength={120}
               required
             />
-            <FieldDescription>
-              We look for this name in AI answers.
-            </FieldDescription>
+            <FieldDescription>{t("proj.brandNameHelp")}</FieldDescription>
           </Field>
           {research.preserveCompetitors ? (
-            <p className="o-setup-lede">
-              We’ll use the competitors already saved in your project context.
-            </p>
+            <p className="o-setup-lede">{t("proj.preserveCompetitors")}</p>
           ) : (
             <div className="o-setup-table">
               <table>
                 <thead>
                   <tr>
-                    <th>Name</th>
-                    <th>Website</th>
+                    <th>{t("proj.nameColumn")}</th>
+                    <th>{t("proj.website")}</th>
                     <th>
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("proj.actions")}</span>
                     </th>
                   </tr>
                 </thead>
@@ -151,7 +153,7 @@ export function WebsiteSetupReview({
                           setEditing(id);
                         }}
                       >
-                        Add competitor
+                        {t("proj.addCompetitor")}
                       </Btn>
                     </td>
                   </tr>
@@ -159,14 +161,9 @@ export function WebsiteSetupReview({
               </table>
             </div>
           )}
-          {error && (
-            <Note tone="bad">
-              We couldn’t save your project. Check the competitor names and
-              websites, then try again.
-            </Note>
-          )}
+          {error && <Note tone="bad">{t("proj.saveFailed")}</Note>}
           <div className="flex items-center justify-between gap-3">
-            {onBack ? <Btn onClick={onBack}>Back</Btn> : <span />}
+            {onBack ? <Btn onClick={onBack}>{t("proj.back")}</Btn> : <span />}
             <Btn
               type="submit"
               variant="primary"
@@ -178,7 +175,7 @@ export function WebsiteSetupReview({
                 )
               }
             >
-              Continue
+              {t("proj.continue")}
             </Btn>
           </div>
         </fieldset>
