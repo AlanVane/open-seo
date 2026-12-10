@@ -18,6 +18,8 @@ import type {
 import { MarkdownAnswer } from "./MarkdownAnswer";
 import { ModelIcon } from "./marks";
 import { copyText } from "@/client/lib/clipboard";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 
 /**
  * The picked answer in full, set for reading, with its sources and the
@@ -39,6 +41,7 @@ export function Reader({
   onRetry: () => void;
   retrying: boolean;
 }) {
+  const t = useT();
   const label = formatModelLabel(entry.model);
   const head = (
     <header className="pe-reader-head">
@@ -48,7 +51,11 @@ export function Reader({
         <span className="pe-model-id">{entry.modelName}</span>
       ) : null}
       <span className="o-grow" />
-      {answered ? <span className="pe-when">Answered {answered}</span> : null}
+      {answered ? (
+        <span className="pe-when">
+          {t("aiPrompt.answered", { when: answered })}
+        </span>
+      ) : null}
       {entry.status === "success" && entry.text.trim() ? (
         <button
           type="button"
@@ -56,7 +63,7 @@ export function Reader({
           onClick={() => void copyAnswer(label, entry.text)}
         >
           <CopyIcon aria-hidden />
-          Copy answer
+          {t("aiPrompt.copyAnswer")}
         </button>
       ) : null}
     </header>
@@ -73,7 +80,9 @@ export function Reader({
         <SectionMessage
           icon={skipped ? SkipForwardIcon : WarningIcon}
           tone={skipped ? "neutral" : "bad"}
-          title={skipped ? `${label} was skipped` : `${label} didn't answer`}
+          title={t(skipped ? "aiPrompt.wasSkipped" : "aiPrompt.noAnswer", {
+            model: label,
+          })}
           divider
           actions={
             skipped ? null : (
@@ -88,7 +97,7 @@ export function Reader({
                 ) : (
                   <ArrowClockwiseIcon aria-hidden />
                 )}
-                Ask again
+                {t("aiPrompt.askAgain")}
               </button>
             )
           }
@@ -114,23 +123,29 @@ export function Reader({
           <MarkdownAnswer text={entry.text} />
         </div>
       </div>
-      <aside className="pe-reader-side" aria-label={`${label}'s sources`}>
+      <aside
+        className="pe-reader-side"
+        aria-label={t("aiPrompt.sourcesAria", { model: label })}
+      >
         <div className="o-sub-head">
           <h3 className="o-sub-title">
-            Sources
+            {t("aiPrompt.sources")}
             <span className="o-hint o-tnum">{entry.citations.length}</span>
           </h3>
           {matches > 0 ? (
             <span className="pe-match-count">
-              {matches} match {brand}
+              {t("aiPrompt.matches", { count: matches, brand: brand ?? "" })}
             </span>
           ) : null}
         </div>
         {entry.citations.length === 0 ? (
           <p className="pe-side-empty">
-            {entry.webSearch
-              ? `${label} searched the web but cited no sources.`
-              : `${label} answered from what it already knew, so it cites no sources.`}
+            {t(
+              entry.webSearch
+                ? "aiPrompt.emptySearched"
+                : "aiPrompt.emptyNoSearch",
+              { model: label },
+            )}
           </p>
         ) : (
           <ol className="o-serp-list pe-sources">
@@ -148,7 +163,7 @@ export function Reader({
           <>
             <div className="o-sub-head pe-side-gap">
               <h3 className="o-sub-title">
-                Searched for
+                {t("aiPrompt.searchedFor")}
                 <span className="o-hint o-tnum">
                   {entry.fanOutQueries.length}
                 </span>
@@ -162,7 +177,7 @@ export function Reader({
                     to="/p/$projectId/keywords"
                     params={{ projectId }}
                     search={{ q: query }}
-                    title={`Research “${query}” in Keyword Research`}
+                    title={t("aiPrompt.researchQuery", { query })}
                   >
                     <MagnifyingGlassIcon aria-hidden />
                     <span className="o-url">{query}</span>
@@ -226,10 +241,11 @@ function SourceRow({
 }
 
 async function copyAnswer(model: string, text: string) {
+  const t = getClientT();
   try {
     await copyText(text);
-    toast.success(`Copied ${model}'s answer`);
+    toast.success(t("aiPrompt.copiedAnswer", { model }));
   } catch {
-    toast.error("Couldn't copy to the clipboard");
+    toast.error(t("common.copyError"));
   }
 }

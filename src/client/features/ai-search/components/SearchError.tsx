@@ -58,7 +58,7 @@ export function SearchError({
         <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
           <WarningIcon aria-hidden />
         </span>
-        <h3>{outOfCredits ? t("aiBrand.outOfCredits") : title}</h3>
+        <h3>{outOfCredits ? t("aiSearch.outOfCredits") : title}</h3>
         <p>{message}</p>
         <div className="o-actions">{action}</div>
       </div>

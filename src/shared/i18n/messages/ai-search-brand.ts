@@ -189,7 +189,6 @@ export const en = {
   "aiBrand.overviewAria": "Overview",
   "aiBrand.loadingLookup":
     "Looking up “{query}” in ChatGPT and Google AI Overview",
-  "aiBrand.outOfCredits": "You're out of credits",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -371,5 +370,4 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiBrand.sovFoot": "{platforms} 上的提及份额",
   "aiBrand.overviewAria": "概览",
   "aiBrand.loadingLookup": "正在 ChatGPT 和 Google AI Overview 中查询“{query}”",
-  "aiBrand.outOfCredits": "额度已用完",
 };

@@ -14,6 +14,7 @@ import type {
 } from "@/types/schemas/ai-search";
 import { ago, ModelIcon } from "./marks";
 import { Reader } from "./PromptAnswerReader";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * One prompt's answers. With several models, a comparison opens the page:
@@ -75,11 +76,12 @@ function Comparison({
   onPick: (model: PromptExplorerModel) => void;
   answered: string;
 }) {
+  const t = useT();
   const brand = result.highlightBrand;
   const columns: GridColumn<PromptExplorerModelResult>[] = [
     {
       id: "model",
-      header: "Model",
+      header: t("aiPrompt.model"),
       width: "minmax(150px, 1fr)",
       cell: (entry) => (
         <span className="pe-model">
@@ -90,9 +92,9 @@ function Comparison({
               <span className="pe-model-id">{entry.modelName}</span>
             ) : null
           ) : entry.errorCode === "UNSUPPORTED_COUNTRY" ? (
-            <span className="pe-state">Skipped</span>
+            <span className="pe-state">{t("aiPrompt.skipped")}</span>
           ) : (
-            <span className="pe-state pe-bad">Didn't answer</span>
+            <span className="pe-state pe-bad">{t("aiPrompt.didntAnswer")}</span>
           )}
         </span>
       ),
@@ -101,40 +103,40 @@ function Comparison({
       ? [
           {
             id: "brand",
-            header: "Brand mentioned",
+            header: t("aiPrompt.brandMentioned"),
             width: "minmax(100px, 200px)",
-            help: `Whether the answer's text mentions ${brand}`,
+            help: t("aiPrompt.brandMentionHelp", { brand }),
             cell: (entry: PromptExplorerModelResult) =>
               entry.status !== "success" || entry.brandMentioned == null ? (
                 <span className="o-nil">–</span>
               ) : entry.brandMentioned ? (
                 <span className="pe-yes">
                   <CheckIcon aria-hidden />
-                  Yes
+                  {t("aiPrompt.yes")}
                 </span>
               ) : (
-                <span className="pe-no">No</span>
+                <span className="pe-no">{t("aiPrompt.no")}</span>
               ),
           },
         ]
       : []),
     {
       id: "web",
-      header: "Web search",
+      header: t("aiPrompt.webSearch"),
       width: "132px",
       hideBelow: 560,
       cell: (entry) =>
         entry.status !== "success" ? (
           <span className="o-nil">–</span>
         ) : entry.webSearch ? (
-          "Searched"
+          t("aiPrompt.searched")
         ) : (
-          <span className="pe-no">Didn't search</span>
+          <span className="pe-no">{t("aiPrompt.didntSearch")}</span>
         ),
     },
     {
       id: "sources",
-      header: "Sources",
+      header: t("aiPrompt.sources"),
       width: "80px",
       align: "end",
       cell: (entry) =>
@@ -155,12 +157,16 @@ function Comparison({
     >
       <PanelHead
         id="answers-title"
-        title="Answers"
+        title={t("aiPrompt.answers")}
         count={result.results.length}
-        actions={<span className="pe-when">Answered {answered}</span>}
+        actions={
+          <span className="pe-when">
+            {t("aiPrompt.answered", { when: answered })}
+          </span>
+        }
       />
       <DataGrid
-        label="Answers by model"
+        label={t("aiPrompt.answersByModel")}
         columns={columns}
         rows={result.results}
         getRowId={(entry) => entry.model}
