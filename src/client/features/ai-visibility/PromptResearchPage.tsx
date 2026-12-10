@@ -23,9 +23,7 @@ import {
   aiResearchKeywordsQueryOptions,
   useAiVisibilityTracker,
 } from "./shared";
-
-const DESCRIPTION =
-  "Find the questions people ask AI about your market, and the sites the answers cite.";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Prompt Research: pick a keyword (yours, or one typed in the bar) to see the
@@ -38,6 +36,7 @@ export function PromptResearchPage({
   projectId: string;
   keyword: string | undefined;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const trackerQuery = useAiVisibilityTracker(projectId);
   const state = trackerQuery.data;
@@ -46,7 +45,7 @@ export function PromptResearchPage({
 
   const head = keyword ? (
     <PageHead
-      title="Prompt Research"
+      title={t("aiRes.title")}
       tabs={
         <span className="o-chip av-kw-chip">
           <span className="av-kw-chip-text" title={keyword}>
@@ -55,7 +54,7 @@ export function PromptResearchPage({
           <button
             type="button"
             className="o-x"
-            aria-label="Close this keyword and show all keywords"
+            aria-label={t("aiRes.closeKeyword")}
             onClick={() =>
               void navigate({
                 to: "/p/$projectId/ai-visibility/research",
@@ -69,7 +68,7 @@ export function PromptResearchPage({
       }
     />
   ) : (
-    <PageHead title="Prompt Research" description={DESCRIPTION} />
+    <PageHead title={t("aiRes.title")} description={t("aiRes.description")} />
   );
   const band = state?.configured ? (
     <KeywordSearch
@@ -85,7 +84,7 @@ export function PromptResearchPage({
       <PageFrame head={head}>
         <Panel>
           <AiLoadFailed
-            title="Prompt Research didn't load"
+            title={t("aiRes.errorTitle")}
             error={trackerQuery.error}
             retry={() => void trackerQuery.refetch()}
             retrying={trackerQuery.isFetching}
@@ -105,14 +104,14 @@ export function PromptResearchPage({
         <Panel>
           <SectionMessage
             icon={BinocularsIcon}
-            title="Prompt research starts with a tracker"
+            title={t("aiRes.startsWithTracker")}
             actions={
               <Link
                 to="/p/$projectId/ai-visibility"
                 params={{ projectId }}
                 className="o-btn o-btn-primary"
               >
-                Set up prompt tracking
+                {t("aiRes.setUpTracking")}
               </Link>
             }
           />
@@ -139,6 +138,7 @@ export function PromptResearchPage({
 
 /** Keywords worth researching: your tracked topics and the ones you saved. */
 function KeywordList({ projectId }: { projectId: string }) {
+  const t = useT();
   const query = useQuery(aiResearchKeywordsQueryOptions(projectId));
   const data = query.data;
   let body: ReactNode;
@@ -154,11 +154,7 @@ function KeywordList({ projectId }: { projectId: string }) {
       </div>
     );
   else if (!query.data.keywords.length)
-    body = (
-      <p className="av-tiles-empty">
-        Add topics to your tracker or keywords here, or search a keyword above.
-      </p>
-    );
+    body = <p className="av-tiles-empty">{t("aiRes.keywordsEmpty")}</p>;
   else
     body = (
       <ul className="o-tiles av-tiles">
@@ -175,7 +171,7 @@ function KeywordList({ projectId }: { projectId: string }) {
                 <b>{keyword}</b>
               </span>
               {query.data.trackedTopics.includes(keyword) ? (
-                <span className="o-note">Tracked topic</span>
+                <span className="o-note">{t("aiRes.trackedTopic")}</span>
               ) : null}
               <CaretRightIcon className="o-chev" aria-hidden />
             </Link>
@@ -187,7 +183,7 @@ function KeywordList({ projectId }: { projectId: string }) {
     <Panel className="av-kw-panel" labelledBy="av-kw-title">
       <div className="o-sub-head">
         <h2 className="o-sub-title" id="av-kw-title">
-          Your keywords
+          {t("aiRes.yourKeywords")}
           {data ? <span className="o-hint">{data.keywords.length}</span> : null}
         </h2>
         {data ? (
@@ -237,6 +233,7 @@ function KeywordSearch({
   keyword: string | undefined;
   inputRef: React.RefObject<HTMLInputElement | null>;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(keyword ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -244,11 +241,11 @@ function KeywordSearch({
     <form
       noValidate
       role="search"
-      aria-label="Prompt research"
+      aria-label={t("aiRes.title")}
       onSubmit={(event) => {
         event.preventDefault();
         if (!draft.trim()) {
-          setError("Enter a keyword.");
+          setError(t("aiRes.keywordRequired"));
           return;
         }
         void navigate({
@@ -272,8 +269,8 @@ function KeywordSearch({
               setDraft(event.target.value);
               setError(null);
             }}
-            placeholder="Enter a keyword, like payroll software"
-            aria-label="Keyword"
+            placeholder={t("aiRes.keywordPlaceholder")}
+            aria-label={t("aiRes.keywordAria")}
             aria-invalid={error ? true : undefined}
             aria-describedby={
               error ? "ai-keyword-research-error" : "ai-keyword-research-cost"
@@ -285,7 +282,7 @@ function KeywordSearch({
         </label>
         <div className="o-search-tools">
           <button type="submit" className="o-btn o-btn-primary">
-            Research
+            {t("aiRes.research")}
           </button>
         </div>
       </div>
@@ -301,7 +298,7 @@ function KeywordSearch({
       ) : (
         <p id="ai-keyword-research-cost" className="o-search-note">
           <InfoIcon aria-hidden />
-          About $0.25 in credits per keyword.
+          {t("aiRes.costNote")}
         </p>
       )}
     </form>

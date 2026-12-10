@@ -4,6 +4,7 @@ import { Checkbox, Favicon } from "@/client/components/optic";
 import { safeHttpUrl } from "@/shared/safe-url";
 import type { AiResearchedPrompt } from "@/shared/ai-visibility";
 import type { ResearchColumns } from "./PromptResearchKeyword";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function Th({ children, help }: { children: ReactNode; help?: string }) {
   return (
@@ -30,6 +31,7 @@ export function ResearchRow({
   expanded: boolean;
   onToggle: () => void;
 }) {
+  const t = useT();
   const domains = [...new Set(prompt.sources.map((source) => source.domain))];
   return (
     <>
@@ -54,10 +56,13 @@ export function ResearchRow({
       >
         <span className="o-cell o-cb" role="cell">
           {prompt.tracked ? (
-            <span className="av-tracked-dot" title="Already tracked" />
+            <span
+              className="av-tracked-dot"
+              title={t("aiRes.alreadyTracked")}
+            />
           ) : (
             <Checkbox
-              label={`Select ${prompt.text}`}
+              label={t("aiRes.selectPrompt", { prompt: prompt.text })}
               checked={checked}
               onChange={(on) => onCheck(on)}
             />
@@ -68,13 +73,15 @@ export function ResearchRow({
             {prompt.text}
           </span>
           <span className="av-ptags">
-            {prompt.tracked ? <span className="av-pill">Tracked</span> : null}
+            {prompt.tracked ? (
+              <span className="av-pill">{t("aiRes.tracked")}</span>
+            ) : null}
             {prompt.variants.length ? (
               <span
                 className="av-pill av-pill-quiet"
                 title={prompt.variants.join("\n")}
               >
-                +{prompt.variants.length} similar
+                {t("aiRes.similar", { count: prompt.variants.length })}
               </span>
             ) : null}
           </span>
@@ -90,7 +97,7 @@ export function ResearchRow({
               aria-hidden
             />
             <span className={columns.sources ? undefined : "o-sr"}>
-              {prompt.brandMentioned ? "Named" : "Not named"}
+              {t(prompt.brandMentioned ? "aiRes.named" : "aiRes.notNamed")}
             </span>
           </span>
         </span>
@@ -105,7 +112,7 @@ export function ResearchRow({
                 data-r={prompt.ownDomainCited ? "cited" : "absent"}
                 aria-hidden
               />
-              {prompt.ownDomainCited ? "Cited" : "Not cited"}
+              {t(prompt.ownDomainCited ? "aiRes.cited" : "aiRes.notCited")}
             </span>
           </span>
         ) : null}
@@ -117,12 +124,13 @@ export function ResearchRow({
                   <Favicon key={domain} domain={domain} />
                 ))}
                 <span className="av-more">
-                  {prompt.sources.length}{" "}
-                  {prompt.sources.length === 1 ? "page" : "pages"}
+                  {t("aiRes.pagesCount", {
+                    count: prompt.sources.length,
+                  })}
                 </span>
               </span>
             ) : (
-              <span className="o-nil">None</span>
+              <span className="o-nil">{t("aiRes.none")}</span>
             )}
           </span>
         ) : null}
@@ -135,8 +143,12 @@ export function ResearchRow({
           <span role="cell">
             <span className="av-cited-h">
               {prompt.sources.length
-                ? `What the answer cited${prompt.brandMentioned ? " · it names your brand" : ""}`
-                : "The answer cited no pages. It answered from what the model already knew."}
+                ? t(
+                    prompt.brandMentioned
+                      ? "aiRes.whatCitedBrand"
+                      : "aiRes.whatCited",
+                  )
+                : t("aiRes.noSourcesBody")}
             </span>
             {prompt.sources.length ? (
               <ul>
@@ -155,7 +167,9 @@ export function ResearchRow({
                               {source.title ?? source.url}
                             </span>
                             {source.own ? (
-                              <span className="av-pill av-pill-you">Yours</span>
+                              <span className="av-pill av-pill-you">
+                                {t("aiVis.ownerOwn")}
+                              </span>
                             ) : null}
                           </span>
                           <ArrowSquareOutIcon aria-hidden />

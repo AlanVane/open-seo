@@ -14,10 +14,10 @@ import { getAiVisibilityAnswer } from "@/serverFunctions/ai-visibility";
 import { safeHttpUrl } from "@/shared/safe-url";
 import {
   aiBrandLabel,
-  aiNoAnswerLabel,
   type AiAnswer,
   type AiBrandResult,
 } from "@/shared/ai-visibility";
+import { useT } from "@/client/i18n/I18nProvider";
 import { AiQueryError, aiVisibilityKey } from "./shared";
 import { Favicon } from "@/client/components/optic";
 
@@ -54,6 +54,7 @@ export function AnswerContent({
 }
 
 function AnswerEvidence({ answer }: { answer: AiAnswer }) {
+  const t = useT();
   const { observation } = answer;
   const answered = observation.answerStatus === "answered";
   const brands = sort(
@@ -71,13 +72,18 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
   const empty = !answer.answerMarkdown && !answer.answerText;
   return (
     <div className="av-answer-grid" data-single={empty ? "" : undefined}>
-      <article className="av-answer" aria-label="AI answer">
+      <article className="av-answer" aria-label={t("aiRes.aiAnswerAria")}>
         {observation.answerStatus === "no_answer" ? (
           <p className="o-notice av-notice av-notice-flat" role="status">
             <InfoIcon aria-hidden />
             <span>
-              {aiNoAnswerLabel(observation.engine)}. This collection is left out
-              of visibility rates.
+              {t("aiRes.noAnswerNote", {
+                answer: t(
+                  observation.engine === "google_ai_overview"
+                    ? "aiVis.noAiOverview"
+                    : "aiVis.noSubstantiveAnswer",
+                ),
+              })}
             </span>
           </p>
         ) : null}
@@ -94,9 +100,7 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
         {answer.truncated ? (
           <p className="o-notice av-notice av-notice-flat" role="status">
             <WarningIcon aria-hidden />
-            <span>
-              This answer was cut short. What it shows may be incomplete.
-            </span>
+            <span>{t("aiRes.truncated")}</span>
           </p>
         ) : null}
         <div className="av-md" data-ph-mask>
@@ -111,20 +115,20 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
           ) : answer.answerText ? (
             <p className="av-plain">{answer.answerText}</p>
           ) : observation.answerStatus === "no_answer" ? null : (
-            <p className="av-none">
-              No answer text was captured. That doesn't count against your
-              brand.
-            </p>
+            <p className="av-none">{t("aiRes.noAnswerText")}</p>
           )}
         </div>
       </article>
       {empty ? null : (
-        <aside className="av-evidence" aria-label="Answer evidence">
+        <aside className="av-evidence" aria-label={t("aiRes.evidenceAria")}>
           <section aria-labelledby="av-ans-brands">
             <h3 className="av-ev-h" id="av-ans-brands">
-              Brands in this answer
+              {t("aiRes.brandsInAnswer")}
               <span className="o-hint">
-                {mentioned.length} of {observation.brands.length} mentioned
+                {t("aiRes.mentionedOf", {
+                  count: mentioned.length,
+                  total: observation.brands.length,
+                })}
               </span>
             </h3>
             {brands.length ? (
@@ -147,12 +151,12 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                 ))}
               </ul>
             ) : (
-              <p className="av-ev-empty">No brand results were captured.</p>
+              <p className="av-ev-empty">{t("aiRes.noBrandResults")}</p>
             )}
           </section>
           <section aria-labelledby="av-ans-sources">
             <h3 className="av-ev-h" id="av-ans-sources">
-              Sources
+              {t("aiRes.sources")}
               <span className="o-hint">{answer.sources.length}</span>
             </h3>
             {answer.sources.length ? (
@@ -179,7 +183,9 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                               className="av-ev-owner"
                               data-own={owner.own ? "" : undefined}
                             >
-                              {owner.own ? "Yours" : aiBrandLabel(owner)}
+                              {owner.own
+                                ? t("aiVis.ownerOwn")
+                                : aiBrandLabel(owner)}
                             </span>
                           ) : null}
                         </span>
@@ -203,10 +209,7 @@ function AnswerEvidence({ answer }: { answer: AiAnswer }) {
                 })}
               </ol>
             ) : (
-              <p className="av-ev-empty">
-                The answer cited no pages. It answered from what the model
-                already knew.
-              </p>
+              <p className="av-ev-empty">{t("aiRes.noCitedPages")}</p>
             )}
           </section>
         </aside>
@@ -224,15 +227,16 @@ function BrandEvidence({
   answered: boolean;
   position: number | null;
 }) {
+  const t = useT();
   const status = !answered
-    ? "No answer"
+    ? t("aiRes.status.noAnswer")
     : brand.mentioned && brand.cited
-      ? "Mentioned and cited"
+      ? t("aiRes.status.mentionedCited")
       : brand.mentioned
-        ? "Mentioned"
+        ? t("aiRes.status.mentioned")
         : brand.cited
-          ? "Cited, not mentioned"
-          : "Not mentioned";
+          ? t("aiRes.status.cited")
+          : t("aiRes.status.absent");
   return (
     <li
       className="av-ev-brand"
@@ -242,10 +246,12 @@ function BrandEvidence({
       <Favicon domain={brand.domain} />
       <span className="av-ev-name">
         {aiBrandLabel(brand)}
-        {brand.own ? <span className="av-pill av-pill-you">You</span> : null}
+        {brand.own ? (
+          <span className="av-pill av-pill-you">{t("aiVis.you")}</span>
+        ) : null}
       </span>
       <span className="av-ev-status">
-        {position ? <b title="Position in this answer">#{position}</b> : null}
+        {position ? <b title={t("aiRes.positionTitle")}>#{position}</b> : null}
         {status}
       </span>
     </li>
