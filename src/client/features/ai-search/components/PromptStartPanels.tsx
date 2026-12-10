@@ -15,6 +15,7 @@ import { aiTrackerQueryOptions } from "@/client/features/ai-visibility/shared";
 import type { PromptExplorerSearch } from "@/client/features/ai-search/promptExplorerQuery";
 import { formatModelLabel } from "@/shared/prompt-explorer-labels";
 import { ago, ModelIcon } from "./marks";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type HistoryItem = PromptExplorerSearch & { timestamp: number };
 
@@ -49,6 +50,7 @@ export function PromptStartPanels({
   settings: Omit<PromptExplorerSearch, "prompt" | "highlightBrand">;
   ownBrand: string | null;
 }) {
+  const t = useT();
   const trackerQuery = useQuery(aiTrackerQueryOptions(projectId));
   const asked = new Set(
     history.map((item) => item.prompt.trim().toLowerCase()),
@@ -62,9 +64,9 @@ export function PromptStartPanels({
   const firstVisit = historyLoaded && history.length === 0;
   const brand = ownBrand ?? "";
   const examples = [
-    "What are the best tools to check backlinks?",
-    "Which project management app is best for a small agency?",
-    ...(ownBrand ? [`Is ${ownBrand} worth it?`] : []),
+    t("aiPrompt.example.backlinks"),
+    t("aiPrompt.example.agency"),
+    ...(ownBrand ? [t("aiPrompt.example.brand", { brand: ownBrand })] : []),
   ];
 
   return (
@@ -81,7 +83,9 @@ export function PromptStartPanels({
                 aria-hidden
               />
             )}
-            {firstVisit ? "Try a prompt" : "Recent searches"}
+            {firstVisit
+              ? t("aiPrompt.tryPrompt")
+              : t("aiPrompt.recentSearches")}
           </h2>
         </div>
         {firstVisit ? (
@@ -146,7 +150,9 @@ export function PromptStartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove “${item.prompt}” from recent searches`}
+                  aria-label={t("aiPrompt.removeRecent", {
+                    prompt: item.prompt,
+                  })}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -167,29 +173,29 @@ export function PromptStartPanels({
               className="o-sub-title flex items-center gap-2"
               id="tracked-title"
             >
-              Prompts you track
+              {t("aiPrompt.promptsYouTrack")}
             </h2>
             <Link
               className="o-btn o-btn-quiet o-sm pe-head-link"
               to="/p/$projectId/ai-visibility"
               params={{ projectId }}
             >
-              Prompt Tracking
+              {t("aiPrompt.promptTracking")}
               <CaretRightIcon aria-hidden />
             </Link>
           </div>
           {trackerQuery.isPending ? (
             <div className="o-serp-wait">
               <Spinner />
-              <p>Loading your tracked prompts</p>
+              <p>{t("aiPrompt.loadingTracked")}</p>
             </div>
           ) : trackerQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
-              <h3>Couldn't load your tracked prompts</h3>
+              <h3>{t("aiPrompt.trackedError")}</h3>
               <p>
                 {getStandardErrorMessage(
                   trackerQuery.error,
-                  "Something went wrong.",
+                  t("aiPrompt.somethingWrong"),
                 )}
               </p>
               <div className="o-actions">
@@ -199,7 +205,7 @@ export function PromptStartPanels({
                   onClick={() => void trackerQuery.refetch()}
                   disabled={trackerQuery.isFetching}
                 >
-                  Try again
+                  {t("common.retry")}
                 </button>
               </div>
             </div>

@@ -13,6 +13,7 @@ import {
   type WebSearchCountrySelection,
 } from "@/types/schemas/ai-search";
 import { AskOptions, BrandField, ModelsMenu } from "./PromptBarMenus";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type Form = PromptExplorerSearch;
 type Update = <K extends keyof Form>(key: K, value: Form[K]) => void;
@@ -55,6 +56,7 @@ export function PromptSearchBar({
   /** Brands worth one click in the brand field: yours first. */
   brandSuggestions: string[];
 }) {
+  const t = useT();
   const isMobile = useIsMobile();
   const length = form.prompt.length;
   const overLimit = length > PROMPT_EXPLORER_MAX_PROMPT_LENGTH;
@@ -64,14 +66,17 @@ export function PromptSearchBar({
   const error =
     validationError ??
     (overLimit
-      ? `Prompts can be up to ${PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters. This one is ${length}.`
+      ? t("aiPrompt.tooLong", {
+          max: PROMPT_EXPLORER_MAX_PROMPT_LENGTH,
+          length,
+        })
       : null);
 
   return (
     <form
       noValidate
       role="search"
-      aria-label="Prompt Explorer"
+      aria-label={t("aiPrompt.searchAria")}
       onSubmit={onSubmit}
     >
       <div
@@ -88,10 +93,10 @@ export function PromptSearchBar({
             maxLength={PROMPT_EXPLORER_MAX_PROMPT_LENGTH + 50}
             placeholder={
               isMobile
-                ? "What would a customer ask AI?"
-                : "Ask what your customers ask AI, like “which CRM suits a small agency?”"
+                ? t("aiPrompt.mobilePlaceholder")
+                : t("aiPrompt.placeholder")
             }
-            aria-label="Prompt"
+            aria-label={t("aiPrompt.promptAria")}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? "prompt-error" : undefined}
             autoComplete="off"
@@ -129,12 +134,10 @@ export function PromptSearchBar({
             className="o-btn o-btn-primary"
             disabled={runnable.length === 0}
             title={
-              runnable.length === 0
-                ? "None of the chosen models can use this country"
-                : undefined
+              runnable.length === 0 ? t("aiPrompt.noModelCountry") : undefined
             }
           >
-            Ask
+            {t("aiPrompt.ask")}
           </button>
         </div>
       </div>
@@ -145,7 +148,10 @@ export function PromptSearchBar({
         </p>
       ) : nearLimit ? (
         <p className="o-search-note pe-count" aria-live="polite">
-          {length} of {PROMPT_EXPLORER_MAX_PROMPT_LENGTH} characters
+          {t("aiPrompt.counter", {
+            length,
+            max: PROMPT_EXPLORER_MAX_PROMPT_LENGTH,
+          })}
         </p>
       ) : null}
     </form>

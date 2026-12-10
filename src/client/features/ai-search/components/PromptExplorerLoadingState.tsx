@@ -1,6 +1,7 @@
 import { formatModelLabel } from "@/shared/prompt-explorer-labels";
 import type { PromptExplorerModel } from "@/types/schemas/ai-search";
 import { ModelIcon } from "./marks";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const LINE_WIDTHS = ["92%", "100%", "84%", "96%", "71%", "88%", "64%"];
 const SOURCE_WIDTHS = [70, 54, 78, 62, 48, 66];
@@ -14,23 +15,26 @@ export function PromptExplorerLoadingState({
 }: {
   models: PromptExplorerModel[];
 }) {
+  const t = useT();
   return (
     <>
       <p className="o-sr" role="status">
-        Asking{" "}
         {models.length === 1
-          ? formatModelLabel(models[0])
-          : `${models.length} models`}
+          ? t("aiPrompt.askingOne", {
+              model: formatModelLabel(models[0]),
+            })
+          : t("aiPrompt.askingMany", { count: models.length })}
       </p>
       {models.length > 1 ? (
         <section
           className="o-panel pe-compare o-thick o-cast"
           aria-busy
-          aria-label="Answers"
+          aria-label={t("aiPrompt.answersAria")}
         >
           <header className="o-res-head">
             <h2 className="o-panel-title">
-              Answers<span className="o-count">{models.length}</span>
+              {t("aiPrompt.answers")}
+              <span className="o-count">{models.length}</span>
             </h2>
           </header>
           <div className="o-tbl o-skeleton pe-ghost-grid" aria-hidden>
@@ -62,7 +66,7 @@ export function PromptExplorerLoadingState({
       <section
         className="o-panel pe-reader o-thick o-cast"
         aria-busy
-        aria-label="Answer"
+        aria-label={t("aiPrompt.answerAria")}
       >
         <div className="pe-reader-main">
           {models.length > 1 ? (

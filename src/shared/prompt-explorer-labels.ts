@@ -14,8 +14,16 @@ export function formatModelLabel(model: PromptExplorerModel): string {
   return MODEL_LABELS[model];
 }
 
-const COUNTRY_NAMES = new Intl.DisplayNames(["en"], { type: "region" });
+const countryNames = new Map<string, Intl.DisplayNames>();
 
-export function formatCountryLabel(code: WebSearchCountryCode): string {
-  return COUNTRY_NAMES.of(code) ?? code;
+export function formatCountryLabel(
+  code: WebSearchCountryCode,
+  locale = "en",
+): string {
+  let names = countryNames.get(locale);
+  if (!names) {
+    names = new Intl.DisplayNames([locale], { type: "region" });
+    countryNames.set(locale, names);
+  }
+  return names.of(code) ?? code;
 }
