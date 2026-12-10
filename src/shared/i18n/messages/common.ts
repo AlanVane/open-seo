@@ -34,6 +34,10 @@ export const en = {
   "common.copyError": "Couldn't copy to the clipboard",
   "common.justNow": "just now",
   "common.remove": "Remove",
+  "common.home": "Home",
+  "common.notFoundBody": "The page you are looking for does not exist.",
+  "common.errorTitle": "Something went wrong",
+  "common.errorRetry": "Something went wrong. Please try again.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -72,4 +76,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "common.copyError": "无法复制到剪贴板",
   "common.justNow": "刚刚",
   "common.remove": "移除",
+  "common.home": "首页",
+  "common.notFoundBody": "你访问的页面不存在。",
+  "common.errorTitle": "出了点问题",
+  "common.errorRetry": "出了点问题。请重试。",
 };

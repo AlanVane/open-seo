@@ -206,7 +206,7 @@ export function DataGrid<T>({
         })}
         {rowActions ? (
           <span role="columnheader">
-            <span className="o-sr">Actions</span>
+            <span className="o-sr">{t("ui.actions")}</span>
           </span>
         ) : null}
       </div>

@@ -168,7 +168,7 @@ export function HistoryMatrix({
           <b className="rt-mx rt-mx-nil">–</b> Not in top {depth}
         </span>
         <span>
-          <ProhibitIcon aria-hidden /> No result from Google
+          <ProhibitIcon aria-hidden /> {t("rank.matrix.notCheckedTitle")}
         </span>
       </p>
       <DataGrid

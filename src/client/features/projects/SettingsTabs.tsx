@@ -12,14 +12,14 @@ export function SettingsTabs({ projectId }: { projectId: string }) {
         activeOptions={{ exact: true }}
         activeProps={navLinkActive}
       >
-        General
+        {t("proj.general")}
       </Link>
       <Link
         to="/p/$projectId/settings/integrations"
         params={{ projectId }}
         activeProps={navLinkActive}
       >
-        Integrations
+        {t("proj.integrations")}
       </Link>
     </NavSeg>
   );

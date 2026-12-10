@@ -99,6 +99,8 @@ export const en = {
   "aiPrompt.searchCountries": "Search countries",
   "aiPrompt.noCountryMatch": "No supported country matches.",
   "aiPrompt.webSearchOff": "Turn on web search to choose a country.",
+  "aiPrompt.emptyAnswer": "The model returned an empty answer.",
+  "aiPrompt.reasoning": "How it reasoned",
   "aiSearch.outOfCredits": "You're out of credits",
 } as const;
 
@@ -200,5 +202,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiPrompt.searchCountries": "搜索国家",
   "aiPrompt.noCountryMatch": "没有匹配的支持国家。",
   "aiPrompt.webSearchOff": "开启网页搜索后才能选择国家。",
+  "aiPrompt.emptyAnswer": "模型返回了空回答。",
+  "aiPrompt.reasoning": "推理过程",
   "aiSearch.outOfCredits": "额度已用完",
 };

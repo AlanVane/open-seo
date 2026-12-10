@@ -90,7 +90,7 @@ export function SearchTabs({
               type="button"
               className="o-x"
               data-search-tab-id={tab.id}
-              aria-label={`Close ${tab.label} tab`}
+              aria-label={t("ui.closeTab", { label: tab.label })}
               onClick={() => onClose(tab.id)}
             >
               <XIcon aria-hidden />

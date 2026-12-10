@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
 import { CaretRightIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * The frame every Optic page sits in. The page owns its scroll, so:
@@ -60,11 +61,12 @@ export function PageHead({
   parent?: ReactNode;
   meta?: ReactNode;
 }) {
+  const t = useT();
   if (parent) {
     return (
       <header className="o-trail-head">
         <div className="o-trail">
-          <nav className="o-crumbs" aria-label="Breadcrumb">
+          <nav className="o-crumbs" aria-label={t("ui.breadcrumb")}>
             {parent}
             <CaretRightIcon aria-hidden />
           </nav>

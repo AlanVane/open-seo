@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { WarningCircleIcon } from "@phosphor-icons/react";
 import { Btn, SectionMessage } from "@/client/components/optic";
 import { Note } from "@/client/features/settings/optic/layout";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A failure message with an optional retry.
@@ -27,6 +28,7 @@ export function ErrorState({
   action?: ReactNode;
   variant?: "inline" | "card" | "page";
 }) {
+  const t = useT();
   const button =
     action ??
     (onRetry ? (
@@ -36,7 +38,7 @@ export function ErrorState({
         pending={isRetrying}
         onClick={onRetry}
       >
-        Try again
+        {t("ui.tryAgain")}
       </Btn>
     ) : null);
 
@@ -45,7 +47,7 @@ export function ErrorState({
       <SectionMessage
         icon={WarningCircleIcon}
         tone="bad"
-        title={title ?? "Something went wrong"}
+        title={title ?? t("common.errorTitle")}
         actions={button}
       >
         {message}

@@ -9,6 +9,7 @@ import {
 } from "@/client/features/auth/TurnstileWidget";
 import { getSignInHref, OAUTH_AUTHORIZE_PATH } from "@/lib/auth-redirect";
 import { pageHead } from "@/client/lib/pageHead";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/connect")({
   head: () => pageHead("Connect"),
@@ -34,6 +35,7 @@ const GIVE_UP_AFTER_MS = 20_000;
  * history, so the back button can't replay it into a second guest.
  */
 function ConnectPage() {
+  const t = useT();
   const query = window.location.search.slice(1);
   const signInHref = getSignInHref(`${OAUTH_AUTHORIZE_PATH}?${query}`);
   const started = useRef(false);
@@ -68,19 +70,19 @@ function ConnectPage() {
   return (
     <AuthPageShell>
       <AuthPageCard
-        title="Connecting OpenSEO"
-        helperText="This takes a few seconds. You'll go back to your AI app when it's done."
+        title={t("auth.connect.title")}
+        helperText={t("auth.connect.helper")}
         footer={
           <p>
-            Already have an OpenSEO account?{" "}
+            {t("auth.connect.alreadyHave")}{" "}
             <a href={signInHref} className="o-auth-link">
-              Sign in
+              {t("auth.signIn")}
             </a>
           </p>
         }
       >
         <div className="flex flex-col items-center gap-4">
-          <Spinner label="Loading" />
+          <Spinner label={t("common.loading")} />
           <TurnstileWidget
             onToken={(token) => {
               if (token) connect(token);

@@ -10,6 +10,7 @@ import { pageHead } from "@/client/lib/pageHead";
 import { authClient } from "@/lib/auth-client";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { getStripeProjectsLoginAccount } from "@/serverFunctions/stripe-projects";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const loginResultSchema = z.object({ path: z.string() });
 
@@ -33,6 +34,7 @@ export const Route = createFileRoute("/stripe-projects/login")({
 });
 
 function StripeProjectsLoginPage() {
+  const t = useT();
   const account = Route.useLoaderData();
   const { token } = Route.useSearch();
   const [pending, setPending] = useState(false);
@@ -60,17 +62,19 @@ function StripeProjectsLoginPage() {
     return (
       <AuthPageShell>
         <AuthPageCard
-          title="This link has expired"
-          helperText="Sign-in links work once and last ten minutes."
+          title={t("auth.stripeProjects.expiredTitle")}
+          helperText={t("auth.stripeProjects.expiredHelper")}
         >
           <Note>
-            Run <code>stripe projects open openseo</code> again for a new one.
+            {t("auth.stripeProjects.runBefore")}{" "}
+            <code>stripe projects open openseo</code>{" "}
+            {t("auth.stripeProjects.runAfter")}
           </Note>
           <Link
             to="/sign-in"
             className={cn(btnClass("secondary", "lg"), "w-full")}
           >
-            Sign in another way
+            {t("auth.stripeProjects.signInAnotherWay")}
           </Link>
         </AuthPageCard>
       </AuthPageShell>
@@ -80,8 +84,10 @@ function StripeProjectsLoginPage() {
   return (
     <AuthPageShell>
       <AuthPageCard
-        title="Sign in to OpenSEO"
-        helperText={`You opened this from Stripe Projects. You'll be signed in as ${account.email}.`}
+        title={t("auth.stripeProjects.signInTitle")}
+        helperText={t("auth.stripeProjects.openedFrom", {
+          email: account.email,
+        })}
       >
         <Btn
           variant="primary"
@@ -90,9 +96,9 @@ function StripeProjectsLoginPage() {
           disabled={pending}
           onClick={signIn}
         >
-          Continue as {account.email}
+          {t("auth.stripeProjects.continueAs", { email: account.email })}
         </Btn>
-        <p className="o-auth-foot">Not your account? Close this page.</p>
+        <p className="o-auth-foot">{t("auth.stripeProjects.notYourAccount")}</p>
       </AuthPageCard>
     </AuthPageShell>
   );

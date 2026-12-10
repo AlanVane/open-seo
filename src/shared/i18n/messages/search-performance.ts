@@ -176,6 +176,13 @@ export const en = {
   "sp.connect.opportunities": "Opportunities",
   "sp.connect.opportunitiesBody":
     "Queries where you rank 5 to 20, with the page to improve.",
+  "sp.firstPage": "Go to the first page",
+  "sp.dataDelay":
+    "Search Console data can take a few days to appear for a new site.",
+  "sp.opportunities.note": "Queries where your best page ranks 5 to 20.",
+  "sp.opportunities.emptyBody":
+    "Opportunities are queries whose best page ranks 5 to 20, where a better page could reach the top results. They appear here once Search Console reports some.",
+  "sp.saveAsKeywords": "Save as keywords",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -348,4 +355,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.connect.movedBody": "点击增加或减少最多的查询和页面。",
   "sp.connect.opportunities": "机会",
   "sp.connect.opportunitiesBody": "你排名在 5–20 名的查询，以及可改进的页面。",
+  "sp.firstPage": "转到第一页",
+  "sp.dataDelay": "新网站的 Search Console 数据可能需要几天才会显示。",
+  "sp.opportunities.note": "最佳页面排名在 5 到 20 名之间的查询。",
+  "sp.opportunities.emptyBody":
+    "机会是指最佳页面排名在 5 到 20 名之间、通过改进页面有望进入前列的查询。Search Console 报告数据后，它们会显示在这里。",
+  "sp.saveAsKeywords": "保存为关键词",
 };

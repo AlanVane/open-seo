@@ -72,6 +72,22 @@ describe("readLocaleCookie", () => {
 });
 
 describe("translate", () => {
+  it("defines each message key in exactly one module", () => {
+    const modules = import.meta.glob<{ en: Record<string, string> }>(
+      "./messages/*.ts",
+      { eager: true },
+    );
+    const owners = new Map<string, string>();
+    for (const [path, module] of Object.entries(modules)) {
+      for (const key of Object.keys(module.en)) {
+        expect(owners.get(key), `${key} is also in ${owners.get(key)}`).toBe(
+          undefined,
+        );
+        owners.set(key, path);
+      }
+    }
+  });
+
   it("has every English key in every locale", () => {
     const englishKeys = Object.keys(en);
     for (const catalog of Object.values(messages)) {

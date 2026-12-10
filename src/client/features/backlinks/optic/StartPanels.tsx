@@ -174,7 +174,7 @@ export function StartPanels({
           <div className="o-sub-head">
             <h2 className="o-sub-title bl-title-ic" id="bl-suggested-title">
               <SparkleIcon aria-hidden />
-              Your site and competitors
+              {t("domain.start.suggestedTitle")}
             </h2>
           </div>
           <ul className="o-tiles">

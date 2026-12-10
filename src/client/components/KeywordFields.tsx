@@ -7,6 +7,7 @@ import {
   FieldLabel,
 } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** The keywords entered, without blank rows or repeats. */
 export function cleanKeywords(rows: string[]) {
@@ -32,6 +33,7 @@ export function KeywordFields({
   max: number;
   maxLength: number;
 }) {
+  const t = useT();
   const id = useId();
   // The row "Add keyword" just created, so typing can start right away.
   const [addedRow, setAddedRow] = useState<number | null>(null);
@@ -46,7 +48,7 @@ export function KeywordFields({
           <div key={index} className="flex items-center gap-1">
             <Input
               id={`${id}-${index}`}
-              aria-label={`Keyword ${index + 1}`}
+              aria-label={t("ui.keywordAria", { count: index + 1 })}
               placeholder={placeholder}
               maxLength={maxLength}
               autoFocus={index === addedRow}
@@ -79,7 +81,7 @@ export function KeywordFields({
               variant="quiet"
               size="sm"
               className="o-icon-btn"
-              aria-label={`Remove keyword ${index + 1}`}
+              aria-label={t("ui.removeKeyword", { count: index + 1 })}
               onClick={() =>
                 setRows(value.filter((_, position) => position !== index))
               }
@@ -100,7 +102,7 @@ export function KeywordFields({
           onChange([...value, ""]);
         }}
       >
-        Add keyword
+        {t("ui.addKeyword")}
       </Btn>
       {/* Under the list, where the theme puts every field's hint. */}
       {description && <FieldDescription>{description}</FieldDescription>}

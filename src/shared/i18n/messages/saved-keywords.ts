@@ -1,5 +1,8 @@
 export const en = {
   "saved.title": "Keywords",
+  "saved.savedTitle": "Saved Keywords",
+  "saved.description":
+    "Keywords you saved from research or imported. Tag them into lists, then export the ones you’ll work on.",
   "saved.ofTotal": "{shown} of {total}",
   "saved.export": "Export {count} {filtered}keywords",
   "saved.filtered": "filtered ",
@@ -157,6 +160,9 @@ export const en = {
 
 export const zhCN: Record<keyof typeof en, string> = {
   "saved.title": "关键词",
+  "saved.savedTitle": "已保存关键词",
+  "saved.description":
+    "你从研究中保存或导入的关键词。将它们打标签整理成列表，然后导出要处理的关键词。",
   "saved.ofTotal": "{shown}/{total}",
   "saved.export": "导出 {count} {filtered}个关键词",
   "saved.filtered": "筛选后的 ",

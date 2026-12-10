@@ -1,5 +1,6 @@
 import { CopyIcon, FloppyDiskIcon } from "@phosphor-icons/react";
 import { SelectionDock, Spinner } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { copyQueries, useSaveQueriesAsKeywords } from "./actions";
 import type { OpportunityRow } from "./SearchPerformanceColumns";
 import { TrackRankingsMenu } from "./TrackRankingsMenu";
@@ -16,6 +17,7 @@ export function OpportunityDock({
   picked: Set<string>;
   onPickedChange: (next: Set<string>) => void;
 }) {
+  const t = useT();
   const queries = [...picked];
   const clear = () => onPickedChange(new Set());
   const save = useSaveQueriesAsKeywords(projectId, clear);
@@ -35,7 +37,7 @@ export function OpportunityDock({
         onClick={() => void copyQueries(queries)}
       >
         <CopyIcon aria-hidden />
-        <span className="o-t">Copy</span>
+        <span className="o-t">{t("common.copy")}</span>
       </button>
       <button
         type="button"
@@ -48,7 +50,7 @@ export function OpportunityDock({
         ) : (
           <FloppyDiskIcon aria-hidden />
         )}
-        <span className="o-t">Save as keywords</span>
+        <span className="o-t">{t("sp.saveAsKeywords")}</span>
       </button>
       <TrackRankingsMenu
         projectId={projectId}

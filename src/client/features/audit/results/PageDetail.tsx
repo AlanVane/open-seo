@@ -282,7 +282,7 @@ function PageDetail({
                   <details className="o-howto">
                     <summary>
                       <CaretRightIcon aria-hidden />
-                      How to fix
+                      {t("audit.issue.howToFix")}
                     </summary>
                     <p>
                       <Linked text={descriptor.howToFix} />

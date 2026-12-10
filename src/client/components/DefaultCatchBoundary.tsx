@@ -10,8 +10,10 @@ import { AuthErrorCard } from "@/client/components/AuthErrorCard";
 import { captureClientError } from "@/client/lib/posthog";
 import { Btn, btnClass } from "@/client/components/optic";
 import { StatusCard } from "@/client/components/StatusCard";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
+  const t = useT();
   const router = useRouter();
   const isRoot = useMatch({
     strict: false,
@@ -19,10 +21,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
   });
   const pathname = router.state.location.pathname;
 
-  const message = getStandardErrorMessage(
-    error,
-    "Something went wrong. Please try again.",
-  );
+  const message = getStandardErrorMessage(error, t("common.errorRetry"));
   const errorCode = getErrorCode(error);
 
   React.useEffect(() => {
@@ -49,11 +48,11 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
                 void router.invalidate();
               }}
             >
-              Try Again
+              {t("ui.tryAgain")}
             </Btn>
             {isRoot ? (
               <Link to="/" className={btnClass("secondary", "sm")}>
-                Home
+                {t("common.home")}
               </Link>
             ) : (
               <Link
@@ -64,7 +63,7 @@ export function DefaultCatchBoundary({ error }: ErrorComponentProps) {
                   window.history.back();
                 }}
               >
-                Go Back
+                {t("common.back")}
               </Link>
             )}
           </>

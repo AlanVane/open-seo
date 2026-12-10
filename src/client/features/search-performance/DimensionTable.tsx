@@ -120,7 +120,7 @@ export function DimensionTable({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => onPage(1)}
               >
-                Go to the first page
+                {t("sp.firstPage")}
               </button>
             }
           />
@@ -134,7 +134,7 @@ export function DimensionTable({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={onClearFilters}
               >
-                Clear filters
+                {t("sp.clearFilters")}
               </button>
             }
           />
@@ -143,7 +143,7 @@ export function DimensionTable({
             icon={MagnifyingGlassMinusIcon}
             title={`No ${noun.many} for these dates`}
           >
-            Search Console data can take a few days to appear for a new site.
+            {t("sp.dataDelay")}
           </Message>
         )}
       </>

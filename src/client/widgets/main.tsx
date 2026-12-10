@@ -90,6 +90,7 @@ function WidgetBody({ host }: { host: WidgetHost }) {
 
 /** Inside an MCP client's conversation. */
 function McpWidget() {
+  const t = useT();
   const host = useMcpHost();
   const meta = mcpMetaOutputSchema.safeParse(host.snapshot?.data.meta);
   const appUrl = safeHttpUrl(meta.success ? meta.data.url : undefined);
@@ -103,7 +104,7 @@ function McpWidget() {
             disabled={!host.isConnected || host.busy}
             onClick={() => host.open(appUrl)}
           >
-            Open in OpenSEO
+            {t("ui.widgetOpenInOpenSeo")}
             <ArrowSquareOutIcon />
           </Button>
         )}
@@ -130,13 +131,14 @@ function EmbeddedWidget({
 
 /** An embed link's page, framed by another dashboard. */
 function EmbedWidgets({ page }: { page: EmbedPage }) {
+  const t = useT();
   return (
     <main className="space-y-8 p-4">
       <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
         <span className="font-medium">OpenSEO</span>
         <Button variant="ghost" onClick={() => window.location.reload()}>
           <ArrowClockwiseIcon />
-          Refresh
+          {t("ui.widgetRefresh")}
         </Button>
       </header>
       {page.widgets.map((widget) => (
