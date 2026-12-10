@@ -28,12 +28,8 @@ import { Step } from "@/client/features/every-app/Step";
 import { getFieldError } from "@/client/lib/forms";
 import { Btn, btnClass, CopyButton } from "@/client/components/optic";
 import { LoadError, Row, Section } from "./optic/layout";
-
-const urlsSchema = z.object({
-  urls: z
-    .string()
-    .refine((value) => splitUrls(value).length > 0, "Enter at least one URL."),
-});
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 function splitUrls(value: string) {
   return value
@@ -42,28 +38,24 @@ function splitUrls(value: string) {
     .filter(Boolean);
 }
 
-const AGENT_PROMPT = "Submit the pages I just published to IndexNow.";
-
 type KeyFileHost = Awaited<
   ReturnType<typeof checkIndexNowKeyFiles>
 >["hosts"][number];
 
-const KEY_FILE_LABELS: Record<KeyFileHost["status"], string> = {
-  found: "Found",
-  missing: "Not found",
-  wrong_content: "Should contain only the key",
-  redirects: "Redirects. The file must load at this address itself",
-  moved: "Redirects to another address",
-  unreachable: "Couldn't reach this address",
-  unknown: "Couldn't check right now",
+const KEY_FILE_LABELS: Record<KeyFileHost["status"], MessageKey> = {
+  found: "settings.keyStatus.found",
+  missing: "settings.keyStatus.missing",
+  wrong_content: "settings.keyStatus.wrongContent",
+  redirects: "settings.keyStatus.redirects",
+  moved: "settings.keyStatus.moved",
+  unreachable: "settings.keyStatus.unreachable",
+  unknown: "settings.keyStatus.unknown",
 };
 
 // A host that forwards to another one or doesn't load has no pages to
 // submit, so it doesn't need the file.
 const isUnused = (host: KeyFileHost) =>
   host.status === "moved" || host.status === "unreachable";
-
-const pluralUrls = (count: number) => `${count} URL${count === 1 ? "" : "s"}`;
 
 function downloadKeyFile(key: string) {
   const url = URL.createObjectURL(new Blob([key], { type: "text/plain" }));
@@ -79,6 +71,16 @@ function downloadKeyFile(key: string) {
  * changed. The site proves ownership by hosting the project's key file.
  */
 export function IndexNowSettings({ projectId }: { projectId: string }) {
+  const t = useT();
+  const urlsSchema = z.object({
+    urls: z
+      .string()
+      .refine(
+        (value) => splitUrls(value).length > 0,
+        t("settings.enterAtLeastOneUrl"),
+      ),
+  });
+  const agentPrompt = t("settings.agentPrompt");
   const queryClient = useQueryClient();
   const urlsId = useId();
   const setupQueryKey = ["indexnow-setup", projectId];
@@ -119,15 +121,19 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
         .reduce((count, host) => count + host.urlCount, 0);
 
       for (const host of failed) {
-        toast.error("Couldn't submit to IndexNow", {
+        toast.error(t("settings.indexNowSubmitError"), {
           description: host.message,
           duration: 10_000,
         });
       }
-      if (sent > 0) toast.success(`Submitted ${pluralUrls(sent)}`);
+      if (sent > 0)
+        toast.success(t("settings.submittedCount", { count: sent }));
       if (result.skipped.length > 0) {
         toast.warning(
-          `Skipped ${pluralUrls(result.skipped.length)} not on ${setupQuery.data?.domain}`,
+          t("settings.skippedCount", {
+            count: result.skipped.length,
+            domain: setupQuery.data?.domain ?? "",
+          }),
         );
       }
       if (failed.length > 0) {
@@ -137,15 +143,14 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
     },
   });
 
-  const description =
-    "Tell Bing about new and updated pages as soon as you publish them, instead of waiting for it to crawl your site. Bing also powers DuckDuckGo and Yahoo results. Google doesn't use IndexNow.";
+  const description = t("settings.indexNowDescription");
 
   if (setupQuery.isError) {
     return (
       <Section id="indexnow" title="IndexNow" description={description}>
         <LoadError
           error={setupQuery.error}
-          fallback="Couldn't load IndexNow."
+          fallback={t("settings.indexNowLoadError")}
           onRetry={() => void setupQuery.refetch()}
           retrying={setupQuery.isFetching}
         />
@@ -158,26 +163,26 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   return (
     <Section id="indexnow" title="IndexNow" description={description}>
       {!domain ? (
-        <Row label="Add your website first">
+        <Row label={t("settings.addWebsiteFirst")}>
           <Link
             to="/p/$projectId/settings"
             params={{ projectId }}
             className={btnClass("secondary", "sm")}
           >
-            General settings
+            {t("settings.generalSettings")}
           </Link>
         </Row>
       ) : !key ? (
         <Row
-          label="Set up IndexNow"
-          description={`Creates a key that proves you own ${domain}.`}
+          label={t("settings.setUpIndexNow")}
+          description={t("settings.setUpIndexNowDescription", { domain })}
         >
           <Btn
             size="sm"
             pending={setUpMutation.isPending}
             onClick={() => setUpMutation.mutate()}
           >
-            Set up IndexNow
+            {t("settings.setUpIndexNow")}
           </Btn>
         </Row>
       ) : (
@@ -189,8 +194,8 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
             isChecking={keyFilesQuery.isFetching}
             onCheck={() => void keyFilesQuery.refetch()}
           />
-          <Step title="Submit pages when you publish or update them">
-            <p>Paste just the pages that changed, not your whole site.</p>
+          <Step title={t("settings.submitIndexNow")}>
+            <p>{t("settings.submitUrlsHelp")}</p>
             <form.AppForm>
               <form.Form className="o-ws-indexnow-form">
                 <form.Field name="urls">
@@ -199,7 +204,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                     return (
                       <div className="o-ws-stack">
                         <label htmlFor={urlsId} className="o-ws-faint">
-                          URLs, one per line
+                          {t("settings.urlsOnePerLine")}
                         </label>
                         <textarea
                           id={urlsId}
@@ -240,7 +245,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
                       className="o-ws-fit"
                       pending={isSubmitting}
                     >
-                      Submit to IndexNow
+                      {t("settings.submitIndexNow")}
                     </Btn>
                   )}
                 </form.Subscribe>
@@ -248,19 +253,13 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
             </form.AppForm>
             <div className="o-ws-agent-tip">
               <div>
-                <p>
-                  Or ask your agent:{" "}
-                  <span className="o-ws-quote">“{AGENT_PROMPT}”</span>
-                </p>
-                <p className="o-ws-faint">
-                  If it can edit your site&rsquo;s code, it can add the key file
-                  too.
-                </p>
+                <p>{t("settings.agentTip", { prompt: agentPrompt })}</p>
+                <p className="o-ws-faint">{t("settings.agentCanAdd")}</p>
               </div>
               <CopyButton
-                value={AGENT_PROMPT}
-                successMessage="Prompt copied"
-                label="Copy prompt"
+                value={agentPrompt}
+                successMessage={t("settings.promptCopied")}
+                label={t("settings.copyPrompt")}
                 variant="quiet"
                 iconOnly
               />
@@ -285,6 +284,7 @@ function KeyFileStep({
   isChecking: boolean;
   onCheck: () => void;
 }) {
+  const t = useT();
   const used = hosts?.filter((host) => !isUnused(host)) ?? [];
   // Until the check answers, list both addresses without a status.
   const shown: { host: string; status?: KeyFileHost["status"] }[] = !hosts
@@ -298,9 +298,7 @@ function KeyFileStep({
   return (
     <Step
       done={verified}
-      title={
-        verified ? "Your key file is set up" : "Add this key file to your site"
-      }
+      title={t(verified ? "settings.keyFileVerified" : "settings.addKeyFile")}
     >
       {verified ? null : (
         <>
@@ -310,9 +308,9 @@ function KeyFileStep({
             icon={<DownloadSimpleIcon aria-hidden />}
             onClick={() => downloadKeyFile(indexNowKey)}
           >
-            Download key file
+            {t("settings.downloadKeyFile")}
           </Btn>
-          <p>Put it at the root of your site, so it opens at:</p>
+          <p>{t("settings.putAtRoot")}</p>
         </>
       )}
       <ul className="o-ws-keyfiles">
@@ -335,35 +333,20 @@ function KeyFileStep({
         pending={isChecking}
         onClick={onCheck}
       >
-        Check again
+        {t("settings.checkAgain")}
       </Btn>
       {verified ? null : (
         <Collapsible>
           <CollapsibleTrigger className="o-ws-disclose">
             <CaretRightIcon aria-hidden />
-            How do I add a file to my site?
+            {t("settings.howAddFile")}
           </CollapsibleTrigger>
           <CollapsibleContent>
             <ul className="o-ws-bullets o-ws-disclosed">
-              <li>
-                Site built from code: put the file in the folder your site
-                serves as-is, often called <code>public</code> or{" "}
-                <code>static</code>.
-              </li>
-              <li>
-                WordPress: upload it with your host's file manager or SFTP to
-                the folder that holds <code>wp-config.php</code>. SEO plugins
-                like Rank Math can also submit to IndexNow for you.
-              </li>
-              <li>
-                On Cloudflare: turn on Crawler Hints in Cloudflare's caching
-                settings and it submits changed pages to IndexNow for you.
-              </li>
-              <li>
-                Website builders like Webflow, Shopify, Squarespace and Wix
-                usually don't let you add files at the root. Check whether yours
-                already supports IndexNow.
-              </li>
+              <li>{t("settings.help.siteCode")}</li>
+              <li>{t("settings.help.wordpress")}</li>
+              <li>{t("settings.help.cloudflare")}</li>
+              <li>{t("settings.help.builders")}</li>
             </ul>
           </CollapsibleContent>
         </Collapsible>
@@ -373,6 +356,7 @@ function KeyFileStep({
 }
 
 function KeyFileStatus({ status }: { status: KeyFileHost["status"] }) {
+  const t = useT();
   const problem =
     status === "missing" ||
     status === "wrong_content" ||
@@ -385,7 +369,7 @@ function KeyFileStatus({ status }: { status: KeyFileHost["status"] }) {
       data-tone={status === "found" ? "ok" : problem ? "bad" : undefined}
     >
       {Icon ? <Icon aria-hidden /> : null}
-      {KEY_FILE_LABELS[status]}
+      {t(KEY_FILE_LABELS[status])}
     </span>
   );
 }

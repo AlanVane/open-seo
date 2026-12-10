@@ -15,10 +15,12 @@ import {
   revokeMcpConnection,
 } from "@/serverFunctions/mcp-connections";
 import { GhostRows, LoadError, Section } from "./optic/layout";
+import { useT } from "@/client/i18n/I18nProvider";
 
 type McpConnection = Awaited<ReturnType<typeof listMcpConnections>>[number];
 
 export function McpConnectionsSettings() {
+  const t = useT();
   const queryClient = useQueryClient();
   const [disconnecting, setDisconnecting] = useState<McpConnection | null>(
     null,
@@ -45,7 +47,7 @@ export function McpConnectionsSettings() {
       }),
     onSuccess: (_, connection) => {
       captureClientEvent("mcp:connection_revoked", { kind: connection.kind });
-      toast.success("Agent disconnected");
+      toast.success(t("settings.agentDisconnected"));
       setDisconnecting(null);
       void queryClient.invalidateQueries({ queryKey: ["mcpConnections"] });
     },
@@ -54,7 +56,7 @@ export function McpConnectionsSettings() {
   const columns: GridColumn<McpConnection>[] = [
     {
       id: "client",
-      header: "Client",
+      header: t("settings.client"),
       width: "minmax(180px, 1fr)",
       cell: (connection) => (
         <span className="o-ws-strong">{connection.clientName}</span>
@@ -64,7 +66,7 @@ export function McpConnectionsSettings() {
       ? [
           {
             id: "organization",
-            header: "Organization",
+            header: t("settings.organization"),
             width: "minmax(140px, 0.8fr)",
             hideBelow: 560,
             cell: (connection: McpConnection) => (
@@ -77,7 +79,7 @@ export function McpConnectionsSettings() {
       : []),
     {
       id: "connected",
-      header: "Connected",
+      header: t("settings.connected"),
       width: "120px",
       cell: (connection) => (
         <span className="o-ws-muted">
@@ -89,17 +91,17 @@ export function McpConnectionsSettings() {
 
   return (
     <Section
-      title="Connected agents"
+      title={t("settings.connectedAgents")}
       count={connectionsQuery.data?.length || undefined}
-      description="AI clients signed in to OpenSEO with OAuth or added through Stripe Projects."
+      description={t("settings.connectedAgentsDescription")}
       flush
     >
       {connectionsQuery.isPending ? (
-        <GhostRows rows={2} label="Loading connected agents" />
+        <GhostRows rows={2} label={t("settings.loadingAgents")} />
       ) : connectionsQuery.data === undefined ? (
         <LoadError
           error={connectionsQuery.error}
-          fallback="We couldn't load your connected agents."
+          fallback={t("settings.loadAgentsError")}
           onRetry={() => void connectionsQuery.refetch()}
           retrying={connectionsQuery.isFetching}
         />
@@ -107,13 +109,13 @@ export function McpConnectionsSettings() {
         <SectionMessage
           compact
           icon={TerminalWindowIcon}
-          title="No agents connected yet"
+          title={t("settings.noAgents")}
         >
-          Agents you sign in from Agent setup show up here.
+          {t("settings.agentsAppear")}
         </SectionMessage>
       ) : (
         <DataGrid
-          label="Connected agents"
+          label={t("settings.connectedAgents")}
           columns={columns}
           rows={connectionsQuery.data}
           getRowId={(connection) => connection.id}
@@ -122,8 +124,10 @@ export function McpConnectionsSettings() {
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm o-icon-btn o-ws-quiet-danger"
-              aria-label={`Disconnect ${connection.clientName}`}
-              title="Disconnect"
+              aria-label={t("settings.disconnectName", {
+                name: connection.clientName,
+              })}
+              title={t("settings.disconnect")}
               onClick={() => setDisconnecting(connection)}
             >
               <PlugsIcon aria-hidden />
@@ -134,15 +138,19 @@ export function McpConnectionsSettings() {
 
       {disconnecting ? (
         <ConfirmAction
-          title={`Disconnect “${disconnecting.clientName}”?`}
-          confirmLabel="Disconnect"
+          title={t("settings.disconnectTitle", {
+            name: disconnecting.clientName,
+          })}
+          confirmLabel={t("settings.disconnect")}
           pending={disconnectMutation.isPending}
           onClose={() => setDisconnecting(null)}
           onConfirm={() => disconnectMutation.mutate(disconnecting)}
         >
-          {disconnecting.kind === "oauth"
-            ? "It will have to sign in to OpenSEO again."
-            : "Stripe can't create new keys, and the keys it created stop working. Run stripe projects add openseo/api to connect again."}
+          {t(
+            disconnecting.kind === "oauth"
+              ? "settings.disconnectOauth"
+              : "settings.disconnectStripe",
+          )}
         </ConfirmAction>
       ) : null}
     </Section>

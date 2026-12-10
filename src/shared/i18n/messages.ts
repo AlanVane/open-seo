@@ -144,6 +144,10 @@ import {
   zhCN as onboardingZh,
 } from "./messages/onboarding";
 import { en as settingsEn, zhCN as settingsZh } from "./messages/settings";
+import {
+  en as settingsExtraEn,
+  zhCN as settingsExtraZh,
+} from "./messages/settings-extra";
 
 /**
  * English is the source catalog: every key lives here, and every other locale
@@ -153,6 +157,7 @@ export const en = {
   ...commonEn,
   ...navEn,
   ...settingsEn,
+  ...settingsExtraEn,
   ...onboardingEn,
   ...projectsEn,
   ...dashboardEn,
@@ -207,6 +212,7 @@ const zhCN: Record<MessageKey, string> = {
   ...commonZh,
   ...navZh,
   ...settingsZh,
+  ...settingsExtraZh,
   ...onboardingZh,
   ...projectsZh,
   ...dashboardZh,
