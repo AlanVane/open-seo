@@ -8,6 +8,7 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { hasOrgPermission } from "@/lib/org-permissions";
 import { createEveryAppTransferCode } from "@/serverFunctions/everyAppTransfer";
 import { version } from "../../../../package.json";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * The Import from self-hosted OpenSEO row in Settings → Every App, for owners
@@ -15,6 +16,7 @@ import { version } from "../../../../package.json";
  * Every App dialog.
  */
 export function ImportFromSelfHosted() {
+  const t = useT();
   const { data: organization } = useQuery(organizationContextQueryOptions());
   const [open, setOpen] = useState(false);
   if (
@@ -25,11 +27,11 @@ export function ImportFromSelfHosted() {
   }
   return (
     <Row
-      label="Import from self-hosted OpenSEO"
-      description="Bring over the projects, history and chats from an OpenSEO you host yourself."
+      label={t("everyApp.importLabel")}
+      description={t("everyApp.importDescription")}
     >
       <Btn size="sm" onClick={() => setOpen(true)}>
-        Import
+        {t("everyApp.import")}
       </Btn>
       {open ? <ImportDialog onClose={() => setOpen(false)} /> : null}
     </Row>
@@ -37,6 +39,7 @@ export function ImportFromSelfHosted() {
 }
 
 function ImportDialog({ onClose }: { onClose: () => void }) {
+  const t = useT();
   const createCode = useMutation({
     mutationFn: () => createEveryAppTransferCode(),
   });
@@ -45,13 +48,13 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
   const moveRunning = createCode.data === null;
   return (
     <GlassDialog
-      title="Import from self-hosted OpenSEO"
-      description="Copies its projects and their history here."
+      title={t("everyApp.importLabel")}
+      description={t("everyApp.importDialogDescription")}
       onClose={onClose}
     >
       <ol className="o-ws-steps">
-        <Step title={`Update your self-hosted OpenSEO to v${version}`} />
-        <Step title="Create a transfer code" done={Boolean(code)}>
+        <Step title={t("everyApp.updateSelfHosted", { version })} />
+        <Step title={t("everyApp.createCode")} done={Boolean(code)}>
           {code ? (
             <>
               <div className="o-ws-cmd">
@@ -60,13 +63,13 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
                 </pre>
                 <CopyButton
                   value={code}
-                  successMessage="Transfer code copied"
-                  label="Copy transfer code"
+                  successMessage={t("everyApp.transferCodeCopied")}
+                  label={t("everyApp.copyTransferCode")}
                   variant="quiet"
                   iconOnly
                 />
               </div>
-              <p>Works once, for 24 hours.</p>
+              <p>{t("everyApp.worksOnce")}</p>
             </>
           ) : (
             <Btn
@@ -75,25 +78,23 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
               pending={createCode.isPending}
               onClick={() => createCode.mutate()}
             >
-              Create code
+              {t("everyApp.createCodeButton")}
             </Btn>
           )}
           {moveRunning ? (
-            <Note tone="bad">
-              A move is already running. Try again once it finishes.
-            </Note>
+            <Note tone="bad">{t("everyApp.moveRunning")}</Note>
           ) : null}
           {createCode.isError ? (
             <Note tone="bad">{getStandardErrorMessage(createCode.error)}</Note>
           ) : null}
         </Step>
-        <Step title="Paste it in your self-hosted OpenSEO">
-          <p>Settings → Move to Every App → I have a Gateway</p>
+        <Step title={t("everyApp.pasteInSelfHosted")}>
+          <p>{t("everyApp.settingsPath")}</p>
         </Step>
       </ol>
       <div className="o-dialog-actions">
         <Btn variant={code ? "primary" : "quiet"} onClick={onClose}>
-          {code ? "Done" : "Cancel"}
+          {t(code ? "everyApp.done" : "common.cancel")}
         </Btn>
       </div>
     </GlassDialog>

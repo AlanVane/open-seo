@@ -1,5 +1,6 @@
 import type { Locale } from "../i18n";
 import { en as authEn, zhCN as authZh } from "./messages/auth";
+import { en as everyAppEn, zhCN as everyAppZh } from "./messages/every-app";
 import {
   en as aiSearchBrandEn,
   zhCN as aiSearchBrandZh,
@@ -204,6 +205,7 @@ export const en = {
   ...integrationsProjectsEn,
   ...backlinksTablesEn,
   ...authEn,
+  ...everyAppEn,
   ...aiSearchBrandEn,
   ...aiSearchPromptEn,
   ...aiVisibilityEn,
@@ -260,6 +262,7 @@ const zhCN: Record<MessageKey, string> = {
   ...integrationsProjectsZh,
   ...backlinksTablesZh,
   ...authZh,
+  ...everyAppZh,
   ...aiSearchBrandZh,
   ...aiSearchPromptZh,
   ...aiVisibilityZh,
