@@ -25,7 +25,10 @@ export function OpportunityDock({
     <SelectionDock
       count={picked.size}
       total={opportunities.length}
-      noun={{ one: "query selected", many: "queries selected" }}
+      noun={{
+        one: t("sp.selectedQuery"),
+        many: t("sp.selectedQueries"),
+      }}
       onSelectAll={() =>
         onPickedChange(new Set(opportunities.map((row) => row.query)))
       }

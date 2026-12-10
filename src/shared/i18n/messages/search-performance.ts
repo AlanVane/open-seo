@@ -183,6 +183,15 @@ export const en = {
   "sp.opportunities.emptyBody":
     "Opportunities are queries whose best page ranks 5 to 20, where a better page could reach the top results. They appear here once Search Console reports some.",
   "sp.saveAsKeywords": "Save as keywords",
+  "sp.noun.query": "query",
+  "sp.noun.queries": "queries",
+  "sp.noun.page": "page",
+  "sp.noun.pages": "pages",
+  "sp.loadingNoun": "Loading {noun} from Search Console",
+  "sp.noMatchFilters": "No {noun} match these filters",
+  "sp.noRowsForDates": "No {noun} for these dates",
+  "sp.selectedQuery": "query selected",
+  "sp.selectedQueries": "queries selected",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -361,4 +370,13 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.opportunities.emptyBody":
     "机会是指最佳页面排名在 5 到 20 名之间、通过改进页面有望进入前列的查询。Search Console 报告数据后，它们会显示在这里。",
   "sp.saveAsKeywords": "保存为关键词",
+  "sp.noun.query": "查询",
+  "sp.noun.queries": "查询",
+  "sp.noun.page": "页面",
+  "sp.noun.pages": "页面",
+  "sp.loadingNoun": "正在从 Search Console 加载{noun}",
+  "sp.noMatchFilters": "没有符合这些筛选的{noun}",
+  "sp.noRowsForDates": "这些日期没有{noun}",
+  "sp.selectedQuery": "个查询已选",
+  "sp.selectedQueries": "个查询已选",
 };
