@@ -13,41 +13,54 @@ import {
 import { formatDeletionDate } from "@/shared/account-deletion";
 import { Btn, ConfirmAction, GlassDialog } from "@/client/components/optic";
 import { Note, Row, Section } from "./optic/layout";
+import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
 
 type Status = Awaited<ReturnType<typeof getAccountDeletionStatus>>;
 
 function blockerText(blocker: Status["blockers"][number]) {
-  const others =
-    blocker.otherMemberCount === 1
-      ? "1 other member"
-      : `${blocker.otherMemberCount} other members`;
-  return `You own “${blocker.organizationName}”, which has ${others}. Deleting your account would leave them without an owner. Remove them in Organization settings, or email support@openseo.so to hand the workspace to one of them.`;
+  const t = getClientT();
+  return t("settings.ownerBlocker", {
+    organization: blocker.organizationName,
+    members: t(
+      blocker.otherMemberCount === 1
+        ? "settings.oneOtherMember"
+        : "settings.otherMembers",
+      { count: blocker.otherMemberCount },
+    ),
+  });
 }
 
 function billingText(charge: Status["billingToStop"][number]) {
-  const stops = [
-    charge.renewingPlan ? "cancel its paid plan" : null,
-    charge.autoReload ? "turn off auto-reload" : null,
+  const t = getClientT();
+  const actions = [
+    charge.renewingPlan ? t("settings.cancelPlan") : null,
+    charge.autoReload ? t("settings.disableAutoReload") : null,
   ]
     .filter(Boolean)
-    .join(" and ");
-  return `“${charge.organizationName}”: we'll ${stops}.`;
+    .join(t("settings.and"));
+  return t("settings.billingStop", {
+    organization: charge.organizationName,
+    actions,
+  });
 }
 
 function deletionErrorMessage(error: unknown) {
+  const t = getClientT();
   switch (getErrorCode(error)) {
     case "FORBIDDEN":
-      return "For your security, sign out and sign back in, then try again.";
+      return t("settings.deleteForbidden");
     case "VALIDATION_ERROR":
-      return "Your account can't be deleted yet. Click Delete account again to see why.";
+      return t("settings.deleteValidation");
     case "CONFLICT":
-      return "Your account is already scheduled for deletion.";
+      return t("settings.deleteConflict");
     default:
       return getStandardErrorMessage(error);
   }
 }
 
 export function DeleteAccountSettings() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const statusQuery = useQuery({
     queryKey: ["accountDeletionStatus"],
@@ -58,10 +71,16 @@ export function DeleteAccountSettings() {
   const status = statusQuery.data;
 
   return (
-    <Section title="Delete account">
+    <Section title={t("settings.deleteAccount")}>
       <Row
-        label="Delete your account"
-        description={`Permanently delete your account, and every workspace where you are the only member, with all its projects and data. You are signed out right away and the deletion happens ${status ? `${status.deletionDelayDays} days` : "two weeks"} later.`}
+        label={t("settings.deleteYourAccount")}
+        description={t("settings.deleteAccountDescription", {
+          delay: status
+            ? t("settings.daysCount", {
+                count: status.deletionDelayDays,
+              })
+            : t("settings.twoWeeks"),
+        })}
       >
         <Btn
           variant="danger"
@@ -69,7 +88,7 @@ export function DeleteAccountSettings() {
           disabled={!status}
           onClick={() => setOpen(true)}
         >
-          Delete account
+          {t("settings.deleteAccount")}
         </Btn>
       </Row>
 
@@ -79,13 +98,12 @@ export function DeleteAccountSettings() {
         ) : !status.signedInRecently ? (
           <ConfirmAction
             tone="default"
-            title="Sign in again to continue"
-            confirmLabel="Sign out"
+            title={t("settings.signInAgain")}
+            confirmLabel={t("settings.signOut")}
             onClose={() => setOpen(false)}
             onConfirm={() => signOutAndRedirect()}
           >
-            For your security, sign out and sign back in before deleting your
-            account.
+            {t("settings.signInAgainBody")}
           </ConfirmAction>
         ) : (
           <DeleteAccountDialog status={status} onClose={() => setOpen(false)} />
@@ -102,9 +120,10 @@ function BlockedDialog({
   status: Status;
   onClose: () => void;
 }) {
+  const t = useT();
   return (
     <GlassDialog
-      title="You can't delete your account yet"
+      title={t("settings.cannotDelete")}
       onClose={onClose}
       description={
         <ul>
@@ -115,7 +134,7 @@ function BlockedDialog({
       }
     >
       <div className="o-dialog-actions">
-        <Btn onClick={onClose}>Close</Btn>
+        <Btn onClick={onClose}>{t("settings.close")}</Btn>
       </div>
     </GlassDialog>
   );
@@ -128,6 +147,7 @@ function DeleteAccountDialog({
   status: Status;
   onClose: () => void;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const email = session?.user.email ?? "";
@@ -137,7 +157,9 @@ function DeleteAccountDialog({
       requestAccountDeletion({ data: { confirmEmail } }),
     onSuccess: ({ deleteAfter }) => {
       toast.success(
-        `Your account will be deleted on ${formatDeletionDate(deleteAfter)}.`,
+        t("settings.deleteScheduled", {
+          date: formatDeletionDate(deleteAfter),
+        }),
       );
       signOutAndRedirect();
     },
@@ -154,35 +176,30 @@ function DeleteAccountDialog({
 
   return (
     <ConfirmAction
-      title="Delete your account?"
-      confirmLabel="Delete account"
+      title={t("settings.deleteTitle")}
+      confirmLabel={t("settings.deleteAccount")}
       pending={mutation.isPending}
       typeToConfirm={email}
-      typeLabel="Type your email to confirm"
+      typeLabel={t("settings.typeEmail")}
       onClose={onClose}
       onConfirm={(typed) => mutation.mutate(typed)}
       extra={
         status.billingToStop.length > 0 ? (
           <Note tone="warn">
             <p>
-              <b>Deleting your account stops billing.</b>
+              <b>{t("settings.deletingStopsBilling")}</b>
             </p>
             <ul className="o-ws-bullets">
               {status.billingToStop.map((charge) => (
                 <li key={charge.organizationName}>{billingText(charge)}</li>
               ))}
             </ul>
-            <p>
-              A canceled plan doesn&apos;t renew, and you keep its credits until
-              the deletion date.
-            </p>
+            <p>{t("settings.canceledPlan")}</p>
           </Note>
         ) : null
       }
     >
-      You&apos;ll be signed out now, and any paid plan and auto-reload on the
-      workspaces deleted with your account are canceled. This can&apos;t be
-      undone after the deletion date.
+      {t("settings.deleteConfirmation")}
     </ConfirmAction>
   );
 }

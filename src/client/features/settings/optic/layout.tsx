@@ -15,6 +15,7 @@ import {
   useLozenge,
 } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A workspace page: the Optic frame, the shared page head (title, one line of
@@ -245,6 +246,7 @@ export function LoadError({
   onRetry?: () => void;
   retrying?: boolean;
 }) {
+  const t = useT();
   return (
     <Note
       tone="bad"
@@ -257,7 +259,7 @@ export function LoadError({
             icon={<ArrowClockwiseIcon aria-hidden />}
             onClick={onRetry}
           >
-            Retry
+            {t("common.retry")}
           </Btn>
         ) : null
       }
@@ -270,14 +272,16 @@ export function LoadError({
 /** Ghost rows that keep a section's shape while it loads. */
 export function GhostRows({
   rows = 3,
-  label = "Loading",
+  label,
 }: {
   rows?: number;
   label?: string;
 }) {
+  const t = useT();
+  const resolvedLabel = label ?? t("common.loading");
   const widths = [180, 240, 150, 210, 170, 230];
   return (
-    <div className="o-ws-ghosts" role="status" aria-label={label}>
+    <div className="o-ws-ghosts" role="status" aria-label={resolvedLabel}>
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="o-ws-ghost-row">
           <span className="o-ghost" style={{ width: widths[index % 6] }} />

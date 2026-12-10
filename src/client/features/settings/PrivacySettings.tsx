@@ -9,8 +9,10 @@ import {
 import { useSession } from "@/lib/auth-client";
 import { setProductUpdatesOptIn } from "@/serverFunctions/product-updates";
 import { Row, Section } from "./optic/layout";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function PrivacySettings() {
+  const t = useT();
   const analyticsId = useId();
   const updatesId = useId();
   const choices = usePrivacyChoices();
@@ -20,16 +22,16 @@ export function PrivacySettings() {
     // The session is served from a signed cookie cache, so bypass it to pick
     // up the saved choice.
     onSuccess: () => refetch({ query: { disableCookieCache: true } }),
-    onError: () => toast.error("We couldn't save your email choice."),
+    onError: () => toast.error(t("settings.emailChoiceError")),
   });
   if (!choices || !session) return null;
 
   return (
-    <Section title="Privacy and emails">
+    <Section title={t("settings.privacy")}>
       <Row
-        label="Usage analytics"
+        label={t("settings.analytics")}
         htmlFor={analyticsId}
-        description="Share usage analytics and session replays to help improve OpenSEO."
+        description={t("settings.analyticsDescription")}
       >
         <Switch
           id={analyticsId}
@@ -40,9 +42,9 @@ export function PrivacySettings() {
         />
       </Row>
       <Row
-        label="Product updates"
+        label={t("settings.productUpdates")}
         htmlFor={updatesId}
-        description="Occasional emails about new features and tips. Unsubscribe anytime."
+        description={t("settings.productUpdatesDescription")}
       >
         <Switch
           id={updatesId}
