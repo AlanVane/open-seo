@@ -7,6 +7,7 @@ import { Button } from "@/client/components/ui/button";
 import { safeHttpUrl } from "@/shared/safe-url";
 import type { SearchConsoleData } from "@/shared/mcp-contracts";
 import type { WidgetHost } from "./host";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function SearchConsoleConnection({
   host,
@@ -15,6 +16,7 @@ export function SearchConsoleConnection({
   host: WidgetHost;
   data: SearchConsoleData;
 }) {
+  const t = useT();
   const input = host.snapshot!.context.arguments;
   const busy = host.busy;
   const conversation = host.conversation;
@@ -25,17 +27,19 @@ export function SearchConsoleConnection({
     <section className="space-y-4 rounded-xl border border-border bg-card p-5">
       <div>
         <h1 className="text-xl font-semibold">
-          {setupUrl
-            ? "Set up Google Search Console"
-            : connection
-              ? "Connect Google Search Console"
-              : "Couldn’t load Search Console data"}
+          {t(
+            setupUrl
+              ? "ui.widgetSetupTitle"
+              : connection
+                ? "ui.widgetConnectTitle"
+                : "ui.widgetLoadFailedTitle",
+          )}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           {setupUrl
-            ? "This self-hosted OpenSEO instance needs Google OAuth configuration before you can connect a property."
+            ? t("ui.widgetSetupBody")
             : connection
-              ? "Connect Google and choose a Search Console property in OpenSEO. Then return here and check the connection. Your Google sign-in stays in OpenSEO."
+              ? t("ui.widgetConnectBody")
               : host.snapshot?.text}
         </p>
       </div>
@@ -45,11 +49,13 @@ export function SearchConsoleConnection({
             disabled={busy}
             onClick={() => host.open((setupUrl ?? connectUrl)!)}
           >
-            {setupUrl
-              ? "Setup instructions"
-              : connection
-                ? "Connect in OpenSEO"
-                : "Check connection in OpenSEO"}
+            {t(
+              setupUrl
+                ? "ui.widgetSetupInstructions"
+                : connection
+                  ? "ui.widgetConnectInOpenseo"
+                  : "ui.widgetCheckInOpenseo",
+            )}
             <ArrowSquareOutIcon />
           </Button>
         )}
@@ -59,7 +65,7 @@ export function SearchConsoleConnection({
           onClick={() => host.call(host.snapshot!.context)}
         >
           <ArrowClockwiseIcon />
-          {connection ? "Check connection" : "Try again"}
+          {t(connection ? "ui.widgetCheckConnection" : "ui.tryAgain")}
         </Button>
       </div>
       {conversation && (
@@ -75,7 +81,7 @@ export function SearchConsoleConnection({
             }
           >
             <ChatCenteredIcon />
-            Research a keyword instead
+            {t("ui.widgetResearchKeyword")}
           </Button>
         </div>
       )}

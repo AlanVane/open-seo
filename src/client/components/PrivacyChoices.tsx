@@ -20,6 +20,7 @@ import {
   savePrivacyChoices,
   type PrivacyChoices,
 } from "@/shared/privacy-choices";
+import { getClientT } from "@/client/i18n/getClientT";
 
 const privacyRegionSchema = z.object({ optIn: z.boolean() });
 
@@ -95,7 +96,7 @@ export async function updatePrivacyChoices(
   const result = await authClient.updateUser({
     analyticsOptedOut: !next.analytics,
   });
-  if (result.error) toast.error("We couldn't save your analytics setting.");
+  if (result.error) toast.error(getClientT()("ui.analyticsSaveError"));
 }
 
 /** Starts and stops PostHog to match the current choices. */

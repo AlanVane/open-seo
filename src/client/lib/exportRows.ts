@@ -4,6 +4,7 @@ import { downloadFile } from "@/client/lib/download";
 import { exportTableToSheets } from "@/client/lib/exportToSheets";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { copyText } from "@/client/lib/clipboard";
+import { getClientT } from "@/client/i18n/getClientT";
 
 export type ExportFormat = "csv" | "excel" | "json" | "copy-json" | "sheets";
 
@@ -26,7 +27,7 @@ export async function exportRows(args: {
 }): Promise<void> {
   const { format, feature, headers, rows, filename, scope } = args;
   if (rows.length === 0) {
-    toast.error("No data to export");
+    toast.error(getClientT()("ui.noDataExport"));
     return;
   }
 
@@ -45,9 +46,9 @@ export async function exportRows(args: {
   if (format === "copy-json") {
     try {
       await copyText(JSON.stringify(records, null, 2));
-      toast.success("Copied data");
+      toast.success(getClientT()("ui.copiedData"));
     } catch {
-      toast.error("Could not copy to clipboard");
+      toast.error(getClientT()("common.copyError"));
       return;
     }
   } else if (format === "json") {

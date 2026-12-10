@@ -67,7 +67,7 @@ export function isRankCheckDelayed(run: {
 export const BASE_KEYWORDS_PER_CONFIG = 1000;
 
 /** Keywords one tracker holds on the Pro plan. */
-const PRO_KEYWORDS_PER_CONFIG = 2500;
+export const PRO_KEYWORDS_PER_CONFIG = 2500;
 
 /**
  * The most keywords any plan lets one tracker hold: the Max plan's limit,

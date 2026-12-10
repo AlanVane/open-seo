@@ -1,4 +1,5 @@
-import { keywordLimitMessage } from "@/shared/rank-tracking";
+import { getClientT } from "@/client/i18n/getClientT";
+import { keywordLimitText } from "../keywordLimitText";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -161,19 +162,24 @@ export function useKeywordsAdded(
     captureClientEvent("rank_tracking:keywords_add");
     if (result.added > 0 || !result.overLimit) {
       toast.success(
-        `${result.added} keyword${result.added !== 1 ? "s" : ""} added`,
+        getClientT()(
+          result.added === 1 ? "ui.keywordAdded" : "ui.keywordsAdded",
+          { count: result.added },
+        ),
       );
     }
     if (result.overLimit) {
       const { notAdded, limit } = result.overLimit;
       toast.warning(
-        `${notAdded} keyword${notAdded !== 1 ? "s" : ""} not added. ${keywordLimitMessage(limit)}`,
+        `${getClientT()("ui.keywordsNotAdded", {
+          count: notAdded,
+        })} ${keywordLimitText(limit)}`,
       );
     }
     if (result.checkScheduledSoon) {
-      toast.info("The scheduled check within the hour covers these keywords");
+      toast.info(getClientT()("ui.scheduledCheckCovers"));
     } else if (!result.checkTriggered && result.added > 0 && paid) {
-      toast.info("Use “Check now” to check these keywords");
+      toast.info(getClientT()("ui.useCheckNow"));
     }
   };
 }
