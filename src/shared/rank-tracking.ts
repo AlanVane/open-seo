@@ -432,11 +432,6 @@ export function computeNextCheckAt(
 // Display labels
 // ---------------------------------------------------------------------------
 
-export function devicesLabel(devices: RankTrackingConfig["devices"]): string {
-  if (devices === "both") return "Desktop + Mobile";
-  return devices === "desktop" ? "Desktop" : "Mobile";
-}
-
 /** Older failed runs stored "AppError: Insufficient credits for rank check". */
 export function isOutOfCreditsRunError(errorMessage: string | null): boolean {
   return /insufficient.credits/i.test(errorMessage ?? "");
