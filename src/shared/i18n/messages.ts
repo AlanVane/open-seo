@@ -43,6 +43,7 @@ import {
   en as pageTitlesEn,
   zhCN as pageTitlesZh,
 } from "./messages/page-titles";
+import { en as researchEn, zhCN as researchZh } from "./messages/research";
 import { en as supportEn, zhCN as supportZh } from "./messages/support";
 import { en as errorsEn, zhCN as errorsZh } from "./messages/errors";
 import { en as sharedUiEn, zhCN as sharedUiZh } from "./messages/shared-ui";
@@ -178,6 +179,7 @@ export const en = {
   ...commonEn,
   ...supportEn,
   ...pageTitlesEn,
+  ...researchEn,
   ...errorsEn,
   ...sharedUiEn,
   ...navEn,
@@ -241,6 +243,7 @@ const zhCN: Record<MessageKey, string> = {
   ...commonZh,
   ...supportZh,
   ...pageTitlesZh,
+  ...researchZh,
   ...errorsZh,
   ...sharedUiZh,
   ...navZh,

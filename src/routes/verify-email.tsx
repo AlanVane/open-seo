@@ -181,7 +181,7 @@ function VerifyEmailPage() {
         callbackURL: callbackURL.toString(),
       });
       if (result.error) {
-        toast.error(result.error.message || t("auth.resendEmailError"));
+        toast.error(t("auth.resendEmailError"));
         return;
       }
       captureClientEvent("auth:verification_resend");

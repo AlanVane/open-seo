@@ -123,9 +123,9 @@ function ResetPasswordPage() {
           formApi.setErrorMap({
             onSubmit: {
               form:
-                result.error.code === "INVALID_TOKEN" || !result.error.message
+                result.error.code === "INVALID_TOKEN"
                   ? t("auth.resetLinkUnusable")
-                  : result.error.message,
+                  : t("auth.passwordUpdateErrorRetry"),
               fields: {},
             },
           });

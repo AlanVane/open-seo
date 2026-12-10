@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { Panel, PanelHead, Spinner } from "@/client/components/optic";
 import { useAppForm } from "@/client/components/form/useAppForm";
+import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { getFieldError } from "@/client/lib/forms";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { formatRelativeTime } from "@/client/lib/relative-time";
@@ -175,9 +176,7 @@ export function TemplateEditor({
 
   const isNew = !template;
   const errorMessage = saveMutation.isError
-    ? saveMutation.error instanceof Error && saveMutation.error.message
-      ? saveMutation.error.message
-      : t("templates.saveError")
+    ? getStandardErrorMessage(saveMutation.error, t("templates.saveError"))
     : null;
 
   return (

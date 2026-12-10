@@ -138,7 +138,7 @@ function SignInPage() {
 
         formApi.setErrorMap({
           onSubmit: {
-            form: result.error.message || t("auth.unableToSignIn"),
+            form: t("auth.unableToSignIn"),
             fields: {},
           },
         });

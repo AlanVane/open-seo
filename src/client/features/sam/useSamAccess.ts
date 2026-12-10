@@ -47,11 +47,11 @@ export function useSamAccess(projectId: string): SamAccess {
   if (data.enabled) return { status: "ready" };
   return {
     status: "setup",
-    errorMessage:
-      data.errorMessage ??
-      (error
+    errorMessage: data.errorMessage
+      ? t("sam.keyMissing")
+      : error
         ? getStandardErrorMessage(error, t("sam.setupStatusError"))
-        : null),
+        : null,
     isRefetching,
     onRetry,
   };

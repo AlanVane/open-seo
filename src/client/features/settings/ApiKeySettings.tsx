@@ -62,9 +62,7 @@ export function ApiKeySettings() {
     queryFn: async () => {
       const result = await authClient.apiKey.list();
       if (result.error) {
-        throw new Error(
-          result.error.message ?? t("settings.loadApiKeysFailed"),
-        );
+        throw new Error(t("settings.loadApiKeysFailed"));
       }
       return result.data.apiKeys.map((key) => ({
         id: key.id,
@@ -83,7 +81,7 @@ export function ApiKeySettings() {
     mutationFn: async (keyName: string) => {
       const result = await authClient.apiKey.create({ name: keyName });
       if (result.error || !result.data?.key) {
-        throw new Error(result.error?.message ?? t("settings.createKeyFailed"));
+        throw new Error(t("settings.createKeyFailed"));
       }
       return result.data.key;
     },
@@ -98,7 +96,7 @@ export function ApiKeySettings() {
     mutationFn: async (keyId: string) => {
       const result = await authClient.apiKey.delete({ keyId });
       if (result.error) {
-        throw new Error(result.error.message ?? t("settings.revokeKeyFailed"));
+        throw new Error(t("settings.revokeKeyFailed"));
       }
     },
     onSuccess: () => {

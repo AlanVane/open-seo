@@ -32,6 +32,8 @@ export const en = {
   "settings.crawlerRemoved": "Crawler access removed",
   "settings.shopify": "Shopify",
   "settings.shopifySignature": "Shopify signature",
+  "settings.indexNowSubmitErrorBody":
+    "The host rejected the submission. Check the host and try again.",
   "settings.shopifyDescription":
     "Let the audit crawler through Shopify's bot protection.",
   "settings.connect": "Connect",
@@ -191,6 +193,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "settings.crawlerRemoved": "爬虫访问已移除",
   "settings.shopify": "Shopify",
   "settings.shopifySignature": "Shopify 签名",
+  "settings.indexNowSubmitErrorBody": "该主机拒绝了提交。请检查主机后重试。",
   "settings.shopifyDescription": "让审计爬虫通过 Shopify 的机器人防护。",
   "settings.connect": "连接",
   "settings.loadCrawlerError": "无法加载爬虫访问配置。",

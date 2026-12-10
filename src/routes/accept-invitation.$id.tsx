@@ -106,9 +106,7 @@ function InvitationCard({
         invitationId,
       });
       if (accepted.error) {
-        setActionError(
-          accepted.error.message || t("auth.invitation.acceptError"),
-        );
+        setActionError(t("auth.invitation.acceptError"));
         setPendingAction(null);
         return;
       }
@@ -141,9 +139,7 @@ function InvitationCard({
         invitationId,
       });
       if (result.error) {
-        setActionError(
-          result.error.message || t("auth.invitation.declineError"),
-        );
+        setActionError(t("auth.invitation.declineError"));
         setPendingAction(null);
         return;
       }

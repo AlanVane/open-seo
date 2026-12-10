@@ -109,7 +109,7 @@ export function TeamSettings() {
         memberIdOrEmail: memberId,
       });
       if (result.error) {
-        throw new Error(result.error.message || t("team.failedRemove"));
+        throw new Error(t("team.failedRemove"));
       }
     },
     onSuccess: () => {
@@ -126,7 +126,7 @@ export function TeamSettings() {
         invitationId,
       });
       if (result.error) {
-        throw new Error(result.error.message || t("team.failedCancel"));
+        throw new Error(t("team.failedCancel"));
       }
     },
     onSuccess: () => {

@@ -55,7 +55,7 @@ function ForgotPasswordPage() {
         if (result.error) {
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || t("auth.sendResetEmailError"),
+              form: t("auth.sendResetEmailError"),
               fields: {},
             },
           });

@@ -126,7 +126,7 @@ export function RunNotice({
         icon={WarningIcon}
         title={t("rank.notice.failedTitle")}
       >
-        {run.errorMessage}
+        {t("rank.notice.unsupportedLocationBody")}
       </Notice>
     );
   }

@@ -176,7 +176,7 @@ function SignUpPage() {
           if (isTurnstileEnabled) captcha.reset();
           formApi.setErrorMap({
             onSubmit: {
-              form: result.error.message || t("auth.unableToCreateAccount"),
+              form: t("auth.unableToCreateAccount"),
               fields: {},
             },
           });
@@ -198,7 +198,7 @@ function SignUpPage() {
           if (signedIn.error) {
             formApi.setErrorMap({
               onSubmit: {
-                form: signedIn.error.message || t("auth.accountCreatedSignIn"),
+                form: t("auth.accountCreatedSignIn"),
                 fields: {},
               },
             });
