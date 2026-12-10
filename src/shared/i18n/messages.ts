@@ -1,5 +1,9 @@
 import type { Locale } from "../i18n";
 import { en as authEn, zhCN as authZh } from "./messages/auth";
+import {
+  en as aiSearchBrandEn,
+  zhCN as aiSearchBrandZh,
+} from "./messages/ai-search-brand";
 import { en as backlinksEn, zhCN as backlinksZh } from "./messages/backlinks";
 import {
   en as backlinksTablesEn,
@@ -174,6 +178,7 @@ export const en = {
   ...backlinksEn,
   ...backlinksTablesEn,
   ...authEn,
+  ...aiSearchBrandEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -223,6 +228,7 @@ const zhCN: Record<MessageKey, string> = {
   ...backlinksZh,
   ...backlinksTablesZh,
   ...authZh,
+  ...aiSearchBrandZh,
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {

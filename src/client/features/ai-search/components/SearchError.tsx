@@ -2,6 +2,7 @@ import { WarningIcon, ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { getErrorCode } from "@/client/lib/error-messages";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A failed search. Results that already arrived stay on screen below it as a
@@ -24,6 +25,7 @@ export function SearchError({
   /** Results are still on screen: a strip, not a panel. */
   inline: boolean;
 }) {
+  const t = useT();
   const outOfCredits = getErrorCode(error) === "INSUFFICIENT_CREDITS";
   const action = outOfCredits ? (
     <GetCreditsButton />
@@ -35,7 +37,7 @@ export function SearchError({
       disabled={retrying}
     >
       {retrying ? <Spinner size="xs" /> : <ArrowClockwiseIcon aria-hidden />}
-      Try again
+      {t("common.retry")}
     </button>
   );
 
@@ -56,7 +58,7 @@ export function SearchError({
         <span className={outOfCredits ? "o-ic o-warn" : "o-ic o-bad"}>
           <WarningIcon aria-hidden />
         </span>
-        <h3>{outOfCredits ? "You're out of credits" : title}</h3>
+        <h3>{outOfCredits ? t("aiBrand.outOfCredits") : title}</h3>
         <p>{message}</p>
         <div className="o-actions">{action}</div>
       </div>

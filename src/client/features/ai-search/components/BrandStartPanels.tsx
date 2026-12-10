@@ -11,10 +11,10 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import { cn } from "cn";
-import {
-  RESEARCH_SCOPE_LABELS,
-  type ResearchScope,
-} from "@/shared/researchScope";
+import type { ResearchScope } from "@/shared/researchScope";
+import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { COMPETITOR_COST_USD, LOOKUP_COST_USD } from "./BrandSearchBar";
 import { ago } from "./marks";
 
@@ -31,21 +31,25 @@ type Suggestion = {
   note: string;
 };
 
-const WHAT_YOU_GET = [
+const WHAT_YOU_GET: {
+  icon: typeof TrendUpIcon;
+  titleKey: MessageKey;
+  bodyKey: MessageKey;
+}[] = [
   {
     icon: TrendUpIcon,
-    title: "How often AI cites it",
-    body: "Mentions in ChatGPT and Google AI Overview answers, and the search demand behind them.",
+    titleKey: "aiBrand.get.citationsTitle",
+    bodyKey: "aiBrand.get.citationsBody",
   },
   {
     icon: QuotesIcon,
-    title: "The prompts behind the mentions",
-    body: "Sample questions whose answers cite the brand, one click from Prompt Explorer.",
+    titleKey: "aiBrand.get.promptsTitle",
+    bodyKey: "aiBrand.get.promptsBody",
   },
   {
     icon: ChartBarIcon,
-    title: "Who else gets cited",
-    body: "The pages cited alongside it, and its share of mentions against competitors.",
+    titleKey: "aiBrand.get.citedTitle",
+    bodyKey: "aiBrand.get.citedBody",
   },
 ];
 
@@ -79,6 +83,7 @@ export function BrandStartPanels({
   onRemove: (timestamp: number) => void;
   suggestions: Suggestion[];
 }) {
+  const t = useT();
   const firstVisit = historyLoaded && history.length === 0;
   return (
     <div className={cn("o-start", suggestions.length === 0 && "o-one")}>
@@ -96,17 +101,17 @@ export function BrandStartPanels({
                 aria-hidden
               />
             )}
-            {firstVisit ? "What a lookup shows" : "Recent lookups"}
+            {firstVisit ? t("aiBrand.whatShows") : t("aiBrand.recentLookups")}
           </h2>
         </div>
         {firstVisit ? (
           <ul className="bl-gets">
-            {WHAT_YOU_GET.map(({ icon: Icon, title, body }) => (
-              <li key={title}>
+            {WHAT_YOU_GET.map(({ icon: Icon, titleKey, bodyKey }) => (
+              <li key={titleKey}>
                 <Icon aria-hidden />
                 <span>
-                  <b>{title}</b>
-                  <small>{body}</small>
+                  <b>{t(titleKey)}</b>
+                  <small>{t(bodyKey)}</small>
                 </span>
               </li>
             ))}
@@ -135,15 +140,17 @@ export function BrandStartPanels({
                           something the query doesn't say. */}
                       {item.scope ? (
                         <span className="bl-tile-scope">
-                          {RESEARCH_SCOPE_LABELS[item.scope]}
+                          {t(SCOPE_LABELS[item.scope])}
                         </span>
                       ) : null}
                     </b>
                     <small>
                       <span className="truncate">
                         {item.competitors.length > 0
-                          ? `vs ${item.competitors.join(", ")}`
-                          : "No competitors"}
+                          ? t("aiBrand.vs", {
+                              names: item.competitors.join(", "),
+                            })
+                          : t("aiBrand.noCompetitors")}
                       </span>
                     </small>
                   </span>
@@ -152,7 +159,9 @@ export function BrandStartPanels({
                 <button
                   type="button"
                   className="o-btn o-btn-quiet o-sm o-icon-btn o-remove"
-                  aria-label={`Remove ${item.query} from recent lookups`}
+                  aria-label={t("aiBrand.removeRecent", {
+                    query: item.query,
+                  })}
                   onClick={() => onRemove(item.timestamp)}
                 >
                   <XIcon aria-hidden />
@@ -174,7 +183,7 @@ export function BrandStartPanels({
               id="suggested-title"
             >
               <SparkleIcon className="size-4 text-(--o-ink-3)" aria-hidden />
-              Suggested for your site
+              {t("aiBrand.suggested")}
             </h2>
           </div>
           <ul className="o-tiles">
@@ -206,12 +215,17 @@ export function BrandStartPanels({
                       <b>
                         {suggestion.query}
                         {suggestion.competitors.length > 0
-                          ? ` vs ${suggestion.competitors.join(", ")}`
+                          ? ` ${t("aiBrand.vs", {
+                              names: suggestion.competitors.join(", "),
+                            })}`
                           : ""}
                       </b>
                       <small>{suggestion.note}</small>
                     </span>
-                    <span className="o-note o-tnum" title="Estimated cost">
+                    <span
+                      className="o-note o-tnum"
+                      title={t("aiBrand.estimatedCost")}
+                    >
                       ${cost.toFixed(2)}
                     </span>
                     <CaretRightIcon className="o-chev" aria-hidden />

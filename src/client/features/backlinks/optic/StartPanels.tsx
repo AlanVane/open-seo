@@ -19,7 +19,7 @@ import {
 } from "@/shared/researchScope";
 import { Favicon } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
-import { SCOPE_LABELS } from "./scopeLabels";
+import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 import type { MessageKey } from "@/shared/i18n/messages";
 

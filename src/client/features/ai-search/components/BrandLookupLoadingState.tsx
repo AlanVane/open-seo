@@ -1,3 +1,4 @@
+import { useT } from "@/client/i18n/I18nProvider";
 const ROW_WIDTHS = [64, 48, 72, 40, 58, 66, 44, 52];
 const BAR_HEIGHTS = [34, 40, 30, 34, 36, 40, 70, 46, 38, 36, 52, 32];
 
@@ -6,12 +7,13 @@ const BAR_HEIGHTS = [34, 40, 30, 34, 36, 40, 70, 46, 38, 36, 52, 32];
  * line says what is being fetched and roughly how long it takes.
  */
 export function BrandLookupLoadingState({ query }: { query: string }) {
+  const t = useT();
   return (
     <>
       <section
         className="o-panel bl-overview o-thick o-cast"
         aria-busy
-        aria-label="Overview"
+        aria-label={t("aiBrand.overviewAria")}
       >
         <div className="bl-ov-main">
           <div className="o-ov-top">
@@ -64,13 +66,13 @@ export function BrandLookupLoadingState({ query }: { query: string }) {
       <section
         className="o-panel o-results o-thick o-cast"
         aria-busy
-        aria-label="Citations"
+        aria-label={t("aiBrand.citationsAria")}
       >
         <header className="o-res-head">
-          <h2 className="o-panel-title">Prompts</h2>
+          <h2 className="o-panel-title">{t("aiBrand.promptsTab")}</h2>
         </header>
         <p className="o-sr o-load-sr" role="status">
-          Looking up “{query}” in ChatGPT and Google AI Overview
+          {t("aiBrand.loadingLookup", { query })}
         </p>
         <div className="o-tbl o-skeleton bl-ghost-grid" aria-hidden>
           {ROW_WIDTHS.map((width, index) => (

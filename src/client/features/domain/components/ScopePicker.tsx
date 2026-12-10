@@ -13,7 +13,7 @@ import {
   type ResearchScope,
 } from "@/shared/researchScope";
 import { useT } from "@/client/i18n/I18nProvider";
-import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "../scopeLabels";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 
 /** One icon per scope, from the widest (every subdomain) to one page. */
 export const SCOPE_ICONS: Record<ResearchScope, typeof GlobeIcon> = {

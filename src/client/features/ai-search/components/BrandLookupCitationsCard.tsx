@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function -- the citations table, its filters and empty states share one panel state */
 import { useMemo, useState } from "react";
 import { MagnifyingGlassMinusIcon } from "@phosphor-icons/react";
 import {
@@ -45,6 +46,7 @@ import {
   type TopQueryRow,
 } from "./BrandLookupCitationTables";
 import { ModelIcon } from "./marks";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Where the brand is cited: the sampled prompts whose answers cite it, and the
@@ -57,6 +59,7 @@ export function BrandLookupCitations({
   result: BrandLookupResult;
   projectId: string;
 }) {
+  const t = useT();
   const [tab, setTab] = useState<CitationTab>("queries");
   const filters = useBrandLookupFilters(projectId);
   const [pagesSort, setPagesSort] = useState<GridSort>({
@@ -69,7 +72,6 @@ export function BrandLookupCitations({
   });
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<CitationDraft>(EMPTY_DRAFT);
-
   // The platform column only earns its place when a tab spans both platforms;
   // otherwise the caption names the one platform.
   const queryPlatforms = [...new Set(result.topQueries.map((q) => q.platform))];
@@ -81,10 +83,7 @@ export function BrandLookupCitations({
       ? (result.resolvedTarget.split("/")[0] ?? null)
       : null;
   const brand = targetDomain ?? result.resolvedTarget;
-  // Page rows are already narrowed server-side; say so instead of implying the
-  // pre-scope "everything cited alongside the brand" set.
   const isUrlScoped = result.aggregatesAreDomainLevel;
-
   const pages = useMemo(
     () =>
       sortRows(
@@ -107,10 +106,15 @@ export function BrandLookupCitations({
 
   const onPages = tab === "pages";
   const noun = NOUNS[tab];
+  const nounText = {
+    one: t(noun.one),
+    many: t(noun.many),
+    title: t(noun.title),
+  };
   const applied = onPages
     ? pagesDraft(filters.pages.values)
     : queriesDraft(filters.queries.values);
-  const active = chips(tab, applied);
+  const active = chips(tab, applied, t);
   const total = onPages ? result.topPages.length : result.topQueries.length;
   const shown = onPages ? pages.length : queries.length;
   const platforms = onPages ? pagePlatforms : queryPlatforms;
@@ -156,11 +160,11 @@ export function BrandLookupCitations({
   return (
     <section
       className="o-panel o-results bl-cites o-thick o-cast"
-      aria-label="Citations"
+      aria-label={t("aiBrand.citationsAria")}
     >
       <header className="o-res-head">
         <Seg
-          label="Citations"
+          label={t("aiBrand.citations")}
           value={tab}
           onChange={setTab}
           options={[
@@ -168,7 +172,7 @@ export function BrandLookupCitations({
               value: "queries",
               label: (
                 <>
-                  Prompts{" "}
+                  {t("aiBrand.promptsTab")}{" "}
                   <span className="bl-seg-n">{result.topQueries.length}</span>
                 </>
               ),
@@ -177,7 +181,7 @@ export function BrandLookupCitations({
               value: "pages",
               label: (
                 <>
-                  Cited pages{" "}
+                  {t("aiBrand.citedPagesTab")}{" "}
                   <span className="bl-seg-n">{result.topPages.length}</span>
                 </>
               ),
@@ -202,7 +206,7 @@ export function BrandLookupCitations({
             disabled={total === 0}
           >
             <BrandLookupFilterPanel
-              noun={noun}
+              noun={nounText}
               values={draft}
               onChange={(patch) =>
                 setDraft((current) => ({ ...current, ...patch }))
@@ -224,7 +228,15 @@ export function BrandLookupCitations({
         <span className="o-grow" />
         <ExportMenu
           disabled={shown === 0}
-          label={`Export ${fmtInt(shown)} ${active.length > 0 ? "filtered " : ""}${shown === 1 ? noun.one : noun.many}`}
+          label={t(
+            active.length > 0
+              ? "aiBrand.exportPageFiltered"
+              : "aiBrand.exportPage",
+            {
+              count: fmtInt(shown),
+              noun: shown === 1 ? nounText.one : nounText.many,
+            },
+          )}
           onExport={onExport}
           onCopy={() =>
             void copyLines(
@@ -232,30 +244,36 @@ export function BrandLookupCitations({
                 ? pages.map((row) => row.url)
                 : queries.map((row) => row.question),
               onPages
-                ? { one: "page URL", many: "page URLs" }
-                : { one: "prompt", many: "prompts" },
+                ? {
+                    one: t("aiBrand.noun.pageUrl.one"),
+                    many: t("aiBrand.noun.pageUrl.many"),
+                  }
+                : {
+                    one: t("aiBrand.noun.prompt.one"),
+                    many: t("aiBrand.noun.prompt.many"),
+                  },
             )
           }
-          copyLabel={onPages ? "Copy page URLs" : "Copy prompts"}
+          copyLabel={t(
+            onPages ? "aiBrand.copyPageUrls" : "aiBrand.copyPrompts",
+          )}
         />
       </header>
       <p className="bl-caption">
         <span>
-          {onPages ? (
-            <>
-              {isUrlScoped ? "Cited pages within " : "Pages cited alongside "}
-              <b>{result.resolvedTarget}</b>
-              {isUrlScoped ? "." : " in AI answers."} Example prompts come from
-              the fetched sample.
-            </>
-          ) : (
-            <>
-              A fetched sample of prompts whose AI answer cited{" "}
-              {isUrlScoped ? "a page within " : null}
-              <b>{result.resolvedTarget}</b>
-              {isUrlScoped ? "." : " in its text or sources."}
-            </>
-          )}
+          {onPages
+            ? t(
+                isUrlScoped
+                  ? "aiBrand.captionPagesWithin"
+                  : "aiBrand.captionPages",
+                { target: result.resolvedTarget },
+              )
+            : t(
+                isUrlScoped
+                  ? "aiBrand.captionPromptsWithin"
+                  : "aiBrand.captionPrompts",
+                { target: result.resolvedTarget },
+              )}
         </span>
         {onePlatform ? (
           <span className="bl-caption-platform">
@@ -272,14 +290,16 @@ export function BrandLookupCitations({
           <h3>
             {isUrlScoped
               ? onPages
-                ? `None of this domain's top cited pages fall under ${result.resolvedTarget}`
-                : `No sampled prompts cited a page under ${result.resolvedTarget}`
-              : onPages
-                ? "No cited pages to show"
-                : "No prompts to show"}
+                ? t("aiBrand.noneWithinDomain", {
+                    target: result.resolvedTarget,
+                  })
+                : t("aiBrand.noPromptWithin", {
+                    target: result.resolvedTarget,
+                  })
+              : t(onPages ? "aiBrand.noCitedPages" : "aiBrand.noPrompts")}
           </h3>
           {isUrlScoped ? (
-            <p>Broaden the scope to see domain-level {noun.many}.</p>
+            <p>{t("aiBrand.broadenScope", { noun: nounText.many })}</p>
           ) : null}
         </div>
       ) : shown === 0 ? (
@@ -287,15 +307,15 @@ export function BrandLookupCitations({
           <span className="o-ic">
             <MagnifyingGlassMinusIcon aria-hidden />
           </span>
-          <h3>No {noun.many} match these filters</h3>
-          <p>Try fewer words, a wider range, or both platforms.</p>
+          <h3>{t("aiBrand.noMatch", { noun: nounText.many })}</h3>
+          <p>{t("aiBrand.tryFewer")}</p>
           <div className="o-actions">
             <button
               type="button"
               className="o-btn o-btn-secondary o-sm"
               onClick={() => apply(EMPTY_DRAFT)}
             >
-              Clear all filters
+              {t("aiBrand.clearAllFilters")}
             </button>
           </div>
         </div>
@@ -303,7 +323,7 @@ export function BrandLookupCitations({
         <>
           {onPages ? (
             <DataGrid
-              label="Cited pages"
+              label={t("aiBrand.citedPagesTab")}
               columns={pageColumns({
                 showPlatform: pagePlatforms.length > 1,
                 targetDomain,
@@ -325,7 +345,7 @@ export function BrandLookupCitations({
             />
           ) : (
             <DataGrid
-              label="Prompts"
+              label={t("aiBrand.promptsTab")}
               columns={queryColumns({
                 showPlatform: queryPlatforms.length > 1,
                 projectId,
@@ -348,8 +368,15 @@ export function BrandLookupCitations({
           <footer className="o-res-foot">
             <span className="o-tnum">
               {shown === total
-                ? `${fmtInt(total)} ${total === 1 ? noun.one : noun.many}`
-                : `${fmtInt(shown)} of ${fmtInt(total)} ${noun.many}`}
+                ? t("aiBrand.footCount", {
+                    count: fmtInt(total),
+                    noun: total === 1 ? nounText.one : nounText.many,
+                  })
+                : t("aiBrand.footRange", {
+                    shown: fmtInt(shown),
+                    total: fmtInt(total),
+                    noun: nounText.many,
+                  })}
             </span>
           </footer>
         </>

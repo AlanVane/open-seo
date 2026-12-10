@@ -8,7 +8,7 @@ import {
   type ResearchScope,
 } from "@/shared/researchScope";
 import { SCOPE_ICONS } from "./ScopePicker";
-import { SCOPE_LABELS } from "../scopeLabels";
+import { SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 

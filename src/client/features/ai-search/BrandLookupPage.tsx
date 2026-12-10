@@ -39,6 +39,8 @@ import { BrandStartPanels } from "./components/BrandStartPanels";
 import { PlanGate } from "@/client/features/billing/PlanGate";
 import { SearchError } from "./components/SearchError";
 import { useSearchLifecycle } from "./useSearchLifecycle";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type Props = {
   projectId: string;
@@ -52,23 +54,25 @@ type Props = {
   ) => void;
 };
 
-const KEYWORD_SCOPE_REASON = "Scopes apply to domain lookups";
-
-const GATE_FEATURES = [
+const GATE_FEATURES: {
+  icon: typeof TrendUpIcon;
+  titleKey: MessageKey;
+  bodyKey: MessageKey;
+}[] = [
   {
     icon: TrendUpIcon,
-    title: "Track AI visibility",
-    body: "See estimated counts for ChatGPT and Google AI Overview answers that cite your brand, and the search demand behind them.",
+    titleKey: "aiBrand.gate.trackTitle",
+    bodyKey: "aiBrand.gate.trackBody",
   },
   {
     icon: QuotesIcon,
-    title: "See the prompts",
-    body: "View sample user questions where LLMs reference your brand or domain.",
+    titleKey: "aiBrand.gate.promptsTitle",
+    bodyKey: "aiBrand.gate.promptsBody",
   },
   {
     icon: ChartBarIcon,
-    title: "Map the competition",
-    body: "Spot the pages LLMs cite alongside you so you know who's competing for attention in AI answers.",
+    titleKey: "aiBrand.gate.competitionTitle",
+    bodyKey: "aiBrand.gate.competitionBody",
   },
 ];
 
@@ -78,12 +82,17 @@ const GATE_FEATURES = [
  * prompts and pages behind it.
  */
 export function BrandLookupPage(props: Props) {
+  const t = useT();
   return (
     <PlanGate
       projectId={props.projectId}
-      feature="Brand Lookup"
-      description="See how ChatGPT and Google AI Overview cite any brand or domain: total mentions, sample prompts where it appears, and the pages cited alongside it."
-      features={GATE_FEATURES}
+      feature={t("aiBrand.title")}
+      description={t("aiBrand.gateDescription")}
+      features={GATE_FEATURES.map(({ icon, titleKey, bodyKey }) => ({
+        icon,
+        title: t(titleKey),
+        body: t(bodyKey),
+      }))}
     >
       <BrandLookup {...props} />
     </PlanGate>
@@ -97,6 +106,7 @@ function BrandLookup({
   initialScope,
   onSearchChange,
 }: Props) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState(initialQuery);
@@ -129,7 +139,7 @@ function BrandLookup({
   // Only grey the control once the input is clearly a brand keyword — an
   // empty box shouldn't look disabled before the user has typed anything.
   const scopeDisabledReason =
-    query.trim() !== "" && !scopeTarget ? KEYWORD_SCOPE_REASON : undefined;
+    query.trim() !== "" && !scopeTarget ? t("aiBrand.scopeKeyword") : undefined;
 
   const lookupQuery = useQuery({
     queryKey: [
@@ -179,14 +189,20 @@ function BrandLookup({
       : null;
   const suggestions = [
     ...(ownDomain
-      ? [{ query: ownDomain, competitors: [], note: "Your website" }]
+      ? [
+          {
+            query: ownDomain,
+            competitors: [],
+            note: t("aiBrand.suggestion.ownSite"),
+          },
+        ]
       : []),
     ...(ownDomain && trackedCompetitors.length > 0
       ? [
           {
             query: ownDomain,
             competitors: trackedCompetitors.slice(0, MAX_COMPETITORS),
-            note: "Against the competitors you track",
+            note: t("aiBrand.suggestion.againstTracked"),
           },
         ]
       : []),
@@ -195,7 +211,7 @@ function BrandLookup({
           {
             query: ownName,
             competitors: [],
-            note: "Your brand name, as people write it",
+            note: t("aiBrand.suggestion.brandName"),
           },
         ]
       : []),
@@ -239,7 +255,7 @@ function BrandLookup({
     if (trimmed.length === 0) {
       setValidationError({
         field: "query",
-        message: "Enter a brand name or domain.",
+        message: t("aiBrand.queryRequired"),
       });
       inputRef.current?.focus();
       return;
@@ -247,7 +263,9 @@ function BrandLookup({
     if (trimmed.length > BRAND_LOOKUP_MAX_INPUT_LENGTH) {
       setValidationError({
         field: "query",
-        message: `Keep it under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+        message: t("aiBrand.queryTooLong", {
+          max: BRAND_LOOKUP_MAX_INPUT_LENGTH,
+        }),
       });
       return;
     }
@@ -262,7 +280,9 @@ function BrandLookup({
     if (tooLong) {
       setValidationError({
         field: "competitors",
-        message: `Keep each competitor under ${BRAND_LOOKUP_MAX_INPUT_LENGTH} characters.`,
+        message: t("aiBrand.competitorTooLong", {
+          max: BRAND_LOOKUP_MAX_INPUT_LENGTH,
+        }),
       });
       return;
     }
@@ -274,7 +294,9 @@ function BrandLookup({
     if (matchesTarget) {
       setValidationError({
         field: "competitors",
-        message: `“${matchesTarget}” is the brand you're looking up. Remove it from competitors.`,
+        message: t("aiBrand.competitorIsTarget", {
+          name: matchesTarget,
+        }),
       });
       return;
     }
@@ -285,7 +307,7 @@ function BrandLookup({
     ) {
       setValidationError({
         field: "query",
-        message: "Add a path to use Subfolder, like example.com/blog.",
+        message: t("aiBrand.subfolderPath"),
       });
       return;
     }
@@ -300,10 +322,7 @@ function BrandLookup({
 
   const errorMessage =
     hasActiveQuery && lookupQuery.isError
-      ? getStandardErrorMessage(
-          lookupQuery.error,
-          "The lookup didn't go through.",
-        )
+      ? getStandardErrorMessage(lookupQuery.error, t("aiBrand.errorFallback"))
       : null;
   const result = hasActiveQuery ? lookupQuery.data : undefined;
   const retry = () => void lookupQuery.refetch();
@@ -313,7 +332,7 @@ function BrandLookup({
       head={
         hasActiveQuery ? (
           <header className="o-head">
-            <h1>Brand Lookup</h1>
+            <h1>{t("aiBrand.title")}</h1>
             <span className="bl-grow" />
             <button
               type="button"
@@ -321,13 +340,13 @@ function BrandLookup({
               onClick={() => onSearchChange("", [], undefined)}
             >
               <ClockCounterClockwiseIcon aria-hidden />
-              Recent lookups
+              {t("aiBrand.recentLookups")}
             </button>
           </header>
         ) : (
           <PageHead
-            title="Brand Lookup"
-            description="See how often AI answers cite a brand or domain, for which prompts, and next to whom."
+            title={t("aiBrand.title")}
+            description={t("aiBrand.description")}
           />
         )
       }
@@ -369,9 +388,9 @@ function BrandLookup({
         <>
           {errorMessage ? (
             <SearchError
-              title="This lookup didn't go through"
+              title={t("aiBrand.errorTitle")}
               error={lookupQuery.error}
-              message={`${errorMessage} Showing the earlier results.`}
+              message={`${errorMessage} ${t("aiBrand.showingEarlier")}`}
               onRetry={retry}
               retrying={lookupQuery.isFetching}
               inline
@@ -391,7 +410,7 @@ function BrandLookup({
         </>
       ) : errorMessage ? (
         <SearchError
-          title="This lookup didn't go through"
+          title={t("aiBrand.errorTitle")}
           error={lookupQuery.error}
           message={errorMessage}
           onRetry={retry}
