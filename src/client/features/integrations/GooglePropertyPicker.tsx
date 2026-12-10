@@ -21,6 +21,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAppAccountQueries";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GSC_SETUP_GUIDE_URL =
   "https://openseo.so/blogs/google-search-console-setup";
@@ -67,7 +68,7 @@ export function GooglePropertyPicker({
   onSelect,
   onSave,
   saving,
-  saveLabel = "Save property",
+  saveLabel,
   onRetry,
   onReconnect,
   actions,
@@ -94,6 +95,7 @@ export function GooglePropertyPicker({
    */
   renderActions?: (save: { disabled: boolean } | null) => ReactNode;
 }) {
+  const t = useT();
   const [removing, setRemoving] = useState<GooglePickerAccount | null>(null);
   // Behind Every App the gateway holds the member's one Google connection,
   // and its connect page sends a member who has one straight back. Switching
@@ -157,18 +159,22 @@ export function GooglePropertyPicker({
       {!emptyGsc || readOnly ? (
         <div className="space-y-4">
           {readOnly ? (
-            <p className="text-sm font-medium">Manage Google accounts</p>
+            <p className="text-sm font-medium">
+              {t("int.manageGoogleAccounts")}
+            </p>
           ) : (
             <div>
-              <p className="mb-2 text-sm font-medium">Choose property</p>
+              <p className="mb-2 text-sm font-medium">
+                {t("int.chooseProperty")}
+              </p>
               {loading ? (
                 <span className="inline-flex items-center gap-2 text-sm text-muted-foreground">
-                  <Spinner label="Loading properties…" />
-                  <span aria-hidden>Loading properties…</span>
+                  <Spinner label={t("int.loadingProperties")} />
+                  <span aria-hidden>{t("int.loadingProperties")}</span>
                 </span>
               ) : error ? (
                 <QueryError
-                  fallback="Couldn't load properties."
+                  fallback={t("int.loadPropertiesError")}
                   onRetry={onRetry}
                 />
               ) : (
@@ -193,15 +199,17 @@ export function GooglePropertyPicker({
                 >
                   <ComboboxInput
                     className="w-full"
-                    placeholder="Select a property…"
-                    aria-label="Search properties"
+                    placeholder={t("int.selectProperty")}
+                    aria-label={t("int.searchProperties")}
                     disabled={saving}
                   />
                   <ComboboxContent>
                     <ComboboxEmpty>
-                      {options.length > 0
-                        ? "No matching properties."
-                        : "No properties available. Check the Google accounts below."}
+                      {t(
+                        options.length > 0
+                          ? "int.noMatchingProperties"
+                          : "int.noProperties",
+                      )}
                     </ComboboxEmpty>
                     <ComboboxList>
                       {(group: PropertyGroup) => (
@@ -230,9 +238,11 @@ export function GooglePropertyPicker({
                                   ) : null}
                                   {!option.selectable ? (
                                     <span className="block text-xs">
-                                      {provider === "gsc"
-                                        ? "Ask the property owner for Full access, or verify ownership in Search Console."
-                                        : "No verified access"}
+                                      {t(
+                                        provider === "gsc"
+                                          ? "int.gscFullAccess"
+                                          : "int.noVerifiedAccess",
+                                      )}
                                     </span>
                                   ) : null}
                                 </span>
@@ -268,14 +278,14 @@ export function GooglePropertyPicker({
             (account) => accountStatus(account, provider) !== null,
           ) ? (
             <p className="text-xs text-muted-foreground">
-              Having trouble?{" "}
+              {t("int.havingTrouble")}{" "}
               <a
                 href={GSC_SETUP_GUIDE_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="o-ws-link"
               >
-                Setup guide ↗
+                {t("int.setupGuide")} ↗
               </a>
             </p>
           ) : null}
@@ -296,7 +306,7 @@ export function GooglePropertyPicker({
               onClick={onSave}
               disabled={!canSave || saving}
             >
-              {saving ? "Saving…" : saveLabel}
+              {saving ? t("int.saving") : (saveLabel ?? t("int.saveProperty"))}
             </Btn>
           ) : null}
           {actions}

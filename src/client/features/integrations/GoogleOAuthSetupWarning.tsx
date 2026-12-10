@@ -1,6 +1,7 @@
 import { WarningIcon, InfoIcon } from "@phosphor-icons/react";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const EVERY_APP_GOOGLE_SETUP_URL =
   "https://everyapp.com/docs/providers/google#connect-accounts";
@@ -12,6 +13,7 @@ export function GoogleOAuthSetupWarning({
   integrationName: string;
   docsUrl: string;
 }) {
+  const t = useT();
   if (isEveryAppClientAuthMode()) {
     // Google connects through the gateway, which holds the Google client;
     // OpenSEO holds none here (server/features/google/googleAccess.ts).
@@ -20,23 +22,19 @@ export function GoogleOAuthSetupWarning({
         <InfoIcon aria-hidden />
         <div className="o-ws-note-text">
           <p>
-            <b>Add Google to Every App first.</b> An owner or admin does this
-            once: create a Google OAuth client with the redirect URI{" "}
-            <code>
-              https://&lt;your gateway&gt;/connect/google-workspace/callback
-            </code>
-            , then paste its client ID and secret in Every App under Manage
-            workspace → Providers, or run{" "}
-            <code>
-              pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID
-              GOOGLE_WORKSPACE_CLIENT_SECRET
-            </code>
-            . Then connect {integrationName} here.
+            <b>{t("int.everyAppTitle")}</b>{" "}
+            {t("int.everyAppBody", {
+              redirect:
+                "https://<your gateway>/connect/google-workspace/callback",
+              command:
+                "pnpm everyapp secret set GOOGLE_WORKSPACE_CLIENT_ID GOOGLE_WORKSPACE_CLIENT_SECRET",
+              provider: integrationName,
+            })}
           </p>
           <p>
             <SafeExternalLink
               url={EVERY_APP_GOOGLE_SETUP_URL}
-              label="How to add a provider"
+              label={t("int.addProvider")}
               className="o-ws-ext"
             />
           </p>
@@ -49,14 +47,15 @@ export function GoogleOAuthSetupWarning({
       <WarningIcon aria-hidden />
       <div className="o-ws-note-text">
         <p>
-          <b>Google OAuth client not configured.</b> Add your Google client ID
-          and secret to this OpenSEO deployment before connecting{" "}
-          {integrationName}.
+          <b>{t("int.oauthNotConfiguredTitle")}</b>{" "}
+          {t("int.oauthNotConfiguredBody", {
+            provider: integrationName,
+          })}
         </p>
         <p>
           <SafeExternalLink
             url={docsUrl}
-            label="Open setup guide"
+            label={t("int.openSetupGuide")}
             className="o-ws-ext"
           />
         </p>

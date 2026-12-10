@@ -8,6 +8,7 @@ import {
 import { toast } from "sonner";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Btn, ConfirmAction, Panel } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { GoogleConnectedState } from "@/client/features/integrations/GoogleConnectedState";
 import { GoogleLinkErrorAlert } from "@/client/features/integrations/GoogleLinkErrorAlert";
 import { GoogleOAuthSetupWarning } from "@/client/features/integrations/GoogleOAuthSetupWarning";
@@ -53,6 +54,7 @@ export function GoogleConnectionCard({
 }) {
   const config = googleProviders[provider];
   const { Logo } = config;
+  const t = useT();
   const queryClient = useQueryClient();
   const { picking, setPicking, linkAccount, linking } = useGooglePickerResume(
     provider,
@@ -127,7 +129,7 @@ export function GoogleConnectionCard({
     meta: { errorToast: false },
     mutationFn: () => config.disconnect(projectId),
     onSuccess: () => {
-      toast.success(`${config.name} disconnected from this project`);
+      toast.success(t("int.disconnected", { provider: config.name }));
       queryClient.setQueryData(
         connectionKey,
         (current: GoogleConnection | undefined) =>
@@ -148,7 +150,7 @@ export function GoogleConnectionCard({
       onClick={onDismiss}
       disabled={dismissing || changingConnection}
     >
-      Dismiss
+      {t("common.dismiss")}
     </Btn>
   ) : null;
   const handleConnect = () => void linkAccount(window.location.href);
@@ -172,7 +174,9 @@ export function GoogleConnectionCard({
       <header className="o-ws-gcard-head">
         <Logo className="o-ws-gcard-logo" />
         <h2 className="o-panel-title" id={titleId}>
-          {start && !connected ? `Connect ${config.title}` : config.title}
+          {start && !connected
+            ? t("int.connectTitle", { provider: config.title })
+            : config.title}
         </h2>
         <ConnectionStatus
           hidden={connectionQuery.isPending || connectionUnavailable}
@@ -186,7 +190,7 @@ export function GoogleConnectionCard({
         {connectionQuery.isPending ? (
           <div
             role="status"
-            aria-label="Loading connection"
+            aria-label={t("int.loadingConnection")}
             className="o-ws-gcard-wait"
           >
             <span className="o-ghost" style={{ width: "62%" }} />
@@ -197,7 +201,7 @@ export function GoogleConnectionCard({
             <span className="o-ws-note-text">
               {getStandardErrorMessage(
                 connectionQuery.error,
-                "Couldn't check this project's connection.",
+                t("int.checkConnectionError"),
               )}
             </span>
             <span className="o-ws-note-action">
@@ -208,7 +212,7 @@ export function GoogleConnectionCard({
                 pending={connectionQuery.isFetching}
                 onClick={() => void connectionQuery.refetch()}
               >
-                Retry
+                {t("common.retry")}
               </Btn>
             </span>
           </div>
@@ -260,7 +264,7 @@ export function GoogleConnectionCard({
                       setPropertyMutation.reset();
                     }}
                   >
-                    Cancel
+                    {t("common.cancel")}
                   </Btn>
                   {connected ? null : dismissButton}
                 </>
@@ -285,23 +289,19 @@ export function GoogleConnectionCard({
         )}
         <ConnectionChangeError error={changeError} />
         {connectionQuery.isSuccess && !needsGoogleOAuthSetup && !canManage ? (
-          <p className="o-ws-gcard-hint">
-            Ask an organization owner or admin to change this project&rsquo;s
-            connection.
-          </p>
+          <p className="o-ws-gcard-hint">{t("int.askAdmin")}</p>
         ) : null}
       </div>
       {footer}
       {confirmingDisconnect ? (
         <ConfirmAction
-          title={`Disconnect ${config.name}?`}
-          confirmLabel="Disconnect"
+          title={t("int.disconnectTitle", { provider: config.name })}
+          confirmLabel={t("int.disconnect")}
           pending={disconnectMutation.isPending}
           onClose={() => setConfirmingDisconnect(false)}
           onConfirm={() => disconnectMutation.mutate()}
         >
-          This project stops showing {config.name} data. Your Google account
-          stays linked, so you can choose the property again any time.
+          {t("int.disconnectBody", { provider: config.name })}
         </ConfirmAction>
       ) : null}
     </Panel>
@@ -348,6 +348,7 @@ function ConnectionStatus({
   connected: boolean;
   setupRequired: boolean;
 }) {
+  const t = useT();
   // The pitch already says it isn't connected.
   if (hidden || (prominent && !linked && !setupRequired)) return null;
   const connected = linked && !setupRequired;
@@ -357,10 +358,10 @@ function ConnectionStatus({
       data-tone={connected ? "ok" : setupRequired ? "warn" : undefined}
     >
       {connected
-        ? "Connected"
+        ? t("int.connected")
         : setupRequired
-          ? "Setup required"
-          : "Not connected"}
+          ? t("int.setupRequired")
+          : t("int.notConnected")}
     </span>
   );
 }

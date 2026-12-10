@@ -14,6 +14,7 @@ import {
 } from "@/client/features/keywords/locations";
 import type { ProjectMarket } from "@/client/features/projects/types";
 import type { LOCATION_OPTIONS } from "@/shared/keyword-locations";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * A market: country plus the language served for it. Shared by project
@@ -33,6 +34,7 @@ export function ProjectMarketFields({
   /** Defaults to the full country list. */
   countryOptions?: typeof LOCATION_OPTIONS;
 }) {
+  const t = useT();
   const countryId = useId();
   const languageId = useId();
   const languageItems = getLanguageOptions(value.locationCode).map(
@@ -45,7 +47,7 @@ export function ProjectMarketFields({
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field>
-        <FieldLabel htmlFor={countryId}>Country</FieldLabel>
+        <FieldLabel htmlFor={countryId}>{t("proj.country")}</FieldLabel>
         <CountryCombobox
           id={countryId}
           value={value.locationCode}
@@ -62,7 +64,7 @@ export function ProjectMarketFields({
         className={hideLanguageOnMobile ? "hidden sm:flex" : undefined}
         data-disabled={languageDisabled}
       >
-        <FieldLabel htmlFor={languageId}>Language</FieldLabel>
+        <FieldLabel htmlFor={languageId}>{t("proj.language")}</FieldLabel>
         <Select
           items={languageItems}
           value={value.languageCode}

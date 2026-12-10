@@ -29,24 +29,26 @@ import { archiveProject, updateProject } from "@/serverFunctions/projects";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
 import { isDefaultProjectName } from "@/shared/ai-visibility";
 import type { ProjectSummary } from "./types";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
+  const t = useT();
   const projectsQuery = useQuery(projectsQueryOptions());
   const projects = projectsQuery.data;
 
   if (projectsQuery.isPending) {
     return (
-      <Section title="General">
-        <GhostRows rows={3} label="Loading the project" />
+      <Section title={t("proj.general")}>
+        <GhostRows rows={3} label={t("proj.loadingProject")} />
       </Section>
     );
   }
   if (!projects) {
     return (
-      <Section title="General">
+      <Section title={t("proj.general")}>
         <LoadError
           error={projectsQuery.error}
-          fallback="Failed to load the project."
+          fallback={t("proj.loadFailed")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
@@ -56,13 +58,9 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
   const project = projects.find((entry) => entry.id === projectId);
   if (!project) {
     return (
-      <Section title="General">
-        <SectionMessage
-          icon={FolderDashedIcon}
-          title="This project was not found"
-        >
-          It may have been archived or deleted. Pick another one on the Projects
-          page.
+      <Section title={t("proj.general")}>
+        <SectionMessage icon={FolderDashedIcon} title={t("proj.notFound")}>
+          {t("proj.notFoundBody")}
         </SectionMessage>
       </Section>
     );
@@ -72,7 +70,7 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
       {projectsQuery.isError ? (
         <LoadError
           error={projectsQuery.error}
-          fallback="Failed to refresh the project."
+          fallback={t("proj.refreshFailed")}
           onRetry={() => void projectsQuery.refetch()}
           retrying={projectsQuery.isFetching}
         />
@@ -84,13 +82,13 @@ export function ProjectGeneralSettings({ projectId }: { projectId: string }) {
   );
 }
 
-const generalSchema = z.object({
-  name: z.string().trim().min(1, "Enter a project name."),
-  domain: z.string(),
-  market: z.object({ locationCode: z.number(), languageCode: z.string() }),
-});
-
 function GeneralSection({ project }: { project: ProjectSummary }) {
+  const t = useT();
+  const generalSchema = z.object({
+    name: z.string().trim().min(1, t("proj.nameRequired")),
+    domain: z.string(),
+    market: z.object({ locationCode: z.number(), languageCode: z.string() }),
+  });
   const queryClient = useQueryClient();
   const nameId = useId();
   const domainId = useId();
@@ -125,7 +123,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
         queryKey: aiVisibilityKey(project.id),
       });
       setKeepBrand(false);
-      toast.success("Project updated");
+      toast.success(t("proj.projectUpdated"));
       toastInitialAudit(saved.initialAudit);
     },
   });
@@ -154,7 +152,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
     <form.AppForm>
       <form.Form>
         <Section
-          title="General"
+          title={t("proj.general")}
           footer={
             <>
               <form.Subscribe selector={(state) => state.values.name}>
@@ -177,7 +175,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
                     disabled={isDefaultValue}
                     pending={isSubmitting}
                   >
-                    Save changes
+                    {t("proj.saveChanges")}
                   </Btn>
                 )}
               </form.Subscribe>
@@ -190,7 +188,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
               return (
                 <Row
                   field
-                  label="Name"
+                  label={t("proj.name")}
                   htmlFor={nameId}
                   error={error}
                   hintId={`${nameId}-hint`}
@@ -218,15 +216,16 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
                 field
                 label={
                   <>
-                    Website<span className="o-ws-opt">optional</span>
+                    {t("proj.website")}
+                    <span className="o-ws-opt">{t("proj.optional")}</span>
                   </>
                 }
                 htmlFor={domainId}
-                description={
+                description={t(
                   isEveryAppClientAuthMode()
-                    ? "Adding your website starts a 50-page site audit."
-                    : "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits."
-                }
+                    ? "proj.websiteDescEveryApp"
+                    : "proj.websiteDesc",
+                )}
               >
                 <input
                   id={domainId}
@@ -247,8 +246,8 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
               <Row
                 field
                 labeled
-                label="Market"
-                description="Keyword, SERP, and domain data uses this country and language unless a call asks for a different one."
+                label={t("proj.market")}
+                description={t("proj.marketDesc")}
               >
                 <ProjectMarketFields
                   value={field.state.value}
@@ -278,6 +277,7 @@ function BrandChangeNote({
   keeping: boolean;
   onKeep: () => void;
 }) {
+  const t = useT();
   const renamed = name.trim();
   const changing =
     !project.brandName &&
@@ -293,18 +293,18 @@ function BrandChangeNote({
   if (keeping)
     return (
       <p className="o-ws-foot-note">
-        We’ll keep tracking “{project.name}” in AI search.
+        {t("proj.keepTracking", { name: project.name })}
       </p>
     );
   return (
     <p className="o-ws-foot-note">
-      We’ll start checking for “{renamed}” in AI search.{" "}
+      {t("proj.startChecking", { name: renamed })}{" "}
       <button
         type="button"
         className="o-ws-link o-ws-text-btn"
         onClick={onKeep}
       >
-        Keep tracking “{project.name}”
+        {t("proj.keepTrackingButton", { name: project.name })}
       </button>
     </p>
   );
@@ -317,6 +317,7 @@ function ArchiveSection({
   project: ProjectSummary;
   canArchive: boolean;
 }) {
+  const t = useT();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
@@ -327,7 +328,7 @@ function ArchiveSection({
       await queryClient.invalidateQueries({
         queryKey: projectsQueryOptions().queryKey,
       });
-      toast.success("Project archived");
+      toast.success(t("proj.projectArchived"));
       setConfirming(false);
       // Re-resolve to a remaining project via the landing redirect.
       void navigate({ to: "/" });
@@ -335,35 +336,30 @@ function ArchiveSection({
   });
 
   return (
-    <Section title="Archive">
+    <Section title={t("proj.archive")}>
       <Row
-        label="Archive this project"
-        description={
-          canArchive
-            ? "It leaves your workspace and its scheduled rank tracking stops. You can restore it later from the Projects page."
-            : "You can't archive your only project."
-        }
+        label={t("proj.archiveProject")}
+        description={t(canArchive ? "proj.archiveDesc" : "proj.archiveOnly")}
       >
         <Btn
           variant="danger"
           size="sm"
           disabled={!canArchive}
-          aria-label={`Archive ${project.name}`}
+          aria-label={t("proj.archiveAria", { name: project.name })}
           onClick={() => setConfirming(true)}
         >
-          Archive project
+          {t("proj.archiveButton")}
         </Btn>
       </Row>
       {confirming ? (
         <ConfirmAction
-          title={`Archive “${project.name}”?`}
-          confirmLabel="Archive project"
+          title={t("proj.archiveTitle", { name: project.name })}
+          confirmLabel={t("proj.archiveButton")}
           pending={archiveMutation.isPending}
           onClose={() => setConfirming(false)}
           onConfirm={() => archiveMutation.mutate()}
         >
-          It leaves your workspace and its scheduled rank tracking stops. Its
-          data stays, and you can restore it from the Projects page.
+          {t("proj.archiveBody")}
         </ConfirmAction>
       ) : null}
     </Section>

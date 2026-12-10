@@ -22,8 +22,10 @@ import type {
   WebsiteResearch,
   SaveProjectWebsiteSetup,
 } from "@/types/schemas/projectWebsite";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const [website, setWebsite] = useState("");
   const [research, setResearch] = useState<WebsiteResearch | null>(null);
@@ -54,7 +56,7 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
           queryKey: ["aiVisibility", projectId],
         }),
       ]);
-      toast.success("Project context saved");
+      toast.success(t("proj.projectContextSaved"));
     },
   });
   if (research)
@@ -95,32 +97,28 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
           <span className="o-setup-ic">
             <SparkleIcon aria-hidden />
           </span>
-          <h1 className="o-setup-title">Set up AI visibility</h1>
-          <p className="o-setup-lede">
-            We’ll research your brand and find the most relevant topics to
-            monitor.
-          </p>
+          <h1 className="o-setup-title">{t("proj.setupTitle")}</h1>
+          <p className="o-setup-lede">{t("proj.setupLede")}</p>
         </div>
         <Field>
-          <FieldLabel htmlFor="project-website">Website URL</FieldLabel>
+          <FieldLabel htmlFor="project-website">
+            {t("proj.websiteUrl")}
+          </FieldLabel>
           <Input
             id="project-website"
             inputMode="url"
             autoComplete="url"
-            placeholder="Enter your website URL"
+            placeholder={t("proj.websitePlaceholder")}
             value={website}
             onChange={(event) => setWebsite(event.target.value)}
             required
           />
         </Field>
         {getErrorCode(researchMutation.error) === "INSUFFICIENT_CREDITS" ? (
-          <InsufficientCreditsError title="We couldn’t research this website" />
+          <InsufficientCreditsError title={t("proj.researchFailedTitle")} />
         ) : (
           researchMutation.isError && (
-            <Note tone="bad">
-              We couldn’t research this website. Check the URL and provider
-              settings, then try again.
-            </Note>
+            <Note tone="bad">{t("proj.researchFailedBody")}</Note>
           )
         )}
         <div className="space-y-3">
@@ -129,12 +127,14 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
             disabled={!website.trim()}
             className="o-btn o-btn-primary o-lg w-full"
           >
-            Start research
+            {t("proj.startResearch")}
           </button>
           <p className="o-setup-hint">
-            {isEveryAppClientAuthMode()
-              ? "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway."
-              : "Research and a first run of your prompts use a small amount of usage credits."}
+            {t(
+              isEveryAppClientAuthMode()
+                ? "aiVis.setupCostEveryApp"
+                : "aiVis.setupCostCredits",
+            )}
           </p>
         </div>
       </form>

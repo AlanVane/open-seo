@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import { getClientT } from "@/client/i18n/getClientT";
 
 /** Tells the user whether saving a website started its first site scan. */
 export function toastInitialAudit(
@@ -8,10 +9,11 @@ export function toastInitialAudit(
     | { status: "unavailable"; code: string }
     | null,
 ) {
+  const t = getClientT();
   if (initialAudit?.status === "unavailable")
-    toast.warning("Website saved. The first scan could not start.", {
+    toast.warning(t("proj.websiteSavedScanFailed"), {
       description: getStandardErrorMessage(new Error(initialAudit.code)),
     });
   else if (initialAudit?.status === "started")
-    toast.success("Your 50-page site scan is running");
+    toast.success(t("proj.scanRunning"));
 }

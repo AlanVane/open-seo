@@ -22,6 +22,10 @@ import {
 } from "./messages/ai-visibility-research";
 import { en as backlinksEn, zhCN as backlinksZh } from "./messages/backlinks";
 import {
+  en as integrationsProjectsEn,
+  zhCN as integrationsProjectsZh,
+} from "./messages/integrations-projects";
+import {
   en as backlinksTablesEn,
   zhCN as backlinksTablesZh,
 } from "./messages/backlinks-tables";
@@ -197,6 +201,7 @@ export const en = {
   ...localSeoEn,
   ...searchPerformanceEn,
   ...backlinksEn,
+  ...integrationsProjectsEn,
   ...backlinksTablesEn,
   ...authEn,
   ...aiSearchBrandEn,
@@ -252,6 +257,7 @@ const zhCN: Record<MessageKey, string> = {
   ...localSeoZh,
   ...searchPerformanceZh,
   ...backlinksZh,
+  ...integrationsProjectsZh,
   ...backlinksTablesZh,
   ...authZh,
   ...aiSearchBrandZh,
