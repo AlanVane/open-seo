@@ -16,6 +16,7 @@ import { ResearchRow, Th } from "./ResearchRow";
 import { TopicField } from "./TopicField";
 import { TrackerPatchReview } from "./TrackerPatchReview";
 import { AiLoadFailed, aiVisibilityKey } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** Which optional columns fit; narrow panels keep the prompt and your brand. */
 export type ResearchColumns = { site: boolean; sources: boolean };
@@ -50,6 +51,7 @@ export function PromptResearchKeyword({
   head: ReactNode;
   band: ReactNode;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const boxRef = useRef<HTMLDivElement>(null);
   const width = useWidth(boxRef);
@@ -113,7 +115,7 @@ export function PromptResearchKeyword({
     body = (
       <>
         <p className="o-sr o-load-sr" role="status">
-          Finding the questions people ask about “{keyword}”
+          {t("aiRes.finding", { keyword })}
         </p>
         <div
           className="o-tbl o-skeleton av-rtbl"
@@ -137,7 +139,7 @@ export function PromptResearchKeyword({
     body = (
       <div className="av-divider">
         <AiLoadFailed
-          title="This research didn't go through"
+          title={t("aiRes.researchError")}
           error={research.error}
           retry={() => void research.refetch()}
           retrying={research.isFetching}
@@ -150,8 +152,8 @@ export function PromptResearchKeyword({
         <span className="o-ic">
           <ChatCenteredTextIcon aria-hidden />
         </span>
-        <h3>No prompts found for “{keyword}”</h3>
-        <p>Try a shorter, broader term.</p>
+        <h3>{t("aiRes.noPrompts", { keyword })}</h3>
+        <p>{t("aiRes.tryBroader")}</p>
       </div>
     );
   else
@@ -159,14 +161,14 @@ export function PromptResearchKeyword({
       <div
         className="o-tbl av-rtbl"
         role="table"
-        aria-label={`Prompts about ${keyword}`}
+        aria-label={t("aiRes.promptsAboutAria", { keyword })}
         style={cssVars({ "--cols": tracks })}
       >
         <div className="o-thead" role="row">
           <span className="o-cell o-cb" role="columnheader">
             <Checkbox
               label={
-                all ? "Clear selection" : "Select all prompts you don't track"
+                all ? t("aiRes.clearSelection") : t("aiRes.selectUntracked")
               }
               checked={all}
               indeterminate={chosen.length > 0 && !all}
@@ -177,18 +179,20 @@ export function PromptResearchKeyword({
               }
             />
           </span>
-          <Th>Prompt</Th>
-          <Th help="Whether ChatGPT's answer names your brand">
-            {columns.sources ? "Brand" : <span className="o-sr">Brand</span>}
+          <Th>{t("aiRes.prompt")}</Th>
+          <Th help={t("aiRes.brandHelp")}>
+            {columns.sources ? (
+              t("aiRes.brand")
+            ) : (
+              <span className="o-sr">{t("aiRes.brand")}</span>
+            )}
           </Th>
           {columns.site ? (
-            <Th help="Whether ChatGPT's answer cites a page on your site">
-              Site
-            </Th>
+            <Th help={t("aiRes.siteHelp")}>{t("aiRes.site")}</Th>
           ) : null}
-          {columns.sources ? <Th>Sources</Th> : null}
+          {columns.sources ? <Th>{t("aiRes.sources")}</Th> : null}
           <span role="columnheader">
-            <span className="o-sr">Details</span>
+            <span className="o-sr">{t("aiRes.details")}</span>
           </span>
         </div>
         <div className="o-tbody" role="rowgroup">
@@ -230,7 +234,7 @@ export function PromptResearchKeyword({
                 onClick={track}
               >
                 <PlusIcon aria-hidden />
-                <span className="o-t">Track prompts</span>
+                <span className="o-t">{t("aiRes.trackPrompts")}</span>
               </button>
             </SelectionDock>
           ) : null
@@ -239,22 +243,18 @@ export function PromptResearchKeyword({
         <Panel className="o-results" labelledBy="av-research-title">
           <header className="o-res-head">
             <h2 className="o-panel-title" id="av-research-title">
-              Questions about “{keyword}”
+              {t("aiRes.questionsAbout", { keyword })}
               {research.data ? (
                 <span className="o-count">{prompts.length}</span>
               ) : null}
             </h2>
             {research.data && prompts.length ? (
               <span className="av-research-sum">
-                <span>
-                  <b>{named}</b> named
-                </span>
-                <span>
-                  <b>{cited}</b> cited
-                </span>
+                <span>{t("aiRes.namedCount", { count: named })}</span>
+                <span>{t("aiRes.citedCount", { count: cited })}</span>
                 {trackedCount ? (
                   <span>
-                    <b>{trackedCount}</b> tracked
+                    {t("aiRes.trackedCount", { count: trackedCount })}
                   </span>
                 ) : null}
               </span>

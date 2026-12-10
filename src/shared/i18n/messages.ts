@@ -16,6 +16,10 @@ import {
   en as aiVisibilityTrackingEn,
   zhCN as aiVisibilityTrackingZh,
 } from "./messages/ai-visibility-tracking";
+import {
+  en as aiVisibilityResearchEn,
+  zhCN as aiVisibilityResearchZh,
+} from "./messages/ai-visibility-research";
 import { en as backlinksEn, zhCN as backlinksZh } from "./messages/backlinks";
 import {
   en as backlinksTablesEn,
@@ -194,6 +198,7 @@ export const en = {
   ...aiSearchPromptEn,
   ...aiVisibilityEn,
   ...aiVisibilityTrackingEn,
+  ...aiVisibilityResearchEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -247,6 +252,7 @@ const zhCN: Record<MessageKey, string> = {
   ...aiSearchPromptZh,
   ...aiVisibilityZh,
   ...aiVisibilityTrackingZh,
+  ...aiVisibilityResearchZh,
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {

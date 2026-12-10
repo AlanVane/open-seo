@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from "react";
 import { cssVars } from "@/client/components/optic";
 import {
   AI_ENGINE_LABELS,
-  aiObservationStatusLabel,
   type AiEngine,
   type AiObservationRow,
   type AiPrompt,
@@ -17,6 +16,7 @@ import {
   ResultMark,
 } from "./marks";
 import { aiDate, aiDay } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export type Execution = {
   observation: AiObservationRow;
@@ -40,6 +40,7 @@ export function AnswerGrid({
   selectedId: string | undefined;
   onSelect: (id: string) => void;
 }) {
+  const t = useT();
   const find = (runId: string, engine: AiEngine) =>
     executions.find(
       ({ run, observation }) =>
@@ -59,19 +60,25 @@ export function AnswerGrid({
       <div
         className="av-agrid"
         role="grid"
-        aria-label="Answers by AI model and run"
+        aria-label={t("aiRes.answersAria")}
         style={cssVars({ "--runs": String(runs.length) })}
       >
         <div className="av-agrid-row av-agrid-head" role="row">
           <span role="columnheader">
-            <span className="o-sr">AI model</span>
+            <span className="o-sr">{t("aiRes.aiModel")}</span>
           </span>
           {runs.map((run) => (
             <span
               key={run.id}
               role="columnheader"
               data-on={picked?.run.id === run.id ? "" : undefined}
-              title={`${aiDate(run.createdAt)}${run.trigger === "manual" ? " · Run now" : run.trigger === "baseline" ? " · First run" : ""}`}
+              title={`${aiDate(run.createdAt)}${
+                run.trigger === "manual"
+                  ? ` · ${t("aiRes.runNowTag")}`
+                  : run.trigger === "baseline"
+                    ? ` · ${t("aiRes.firstRunTag")}`
+                    : ""
+              }`}
             >
               {aiDay(run.createdAt)}
             </span>
@@ -128,6 +135,7 @@ export function AnswerView({
   prompt: AiPrompt | undefined;
   selected: Execution;
 }) {
+  const t = useT();
   const { observation, run } = selected;
   const result = answerResult(observation);
   const own = observation.brands.find((brand) => brand.own);
@@ -145,17 +153,17 @@ export function AnswerView({
             <ResultMark result={result} />
             {own?.mentioned
               ? own.cited
-                ? "Mentions and cites you"
-                : "Mentions you"
+                ? t("aiRes.verdict.mentionedCited")
+                : t("aiRes.verdict.mentioned")
               : own?.cited
-                ? "Cites you without mentioning you"
-                : "Doesn't mention you"}
+                ? t("aiRes.verdict.cited")
+                : t("aiRes.verdict.absent")}
           </span>
         ) : null}
       </header>
       {prompt && observation.prompt !== prompt.text ? (
         <p className="av-collected" data-ph-mask>
-          Asked as: {observation.prompt}
+          {t("aiRes.askedAs", { prompt: observation.prompt })}
         </p>
       ) : null}
       {observation.status === "completed" ? (
@@ -168,14 +176,18 @@ export function AnswerView({
         <div className="o-msg o-msg-divider o-compact">
           <h3>
             {observation.status === "failed"
-              ? `${AI_ENGINE_LABELS[observation.engine]} didn't return this answer`
-              : `${AI_ENGINE_LABELS[observation.engine]} · ${aiObservationStatusLabel(observation.status)}`}
+              ? t("aiRes.notReturned", {
+                  engine: AI_ENGINE_LABELS[observation.engine],
+                })
+              : `${AI_ENGINE_LABELS[observation.engine]} · ${t(
+                  "aiRes.inProgress",
+                )}`}
           </h3>
           <p>
             {observation.error
               ? getStandardErrorMessage(new Error(observation.error))
-              : "This answer isn't available yet."}{" "}
-            It's left out of visibility rates.
+              : t("aiRes.notAvailable")}{" "}
+            {t("aiRes.leftOut")}
           </p>
         </div>
       )}

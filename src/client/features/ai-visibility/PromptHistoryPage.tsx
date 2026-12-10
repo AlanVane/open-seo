@@ -15,6 +15,7 @@ import {
   useAiRunProgress,
   useAiVisibilityTracker,
 } from "./shared";
+import { useT } from "@/client/i18n/I18nProvider";
 
 /** One tracked prompt: every answer it got, by AI model and run. */
 export function PromptHistoryPage({
@@ -24,6 +25,7 @@ export function PromptHistoryPage({
   projectId: string;
   promptId: string;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const trackerQuery = useAiVisibilityTracker(projectId);
   const [checking, setChecking] = useState(false);
@@ -69,7 +71,7 @@ export function PromptHistoryPage({
                 to="/p/$projectId/ai-visibility"
                 params={{ projectId }}
               >
-                Prompt Tracking
+                {t("aiVis.title")}
               </Link>
             }
             title={
@@ -124,7 +126,7 @@ export function PromptHistoryPage({
         ) : history.isError ? (
           <Panel>
             <AiLoadFailed
-              title="This prompt's answers didn't load"
+              title={t("aiRes.promptHistoryError")}
               error={history.error}
               retry={() => void history.refetch()}
               retrying={history.isFetching}
@@ -161,11 +163,17 @@ export function PromptHistoryPage({
 }
 
 function PromptMeta({ prompt }: { prompt: AiPrompt | undefined }) {
-  if (!prompt) return <span className="av-status-dim">No longer tracked</span>;
+  const t = useT();
+  if (!prompt)
+    return <span className="av-status-dim">{t("aiRes.noLongerTracked")}</span>;
   return (
     <>
-      {prompt.branded ? <span className="av-pill">Branded</span> : null}
-      {prompt.paused ? <span className="av-pill">Paused</span> : null}
+      {prompt.branded ? (
+        <span className="av-pill">{t("aiVis.branded")}</span>
+      ) : null}
+      {prompt.paused ? (
+        <span className="av-pill">{t("aiVis.paused")}</span>
+      ) : null}
     </>
   );
 }
@@ -173,12 +181,18 @@ function PromptMeta({ prompt }: { prompt: AiPrompt | undefined }) {
 /** How a run started from this page ended. While it runs, the head's meter
  *  is its progress. */
 function RunLine({ run }: { run: AiRun }) {
+  const t = useT();
   return (
     <span className="av-status" role="status">
       <span className="av-status-dim">
-        Run {run.status === "failed" ? "failed" : "finished"} · {run.completed}{" "}
-        of {run.expected} answers collected
-        {run.failed ? `, ${run.failed} failed` : ""}
+        {t("aiRes.runLine", {
+          status: t(
+            run.status === "failed" ? "aiRes.runFailed" : "aiRes.runFinished",
+          ),
+          completed: run.completed,
+          expected: run.expected,
+        })}
+        {run.failed ? t("aiRes.runFailedExtra", { count: run.failed }) : ""}
       </span>
     </span>
   );

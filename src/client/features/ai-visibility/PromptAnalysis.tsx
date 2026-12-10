@@ -23,6 +23,7 @@ import {
   PromptRange,
   promptPeriod,
 } from "./PromptDateRange";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const VISIBLE_BRANDS = 5;
 
@@ -42,6 +43,7 @@ export function PromptAnalysis({
   history: Awaited<ReturnType<typeof getAiVisibilityResults>>;
   canRun: boolean;
 }) {
+  const t = useT();
   const [period, setPeriod] = useState(() => promptPeriod());
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [allBrands, setAllBrands] = useState(false);
@@ -98,12 +100,8 @@ export function PromptAnalysis({
           <span className="o-ic">
             <ChatCenteredTextIcon aria-hidden />
           </span>
-          <h3>No answers yet</h3>
-          <p>
-            {canRun
-              ? "Use Run now to collect what each AI model answers, who it names and what it cites."
-              : "This prompt has no answers. Resume it to collect them on the next run."}
-          </p>
+          <h3>{t("aiRes.noAnswersYet")}</h3>
+          <p>{t(canRun ? "aiRes.collectBody" : "aiRes.resumeBody")}</p>
         </div>
       </Panel>
     );
@@ -118,50 +116,53 @@ export function PromptAnalysis({
         <div className="av-psum-top">
           <div className="o-ov-head">
             <h2 className="o-sr" id="av-psum-title">
-              Answers in this period
+              {t("aiRes.answersInPeriod")}
             </h2>
             <PromptDateRange value={period} onChange={setPeriod} />
           </div>
           {executions.length ? (
             <dl className="o-metrics">
               <div className="o-metric">
-                <dt>Mentioned</dt>
+                <dt>{t("aiRes.mentioned")}</dt>
                 <dd>
                   <span className="o-v">
                     {own ? `${pct(own.mentions, own.answers) ?? 0}%` : "–"}
                   </span>
                   {own ? (
                     <span className="o-u">
-                      in {own.mentions} of {own.answers} answers
+                      {t("aiRes.inOfAnswers", {
+                        count: own.mentions,
+                        total: own.answers,
+                      })}
                     </span>
                   ) : null}
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Cited</dt>
+                <dt>{t("aiRes.citedMetric")}</dt>
                 <dd>
                   <span className="o-v">
                     {own ? `${pct(own.citations, own.answers) ?? 0}%` : "–"}
                   </span>
                   {own ? (
                     <span className="o-u">
-                      in {own.citations} of {own.answers} answers
+                      {t("aiRes.inOfAnswers", {
+                        count: own.citations,
+                        total: own.answers,
+                      })}
                     </span>
                   ) : null}
                 </dd>
               </div>
-              <div
-                className="o-metric"
-                title="Where answers mention you, on average (1 = mentioned first)"
-              >
-                <dt>Avg. position</dt>
+              <div className="o-metric" title={t("aiRes.avgPositionHelp")}>
+                <dt>{t("aiRes.avgPosition")}</dt>
                 <dd>
                   {own?.positionCount ? (
                     <>
                       <span className="o-v">
                         {(own.positionTotal / own.positionCount).toFixed(1)}
                       </span>
-                      <span className="o-u">when mentioned</span>
+                      <span className="o-u">{t("aiRes.whenMentioned")}</span>
                     </>
                   ) : (
                     <span className="o-v o-nil">–</span>
@@ -169,7 +170,7 @@ export function PromptAnalysis({
                 </dd>
               </div>
               <div className="o-metric">
-                <dt>Share of voice</dt>
+                <dt>{t("aiRes.shareOfVoice")}</dt>
                 <dd>
                   <span className="o-v">
                     {own && totalMentions
@@ -177,7 +178,7 @@ export function PromptAnalysis({
                       : "–"}
                   </span>
                   {own && totalMentions ? (
-                    <span className="o-u">of brand mentions</span>
+                    <span className="o-u">{t("aiRes.ofBrandMentions")}</span>
                   ) : null}
                 </dd>
               </div>
@@ -186,25 +187,31 @@ export function PromptAnalysis({
         </div>
         {executions.length ? (
           <div className="av-brands">
-            <h3 className="o-sub-title">Brands</h3>
-            <div role="table" aria-label="Brands in these answers">
+            <h3 className="o-sub-title">{t("aiRes.brands")}</h3>
+            <div role="table" aria-label={t("aiRes.brandsAria")}>
               <div className="av-brands-row av-brands-th" role="row">
-                <span role="columnheader">Brand</span>
-                <span role="columnheader">Mentioned in</span>
-                <span role="columnheader">Cited in</span>
+                <span role="columnheader">{t("aiRes.brand")}</span>
+                <span role="columnheader">{t("aiRes.mentionedIn")}</span>
+                <span role="columnheader">{t("aiRes.citedIn")}</span>
               </div>
               {shownBrands.map((brand) => (
                 <div
                   key={brand.domain}
                   className="av-brands-row"
                   role="row"
-                  title={`Mentioned in ${brand.mentions} of ${brand.answers} answers, cited in ${brand.citations}`}
+                  title={t("aiRes.brandRowTitle", {
+                    mentions: brand.mentions,
+                    answers: brand.answers,
+                    citations: brand.citations,
+                  })}
                 >
                   <span className="av-brands-name" role="cell">
                     <Favicon domain={brand.domain} />
                     <span>{aiBrandLabel(brand)}</span>
                     {brand.own ? (
-                      <span className="av-pill av-pill-you">You</span>
+                      <span className="av-pill av-pill-you">
+                        {t("aiVis.you")}
+                      </span>
                     ) : null}
                   </span>
                   <span role="cell">
@@ -223,8 +230,10 @@ export function PromptAnalysis({
                 onClick={() => setAllBrands(!allBrands)}
               >
                 {allBrands
-                  ? "Show fewer"
-                  : `Show ${summaries.length - VISIBLE_BRANDS} more`}
+                  ? t("aiRes.showFewer")
+                  : t("aiRes.showMore", {
+                      count: summaries.length - VISIBLE_BRANDS,
+                    })}
               </button>
             ) : null}
           </div>
@@ -233,11 +242,13 @@ export function PromptAnalysis({
             <span className="o-ic">
               <ClockCounterClockwiseIcon aria-hidden />
             </span>
-            <h3>No answers in this period</h3>
+            <h3>{t("aiRes.noAnswersPeriod")}</h3>
             <p>
-              {periodIsValid(period)
-                ? "Choose a longer period to see this prompt's answers."
-                : "Choose a start date on or before the end date."}
+              {t(
+                periodIsValid(period)
+                  ? "aiRes.longerPeriod"
+                  : "aiRes.startBeforeEnd",
+              )}
             </p>
             <div className="o-actions">
               <button
@@ -245,18 +256,21 @@ export function PromptAnalysis({
                 className="o-btn o-btn-secondary o-sm"
                 onClick={() => setPeriod(promptPeriod(PromptRange.All))}
               >
-                Show all history
+                {t("aiRes.showAllHistory")}
               </button>
             </div>
           </div>
         )}
       </section>
       {selected ? (
-        <section className="o-panel o-thick o-cast" aria-label="Answers">
+        <section
+          className="o-panel o-thick o-cast"
+          aria-label={t("aiRes.answers")}
+        >
           {showGrid ? (
             <div className="av-answers-top">
               <div className="o-sub-head">
-                <h2 className="o-sub-title">Answers</h2>
+                <h2 className="o-sub-title">{t("aiRes.answers")}</h2>
                 <ResultLegend />
               </div>
               <AnswerGrid
@@ -276,10 +290,7 @@ export function PromptAnalysis({
         </section>
       ) : null}
       {history.truncated ? (
-        <p className="av-foot-note">
-          History covers the latest 50 project runs. Older answers aren't in
-          these numbers.
-        </p>
+        <p className="av-foot-note">{t("aiRes.historyNote")}</p>
       ) : null}
     </>
   );
