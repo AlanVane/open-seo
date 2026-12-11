@@ -1,0 +1,80 @@
+---
+title: "SEO Audit Agent Skill"
+description: "用 AI agent 审计一个网站，弄清它重要的 SEO 问题、值得做的改进，以及对流量和业务的可能影响。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+<RunSkillCallout command="/seo-audit" />
+
+SEO Audit Agent Skill 审计一个网站，写一份谁都能看懂、能用的简明 HTML 报告，包括从没做过 SEO 的人。
+
+你的 agent 检查网站的技术健康度、重要页面、外链和搜索可见度。它用实时搜索结果检验排名假设，把拟做工作的可能收益和工作量放在一起称量。报告解释发现的问题、拟做的改动会怎样影响流量或潜在客户，以及可能的收益是否对得起这份工作量。它把确认的发现和假设分开，并在审计没有找到值得做的实质改进时直说。
+
+技能就是一份 `SKILL.md` 指令，所以在 Claude Code、Codex 或任何支持 skills 格式的 agent 里都能跑。它通过 [SEO Report 技能](/docs/skills/seo-report)交付：写好的页面保存到你的 OpenSEO 项目，出现在项目的 Reports 页，团队里任何人都能打开或打印成 PDF。
+
+## 这个技能帮你的 agent 做什么
+
+- 爬取网站、读带优先级的问题清单，并用站点地图把爬取漏掉的页面族群补上。
+- 检查外链、流量估算，以及哪些页面出现在相关搜索里。
+- 并排读每个重要族群里的强页面和弱页面，判断每个页面是否用具体、准确的信息回答了自己搜索者的问题。
+- 用实时搜索结果检验排名假设，再定优先级。
+- 在不同类型的工作里列一张机会清单，然后挑出可能收益对得起工作量的那几个。容易修的或原始搜索量大的并不自动胜出。
+- 用撑起它的数字解释每条建议，配一个框起来的 "Do this" 步骤清单、简短的 "Why" 要点、一张紧凑的证据表，必要时再给一个带标注的流量情景。
+- 把称量过的其他一切都放进一张 "What else we checked" 表，每行一行决策，让重要的发现不会被丢掉。
+- 每个技术术语第一次出现时用平实的英文解释。
+- 把结果存成单页 HTML 到你的项目，团队里任何人都能打开或打印。
+
+## 什么时候用它
+
+报告是写给 SEO 新手看的时候用：客户、创始人、有播客或摄影网站的朋友。那个新手就是你时，它也是好的第一个技能，因为报告本身就把一切解释清楚。
+
+它如实处理坏掉的站点。域名挂了或爬了一半，agent 写之前先查原因，建议跟着变：过期证书和已死但后继站还活着的域名，各需要不同的应对。
+
+## 你会得到什么
+
+项目 Reports 页上的一份报告。开头是一句总评，加一个编号的 "What to do" 清单，列出 1 到 3 个动作，各带价值。每个动作有自己的小节，点名一个页面或一小组页面：撑起它的数字、"Do this" 下的步骤、"Why" 下的理由，和一张小证据表。"What else we checked" 表列出审计称量过的其他机会和它们没被选上的原因。完整证据放在末尾可展开的小节里。长度不固定：文字保持轻，数据保持可见。对话里你会收到链接、总评和首要建议。
+
+## 怎么获得最好的结果
+
+- 给 agent 一个域名。
+- 说明报告写给谁。
+- 提你已经知道的事，比如网站迁移或旧域名。
+- 想核查 agent 的工作，就让它展示验证过的事实。
+- 需要花钱上限的话，给 agent 一个研究预算。
+
+## 审计 Shopify 店铺
+
+Shopify 常用 429（Too Many Requests）拒绝爬虫，所以对 Shopify 店铺的审计可能返回很短的结果，或一个页面都没有。发生时报告会说明，并指导你的 agent 打开 Render JavaScript 重跑审计，它用浏览器加载页面，通常能过。应用里，审计报告上就有这个按钮。
+
+爬虫访问签名挡不住这些拒绝。Shopify 直接封锁爬虫时，报告才会要一个。店铺是你的话，一分钟就能建好：
+
+1. 在 Shopify admin，去 **Online Store → Preferences → Crawler access**，点 **Create signature**。
+2. 选你审计的域名（比如 `www.your-store.com`）和最长三个月的有效期。
+3. 复制 `Signature-Input` 和 `Signature` 两个值。Shopify 还会显示一个 `Signature-Agent` 值；你不需要它，OpenSEO 替你发。
+
+签名只对你选的那个域名有效，所以 `www.your-store.com` 和 `your-store.com` 各要一个。
+
+把两个值粘进 OpenSEO：在审计报告顶部的警告里，或 **Project settings → Integrations → Crawler access** 下。保存时 OpenSEO 会对照 Shopify 公布的密钥核验签名。它是给别的域名建的，或复制时截断了一个值，OpenSEO 会告诉你而不是存下来。之后对该域名的每个审计请求都带上签名，可以立刻重跑审计。签名存在该网站的项目上，你组织里审计同一域名的其他项目也用它。
+
+Shopify 签名最长三个月，不能续。过期后 OpenSEO 不再发送签名，审计报告会告诉你。建一个新签名，粘在原来的地方替换旧的。
+
+OpenSEO 存储前加密签名，保存后不再显示，只发给它建的那个域名。自托管的话，存签名之前先设 `BETTER_AUTH_SECRET`（至少 32 字符），因为它就是加密密钥。
+
+## 配合 OpenSEO MCP
+
+设置好 [OpenSEO MCP](/docs/mcp)，你的 agent 才能跑审计、读外链数据、流量估算和关键词点子。站点审计包含在每个套餐里（免费套餐最多 50 页）；外链、域名、排名、实时搜索和关键词查询消耗额度。研究确实能改变诊断或优先级时，技能会加深调查，复用相关证据，并遵守明确的预算。成本随调查深度变化，不是固定的查询配额。
+
+## 阅读技能源文件
+
+源 `SKILL.md` 在 GitHub 上：
+
+- [SEO Audit 技能](https://github.com/every-app/open-seo/tree/main/.agents/skills/seo-audit)
+
+## 相关技能
+
+- [SEO Report](/docs/skills/seo-report)：写报告并存报告的共享技能。
+- [SEO Coach](/docs/skills/seo-coach)：拿不准先跑这个工作流对不对时。
+- [Keyword Research](/docs/skills/keyword-research)：为建议背后建关键词计划。
+- [Link Prospecting](/docs/skills/link-prospecting)：报告建议做外链外联、你想超出第一批外联对象时。
+- [Competitor Analysis](/docs/skills/competitor-analysis)：基础处理完、想研究谁排在你前面时。

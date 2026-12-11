@@ -1,0 +1,159 @@
+---
+title: "Agent 设置"
+description: "把你的 AI agent 接入 OpenSEO，并保持它的 SEO 技能最新。"
+---
+
+OpenSEO 通过 MCP 把你的 agent 接到实时 SEO 数据。技能为它提供可复用的工作流，覆盖关键词研究、审计、竞品研究等 SEO 任务。
+
+OpenSEO 插件自带技能；连接器（Connectors）和 MCP 直连不带。[安装技能](/docs/skills/setup)介绍如何查看你的 agent 已有哪些，以及怎么补上。
+
+## Claude 和 ChatGPT
+
+从它们的应用目录添加 OpenSEO，用你的 OpenSEO 账户登录即可，不需要设置提示词，也不需要终端。
+
+<AddToAgentButtons />
+
+- **Claude：**添加 [OpenSEO connector](https://claude.ai/directory/connectors/openseo)，它让 Claude 在网页、桌面和移动端使用 OpenSEO 的工具。Claude Code、Claude Cowork 和 SEO 技能见 [Claude 指南](/docs/claude-code-plugin)。
+- **ChatGPT：**安装 [OpenSEO plugin for ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6abddd2c7e4c819191f1398c4bd8e9b3)，它会在 chatgpt.com 和桌面应用里加上 OpenSEO 的工具和 SEO 技能。[ChatGPT 设置指南](/docs/chatgpt)有安装步骤，也提供没有插件时的自定义连接方案。如果把下面的设置提示词粘贴进普通 ChatGPT 对话，它会让你去装插件。
+
+## 设置你的 agent
+
+把这段提示词复制到 Claude Code、Claude Cowork、Codex、Grok Bot、Hermes 或其他 agent 里。它会让你的 agent 用自己支持的安装方式，并引导你完成需要你亲手做的步骤。
+
+<AgentPrompt kind="setup" />
+
+浏览器提示时批准 OpenSEO 登录。设置完成后，让 agent 用 **SEO Coach** 帮你选下一步做什么。
+
+这段提示词也可以从 [OpenSEO 的 Agent 设置页](https://app.openseo.so/ai)复制。自托管实例请用它自己的 Agent 设置页，这样提示词里才是你自己的服务器地址。
+
+想自己动手设置？按下面针对你的 agent 的说明操作。如果设置提示词已经完成了安装，直接跳到[更新你的技能](#update-your-skills)。
+
+### Claude Code
+
+在 Claude Code 里运行以下命令，安装 MCP 和公开的 SEO 技能：
+
+```text
+/plugin marketplace add every-app/open-seo
+/plugin install openseo@openseo
+```
+
+如果 Claude 让你激活插件，运行 `/reload-plugins`。跟着登录提示操作，然后试试 `/openseo:seo-coach`。排查问题见 [Claude Code 插件指南](/docs/claude-code-plugin)。
+
+### Claude Cowork
+
+从 **Customize → Plugins → Add marketplace → Add from a repository** 安装 OpenSEO 插件，填入 `https://github.com/every-app/open-seo`。它会装上 MCP 和公开的 SEO 技能。详细步骤和 Free 套餐选项见 [Claude Cowork 安装步骤](/docs/claude-code-plugin#install-in-claude-cowork)。
+
+### ChatGPT 桌面应用里的 Codex
+
+打开 **Codex**，新建对话，粘贴上面的设置提示词。浏览器提示时批准 OpenSEO 登录；如果 Codex 需要加载工具，就再开一个新对话。问它：“Use OpenSEO to check my connection and list my projects.”。这项检查不消耗 OpenSEO 额度。
+
+手动设置走 [Codex 插件指南](/docs/codex-plugin#desktop-app)。Codex 访问权限见 [OpenAI 的套餐支持说明](https://learn.chatgpt.com/docs/pricing)。本地安装的 Codex 不会连接 chatgpt.com。
+
+### Codex CLI
+
+在终端运行：
+
+```bash
+codex plugin marketplace add every-app/open-seo
+codex plugin add openseo@openseo
+```
+
+插件还没出现就重启或重载 Codex，然后登录：
+
+```bash
+codex mcp login openseo
+```
+
+让 Codex 用 SEO Coach。排查问题见 [Codex 插件指南](/docs/codex-plugin)。通过桌面目录安装的插件，用那个目录自己的管理入口。
+
+### Hermes
+
+用上面的设置提示词连接 MCP。要通过 Hermes 技能中心安装 SEO Coach，在终端运行：
+
+```bash
+hermes skills install every-app/open-seo/plugins/openseo/skills/seo-coach
+```
+
+其他想要的 [OpenSEO 技能](/docs/skills)照此重复。通过中心安装的技能保留来源，Hermes 之后能检查更新。见 [Hermes 技能管理](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills)。
+
+### Grok Bot
+
+把设置提示词粘贴到你的 Bot。侧栏的 **Marketplace** 用来管理打包的技能和连接器。私有技能在 **Your plugins → Manage plugins and skills → Private skills** 下。私有技能在你的所有 Bot 之间共享。
+
+Bot 给出的需要你亲手完成的步骤，照它的指示做。见 [Grok Bot skills](https://docs.x.ai/grok-bot/skills-routines-and-automations)。
+
+### Claude 网页版和其他 agent
+
+先按 [MCP 连接指南](/docs/mcp)连接，再通过你的 agent 支持的技能管理器装技能。Claude 在 **Customize → Skills** 下管理自定义技能。付费 Claude 套餐上，[OpenSEO 插件](/docs/claude-code-plugin#install-in-claude-cowork)一步装好两者。
+
+支持 skills CLI 的 agent，交互式选择公开的 OpenSEO 技能：
+
+```bash
+npx skills add https://github.com/every-app/open-seo/tree/main/plugins/openseo/skills
+```
+
+选当前的 agent 和你偏好的安装范围。OpenSEO 插件已经供了技能就跳过这步。其他选项见[手动技能安装](/docs/skills/setup)。
+
+## 更新你的技能
+
+ChatGPT 用[插件或自定义连接的更新步骤](/docs/chatgpt#update-openseo)。自定义 MCP 连接没有打包的技能文件可更新。
+
+OpenSEO 发布改进后的技能时，更新你 agent 里安装的副本。只更新 MCP 连接不会更新那些文件。
+
+把这段提示词粘贴到你使用 OpenSEO 的 agent 里。它会让 agent 检查技能是怎么装的，并保留你的连接设置和个人改动。
+
+<AgentPrompt kind="update" />
+
+手动更新就用下面对应你安装方式的步骤。
+
+### 更新 Claude Code 插件
+
+在 Claude Code 里运行：
+
+```text
+/plugin marketplace update openseo
+/plugin update openseo@openseo
+/reload-plugins
+```
+
+可以在 `/plugin` → **Marketplaces** → **openseo** → **Enable auto-update** 开启自动更新。第三方市场默认关闭。Claude 提示激活更新时重载即可。见 [Claude 的插件更新文档](https://code.claude.com/docs/en/discover-plugins#configure-auto-updates)。
+
+### 更新 Codex CLI 插件
+
+在终端运行：
+
+```bash
+codex plugin marketplace upgrade openseo
+```
+
+更新后的技能没出现就重载或重启 Codex。命令被拒就查 `codex plugin --help`，看你这个版本支持哪些命令。见 [OpenAI 的市场文档](https://developers.openai.com/plugins/build/plugins)。
+
+### 更新 Hermes 中心技能
+
+先检查更新，再按名字逐个更新装过的 OpenSEO 技能，例如：
+
+```bash
+hermes skills check
+hermes skills update seo-coach
+```
+
+其他装过的 OpenSEO 技能照此重复。Hermes 默认跳过本地改过的技能；替换前先看看那些改动，确定要放弃才加 `--force`。见 [Hermes 的更新机制](https://hermes-agent.nousresearch.com/docs/user-guide/features/skills#update-lifecycle)。
+
+### 更新用 skills CLI 装的技能
+
+先列出你的安装，再按名字更新 OpenSEO 技能，例如：
+
+```bash
+npx skills list
+npx skills update seo-coach seo-audit
+```
+
+用你实际安装的名字，并选同一个项目或全局范围。全局技能传 `-g`，项目技能传 `-p`。更新前备份个人改动。要选新增的工作流，单独跑一次安装命令。见 [skills CLI 文档](https://github.com/vercel-labs/skills#skills-update)。
+
+### 更新 Grok Bot 或手动复制的技能
+
+用上面的更新提示词。Grok Bot 打开 **Marketplace → Your plugins → Manage plugins and skills** 找到装过的技能或插件。它的公开文档目前没有给出上游的技能更新命令，用你手上版本提供的管理入口即可。
+
+手动复制的技能，把你装的副本和 [OpenSEO 公开技能目录](https://github.com/every-app/open-seo/tree/main/plugins/openseo/skills)对比。保留个人改动，整个技能文件夹（含辅助文件）整体替换。上传的技能用你 agent 的技能管理器处理，比如 Claude 的 **Customize → Skills**。
+
+更新完后，必要时重载技能或开新会话。开始下一个 SEO 任务前，让 agent 确认它能找到更新后的 OpenSEO 技能。

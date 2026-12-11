@@ -1,0 +1,60 @@
+---
+title: "SEO Report Agent Skill"
+description: "每个 OpenSEO 工作流都通过它交付报告：一页自包含的 HTML，保存到你的项目，谁都能读、能打印。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+SEO Report Agent Skill 是其他 OpenSEO 工作流把成果交到你手里的方式。
+
+它不单独运行。agent 做完审计、关键词研究或竞品分析后，这个技能告诉它怎么把结果写成一页自包含的 HTML 并保存到你的项目。页面出现在 OpenSEO 项目的 Reports 页，团队里任何人都能打开、在手机上读、打印成 PDF。
+
+## 这个技能帮你的 agent 做什么
+
+- 写一页 HTML 而不是一大墙聊天文字，用共享的起始模板让每份报告长相一致。agent 写报告时从 OpenSEO 拉取格式，所以就算你装的技能旧了，报告也跟得上当前格式。
+- 每份报告开头都是一句总评，加一个编号的 "What to do" 清单，列出 1 到 3 个动作，第一屏就告诉你该做什么。
+- 每个动作有自己的小节：撑起它的数字、要做的步骤、理由和证据。更长的表格和方法放在后面。
+- 写完后逐行重读草稿，删掉你不会想念的东西：重复标题的句子，没人问过的免责说明。
+- 用 `save_report` 存到项目，让它挂在这份报告说的那个网站上，明天也找得到。
+- 先看项目里已有的报告，如果是在修正自己那次运行的结果，就更新原有报告，而不是留给你三份几乎一样的副本。
+- 报告保持自包含：所有样式都在文件里，不联网取任何东西，完全没网也能正确打印。
+- 页面旁边写一份简短摘要，让 agent 或下一个 agent 不用重读整份报告就能接手。
+- 在动作旁边写明它的价值，把实测结果和估计、假设分开。
+- 在对话里回复链接、总评和首要建议及其预期收益（工具支持的话）。
+
+## 你会得到什么
+
+项目里的一页报告，标题像 "Keyword research: self-hosted apps"，或纯讲你自己网站的 "SEO audit"。标题点出报告类型和主题，略去你自己的网站和日期：日期在标题下方，Reports 列表显示每份报告的最后更新时间。同类第二份报告会加上月份，比如 "SEO audit, December 2026"。关于别的网站的报告会带上那个域名，主题才清楚；没设网站的项目里的报告也一样。从侧栏的 Reports 页打开。报告上方的按钮可全屏或在新标签页打开，菜单里的 **Export** 保存 PDF。分享、导出和模板见 [Reports](/docs/reports)。
+
+报告免费。不消耗额度，项目里能存多少也没有实际上限。Reports 页显示最近的 100 份。
+
+## 分享报告
+
+报告默认私有。在托管版 OpenSEO 上，让 agent「make this report public and give me the share link」。也可以要已有的公开链接，或让报告重新变回私有。保存编辑不会动分享设置。
+
+也可以打开一份报告，点 Share，打开 Public link。把链接发给客户或队友，他们不需要 OpenSEO 账户。链接始终显示最新保存的版本，也不会被搜索引擎收录。关掉开关链接就失效，一分钟内新访客就进不来了。
+
+## 怎么获得最好的结果
+
+- 要工作流，不要直接要报告："audit badseo.dev" 自己就会产出一份。
+- 想要修正而不是再来一份，就说出来，agent 会更新同一页。
+- 说明报告写给谁。agent 会写进署名行，并调整语言配合。
+- 报告没有版本历史，也不能撤销，修正会覆盖原有内容。
+
+## 报告模板
+
+模板是一类报告的可复用简报：写给谁、有哪些节、按什么顺序、语气怎么样、怎么落款。在 Templates 页创建，入口是项目里的 Reports 页。模板属于项目；想在别处复用，让 agent 在第一个项目里列出它，在第二个项目里存一份副本。
+
+agent 能看到项目的模板，你点名某个模板、或要它描述的那类报告时（"write the client-ready audit summary for badseo.dev"），它会照着做。普通的一句 "audit this site" 还是用技能自带的格式。模板替换的是小节和语气，从不改变页面的构建方式，所以报告照样能打印、照样能在手机上打开。
+
+## 阅读技能源文件
+
+源 `SKILL.md` 在 GitHub 上。它拉取的报告格式和起始模板由 OpenSEO 的 `get_report_format` 工具提供。
+
+- [SEO Report 技能](https://github.com/every-app/open-seo/tree/main/.agents/skills/seo-report)
+
+## 相关技能
+
+- [SEO Audit](/docs/skills/seo-audit)：大多数人经由这个工作流认识本技能。
+- [Competitor Analysis](/docs/skills/competitor-analysis) 和 [Keyword Research](/docs/skills/keyword-research)：以同样方式交付。
+- [SEO Coach](/docs/skills/seo-coach)：拿不准先跑哪个工作流时。

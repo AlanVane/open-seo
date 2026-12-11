@@ -1,0 +1,31 @@
+{
+  "pages": [
+    "---开始使用---",
+    "agent-setup",
+    "[安装技能](/zh-cn/docs/skills/setup)",
+    "chatgpt",
+    "claude-code-plugin",
+    "codex-plugin",
+    "mcp",
+    "stripe-projects",
+    "---指南---",
+    "ai-visibility",
+    "rank-tracking",
+    "site-audits",
+    "reports",
+    "embeds",
+    "google-integrations",
+    "skills",
+    "---账户---",
+    "billing",
+    "teams",
+    "---参考---",
+    "mcp-tools",
+    "crawler",
+    "troubleshooting",
+    "---自托管---",
+    "[概览](/zh-cn/docs/self-hosting)",
+    "[Docker](/zh-cn/docs/self-hosting/docker)",
+    "[Cloudflare](/zh-cn/docs/self-hosting/cloudflare)"
+  ]
+}

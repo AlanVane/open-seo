@@ -1,0 +1,56 @@
+---
+title: "Keyword Research Agent Skill"
+description: "用 Claude Code、Codex 或其他 AI agent，从实时 SEO 数据里找出关键词机会。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+<RunSkillCallout command="/keyword-research" />
+
+Keyword Research Agent Skill 帮你找出网站能做的关键词。
+
+agent 拉取关键词点子、查难度、看 SERP，再对照你的公司、网站和目标筛选词条。
+
+你会得到一组按优先级排好的机会，每条都注明为什么合适、排名难度大概多大、下一步做什么。
+
+## 这个技能帮你的 agent 做什么
+
+- 从种子话题、产品、页面、竞争对手或受众问题出发研究关键词。
+- 评估搜索量、难度、CPC、意图和 SERP 竞争程度。
+- 滤掉不相关、重复、纯品牌词或偏离策略的词条。
+- 决定哪些关键词现在做、哪些存着以后做、哪些送去聚类。
+- 存回 OpenSEO 之前先问你。
+
+## 什么时候用
+
+有话题或市场，但还不知道哪些搜索值得做时，用这个技能。
+
+写新页面、规划内容路线图、翻新着陆页，或判断一个话题的搜索需求够不够大之前，它都帮得上。
+
+## 你会得到什么
+
+agent 应该先给出最优先的 1 到 3 个要新建或重做的页面，每个都带该做的关键词、标题草稿和背后的搜索结果证据，再给一份更长、以后回头处理的关键词列表。好的结果会解释一个关键词为什么有用，而不只是它有没有搜索量。
+
+## 怎么获得最好的结果
+
+- 给 agent 1 到 5 个集中的种子话题。
+- 告诉它你在意的产品、受众或页面类型。
+- 目标国家或语言有影响时提一句。
+- 遇到含义模糊或高价值的词条，让 agent 去看 SERP。
+- 保存选中的关键词到 OpenSEO 前先确认。
+
+## 配合 OpenSEO MCP 使用
+
+设置好 [OpenSEO MCP](/docs/mcp)，你的 agent 就能研究实时关键词指标、查看 Google SERP、检查已存关键词，并在你确认后保存选中的词条。
+
+## 阅读技能源文件
+
+源 `SKILL.md` 在 GitHub 上：
+
+- [Keyword Research 技能](https://github.com/every-app/open-seo/tree/main/.agents/skills/keyword-research)
+
+## 相关技能
+
+- [Keyword Clustering](/docs/skills/keyword-clustering)：把选中的关键词归成页面组。
+- [Competitive Landscape](/docs/skills/competitive-landscape)：了解更大的市场。
+- [Competitor Analysis](/docs/skills/competitor-analysis)：研究单个竞争对手的排名关键词。
