@@ -76,6 +76,29 @@ import { Route as MarketingFeaturesRankTrackingRouteImport } from './routes/_mar
 import { Route as MarketingFeaturesSavedKeywordsRouteImport } from './routes/_marketing/features/saved-keywords'
 import { Route as MarketingFeaturesSiteAuditRouteImport } from './routes/_marketing/features/site-audit'
 import { Route as MarketingLibraryIndexRouteImport } from './routes/_marketing/library/index'
+import { Route as MarketingZhCnIndexRouteImport } from './routes/_marketing/zh-cn/index'
+import { Route as MarketingZhCnAboutRouteImport } from './routes/_marketing/zh-cn/about'
+import { Route as MarketingZhCnAhrefsAlternativeRouteImport } from './routes/_marketing/zh-cn/ahrefs-alternative'
+import { Route as MarketingZhCnAhrefsPricingRouteImport } from './routes/_marketing/zh-cn/ahrefs-pricing'
+import { Route as MarketingZhCnBacklinkCheckerRouteImport } from './routes/_marketing/zh-cn/backlink-checker'
+import { Route as MarketingZhCnCompetitorAnalysisRouteImport } from './routes/_marketing/zh-cn/competitor-analysis'
+import { Route as MarketingZhCnCompetitorKeywordFinderRouteImport } from './routes/_marketing/zh-cn/competitor-keyword-finder'
+import { Route as MarketingZhCnDomainAgeCheckerRouteImport } from './routes/_marketing/zh-cn/domain-age-checker'
+import { Route as MarketingZhCnGoogleSearchConsoleMcpRouteImport } from './routes/_marketing/zh-cn/google-search-console-mcp'
+import { Route as MarketingZhCnKeywordGeneratorRouteImport } from './routes/_marketing/zh-cn/keyword-generator'
+import { Route as MarketingZhCnOpenSourceSeoRouteImport } from './routes/_marketing/zh-cn/open-source-seo'
+import { Route as MarketingZhCnOpenseoVsDataforseoRouteImport } from './routes/_marketing/zh-cn/openseo-vs-dataforseo'
+import { Route as MarketingZhCnPricingRouteImport } from './routes/_marketing/zh-cn/pricing'
+import { Route as MarketingZhCnRoadmapRouteImport } from './routes/_marketing/zh-cn/roadmap'
+import { Route as MarketingZhCnSemrushAlternativeRouteImport } from './routes/_marketing/zh-cn/semrush-alternative'
+import { Route as MarketingZhCnSemrushPricingRouteImport } from './routes/_marketing/zh-cn/semrush-pricing'
+import { Route as MarketingZhCnSeoReportRouteImport } from './routes/_marketing/zh-cn/seo-report'
+import { Route as MarketingZhCnSerpSimulatorRouteImport } from './routes/_marketing/zh-cn/serp-simulator'
+import { Route as MarketingZhCnSpamScoreCheckerRouteImport } from './routes/_marketing/zh-cn/spam-score-checker'
+import { Route as MarketingZhCnSupportRouteImport } from './routes/_marketing/zh-cn/support'
+import { Route as MarketingZhCnToolsRouteImport } from './routes/_marketing/zh-cn/tools'
+import { Route as MarketingZhCnWebsiteTrafficCheckerRouteImport } from './routes/_marketing/zh-cn/website-traffic-checker'
+import { Route as MarketingZhCnWhyOpenseoRouteImport } from './routes/_marketing/zh-cn/why-openseo'
 import { Route as ZhCnDocsIndexRouteImport } from './routes/zh-cn/docs/index'
 import { Route as ZhCnDocsSplatRouteImport } from './routes/zh-cn/docs/$'
 import { Route as MarketingLibraryAiAgentSeoIndexRouteImport } from './routes/_marketing/library/ai-agent-seo/index'
@@ -111,6 +134,17 @@ import { Route as MarketingLibrarySiteAuditIndexBloatRouteImport } from './route
 import { Route as MarketingLibrarySiteAuditSeoAuditReportTemplateRouteImport } from './routes/_marketing/library/site-audit/seo-audit-report-template'
 import { Route as MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRouteImport } from './routes/_marketing/library/site-audit/technical-seo-audit-checklist'
 import { Route as MarketingSeoReportRTokenRouteImport } from './routes/_marketing/seo-report_.r.$token'
+import { Route as MarketingZhCnFeaturesIndexRouteImport } from './routes/_marketing/zh-cn/features/index'
+import { Route as MarketingZhCnFeaturesAiBrandVisibilityRouteImport } from './routes/_marketing/zh-cn/features/ai-brand-visibility'
+import { Route as MarketingZhCnFeaturesAiSearchPromptsRouteImport } from './routes/_marketing/zh-cn/features/ai-search-prompts'
+import { Route as MarketingZhCnFeaturesBacklinkCheckerRouteImport } from './routes/_marketing/zh-cn/features/backlink-checker'
+import { Route as MarketingZhCnFeaturesBacklinksRouteImport } from './routes/_marketing/zh-cn/features/backlinks'
+import { Route as MarketingZhCnFeaturesDomainOverviewRouteImport } from './routes/_marketing/zh-cn/features/domain-overview'
+import { Route as MarketingZhCnFeaturesKeywordResearchRouteImport } from './routes/_marketing/zh-cn/features/keyword-research'
+import { Route as MarketingZhCnFeaturesMcpRouteImport } from './routes/_marketing/zh-cn/features/mcp'
+import { Route as MarketingZhCnFeaturesRankTrackingRouteImport } from './routes/_marketing/zh-cn/features/rank-tracking'
+import { Route as MarketingZhCnFeaturesSavedKeywordsRouteImport } from './routes/_marketing/zh-cn/features/saved-keywords'
+import { Route as MarketingZhCnFeaturesSiteAuditRouteImport } from './routes/_marketing/zh-cn/features/site-audit'
 
 const CampaignRoute = CampaignRouteImport.update({
   id: '/_campaign',
@@ -468,6 +502,136 @@ const MarketingLibraryIndexRoute = MarketingLibraryIndexRouteImport.update({
   path: '/library/',
   getParentRoute: () => MarketingRoute,
 } as any)
+const MarketingZhCnIndexRoute = MarketingZhCnIndexRouteImport.update({
+  id: '/zh-cn/',
+  path: '/zh-cn/',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnAboutRoute = MarketingZhCnAboutRouteImport.update({
+  id: '/zh-cn/about',
+  path: '/zh-cn/about',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnAhrefsAlternativeRoute =
+  MarketingZhCnAhrefsAlternativeRouteImport.update({
+    id: '/zh-cn/ahrefs-alternative',
+    path: '/zh-cn/ahrefs-alternative',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnAhrefsPricingRoute =
+  MarketingZhCnAhrefsPricingRouteImport.update({
+    id: '/zh-cn/ahrefs-pricing',
+    path: '/zh-cn/ahrefs-pricing',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnBacklinkCheckerRoute =
+  MarketingZhCnBacklinkCheckerRouteImport.update({
+    id: '/zh-cn/backlink-checker',
+    path: '/zh-cn/backlink-checker',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnCompetitorAnalysisRoute =
+  MarketingZhCnCompetitorAnalysisRouteImport.update({
+    id: '/zh-cn/competitor-analysis',
+    path: '/zh-cn/competitor-analysis',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnCompetitorKeywordFinderRoute =
+  MarketingZhCnCompetitorKeywordFinderRouteImport.update({
+    id: '/zh-cn/competitor-keyword-finder',
+    path: '/zh-cn/competitor-keyword-finder',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnDomainAgeCheckerRoute =
+  MarketingZhCnDomainAgeCheckerRouteImport.update({
+    id: '/zh-cn/domain-age-checker',
+    path: '/zh-cn/domain-age-checker',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnGoogleSearchConsoleMcpRoute =
+  MarketingZhCnGoogleSearchConsoleMcpRouteImport.update({
+    id: '/zh-cn/google-search-console-mcp',
+    path: '/zh-cn/google-search-console-mcp',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnKeywordGeneratorRoute =
+  MarketingZhCnKeywordGeneratorRouteImport.update({
+    id: '/zh-cn/keyword-generator',
+    path: '/zh-cn/keyword-generator',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnOpenSourceSeoRoute =
+  MarketingZhCnOpenSourceSeoRouteImport.update({
+    id: '/zh-cn/open-source-seo',
+    path: '/zh-cn/open-source-seo',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnOpenseoVsDataforseoRoute =
+  MarketingZhCnOpenseoVsDataforseoRouteImport.update({
+    id: '/zh-cn/openseo-vs-dataforseo',
+    path: '/zh-cn/openseo-vs-dataforseo',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnPricingRoute = MarketingZhCnPricingRouteImport.update({
+  id: '/zh-cn/pricing',
+  path: '/zh-cn/pricing',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnRoadmapRoute = MarketingZhCnRoadmapRouteImport.update({
+  id: '/zh-cn/roadmap',
+  path: '/zh-cn/roadmap',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnSemrushAlternativeRoute =
+  MarketingZhCnSemrushAlternativeRouteImport.update({
+    id: '/zh-cn/semrush-alternative',
+    path: '/zh-cn/semrush-alternative',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnSemrushPricingRoute =
+  MarketingZhCnSemrushPricingRouteImport.update({
+    id: '/zh-cn/semrush-pricing',
+    path: '/zh-cn/semrush-pricing',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnSeoReportRoute = MarketingZhCnSeoReportRouteImport.update({
+  id: '/zh-cn/seo-report',
+  path: '/zh-cn/seo-report',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnSerpSimulatorRoute =
+  MarketingZhCnSerpSimulatorRouteImport.update({
+    id: '/zh-cn/serp-simulator',
+    path: '/zh-cn/serp-simulator',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnSpamScoreCheckerRoute =
+  MarketingZhCnSpamScoreCheckerRouteImport.update({
+    id: '/zh-cn/spam-score-checker',
+    path: '/zh-cn/spam-score-checker',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnSupportRoute = MarketingZhCnSupportRouteImport.update({
+  id: '/zh-cn/support',
+  path: '/zh-cn/support',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnToolsRoute = MarketingZhCnToolsRouteImport.update({
+  id: '/zh-cn/tools',
+  path: '/zh-cn/tools',
+  getParentRoute: () => MarketingRoute,
+} as any)
+const MarketingZhCnWebsiteTrafficCheckerRoute =
+  MarketingZhCnWebsiteTrafficCheckerRouteImport.update({
+    id: '/zh-cn/website-traffic-checker',
+    path: '/zh-cn/website-traffic-checker',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnWhyOpenseoRoute = MarketingZhCnWhyOpenseoRouteImport.update({
+  id: '/zh-cn/why-openseo',
+  path: '/zh-cn/why-openseo',
+  getParentRoute: () => MarketingRoute,
+} as any)
 const ZhCnDocsIndexRoute = ZhCnDocsIndexRouteImport.update({
   id: '/zh-cn/docs/',
   path: '/zh-cn/docs/',
@@ -680,6 +844,72 @@ const MarketingSeoReportRTokenRoute =
     path: '/seo-report/r/$token',
     getParentRoute: () => MarketingRoute,
   } as any)
+const MarketingZhCnFeaturesIndexRoute =
+  MarketingZhCnFeaturesIndexRouteImport.update({
+    id: '/zh-cn/features/',
+    path: '/zh-cn/features/',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesAiBrandVisibilityRoute =
+  MarketingZhCnFeaturesAiBrandVisibilityRouteImport.update({
+    id: '/zh-cn/features/ai-brand-visibility',
+    path: '/zh-cn/features/ai-brand-visibility',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesAiSearchPromptsRoute =
+  MarketingZhCnFeaturesAiSearchPromptsRouteImport.update({
+    id: '/zh-cn/features/ai-search-prompts',
+    path: '/zh-cn/features/ai-search-prompts',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesBacklinkCheckerRoute =
+  MarketingZhCnFeaturesBacklinkCheckerRouteImport.update({
+    id: '/zh-cn/features/backlink-checker',
+    path: '/zh-cn/features/backlink-checker',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesBacklinksRoute =
+  MarketingZhCnFeaturesBacklinksRouteImport.update({
+    id: '/zh-cn/features/backlinks',
+    path: '/zh-cn/features/backlinks',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesDomainOverviewRoute =
+  MarketingZhCnFeaturesDomainOverviewRouteImport.update({
+    id: '/zh-cn/features/domain-overview',
+    path: '/zh-cn/features/domain-overview',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesKeywordResearchRoute =
+  MarketingZhCnFeaturesKeywordResearchRouteImport.update({
+    id: '/zh-cn/features/keyword-research',
+    path: '/zh-cn/features/keyword-research',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesMcpRoute =
+  MarketingZhCnFeaturesMcpRouteImport.update({
+    id: '/zh-cn/features/mcp',
+    path: '/zh-cn/features/mcp',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesRankTrackingRoute =
+  MarketingZhCnFeaturesRankTrackingRouteImport.update({
+    id: '/zh-cn/features/rank-tracking',
+    path: '/zh-cn/features/rank-tracking',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesSavedKeywordsRoute =
+  MarketingZhCnFeaturesSavedKeywordsRouteImport.update({
+    id: '/zh-cn/features/saved-keywords',
+    path: '/zh-cn/features/saved-keywords',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnFeaturesSiteAuditRoute =
+  MarketingZhCnFeaturesSiteAuditRouteImport.update({
+    id: '/zh-cn/features/site-audit',
+    path: '/zh-cn/features/site-audit',
+    getParentRoute: () => MarketingRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
@@ -745,9 +975,32 @@ export interface FileRoutesByFullPath {
   '/features/rank-tracking': typeof MarketingFeaturesRankTrackingRoute
   '/features/saved-keywords': typeof MarketingFeaturesSavedKeywordsRoute
   '/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
+  '/zh-cn/about': typeof MarketingZhCnAboutRoute
+  '/zh-cn/ahrefs-alternative': typeof MarketingZhCnAhrefsAlternativeRoute
+  '/zh-cn/ahrefs-pricing': typeof MarketingZhCnAhrefsPricingRoute
+  '/zh-cn/backlink-checker': typeof MarketingZhCnBacklinkCheckerRoute
+  '/zh-cn/competitor-analysis': typeof MarketingZhCnCompetitorAnalysisRoute
+  '/zh-cn/competitor-keyword-finder': typeof MarketingZhCnCompetitorKeywordFinderRoute
+  '/zh-cn/domain-age-checker': typeof MarketingZhCnDomainAgeCheckerRoute
+  '/zh-cn/google-search-console-mcp': typeof MarketingZhCnGoogleSearchConsoleMcpRoute
+  '/zh-cn/keyword-generator': typeof MarketingZhCnKeywordGeneratorRoute
+  '/zh-cn/open-source-seo': typeof MarketingZhCnOpenSourceSeoRoute
+  '/zh-cn/openseo-vs-dataforseo': typeof MarketingZhCnOpenseoVsDataforseoRoute
+  '/zh-cn/pricing': typeof MarketingZhCnPricingRoute
+  '/zh-cn/roadmap': typeof MarketingZhCnRoadmapRoute
+  '/zh-cn/semrush-alternative': typeof MarketingZhCnSemrushAlternativeRoute
+  '/zh-cn/semrush-pricing': typeof MarketingZhCnSemrushPricingRoute
+  '/zh-cn/seo-report': typeof MarketingZhCnSeoReportRoute
+  '/zh-cn/serp-simulator': typeof MarketingZhCnSerpSimulatorRoute
+  '/zh-cn/spam-score-checker': typeof MarketingZhCnSpamScoreCheckerRoute
+  '/zh-cn/support': typeof MarketingZhCnSupportRoute
+  '/zh-cn/tools': typeof MarketingZhCnToolsRoute
+  '/zh-cn/website-traffic-checker': typeof MarketingZhCnWebsiteTrafficCheckerRoute
+  '/zh-cn/why-openseo': typeof MarketingZhCnWhyOpenseoRoute
   '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/features/': typeof MarketingFeaturesIndexRoute
   '/library/': typeof MarketingLibraryIndexRoute
+  '/zh-cn/': typeof MarketingZhCnIndexRoute
   '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
@@ -776,12 +1029,23 @@ export interface FileRoutesByFullPath {
   '/library/site-audit/seo-audit-report-template': typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   '/library/site-audit/technical-seo-audit-checklist': typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/seo-report/r/$token': typeof MarketingSeoReportRTokenRoute
+  '/zh-cn/features/ai-brand-visibility': typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
+  '/zh-cn/features/ai-search-prompts': typeof MarketingZhCnFeaturesAiSearchPromptsRoute
+  '/zh-cn/features/backlink-checker': typeof MarketingZhCnFeaturesBacklinkCheckerRoute
+  '/zh-cn/features/backlinks': typeof MarketingZhCnFeaturesBacklinksRoute
+  '/zh-cn/features/domain-overview': typeof MarketingZhCnFeaturesDomainOverviewRoute
+  '/zh-cn/features/keyword-research': typeof MarketingZhCnFeaturesKeywordResearchRoute
+  '/zh-cn/features/mcp': typeof MarketingZhCnFeaturesMcpRoute
+  '/zh-cn/features/rank-tracking': typeof MarketingZhCnFeaturesRankTrackingRoute
+  '/zh-cn/features/saved-keywords': typeof MarketingZhCnFeaturesSavedKeywordsRoute
+  '/zh-cn/features/site-audit': typeof MarketingZhCnFeaturesSiteAuditRoute
   '/library/ai-agent-seo/': typeof MarketingLibraryAiAgentSeoIndexRoute
   '/library/competitive-analysis/': typeof MarketingLibraryCompetitiveAnalysisIndexRoute
   '/library/keyword-research/': typeof MarketingLibraryKeywordResearchIndexRoute
   '/library/link-building/': typeof MarketingLibraryLinkBuildingIndexRoute
   '/library/rank-tracking/': typeof MarketingLibraryRankTrackingIndexRoute
   '/library/site-audit/': typeof MarketingLibrarySiteAuditIndexRoute
+  '/zh-cn/features/': typeof MarketingZhCnFeaturesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof MarketingIndexRoute
@@ -846,9 +1110,32 @@ export interface FileRoutesByTo {
   '/features/rank-tracking': typeof MarketingFeaturesRankTrackingRoute
   '/features/saved-keywords': typeof MarketingFeaturesSavedKeywordsRoute
   '/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
+  '/zh-cn/about': typeof MarketingZhCnAboutRoute
+  '/zh-cn/ahrefs-alternative': typeof MarketingZhCnAhrefsAlternativeRoute
+  '/zh-cn/ahrefs-pricing': typeof MarketingZhCnAhrefsPricingRoute
+  '/zh-cn/backlink-checker': typeof MarketingZhCnBacklinkCheckerRoute
+  '/zh-cn/competitor-analysis': typeof MarketingZhCnCompetitorAnalysisRoute
+  '/zh-cn/competitor-keyword-finder': typeof MarketingZhCnCompetitorKeywordFinderRoute
+  '/zh-cn/domain-age-checker': typeof MarketingZhCnDomainAgeCheckerRoute
+  '/zh-cn/google-search-console-mcp': typeof MarketingZhCnGoogleSearchConsoleMcpRoute
+  '/zh-cn/keyword-generator': typeof MarketingZhCnKeywordGeneratorRoute
+  '/zh-cn/open-source-seo': typeof MarketingZhCnOpenSourceSeoRoute
+  '/zh-cn/openseo-vs-dataforseo': typeof MarketingZhCnOpenseoVsDataforseoRoute
+  '/zh-cn/pricing': typeof MarketingZhCnPricingRoute
+  '/zh-cn/roadmap': typeof MarketingZhCnRoadmapRoute
+  '/zh-cn/semrush-alternative': typeof MarketingZhCnSemrushAlternativeRoute
+  '/zh-cn/semrush-pricing': typeof MarketingZhCnSemrushPricingRoute
+  '/zh-cn/seo-report': typeof MarketingZhCnSeoReportRoute
+  '/zh-cn/serp-simulator': typeof MarketingZhCnSerpSimulatorRoute
+  '/zh-cn/spam-score-checker': typeof MarketingZhCnSpamScoreCheckerRoute
+  '/zh-cn/support': typeof MarketingZhCnSupportRoute
+  '/zh-cn/tools': typeof MarketingZhCnToolsRoute
+  '/zh-cn/website-traffic-checker': typeof MarketingZhCnWebsiteTrafficCheckerRoute
+  '/zh-cn/why-openseo': typeof MarketingZhCnWhyOpenseoRoute
   '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/features': typeof MarketingFeaturesIndexRoute
   '/library': typeof MarketingLibraryIndexRoute
+  '/zh-cn': typeof MarketingZhCnIndexRoute
   '/zh-cn/docs': typeof ZhCnDocsIndexRoute
   '/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
@@ -877,12 +1164,23 @@ export interface FileRoutesByTo {
   '/library/site-audit/seo-audit-report-template': typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   '/library/site-audit/technical-seo-audit-checklist': typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/seo-report/r/$token': typeof MarketingSeoReportRTokenRoute
+  '/zh-cn/features/ai-brand-visibility': typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
+  '/zh-cn/features/ai-search-prompts': typeof MarketingZhCnFeaturesAiSearchPromptsRoute
+  '/zh-cn/features/backlink-checker': typeof MarketingZhCnFeaturesBacklinkCheckerRoute
+  '/zh-cn/features/backlinks': typeof MarketingZhCnFeaturesBacklinksRoute
+  '/zh-cn/features/domain-overview': typeof MarketingZhCnFeaturesDomainOverviewRoute
+  '/zh-cn/features/keyword-research': typeof MarketingZhCnFeaturesKeywordResearchRoute
+  '/zh-cn/features/mcp': typeof MarketingZhCnFeaturesMcpRoute
+  '/zh-cn/features/rank-tracking': typeof MarketingZhCnFeaturesRankTrackingRoute
+  '/zh-cn/features/saved-keywords': typeof MarketingZhCnFeaturesSavedKeywordsRoute
+  '/zh-cn/features/site-audit': typeof MarketingZhCnFeaturesSiteAuditRoute
   '/library/ai-agent-seo': typeof MarketingLibraryAiAgentSeoIndexRoute
   '/library/competitive-analysis': typeof MarketingLibraryCompetitiveAnalysisIndexRoute
   '/library/keyword-research': typeof MarketingLibraryKeywordResearchIndexRoute
   '/library/link-building': typeof MarketingLibraryLinkBuildingIndexRoute
   '/library/rank-tracking': typeof MarketingLibraryRankTrackingIndexRoute
   '/library/site-audit': typeof MarketingLibrarySiteAuditIndexRoute
+  '/zh-cn/features': typeof MarketingZhCnFeaturesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -951,9 +1249,32 @@ export interface FileRoutesById {
   '/_marketing/features/rank-tracking': typeof MarketingFeaturesRankTrackingRoute
   '/_marketing/features/saved-keywords': typeof MarketingFeaturesSavedKeywordsRoute
   '/_marketing/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
+  '/_marketing/zh-cn/about': typeof MarketingZhCnAboutRoute
+  '/_marketing/zh-cn/ahrefs-alternative': typeof MarketingZhCnAhrefsAlternativeRoute
+  '/_marketing/zh-cn/ahrefs-pricing': typeof MarketingZhCnAhrefsPricingRoute
+  '/_marketing/zh-cn/backlink-checker': typeof MarketingZhCnBacklinkCheckerRoute
+  '/_marketing/zh-cn/competitor-analysis': typeof MarketingZhCnCompetitorAnalysisRoute
+  '/_marketing/zh-cn/competitor-keyword-finder': typeof MarketingZhCnCompetitorKeywordFinderRoute
+  '/_marketing/zh-cn/domain-age-checker': typeof MarketingZhCnDomainAgeCheckerRoute
+  '/_marketing/zh-cn/google-search-console-mcp': typeof MarketingZhCnGoogleSearchConsoleMcpRoute
+  '/_marketing/zh-cn/keyword-generator': typeof MarketingZhCnKeywordGeneratorRoute
+  '/_marketing/zh-cn/open-source-seo': typeof MarketingZhCnOpenSourceSeoRoute
+  '/_marketing/zh-cn/openseo-vs-dataforseo': typeof MarketingZhCnOpenseoVsDataforseoRoute
+  '/_marketing/zh-cn/pricing': typeof MarketingZhCnPricingRoute
+  '/_marketing/zh-cn/roadmap': typeof MarketingZhCnRoadmapRoute
+  '/_marketing/zh-cn/semrush-alternative': typeof MarketingZhCnSemrushAlternativeRoute
+  '/_marketing/zh-cn/semrush-pricing': typeof MarketingZhCnSemrushPricingRoute
+  '/_marketing/zh-cn/seo-report': typeof MarketingZhCnSeoReportRoute
+  '/_marketing/zh-cn/serp-simulator': typeof MarketingZhCnSerpSimulatorRoute
+  '/_marketing/zh-cn/spam-score-checker': typeof MarketingZhCnSpamScoreCheckerRoute
+  '/_marketing/zh-cn/support': typeof MarketingZhCnSupportRoute
+  '/_marketing/zh-cn/tools': typeof MarketingZhCnToolsRoute
+  '/_marketing/zh-cn/website-traffic-checker': typeof MarketingZhCnWebsiteTrafficCheckerRoute
+  '/_marketing/zh-cn/why-openseo': typeof MarketingZhCnWhyOpenseoRoute
   '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/_marketing/features/': typeof MarketingFeaturesIndexRoute
   '/_marketing/library/': typeof MarketingLibraryIndexRoute
+  '/_marketing/zh-cn/': typeof MarketingZhCnIndexRoute
   '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/_marketing/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/_marketing/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
@@ -982,12 +1303,23 @@ export interface FileRoutesById {
   '/_marketing/library/site-audit/seo-audit-report-template': typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   '/_marketing/library/site-audit/technical-seo-audit-checklist': typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/_marketing/seo-report_/r/$token': typeof MarketingSeoReportRTokenRoute
+  '/_marketing/zh-cn/features/ai-brand-visibility': typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
+  '/_marketing/zh-cn/features/ai-search-prompts': typeof MarketingZhCnFeaturesAiSearchPromptsRoute
+  '/_marketing/zh-cn/features/backlink-checker': typeof MarketingZhCnFeaturesBacklinkCheckerRoute
+  '/_marketing/zh-cn/features/backlinks': typeof MarketingZhCnFeaturesBacklinksRoute
+  '/_marketing/zh-cn/features/domain-overview': typeof MarketingZhCnFeaturesDomainOverviewRoute
+  '/_marketing/zh-cn/features/keyword-research': typeof MarketingZhCnFeaturesKeywordResearchRoute
+  '/_marketing/zh-cn/features/mcp': typeof MarketingZhCnFeaturesMcpRoute
+  '/_marketing/zh-cn/features/rank-tracking': typeof MarketingZhCnFeaturesRankTrackingRoute
+  '/_marketing/zh-cn/features/saved-keywords': typeof MarketingZhCnFeaturesSavedKeywordsRoute
+  '/_marketing/zh-cn/features/site-audit': typeof MarketingZhCnFeaturesSiteAuditRoute
   '/_marketing/library/ai-agent-seo/': typeof MarketingLibraryAiAgentSeoIndexRoute
   '/_marketing/library/competitive-analysis/': typeof MarketingLibraryCompetitiveAnalysisIndexRoute
   '/_marketing/library/keyword-research/': typeof MarketingLibraryKeywordResearchIndexRoute
   '/_marketing/library/link-building/': typeof MarketingLibraryLinkBuildingIndexRoute
   '/_marketing/library/rank-tracking/': typeof MarketingLibraryRankTrackingIndexRoute
   '/_marketing/library/site-audit/': typeof MarketingLibrarySiteAuditIndexRoute
+  '/_marketing/zh-cn/features/': typeof MarketingZhCnFeaturesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1055,9 +1387,32 @@ export interface FileRouteTypes {
     | '/features/rank-tracking'
     | '/features/saved-keywords'
     | '/features/site-audit'
+    | '/zh-cn/about'
+    | '/zh-cn/ahrefs-alternative'
+    | '/zh-cn/ahrefs-pricing'
+    | '/zh-cn/backlink-checker'
+    | '/zh-cn/competitor-analysis'
+    | '/zh-cn/competitor-keyword-finder'
+    | '/zh-cn/domain-age-checker'
+    | '/zh-cn/google-search-console-mcp'
+    | '/zh-cn/keyword-generator'
+    | '/zh-cn/open-source-seo'
+    | '/zh-cn/openseo-vs-dataforseo'
+    | '/zh-cn/pricing'
+    | '/zh-cn/roadmap'
+    | '/zh-cn/semrush-alternative'
+    | '/zh-cn/semrush-pricing'
+    | '/zh-cn/seo-report'
+    | '/zh-cn/serp-simulator'
+    | '/zh-cn/spam-score-checker'
+    | '/zh-cn/support'
+    | '/zh-cn/tools'
+    | '/zh-cn/website-traffic-checker'
+    | '/zh-cn/why-openseo'
     | '/zh-cn/docs/$'
     | '/features/'
     | '/library/'
+    | '/zh-cn/'
     | '/zh-cn/docs/'
     | '/library/ai-agent-seo/human-in-the-loop-content'
     | '/library/ai-agent-seo/run-seo-from-your-ai-assistant'
@@ -1086,12 +1441,23 @@ export interface FileRouteTypes {
     | '/library/site-audit/seo-audit-report-template'
     | '/library/site-audit/technical-seo-audit-checklist'
     | '/seo-report/r/$token'
+    | '/zh-cn/features/ai-brand-visibility'
+    | '/zh-cn/features/ai-search-prompts'
+    | '/zh-cn/features/backlink-checker'
+    | '/zh-cn/features/backlinks'
+    | '/zh-cn/features/domain-overview'
+    | '/zh-cn/features/keyword-research'
+    | '/zh-cn/features/mcp'
+    | '/zh-cn/features/rank-tracking'
+    | '/zh-cn/features/saved-keywords'
+    | '/zh-cn/features/site-audit'
     | '/library/ai-agent-seo/'
     | '/library/competitive-analysis/'
     | '/library/keyword-research/'
     | '/library/link-building/'
     | '/library/rank-tracking/'
     | '/library/site-audit/'
+    | '/zh-cn/features/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -1156,9 +1522,32 @@ export interface FileRouteTypes {
     | '/features/rank-tracking'
     | '/features/saved-keywords'
     | '/features/site-audit'
+    | '/zh-cn/about'
+    | '/zh-cn/ahrefs-alternative'
+    | '/zh-cn/ahrefs-pricing'
+    | '/zh-cn/backlink-checker'
+    | '/zh-cn/competitor-analysis'
+    | '/zh-cn/competitor-keyword-finder'
+    | '/zh-cn/domain-age-checker'
+    | '/zh-cn/google-search-console-mcp'
+    | '/zh-cn/keyword-generator'
+    | '/zh-cn/open-source-seo'
+    | '/zh-cn/openseo-vs-dataforseo'
+    | '/zh-cn/pricing'
+    | '/zh-cn/roadmap'
+    | '/zh-cn/semrush-alternative'
+    | '/zh-cn/semrush-pricing'
+    | '/zh-cn/seo-report'
+    | '/zh-cn/serp-simulator'
+    | '/zh-cn/spam-score-checker'
+    | '/zh-cn/support'
+    | '/zh-cn/tools'
+    | '/zh-cn/website-traffic-checker'
+    | '/zh-cn/why-openseo'
     | '/zh-cn/docs/$'
     | '/features'
     | '/library'
+    | '/zh-cn'
     | '/zh-cn/docs'
     | '/library/ai-agent-seo/human-in-the-loop-content'
     | '/library/ai-agent-seo/run-seo-from-your-ai-assistant'
@@ -1187,12 +1576,23 @@ export interface FileRouteTypes {
     | '/library/site-audit/seo-audit-report-template'
     | '/library/site-audit/technical-seo-audit-checklist'
     | '/seo-report/r/$token'
+    | '/zh-cn/features/ai-brand-visibility'
+    | '/zh-cn/features/ai-search-prompts'
+    | '/zh-cn/features/backlink-checker'
+    | '/zh-cn/features/backlinks'
+    | '/zh-cn/features/domain-overview'
+    | '/zh-cn/features/keyword-research'
+    | '/zh-cn/features/mcp'
+    | '/zh-cn/features/rank-tracking'
+    | '/zh-cn/features/saved-keywords'
+    | '/zh-cn/features/site-audit'
     | '/library/ai-agent-seo'
     | '/library/competitive-analysis'
     | '/library/keyword-research'
     | '/library/link-building'
     | '/library/rank-tracking'
     | '/library/site-audit'
+    | '/zh-cn/features'
   id:
     | '__root__'
     | '/_campaign'
@@ -1260,9 +1660,32 @@ export interface FileRouteTypes {
     | '/_marketing/features/rank-tracking'
     | '/_marketing/features/saved-keywords'
     | '/_marketing/features/site-audit'
+    | '/_marketing/zh-cn/about'
+    | '/_marketing/zh-cn/ahrefs-alternative'
+    | '/_marketing/zh-cn/ahrefs-pricing'
+    | '/_marketing/zh-cn/backlink-checker'
+    | '/_marketing/zh-cn/competitor-analysis'
+    | '/_marketing/zh-cn/competitor-keyword-finder'
+    | '/_marketing/zh-cn/domain-age-checker'
+    | '/_marketing/zh-cn/google-search-console-mcp'
+    | '/_marketing/zh-cn/keyword-generator'
+    | '/_marketing/zh-cn/open-source-seo'
+    | '/_marketing/zh-cn/openseo-vs-dataforseo'
+    | '/_marketing/zh-cn/pricing'
+    | '/_marketing/zh-cn/roadmap'
+    | '/_marketing/zh-cn/semrush-alternative'
+    | '/_marketing/zh-cn/semrush-pricing'
+    | '/_marketing/zh-cn/seo-report'
+    | '/_marketing/zh-cn/serp-simulator'
+    | '/_marketing/zh-cn/spam-score-checker'
+    | '/_marketing/zh-cn/support'
+    | '/_marketing/zh-cn/tools'
+    | '/_marketing/zh-cn/website-traffic-checker'
+    | '/_marketing/zh-cn/why-openseo'
     | '/zh-cn/docs/$'
     | '/_marketing/features/'
     | '/_marketing/library/'
+    | '/_marketing/zh-cn/'
     | '/zh-cn/docs/'
     | '/_marketing/library/ai-agent-seo/human-in-the-loop-content'
     | '/_marketing/library/ai-agent-seo/run-seo-from-your-ai-assistant'
@@ -1291,12 +1714,23 @@ export interface FileRouteTypes {
     | '/_marketing/library/site-audit/seo-audit-report-template'
     | '/_marketing/library/site-audit/technical-seo-audit-checklist'
     | '/_marketing/seo-report_/r/$token'
+    | '/_marketing/zh-cn/features/ai-brand-visibility'
+    | '/_marketing/zh-cn/features/ai-search-prompts'
+    | '/_marketing/zh-cn/features/backlink-checker'
+    | '/_marketing/zh-cn/features/backlinks'
+    | '/_marketing/zh-cn/features/domain-overview'
+    | '/_marketing/zh-cn/features/keyword-research'
+    | '/_marketing/zh-cn/features/mcp'
+    | '/_marketing/zh-cn/features/rank-tracking'
+    | '/_marketing/zh-cn/features/saved-keywords'
+    | '/_marketing/zh-cn/features/site-audit'
     | '/_marketing/library/ai-agent-seo/'
     | '/_marketing/library/competitive-analysis/'
     | '/_marketing/library/keyword-research/'
     | '/_marketing/library/link-building/'
     | '/_marketing/library/rank-tracking/'
     | '/_marketing/library/site-audit/'
+    | '/_marketing/zh-cn/features/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1799,6 +2233,167 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingLibraryIndexRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_marketing/zh-cn/': {
+      id: '/_marketing/zh-cn/'
+      path: '/zh-cn'
+      fullPath: '/zh-cn/'
+      preLoaderRoute: typeof MarketingZhCnIndexRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/about': {
+      id: '/_marketing/zh-cn/about'
+      path: '/zh-cn/about'
+      fullPath: '/zh-cn/about'
+      preLoaderRoute: typeof MarketingZhCnAboutRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/ahrefs-alternative': {
+      id: '/_marketing/zh-cn/ahrefs-alternative'
+      path: '/zh-cn/ahrefs-alternative'
+      fullPath: '/zh-cn/ahrefs-alternative'
+      preLoaderRoute: typeof MarketingZhCnAhrefsAlternativeRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/ahrefs-pricing': {
+      id: '/_marketing/zh-cn/ahrefs-pricing'
+      path: '/zh-cn/ahrefs-pricing'
+      fullPath: '/zh-cn/ahrefs-pricing'
+      preLoaderRoute: typeof MarketingZhCnAhrefsPricingRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/backlink-checker': {
+      id: '/_marketing/zh-cn/backlink-checker'
+      path: '/zh-cn/backlink-checker'
+      fullPath: '/zh-cn/backlink-checker'
+      preLoaderRoute: typeof MarketingZhCnBacklinkCheckerRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/competitor-analysis': {
+      id: '/_marketing/zh-cn/competitor-analysis'
+      path: '/zh-cn/competitor-analysis'
+      fullPath: '/zh-cn/competitor-analysis'
+      preLoaderRoute: typeof MarketingZhCnCompetitorAnalysisRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/competitor-keyword-finder': {
+      id: '/_marketing/zh-cn/competitor-keyword-finder'
+      path: '/zh-cn/competitor-keyword-finder'
+      fullPath: '/zh-cn/competitor-keyword-finder'
+      preLoaderRoute: typeof MarketingZhCnCompetitorKeywordFinderRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/domain-age-checker': {
+      id: '/_marketing/zh-cn/domain-age-checker'
+      path: '/zh-cn/domain-age-checker'
+      fullPath: '/zh-cn/domain-age-checker'
+      preLoaderRoute: typeof MarketingZhCnDomainAgeCheckerRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/google-search-console-mcp': {
+      id: '/_marketing/zh-cn/google-search-console-mcp'
+      path: '/zh-cn/google-search-console-mcp'
+      fullPath: '/zh-cn/google-search-console-mcp'
+      preLoaderRoute: typeof MarketingZhCnGoogleSearchConsoleMcpRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/keyword-generator': {
+      id: '/_marketing/zh-cn/keyword-generator'
+      path: '/zh-cn/keyword-generator'
+      fullPath: '/zh-cn/keyword-generator'
+      preLoaderRoute: typeof MarketingZhCnKeywordGeneratorRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/open-source-seo': {
+      id: '/_marketing/zh-cn/open-source-seo'
+      path: '/zh-cn/open-source-seo'
+      fullPath: '/zh-cn/open-source-seo'
+      preLoaderRoute: typeof MarketingZhCnOpenSourceSeoRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/openseo-vs-dataforseo': {
+      id: '/_marketing/zh-cn/openseo-vs-dataforseo'
+      path: '/zh-cn/openseo-vs-dataforseo'
+      fullPath: '/zh-cn/openseo-vs-dataforseo'
+      preLoaderRoute: typeof MarketingZhCnOpenseoVsDataforseoRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/pricing': {
+      id: '/_marketing/zh-cn/pricing'
+      path: '/zh-cn/pricing'
+      fullPath: '/zh-cn/pricing'
+      preLoaderRoute: typeof MarketingZhCnPricingRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/roadmap': {
+      id: '/_marketing/zh-cn/roadmap'
+      path: '/zh-cn/roadmap'
+      fullPath: '/zh-cn/roadmap'
+      preLoaderRoute: typeof MarketingZhCnRoadmapRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/semrush-alternative': {
+      id: '/_marketing/zh-cn/semrush-alternative'
+      path: '/zh-cn/semrush-alternative'
+      fullPath: '/zh-cn/semrush-alternative'
+      preLoaderRoute: typeof MarketingZhCnSemrushAlternativeRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/semrush-pricing': {
+      id: '/_marketing/zh-cn/semrush-pricing'
+      path: '/zh-cn/semrush-pricing'
+      fullPath: '/zh-cn/semrush-pricing'
+      preLoaderRoute: typeof MarketingZhCnSemrushPricingRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/seo-report': {
+      id: '/_marketing/zh-cn/seo-report'
+      path: '/zh-cn/seo-report'
+      fullPath: '/zh-cn/seo-report'
+      preLoaderRoute: typeof MarketingZhCnSeoReportRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/serp-simulator': {
+      id: '/_marketing/zh-cn/serp-simulator'
+      path: '/zh-cn/serp-simulator'
+      fullPath: '/zh-cn/serp-simulator'
+      preLoaderRoute: typeof MarketingZhCnSerpSimulatorRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/spam-score-checker': {
+      id: '/_marketing/zh-cn/spam-score-checker'
+      path: '/zh-cn/spam-score-checker'
+      fullPath: '/zh-cn/spam-score-checker'
+      preLoaderRoute: typeof MarketingZhCnSpamScoreCheckerRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/support': {
+      id: '/_marketing/zh-cn/support'
+      path: '/zh-cn/support'
+      fullPath: '/zh-cn/support'
+      preLoaderRoute: typeof MarketingZhCnSupportRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/tools': {
+      id: '/_marketing/zh-cn/tools'
+      path: '/zh-cn/tools'
+      fullPath: '/zh-cn/tools'
+      preLoaderRoute: typeof MarketingZhCnToolsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/website-traffic-checker': {
+      id: '/_marketing/zh-cn/website-traffic-checker'
+      path: '/zh-cn/website-traffic-checker'
+      fullPath: '/zh-cn/website-traffic-checker'
+      preLoaderRoute: typeof MarketingZhCnWebsiteTrafficCheckerRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/why-openseo': {
+      id: '/_marketing/zh-cn/why-openseo'
+      path: '/zh-cn/why-openseo'
+      fullPath: '/zh-cn/why-openseo'
+      preLoaderRoute: typeof MarketingZhCnWhyOpenseoRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/zh-cn/docs/': {
       id: '/zh-cn/docs/'
       path: '/zh-cn/docs'
@@ -2044,6 +2639,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingSeoReportRTokenRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_marketing/zh-cn/features/': {
+      id: '/_marketing/zh-cn/features/'
+      path: '/zh-cn/features'
+      fullPath: '/zh-cn/features/'
+      preLoaderRoute: typeof MarketingZhCnFeaturesIndexRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/ai-brand-visibility': {
+      id: '/_marketing/zh-cn/features/ai-brand-visibility'
+      path: '/zh-cn/features/ai-brand-visibility'
+      fullPath: '/zh-cn/features/ai-brand-visibility'
+      preLoaderRoute: typeof MarketingZhCnFeaturesAiBrandVisibilityRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/ai-search-prompts': {
+      id: '/_marketing/zh-cn/features/ai-search-prompts'
+      path: '/zh-cn/features/ai-search-prompts'
+      fullPath: '/zh-cn/features/ai-search-prompts'
+      preLoaderRoute: typeof MarketingZhCnFeaturesAiSearchPromptsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/backlink-checker': {
+      id: '/_marketing/zh-cn/features/backlink-checker'
+      path: '/zh-cn/features/backlink-checker'
+      fullPath: '/zh-cn/features/backlink-checker'
+      preLoaderRoute: typeof MarketingZhCnFeaturesBacklinkCheckerRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/backlinks': {
+      id: '/_marketing/zh-cn/features/backlinks'
+      path: '/zh-cn/features/backlinks'
+      fullPath: '/zh-cn/features/backlinks'
+      preLoaderRoute: typeof MarketingZhCnFeaturesBacklinksRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/domain-overview': {
+      id: '/_marketing/zh-cn/features/domain-overview'
+      path: '/zh-cn/features/domain-overview'
+      fullPath: '/zh-cn/features/domain-overview'
+      preLoaderRoute: typeof MarketingZhCnFeaturesDomainOverviewRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/keyword-research': {
+      id: '/_marketing/zh-cn/features/keyword-research'
+      path: '/zh-cn/features/keyword-research'
+      fullPath: '/zh-cn/features/keyword-research'
+      preLoaderRoute: typeof MarketingZhCnFeaturesKeywordResearchRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/mcp': {
+      id: '/_marketing/zh-cn/features/mcp'
+      path: '/zh-cn/features/mcp'
+      fullPath: '/zh-cn/features/mcp'
+      preLoaderRoute: typeof MarketingZhCnFeaturesMcpRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/rank-tracking': {
+      id: '/_marketing/zh-cn/features/rank-tracking'
+      path: '/zh-cn/features/rank-tracking'
+      fullPath: '/zh-cn/features/rank-tracking'
+      preLoaderRoute: typeof MarketingZhCnFeaturesRankTrackingRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/saved-keywords': {
+      id: '/_marketing/zh-cn/features/saved-keywords'
+      path: '/zh-cn/features/saved-keywords'
+      fullPath: '/zh-cn/features/saved-keywords'
+      preLoaderRoute: typeof MarketingZhCnFeaturesSavedKeywordsRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/features/site-audit': {
+      id: '/_marketing/zh-cn/features/site-audit'
+      path: '/zh-cn/features/site-audit'
+      fullPath: '/zh-cn/features/site-audit'
+      preLoaderRoute: typeof MarketingZhCnFeaturesSiteAuditRouteImport
+      parentRoute: typeof MarketingRoute
+    }
   }
 }
 
@@ -2100,8 +2772,31 @@ interface MarketingRouteChildren {
   MarketingFeaturesRankTrackingRoute: typeof MarketingFeaturesRankTrackingRoute
   MarketingFeaturesSavedKeywordsRoute: typeof MarketingFeaturesSavedKeywordsRoute
   MarketingFeaturesSiteAuditRoute: typeof MarketingFeaturesSiteAuditRoute
+  MarketingZhCnAboutRoute: typeof MarketingZhCnAboutRoute
+  MarketingZhCnAhrefsAlternativeRoute: typeof MarketingZhCnAhrefsAlternativeRoute
+  MarketingZhCnAhrefsPricingRoute: typeof MarketingZhCnAhrefsPricingRoute
+  MarketingZhCnBacklinkCheckerRoute: typeof MarketingZhCnBacklinkCheckerRoute
+  MarketingZhCnCompetitorAnalysisRoute: typeof MarketingZhCnCompetitorAnalysisRoute
+  MarketingZhCnCompetitorKeywordFinderRoute: typeof MarketingZhCnCompetitorKeywordFinderRoute
+  MarketingZhCnDomainAgeCheckerRoute: typeof MarketingZhCnDomainAgeCheckerRoute
+  MarketingZhCnGoogleSearchConsoleMcpRoute: typeof MarketingZhCnGoogleSearchConsoleMcpRoute
+  MarketingZhCnKeywordGeneratorRoute: typeof MarketingZhCnKeywordGeneratorRoute
+  MarketingZhCnOpenSourceSeoRoute: typeof MarketingZhCnOpenSourceSeoRoute
+  MarketingZhCnOpenseoVsDataforseoRoute: typeof MarketingZhCnOpenseoVsDataforseoRoute
+  MarketingZhCnPricingRoute: typeof MarketingZhCnPricingRoute
+  MarketingZhCnRoadmapRoute: typeof MarketingZhCnRoadmapRoute
+  MarketingZhCnSemrushAlternativeRoute: typeof MarketingZhCnSemrushAlternativeRoute
+  MarketingZhCnSemrushPricingRoute: typeof MarketingZhCnSemrushPricingRoute
+  MarketingZhCnSeoReportRoute: typeof MarketingZhCnSeoReportRoute
+  MarketingZhCnSerpSimulatorRoute: typeof MarketingZhCnSerpSimulatorRoute
+  MarketingZhCnSpamScoreCheckerRoute: typeof MarketingZhCnSpamScoreCheckerRoute
+  MarketingZhCnSupportRoute: typeof MarketingZhCnSupportRoute
+  MarketingZhCnToolsRoute: typeof MarketingZhCnToolsRoute
+  MarketingZhCnWebsiteTrafficCheckerRoute: typeof MarketingZhCnWebsiteTrafficCheckerRoute
+  MarketingZhCnWhyOpenseoRoute: typeof MarketingZhCnWhyOpenseoRoute
   MarketingFeaturesIndexRoute: typeof MarketingFeaturesIndexRoute
   MarketingLibraryIndexRoute: typeof MarketingLibraryIndexRoute
+  MarketingZhCnIndexRoute: typeof MarketingZhCnIndexRoute
   MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute: typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute: typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   MarketingLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute: typeof MarketingLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
@@ -2129,12 +2824,23 @@ interface MarketingRouteChildren {
   MarketingLibrarySiteAuditSeoAuditReportTemplateRoute: typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute: typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   MarketingSeoReportRTokenRoute: typeof MarketingSeoReportRTokenRoute
+  MarketingZhCnFeaturesAiBrandVisibilityRoute: typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
+  MarketingZhCnFeaturesAiSearchPromptsRoute: typeof MarketingZhCnFeaturesAiSearchPromptsRoute
+  MarketingZhCnFeaturesBacklinkCheckerRoute: typeof MarketingZhCnFeaturesBacklinkCheckerRoute
+  MarketingZhCnFeaturesBacklinksRoute: typeof MarketingZhCnFeaturesBacklinksRoute
+  MarketingZhCnFeaturesDomainOverviewRoute: typeof MarketingZhCnFeaturesDomainOverviewRoute
+  MarketingZhCnFeaturesKeywordResearchRoute: typeof MarketingZhCnFeaturesKeywordResearchRoute
+  MarketingZhCnFeaturesMcpRoute: typeof MarketingZhCnFeaturesMcpRoute
+  MarketingZhCnFeaturesRankTrackingRoute: typeof MarketingZhCnFeaturesRankTrackingRoute
+  MarketingZhCnFeaturesSavedKeywordsRoute: typeof MarketingZhCnFeaturesSavedKeywordsRoute
+  MarketingZhCnFeaturesSiteAuditRoute: typeof MarketingZhCnFeaturesSiteAuditRoute
   MarketingLibraryAiAgentSeoIndexRoute: typeof MarketingLibraryAiAgentSeoIndexRoute
   MarketingLibraryCompetitiveAnalysisIndexRoute: typeof MarketingLibraryCompetitiveAnalysisIndexRoute
   MarketingLibraryKeywordResearchIndexRoute: typeof MarketingLibraryKeywordResearchIndexRoute
   MarketingLibraryLinkBuildingIndexRoute: typeof MarketingLibraryLinkBuildingIndexRoute
   MarketingLibraryRankTrackingIndexRoute: typeof MarketingLibraryRankTrackingIndexRoute
   MarketingLibrarySiteAuditIndexRoute: typeof MarketingLibrarySiteAuditIndexRoute
+  MarketingZhCnFeaturesIndexRoute: typeof MarketingZhCnFeaturesIndexRoute
 }
 
 const MarketingRouteChildren: MarketingRouteChildren = {
@@ -2175,8 +2881,34 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingFeaturesRankTrackingRoute: MarketingFeaturesRankTrackingRoute,
   MarketingFeaturesSavedKeywordsRoute: MarketingFeaturesSavedKeywordsRoute,
   MarketingFeaturesSiteAuditRoute: MarketingFeaturesSiteAuditRoute,
+  MarketingZhCnAboutRoute: MarketingZhCnAboutRoute,
+  MarketingZhCnAhrefsAlternativeRoute: MarketingZhCnAhrefsAlternativeRoute,
+  MarketingZhCnAhrefsPricingRoute: MarketingZhCnAhrefsPricingRoute,
+  MarketingZhCnBacklinkCheckerRoute: MarketingZhCnBacklinkCheckerRoute,
+  MarketingZhCnCompetitorAnalysisRoute: MarketingZhCnCompetitorAnalysisRoute,
+  MarketingZhCnCompetitorKeywordFinderRoute:
+    MarketingZhCnCompetitorKeywordFinderRoute,
+  MarketingZhCnDomainAgeCheckerRoute: MarketingZhCnDomainAgeCheckerRoute,
+  MarketingZhCnGoogleSearchConsoleMcpRoute:
+    MarketingZhCnGoogleSearchConsoleMcpRoute,
+  MarketingZhCnKeywordGeneratorRoute: MarketingZhCnKeywordGeneratorRoute,
+  MarketingZhCnOpenSourceSeoRoute: MarketingZhCnOpenSourceSeoRoute,
+  MarketingZhCnOpenseoVsDataforseoRoute: MarketingZhCnOpenseoVsDataforseoRoute,
+  MarketingZhCnPricingRoute: MarketingZhCnPricingRoute,
+  MarketingZhCnRoadmapRoute: MarketingZhCnRoadmapRoute,
+  MarketingZhCnSemrushAlternativeRoute: MarketingZhCnSemrushAlternativeRoute,
+  MarketingZhCnSemrushPricingRoute: MarketingZhCnSemrushPricingRoute,
+  MarketingZhCnSeoReportRoute: MarketingZhCnSeoReportRoute,
+  MarketingZhCnSerpSimulatorRoute: MarketingZhCnSerpSimulatorRoute,
+  MarketingZhCnSpamScoreCheckerRoute: MarketingZhCnSpamScoreCheckerRoute,
+  MarketingZhCnSupportRoute: MarketingZhCnSupportRoute,
+  MarketingZhCnToolsRoute: MarketingZhCnToolsRoute,
+  MarketingZhCnWebsiteTrafficCheckerRoute:
+    MarketingZhCnWebsiteTrafficCheckerRoute,
+  MarketingZhCnWhyOpenseoRoute: MarketingZhCnWhyOpenseoRoute,
   MarketingFeaturesIndexRoute: MarketingFeaturesIndexRoute,
   MarketingLibraryIndexRoute: MarketingLibraryIndexRoute,
+  MarketingZhCnIndexRoute: MarketingZhCnIndexRoute,
   MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute:
     MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute,
   MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute:
@@ -2230,6 +2962,23 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute:
     MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute,
   MarketingSeoReportRTokenRoute: MarketingSeoReportRTokenRoute,
+  MarketingZhCnFeaturesAiBrandVisibilityRoute:
+    MarketingZhCnFeaturesAiBrandVisibilityRoute,
+  MarketingZhCnFeaturesAiSearchPromptsRoute:
+    MarketingZhCnFeaturesAiSearchPromptsRoute,
+  MarketingZhCnFeaturesBacklinkCheckerRoute:
+    MarketingZhCnFeaturesBacklinkCheckerRoute,
+  MarketingZhCnFeaturesBacklinksRoute: MarketingZhCnFeaturesBacklinksRoute,
+  MarketingZhCnFeaturesDomainOverviewRoute:
+    MarketingZhCnFeaturesDomainOverviewRoute,
+  MarketingZhCnFeaturesKeywordResearchRoute:
+    MarketingZhCnFeaturesKeywordResearchRoute,
+  MarketingZhCnFeaturesMcpRoute: MarketingZhCnFeaturesMcpRoute,
+  MarketingZhCnFeaturesRankTrackingRoute:
+    MarketingZhCnFeaturesRankTrackingRoute,
+  MarketingZhCnFeaturesSavedKeywordsRoute:
+    MarketingZhCnFeaturesSavedKeywordsRoute,
+  MarketingZhCnFeaturesSiteAuditRoute: MarketingZhCnFeaturesSiteAuditRoute,
   MarketingLibraryAiAgentSeoIndexRoute: MarketingLibraryAiAgentSeoIndexRoute,
   MarketingLibraryCompetitiveAnalysisIndexRoute:
     MarketingLibraryCompetitiveAnalysisIndexRoute,
@@ -2240,6 +2989,7 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingLibraryRankTrackingIndexRoute:
     MarketingLibraryRankTrackingIndexRoute,
   MarketingLibrarySiteAuditIndexRoute: MarketingLibrarySiteAuditIndexRoute,
+  MarketingZhCnFeaturesIndexRoute: MarketingZhCnFeaturesIndexRoute,
 }
 
 const MarketingRouteWithChildren = MarketingRoute._addFileChildren(

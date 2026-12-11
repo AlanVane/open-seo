@@ -1,15 +1,20 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { toolTableCopy } from "@/lib/free-tools/copy";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 /** Give wide result tables a visible scroll hint and keyboard access. */
 export function ToolTable({
   label,
   className,
   children,
+  locale = "en",
 }: {
   label: string;
   className?: string;
   children: ReactNode;
+  locale?: SiteLocale;
 }) {
+  const t = toolTableCopy[locale];
   const ref = useRef<HTMLDivElement>(null);
   const [scrollable, setScrollable] = useState(false);
 
@@ -30,7 +35,7 @@ export function ToolTable({
     <div className={`min-w-0 ${className ?? ""}`}>
       {scrollable ? (
         <p className="mb-2 text-xs text-[var(--color-brand-muted)]">
-          Scroll sideways to see all columns.
+          {t.scrollSideways}
         </p>
       ) : null}
       <div

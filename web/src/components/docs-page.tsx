@@ -2,12 +2,8 @@ import { DocsLayout } from "fumadocs-ui/layouts/docs";
 import type { Root as PageTreeRoot } from "fumadocs-core/page-tree";
 import { ContentPost, mdxComponents } from "@/components/content-post";
 import { baseOptions } from "@/lib/layout.shared";
-import {
-  DOCS_DEFAULT_LOCALE,
-  DocsLocaleContext,
-  docsPathForLocale,
-  type DocsLocale,
-} from "@/lib/docs-i18n";
+import { DocsLocaleContext, docsPathForLocale } from "@/lib/docs-i18n";
+import { SITE_DEFAULT_LOCALE, type SiteLocale } from "@/lib/site-i18n";
 import browserCollections from "fumadocs-mdx:collections/browser";
 
 export const docsClientMdxLoader = browserCollections.docs.createClientLoader({
@@ -26,13 +22,13 @@ export type DocsPostData = {
   translations?: string[];
 };
 
-const BACK_LABELS: Record<DocsLocale, string> = {
+const BACK_LABELS: Record<SiteLocale, string> = {
   en: "Back to Docs",
   "zh-cn": "返回文档",
 };
 
 /** Display name of each locale, looked up by the toggle's target locale. */
-const TOGGLE_LABELS: Record<DocsLocale, string> = {
+const TOGGLE_LABELS: Record<SiteLocale, string> = {
   en: "English",
   "zh-cn": "中文",
 };
@@ -50,11 +46,11 @@ export function DocsPostView({
 }: {
   page: DocsPostData;
   pageTree: PageTreeRoot;
-  locale: DocsLocale;
+  locale: SiteLocale;
 }) {
-  const otherLocale: DocsLocale = locale === "en" ? "zh-cn" : "en";
+  const otherLocale: SiteLocale = locale === "en" ? "zh-cn" : "en";
   const showToggle =
-    locale !== DOCS_DEFAULT_LOCALE ||
+    locale !== SITE_DEFAULT_LOCALE ||
     (page.translations ?? []).includes(otherLocale);
 
   return (

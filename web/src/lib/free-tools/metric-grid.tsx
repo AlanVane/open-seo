@@ -1,4 +1,6 @@
 import * as Popover from "@radix-ui/react-popover";
+import { infoTipCopy } from "@/lib/free-tools/copy";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 export function formatCount(value: number | null | undefined): string {
   return typeof value === "number"
@@ -15,9 +17,11 @@ export function formatMoney(value: number | null | undefined): string {
 export function InfoTip({
   tip,
   align = "center",
+  locale = "en",
 }: {
   tip: string;
   align?: "center" | "right";
+  locale?: SiteLocale;
 }) {
   return (
     <Popover.Root>
@@ -45,7 +49,7 @@ export function InfoTip({
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
-          aria-label="More information"
+          aria-label={infoTipCopy[locale].moreInformation}
           sideOffset={6}
           collisionPadding={12}
           align={align === "right" ? "end" : "center"}

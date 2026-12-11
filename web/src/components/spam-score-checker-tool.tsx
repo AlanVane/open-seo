@@ -1,9 +1,11 @@
 import { ToolTable } from "@/lib/free-tools/tool-table";
 import { useState } from "react";
+import { toolComponentCopy } from "@/lib/free-tools/copy";
 import { FIELD_CLASS, SubmitButton, ToolForm } from "@/lib/free-tools/form";
 import { formatCount, MetricGrid } from "@/lib/free-tools/metric-grid";
 import { UpsellCard } from "@/lib/free-tools/upsell-card";
 import { useToolRun } from "@/lib/free-tools/use-tool-run";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const TOOL = "spam-score-checker";
 
@@ -24,7 +26,12 @@ type SpamResult = {
   }>;
 };
 
-export function SpamScoreCheckerTool() {
+export function SpamScoreCheckerTool({
+  locale = "en",
+}: {
+  locale?: SiteLocale;
+}) {
+  const t = toolComponentCopy[locale].spamScore;
   const [target, setTarget] = useState("");
   const { status, errorMessage, result, run } = useToolRun<SpamResult>(
     TOOL,
@@ -38,10 +45,11 @@ export function SpamScoreCheckerTool() {
         input={{ target }}
         status={status}
         errorMessage={errorMessage}
+        locale={locale}
       >
         <div className="flex flex-col gap-2 sm:flex-row">
           <label htmlFor="spam-target" className="sr-only">
-            Domain to check
+            {t.srLabel}
           </label>
           <input
             id="spam-target"
@@ -57,58 +65,63 @@ export function SpamScoreCheckerTool() {
             disabled={status === "loading"}
             className={FIELD_CLASS}
           />
-          <SubmitButton status={status} idleLabel="Check spam score" />
+          <SubmitButton status={status} idleLabel={t.idle} locale={locale} />
         </div>
       </ToolForm>
 
       {status === "done" && result ? (
         <div className="mt-6">
           <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
-            Spam signals for{" "}
+            {t.signalsBefore}
             <span className="text-[var(--color-brand-accent)]">
               {result.target}
             </span>
+            {t.signalsAfter}
           </h2>
 
           <div className="mt-3">
             <MetricGrid
               metrics={[
                 {
-                  label: "Backlink spam score",
+                  label: t.metricBacklinkScore,
                   value: formatCount(result.spamScore),
-                  tip: "DataForSEO's 0-100 estimate of how spammy the links pointing at this domain look, based on signals like the linking sites' own profiles. Higher is worse.",
+                  tip: t.metricBacklinkScoreTip,
                 },
                 {
-                  label: "Domain spam score",
+                  label: t.metricDomainScore,
                   value: formatCount(result.targetSpamScore),
-                  tip: "The same 0-100 scale applied to this domain itself rather than to the links pointing at it.",
+                  tip: t.metricDomainScoreTip,
                 },
                 {
-                  label: "Referring domains",
+                  label: t.metricReferringDomains,
                   value: formatCount(result.referringDomains),
-                  tip: "Unique websites linking to this domain at least once.",
+                  tip: t.metricReferringDomainsTip,
                 },
                 {
-                  label: "Domain rank",
+                  label: t.metricDomainRank,
                   value: formatCount(result.rank),
-                  tip: "DataForSEO's 0-100 link-profile strength score for this domain.",
+                  tip: t.metricDomainRankTip,
                 },
               ]}
             />
           </div>
 
           <h3 className="mt-6 text-base font-semibold text-neutral-950">
-            The spammiest links pointing here
+            {t.worstHeading}
           </h3>
           {result.worstBacklinks.length > 0 ? (
-            <ToolTable label="Spam Score Checker results" className="mt-3">
+            <ToolTable label={t.resultsTableLabel} className="mt-3" locale={locale}>
               <table className="w-full min-w-[640px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-[var(--color-border-subtle)] text-xs text-[var(--color-brand-muted)]">
-                    <th className="px-4 py-3 font-medium">Spam score</th>
-                    <th className="px-4 py-3 font-medium">Linking page</th>
-                    <th className="px-4 py-3 font-medium">Anchor</th>
-                    <th className="px-4 py-3 font-medium">Type</th>
+                    <th className="px-4 py-3 font-medium">
+                      {t.headerSpamScore}
+                    </th>
+                    <th className="px-4 py-3 font-medium">
+                      {t.headerLinkingPage}
+                    </th>
+                    <th className="px-4 py-3 font-medium">{t.headerAnchor}</th>
+                    <th className="px-4 py-3 font-medium">{t.headerType}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -131,7 +144,7 @@ export function SpamScoreCheckerTool() {
                         {row.anchor ?? "—"}
                       </td>
                       <td className="px-4 py-3 align-top text-neutral-700">
-                        {row.dofollow ? "Follow" : "Nofollow"}
+                        {row.dofollow ? t.follow : t.nofollow}
                       </td>
                     </tr>
                   ))}
@@ -140,19 +153,15 @@ export function SpamScoreCheckerTool() {
             </ToolTable>
           ) : (
             <p className="mt-3 rounded-lg border border-[var(--color-border-subtle)] bg-white p-5 text-sm text-neutral-700">
-              No live backlinks found for this domain in the index yet.
+              {t.empty}
             </p>
           )}
           <p className="mt-2 text-xs text-[var(--color-brand-muted)]">
-            Spammy links are normal. A handful of scraper sites is not a
-            problem; a profile where most referring domains score high is worth
-            a closer look.
+            {t.contextNote}
           </p>
 
-          <UpsellCard tool={TOOL} cta="Audit the whole profile">
-            The free check lists the 10 spammiest referring domains. OpenSEO
-            filters the full backlink profile by spam score so you can see how
-            much of it is junk.
+          <UpsellCard tool={TOOL} cta={t.upsellCta} locale={locale}>
+            {t.upsellBody}
           </UpsellCard>
         </div>
       ) : null}

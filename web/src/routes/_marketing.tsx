@@ -4,6 +4,8 @@ import { NewsletterSignup } from "@/components/newsletter-signup";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { loadGithubStarCount } from "@/lib/github-stars";
+import { chromeCopy } from "@/lib/site-copy";
+import { localeFromPath, siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 export const Route = createFileRoute("/_marketing")({
   // Fetch once at SSR/prerender time, not once per visitor.
@@ -19,7 +21,8 @@ function MarketingLayout() {
 
   // The home route owns the full viewport width and footer;
   // every other marketing page gets the shared marketing canvas and footer.
-  const isHome = pathname === "/";
+  const locale = localeFromPath(pathname);
+  const isHome = pathname === siteHref("/", locale);
 
   // On the landing route, paint html/body cream so the area behind the
   // header and any overscroll matches the landing canvas.
@@ -45,23 +48,24 @@ function MarketingLayout() {
       ) : (
         <div className="mx-auto max-w-5xl px-6 py-16 md:py-24">
           <Outlet />
-          <MarketingFooter />
+          <MarketingFooter locale={locale} />
         </div>
       )}
     </main>
   );
 }
 
-function MarketingFooter() {
+function MarketingFooter({ locale }: { locale: SiteLocale }) {
+  const copy = chromeCopy[locale];
   return (
     <>
       {/* Newsletter */}
       <div className="mt-16 border-t border-[var(--color-border-subtle)] pt-8">
         <p className="text-sm font-semibold text-neutral-900">
-          Stay in the loop
+          {copy.stayInTheLoop}
         </p>
         <p className="text-sm text-neutral-600 mt-1 leading-relaxed">
-          Product updates, new features, and the occasional behind-the-scenes.
+          {copy.loopDescription}
         </p>
         <div className="mt-3">
           <NewsletterSignup />

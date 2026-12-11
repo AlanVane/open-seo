@@ -1,10 +1,6 @@
 import { describe, expect, test } from "vitest";
-import {
-  docsAlternates,
-  docsPathForLocale,
-  hreflangForLocale,
-  htmlLangFromPath,
-} from "@/lib/docs-i18n";
+import { docsAlternates, docsPathForLocale } from "@/lib/docs-i18n";
+import { hreflangForLocale, htmlLangFromPath } from "@/lib/site-i18n";
 
 describe("docsPathForLocale", () => {
   test("keeps English paths unprefixed", () => {

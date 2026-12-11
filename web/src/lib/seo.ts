@@ -1,4 +1,11 @@
 import { FREE_TOOL_PATHS } from "@/lib/free-tools/free-tool-paths";
+import {
+  SITE_DEFAULT_LOCALE,
+  SITE_TRANSLATED_LOCALES,
+  hreflangForLocale,
+  localeFromPath,
+  type SiteLocale,
+} from "@/lib/site-i18n";
 
 const DEFAULT_SITE_URL = "https://openseo.so";
 const DEFAULT_SOCIAL_IMAGE_PATH = "/social-card.jpg";
@@ -19,6 +26,41 @@ export function toCanonicalPath(path: string): string {
 
 export function toCanonicalUrl(path: string): string {
   return new URL(toCanonicalPath(path), `${SITE_URL}/`).href;
+}
+
+/** Path of `path` in `locale`, swapping the leading locale segment. */
+export function localizedPath(path: string, locale: SiteLocale): string {
+  const current = localeFromPath(path);
+  const withoutLocale =
+    current === SITE_DEFAULT_LOCALE
+      ? path
+      : path.slice(`/${current}`.length) || "/";
+  if (locale === SITE_DEFAULT_LOCALE) return withoutLocale;
+  return `/${locale}${withoutLocale === "/" ? "" : withoutLocale}`;
+}
+
+/**
+ * hreflang cluster of a marketing page (x-default → English). Pass it for
+ * every page that exists in each site locale; untranslated pages omit it so
+ * they don't promise language variants that don't exist.
+ */
+export function pageAlternates(
+  path: string,
+): Array<{ locale: string; path: string }> {
+  return [
+    {
+      locale: "x-default",
+      path: localizedPath(path, SITE_DEFAULT_LOCALE),
+    },
+    {
+      locale: hreflangForLocale(SITE_DEFAULT_LOCALE),
+      path: localizedPath(path, SITE_DEFAULT_LOCALE),
+    },
+    ...SITE_TRANSLATED_LOCALES.map((locale) => ({
+      locale: hreflangForLocale(locale),
+      path: localizedPath(path, locale),
+    })),
+  ];
 }
 
 // Pages whose share preview shows the page title on an OpenSEO card instead
@@ -82,9 +124,12 @@ export function buildPageSeo({
   const fullTitle = titleSuffix ? `${title} - ${titleSuffix}` : title;
   const canonicalPath = toCanonicalPath(path);
   const canonicalUrl = toCanonicalUrl(canonicalPath);
-  const titleCard = hasTitleCard(canonicalPath);
+  // Title cards are generated from the English paths; localized pages reuse
+  // the English card instead of needing one image per language.
+  const englishPath = localizedPath(canonicalPath, SITE_DEFAULT_LOCALE);
+  const titleCard = hasTitleCard(englishPath);
   const socialImageUrl = toCanonicalUrl(
-    titleCard ? `/og${canonicalPath}.png` : DEFAULT_SOCIAL_IMAGE_PATH,
+    titleCard ? `/og${englishPath}.png` : DEFAULT_SOCIAL_IMAGE_PATH,
   );
   // The card generator reads the card's title from this alt text.
   const socialImageAlt = titleCard

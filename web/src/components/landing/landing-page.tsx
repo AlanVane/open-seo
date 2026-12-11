@@ -21,8 +21,10 @@ import {
   TrustpilotRating,
   TrustpilotReviews,
 } from "@/components/trustpilot";
-import { featurePages } from "@/lib/feature-pages";
-import { getAgentSetupPrompt } from "../../../src/client/features/ai-mcp/agentSetupPrompt";
+import { featurePagesFor } from "@/lib/feature-pages.zh-cn";
+import { siteHref, type SiteLocale } from "@/lib/site-i18n";
+import { getAgentSetupPrompt } from "../../../../src/client/features/ai-mcp/agentSetupPrompt";
+import { landingCopy, type LandingCopy } from "./copy";
 import "./landing-page.css";
 
 export const SIGNUP_URL = "https://app.openseo.so/sign-up";
@@ -218,7 +220,7 @@ export function ArrowCta({
 
 // ─── Hero ────────────────────────────────────────────────────────────
 
-function Hero() {
+function Hero({ c }: { c: LandingCopy }) {
   return (
     <>
       <section className="itc-hero">
@@ -228,7 +230,7 @@ function Hero() {
             target="_blank"
             rel="noopener noreferrer"
             className="itc-hero-ph-laurel"
-            aria-label="Number 1 Product of the Day on Product Hunt"
+            aria-label={c.hero.phLaurelAria}
           >
             <ProductHuntLaurel />
           </a>
@@ -236,21 +238,21 @@ function Hero() {
             className="itc-display-xl itc-hero-title"
             style={{ maxWidth: 600, margin: "0 auto" }}
           >
-            <span style={{ display: "inline-block" }}>Grow your business</span>{" "}
-            with SEO
+            <span style={{ display: "inline-block" }}>
+              {c.hero.titleLead}
+            </span>
+            {c.hero.titleRest}
           </h1>
           <p
             className="itc-subhead itc-muted itc-hero-subtitle"
             style={{ maxWidth: 640, margin: "24px auto 0" }}
           >
-            Connect your favorite AI agent in 2 minutes. OpenSEO gives the data,
-            tools and integrations you need to grow your business's organic
-            traffic.
+            {c.hero.subtitle}
           </p>
           <div className="itc-hero-ctas">
             <div className="itc-hero-cta-group">
-              <ArrowCta size="lg" />
-              <p className="itc-hero-cta-note">No credit card required</p>
+              <ArrowCta size="lg">{c.hero.ctaLabel}</ArrowCta>
+              <p className="itc-hero-cta-note">{c.hero.ctaNote}</p>
             </div>
           </div>
           <TrustpilotRating className="itc-hero-rating" />
@@ -261,7 +263,7 @@ function Hero() {
           <figure className="itc-hero-demo">
             <div className="itc-mockup">
               <div className="itc-mockup-media">
-                <DemoVideo />
+                <DemoVideo c={c} />
               </div>
             </div>
           </figure>
@@ -344,7 +346,7 @@ export function Testimonials({
 
 // ─── Trustpilot reviews (same band as the testimonials) ──────────────
 
-function TrustpilotSection() {
+function TrustpilotSection({ c }: { c: LandingCopy }) {
   return (
     <section className="itc-inverse">
       <Container>
@@ -353,7 +355,7 @@ function TrustpilotSection() {
             className="itc-display-md itc-testimonials-title"
             style={{ margin: "0 auto" }}
           >
-            Trusted by 8,000+ entrepreneurs
+            {c.testimonialsTitle}
           </h2>
           <p className="itc-testimonials-rating">
             <TrustpilotRating />
@@ -367,42 +369,45 @@ function TrustpilotSection() {
 
 // ─── Product ─────────────────────────────────────────────────────────
 
-const FEATURE_CARDS = [
-  {
-    page: featurePages.keywordResearch,
-    blurb: "Find ideas, demand, difficulty, intent, and live SERPs.",
-  },
-  {
-    page: featurePages.domainOverview,
-    blurb: "Estimate organic traffic and ranking keywords.",
-  },
-  {
-    page: featurePages.backlinks,
-    blurb: "Inspect backlinks, referring domains, and link quality.",
-  },
-  {
-    page: featurePages.rankTracking,
-    blurb: "Track keyword positions over time.",
-  },
-  {
-    page: featurePages.siteAudit,
-    blurb: "Crawl pages and surface technical issues.",
-  },
-  {
-    page: featurePages.aiBrandVisibility,
-    blurb: "Review AI mentions, citations, and prompts.",
-  },
-  {
-    page: featurePages.aiSearchPrompts,
-    blurb: "Compare prompts across supported AI models.",
-  },
-  {
-    page: featurePages.savedKeywords,
-    blurb: "Organize ideas for content and tracking.",
-  },
-];
+function featureCards(c: LandingCopy, locale: SiteLocale) {
+  const pages = featurePagesFor(locale);
+  return [
+    {
+      page: pages.keywordResearch,
+      blurb: c.featureCards.keywordResearch,
+    },
+    {
+      page: pages.domainOverview,
+      blurb: c.featureCards.domainOverview,
+    },
+    {
+      page: pages.backlinks,
+      blurb: c.featureCards.backlinks,
+    },
+    {
+      page: pages.rankTracking,
+      blurb: c.featureCards.rankTracking,
+    },
+    {
+      page: pages.siteAudit,
+      blurb: c.featureCards.siteAudit,
+    },
+    {
+      page: pages.aiBrandVisibility,
+      blurb: c.featureCards.aiBrandVisibility,
+    },
+    {
+      page: pages.aiSearchPrompts,
+      blurb: c.featureCards.aiSearchPrompts,
+    },
+    {
+      page: pages.savedKeywords,
+      blurb: c.featureCards.savedKeywords,
+    },
+  ];
+}
 
-function DemoVideo() {
+function DemoVideo({ c }: { c: LandingCopy }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
 
@@ -418,7 +423,7 @@ function DemoVideo() {
         playsInline
         controls={playing}
         preload="metadata"
-        aria-label="OpenSEO product demo: keyword research, backlinks, site audit, and an agent report"
+        aria-label={c.demoVideo.videoAria}
         onPlay={() => setPlaying(true)}
       >
         <source src="/demo.mp4" type="video/mp4" />
@@ -439,7 +444,7 @@ function DemoVideo() {
             });
             void video.play();
           }}
-          aria-label="Play the OpenSEO demo video"
+          aria-label={c.demoVideo.playAria}
         >
           <span className="itc-demo-play-button" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="36" height="36" fill="currentColor">
@@ -452,24 +457,22 @@ function DemoVideo() {
   );
 }
 
-function ProductSection() {
+function ProductSection({ c, locale }: { c: LandingCopy; locale: SiteLocale }) {
   return (
     <section className="itc-section itc-section-demo">
       <Container>
         <div className="itc-narrow">
-          <h2 className="itc-display-lg">SEO data for the work ahead</h2>
+          <h2 className="itc-display-lg">{c.product.title}</h2>
           <p className="itc-subhead itc-muted" style={{ margin: "20px 0 0" }}>
-            Keyword research, competitor analysis, backlinks, rank tracking,
-            technical audits, and AI-search visibility, all on real DataForSEO
-            data and connected to each other.
+            {c.product.subtitle}
           </p>
         </div>
 
         <div className="itc-feature-list-grid">
-          {FEATURE_CARDS.map(({ page, blurb }) => (
+          {featureCards(c, locale).map(({ page, blurb }) => (
             <a
               key={page.slug}
-              href={`/features/${page.slug}`}
+              href={siteHref(`/features/${page.slug}`, locale)}
               className="itc-card itc-feature-list-card"
             >
               <p style={{ margin: 0, fontSize: 16, fontWeight: 500 }}>
@@ -486,8 +489,9 @@ function ProductSection() {
         </div>
 
         <div className="itc-feature-more-header">
-          <a href="/features" className="itc-textlink">
-            All features <IconArrowRight size={15} className="itc-arrow" />
+          <a href={siteHref("/features", locale)} className="itc-textlink">
+            {c.product.allFeatures}{" "}
+            <IconArrowRight size={15} className="itc-arrow" />
           </a>
         </div>
       </Container>
@@ -510,29 +514,24 @@ const MCP_CLIENTS: McpClient[] = [
   { name: "Gemini", Icon: GeminiIcon },
 ];
 
-const RECOMMENDED_SKILLS = [
-  {
-    slug: "seo-coach",
-    blurb: "Learn how to start with SEO.",
-  },
-  {
-    slug: "seo-audit",
-    blurb: "What 1-2 things will drive more traffic?",
-  },
-  {
-    slug: "keyword-research",
-    blurb: "Find topics worth writing about.",
-  },
-  {
-    slug: "competitor-analysis",
-    blurb: "Understand your competitor's strategy.",
-  },
-];
+function recommendedSkills(c: LandingCopy) {
+  return [
+    { slug: "seo-coach", blurb: c.mcp.skills.seoCoach },
+    { slug: "seo-audit", blurb: c.mcp.skills.seoAudit },
+    { slug: "keyword-research", blurb: c.mcp.skills.keywordResearch },
+    { slug: "competitor-analysis", blurb: c.mcp.skills.competitorAnalysis },
+  ];
+}
 
-export function SkillsList() {
+export function SkillsList({
+  locale = "en",
+}: {
+  locale?: SiteLocale;
+} = {}) {
+  const skills = recommendedSkills(landingCopy[locale]);
   return (
     <ul className="itc-skill-list">
-      {RECOMMENDED_SKILLS.map((skill) => (
+      {skills.map((skill) => (
         <li key={skill.slug}>
           <code className="itc-skill-code">/{skill.slug}</code>
           <span className="itc-skill-blurb">{skill.blurb}</span>
@@ -544,7 +543,14 @@ export function SkillsList() {
 
 const SETUP_PROMPT = getAgentSetupPrompt("https://app.openseo.so");
 
-export function CopySetupPrompt({ size = "md" }: { size?: "md" | "lg" }) {
+export function CopySetupPrompt({
+  size = "md",
+  locale = "en",
+}: {
+  size?: "md" | "lg";
+  locale?: SiteLocale;
+} = {}) {
+  const c = landingCopy[locale];
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
@@ -556,9 +562,9 @@ export function CopySetupPrompt({ size = "md" }: { size?: "md" | "lg" }) {
   async function copy() {
     try {
       await navigator.clipboard.writeText(SETUP_PROMPT);
-      setToast("Copied! Paste it into your agent to get started.");
+      setToast(c.mcp.toastCopied);
     } catch {
-      setToast("Couldn't copy. Use the setup guide instead.");
+      setToast(c.mcp.toastError);
     }
   }
 
@@ -570,7 +576,7 @@ export function CopySetupPrompt({ size = "md" }: { size?: "md" | "lg" }) {
         className={`itc-btn itc-btn-fin${size === "lg" ? " itc-btn-lg" : ""}`}
       >
         <IconCopy size={size === "lg" ? 18 : 16} />
-        Copy setup prompt
+        {c.mcp.copyButton}
       </button>
       <div className="itc-toast-region" role="status" aria-live="polite">
         {toast ? <div className="itc-toast">{toast}</div> : null}
@@ -579,22 +585,26 @@ export function CopySetupPrompt({ size = "md" }: { size?: "md" | "lg" }) {
   );
 }
 
-function McpSection() {
+function McpSection({ c, locale }: { c: LandingCopy; locale: SiteLocale }) {
   return (
     <section className="itc-mcp-section">
       <Container>
         <div className="itc-mcp-grid">
           <div>
-            <h2 className="itc-display-lg">Get superpowers with the MCP</h2>
-            <SkillsList />
+            <h2 className="itc-display-lg">{c.mcp.title}</h2>
+            <SkillsList locale={locale} />
             <AgentIcons />
             <div className="itc-mcp-ctas itc-mcp-ctas-stack">
               <div className="itc-mcp-actions">
-                <CopySetupPrompt />
+                <CopySetupPrompt locale={locale} />
                 <AddToAgentLinks className="itc-btn itc-btn-secondary" />
               </div>
-              <a href="/docs/agent-setup" className="itc-textlink">
-                Setup guide <IconArrowRight size={15} className="itc-arrow" />
+              <a
+                href={siteHref("/docs/agent-setup", locale)}
+                className="itc-textlink"
+              >
+                {c.mcp.setupGuide}{" "}
+                <IconArrowRight size={15} className="itc-arrow" />
               </a>
             </div>
           </div>
@@ -1000,40 +1010,50 @@ export function IconReport({ size = 22, className }: IconProps) {
   );
 }
 
-const BEYOND_DATA = [
-  {
-    title: "Integrations: GSC + more",
-    body: "Connect Google Search Console and more so your agent sees what is actually happening on your site.",
-    icons: [
-      { name: "Google Search Console", Icon: IconSearchConsole },
-      { name: "Google Analytics 4", Icon: IconGoogleAnalytics },
-    ],
-  },
-  {
-    title: "Project Context",
-    body: "As you use the OpenSEO skills, your agent saves what it learns about your business and how you like to write. No repeating yourself every session.",
-    icons: [{ name: "Saved context", Icon: IconNotebook }],
-  },
-  {
-    title: "Agent reports",
-    body: "Reading agents output is annoying. Every piece of research your agent does is saved as a beautiful, easy to read report.",
-    icons: [{ name: "Agent report", Icon: IconReport }],
-    link: {
-      label: "See an example report",
-      href: "https://app.openseo.so/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY",
+function beyondData(c: LandingCopy) {
+  return [
+    {
+      title: c.beyond.cards.integrations.title,
+      body: c.beyond.cards.integrations.body,
+      icons: [
+        { name: c.beyond.cards.integrations.gsc, Icon: IconSearchConsole },
+        { name: c.beyond.cards.integrations.ga4, Icon: IconGoogleAnalytics },
+      ],
     },
-  },
-];
+    {
+      title: c.beyond.cards.projectContext.title,
+      body: c.beyond.cards.projectContext.body,
+      icons: [
+        { name: c.beyond.cards.projectContext.savedContext, Icon: IconNotebook },
+      ],
+    },
+    {
+      title: c.beyond.cards.agentReports.title,
+      body: c.beyond.cards.agentReports.body,
+      icons: [
+        { name: c.beyond.cards.agentReports.reportName, Icon: IconReport },
+      ],
+      link: {
+        label: c.beyond.cards.agentReports.linkLabel,
+        href: "https://app.openseo.so/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY",
+      },
+    },
+  ];
+}
 
-export function BeyondDataSection() {
+export function BeyondDataSection({
+  locale = "en",
+}: {
+  locale?: SiteLocale;
+} = {}) {
+  const c = landingCopy[locale];
   return (
     <section className="itc-section">
       <Container>
         <div className="itc-narrow">
-          <h2 className="itc-display-lg">Beyond data</h2>
+          <h2 className="itc-display-lg">{c.beyond.title}</h2>
           <p className="itc-subhead itc-muted" style={{ margin: "20px 0 0" }}>
-            An SEO tool is nothing without quality data. That&apos;s why OpenSEO
-            uses{" "}
+            {c.beyond.subtitleBefore}
             <a
               href="https://dataforseo.com/?aff=255379"
               target="_blank"
@@ -1042,12 +1062,12 @@ export function BeyondDataSection() {
             >
               DataForSEO
             </a>
-            . But we also do much more.
+            {c.beyond.subtitleAfter}
           </p>
         </div>
 
         <div className="itc-bd-cards">
-          {BEYOND_DATA.map(({ title, body, icons, link }) => (
+          {beyondData(c).map(({ title, body, icons, link }) => (
             <div key={title} className="itc-card itc-bd-card">
               <div className="itc-bd-icons">
                 {icons.map(({ name, Icon }) => (
@@ -1084,16 +1104,19 @@ export function BeyondDataSection() {
 
 // ─── Open source ─────────────────────────────────────────────────────
 
-export function OpenSourceSection() {
+export function OpenSourceSection({
+  locale = "en",
+}: {
+  locale?: SiteLocale;
+} = {}) {
+  const c = landingCopy[locale];
   return (
     <section className="itc-section itc-section-open-source">
       <Container>
         <div className="itc-narrow">
-          <h2 className="itc-display-lg">100% open source</h2>
+          <h2 className="itc-display-lg">{c.openSource.title}</h2>
           <p className="itc-subhead itc-muted" style={{ margin: "20px 0 0" }}>
-            People should have the option to self-host and customize their
-            tools. If you ever hear someone talking about building their own
-            tool from scratch, tell them to build on top of OpenSEO.
+            {c.openSource.subtitle}
           </p>
         </div>
 
@@ -1113,10 +1136,10 @@ export function OpenSourceSection() {
             className="itc-btn itc-btn-secondary"
           >
             <IconGithub size={16} />
-            Star on GitHub
+            {c.openSource.starGithub}
           </a>
-          <a href="/open-source-seo" className="itc-textlink">
-            The open source alternative to Semrush and Ahrefs{" "}
+          <a href={siteHref("/open-source-seo", locale)} className="itc-textlink">
+            {c.openSource.alternativeLink}{" "}
             <IconArrowRight size={15} className="itc-arrow" />
           </a>
         </div>
@@ -1127,7 +1150,7 @@ export function OpenSourceSection() {
 
 // ─── Footer ──────────────────────────────────────────────────────────
 
-function Footer() {
+function Footer({ c }: { c: LandingCopy }) {
   return (
     <footer className="itc-footer">
       <Container>
@@ -1145,11 +1168,10 @@ function Footer() {
         >
           <div style={{ maxWidth: 420 }}>
             <p style={{ margin: 0, fontSize: 15, fontWeight: 500 }}>
-              Stay in the loop
+              {c.footer.stayInLoop}
             </p>
             <p className="itc-body-sm itc-muted" style={{ margin: "6px 0 0" }}>
-              Product updates, new features, and the occasional
-              behind-the-scenes.
+              {c.footer.stayInLoopBody}
             </p>
           </div>
           <div
@@ -1177,22 +1199,27 @@ function Footer() {
 
 // ─── Page ────────────────────────────────────────────────────────────
 
-export function LandingPage() {
+export function LandingPage({ locale }: { locale: SiteLocale }) {
+  const c = landingCopy[locale];
   return (
     <div className="itc">
-      <Hero />
-      <McpSection />
-      {hasTrustpilotReviews ? <TrustpilotSection /> : <Testimonials />}
-      <BeyondDataSection />
-      <OpenSourceSection />
-      <ProductSection />
-      <Footer />
+      <Hero c={c} />
+      <McpSection c={c} locale={locale} />
+      {hasTrustpilotReviews ? (
+        <TrustpilotSection c={c} />
+      ) : (
+        <Testimonials title={c.testimonialsTitle} />
+      )}
+      <BeyondDataSection locale={locale} />
+      <OpenSourceSection locale={locale} />
+      <ProductSection c={c} locale={locale} />
+      <Footer c={c} />
       <a
         href={DISCORD_URL}
         target="_blank"
         rel="noopener noreferrer"
         className="itc-discord"
-        aria-label="Join the OpenSEO Discord"
+        aria-label={c.discordAria}
       >
         <IconDiscord size={18} />
         <span>Discord</span>

@@ -1,7 +1,12 @@
+import { useLocation } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
+import { chromeCopy } from "@/lib/site-copy";
+import { localeFromPath } from "@/lib/site-i18n";
 
 /** Newsletter subscribe form. Shared by the marketing footer and home page. */
 export function NewsletterSignup() {
+  const { pathname } = useLocation();
+  const copy = chromeCopy[localeFromPath(pathname)];
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<
     "idle" | "loading" | "success" | "error"
@@ -21,7 +26,7 @@ export function NewsletterSignup() {
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
         throw new Error(
-          (data as { error?: string }).error || "Something went wrong",
+          (data as { error?: string }).error || copy.somethingWentWrong,
         );
       }
       setStatus("success");
@@ -29,20 +34,20 @@ export function NewsletterSignup() {
     } catch (err) {
       setStatus("error");
       setErrorMessage(
-        err instanceof Error ? err.message : "Something went wrong",
+        err instanceof Error ? err.message : copy.somethingWentWrong,
       );
     }
   };
 
   if (status === "success") {
-    return <p className="text-sm text-neutral-900">You&apos;re on the list.</p>;
+    return <p className="text-sm text-neutral-900">{copy.subscribed}</p>;
   }
 
   return (
     <form onSubmit={handleSubmit} autoComplete="on">
       <div className="flex gap-2">
         <label htmlFor="newsletter-email" className="sr-only">
-          Email address
+          {copy.emailLabel}
         </label>
         <input
           id="newsletter-email"
@@ -61,7 +66,7 @@ export function NewsletterSignup() {
           disabled={status === "loading"}
           className="h-10 shrink-0 rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
         >
-          {status === "loading" ? "..." : "Subscribe"}
+          {status === "loading" ? "..." : copy.subscribe}
         </button>
       </div>
       {status === "error" && (

@@ -13,6 +13,10 @@ const DIST_DIR = join(__dirname, "../dist/client");
 const BLOG_CONTENT_DIR = join(__dirname, "../content/blogs");
 const DOCS_CONTENT_DIR = join(__dirname, "../content/docs");
 const LIBRARY_ROUTES_DIR = join(__dirname, "../src/routes/_marketing/library");
+const MARKETING_ZH_ROUTES_DIR = join(
+  __dirname,
+  "../src/routes/_marketing/zh-cn",
+);
 
 const DEFAULT_SITE_URL = "https://openseo.so";
 const SITE_URL = (process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
@@ -155,6 +159,39 @@ function getLibraryPaths(dir = LIBRARY_ROUTES_DIR, segments = []) {
   });
 }
 
+/**
+ * Walks the localized marketing routes directory. Every route file there is a
+ * real page under /zh-cn, and its English counterpart drops the /zh-cn prefix.
+ */
+function getZhMarketingPaths(dir = MARKETING_ZH_ROUTES_DIR, segments = []) {
+  if (!existsSync(dir)) {
+    return [];
+  }
+
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith(".")) {
+      return [];
+    }
+
+    if (entry.isDirectory()) {
+      return getZhMarketingPaths(join(dir, entry.name), [
+        ...segments,
+        entry.name,
+      ]);
+    }
+
+    if (!entry.isFile() || !/\.tsx$/i.test(entry.name)) {
+      return [];
+    }
+
+    const slug = entry.name.replace(/\.tsx$/i, "");
+    const pathSegments = slug === "index" ? segments : [...segments, slug];
+    const tail = pathSegments.length > 0 ? `/${pathSegments.join("/")}` : "";
+
+    return [`/zh-cn${tail}`];
+  });
+}
+
 function toCanonicalUrl(path) {
   if (path === "/") {
     return `${SITE_URL}/`;
@@ -188,6 +225,18 @@ function main() {
 
   for (const path of [...STATIC_PATHS, ...getLibraryPaths()]) {
     entries.set(path, { path, lastmod: null });
+  }
+
+  // Localized marketing pages: every zh-cn route mirrors an English page one
+  // prefix up, so both sides share a hreflang cluster.
+  for (const path of getZhMarketingPaths()) {
+    const enPath = path.replace(/^\/zh-cn(?=\/|$)/, "") || "/";
+    const cluster = hreflangCluster(enPath, [{ locale: "zh-cn", path }]);
+    entries.set(path, { path, lastmod: null });
+    hreflangLinks.set(path, cluster);
+    if (entries.has(enPath)) {
+      hreflangLinks.set(enPath, cluster);
+    }
   }
 
   const contentEntries = [

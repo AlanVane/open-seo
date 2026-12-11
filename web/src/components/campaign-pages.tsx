@@ -20,7 +20,7 @@ import {
   TESTIMONIALS,
   type Testimonial,
   Testimonials,
-} from "@/components/landing-page";
+} from "@/components/landing/landing-page";
 import { AddToAgentLinks } from "@/components/add-to-agent-links";
 import { MoneyBackGuarantee } from "@/components/money-back-guarantee";
 import { DEFAULT_COUNTRY_CODE } from "@/lib/free-tools/countries";

@@ -9,7 +9,7 @@ import * as React from "react";
 import appCss from "@/styles/app.css?url";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { PrivacyChoices } from "@/components/privacy-choices";
-import { htmlLangFromPath } from "@/lib/docs-i18n";
+import { htmlLangFromPath } from "@/lib/site-i18n";
 
 export const Route = createRootRoute({
   head: () => ({

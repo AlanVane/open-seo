@@ -7,7 +7,7 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { GABE_TESTIMONIAL } from "@/components/campaign-pages";
-import { SIGNUP_URL, TESTIMONIALS } from "@/components/landing-page";
+import { SIGNUP_URL, TESTIMONIALS } from "@/components/landing/landing-page";
 import { MoneyBackGuarantee } from "@/components/money-back-guarantee";
 import {
   hasTrustpilotReviews,
