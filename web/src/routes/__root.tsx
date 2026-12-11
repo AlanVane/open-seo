@@ -3,11 +3,13 @@ import {
   HeadContent,
   Outlet,
   Scripts,
+  useLocation,
 } from "@tanstack/react-router";
 import * as React from "react";
 import appCss from "@/styles/app.css?url";
 import { RootProvider } from "fumadocs-ui/provider/tanstack";
 import { PrivacyChoices } from "@/components/privacy-choices";
+import { htmlLangFromPath } from "@/lib/docs-i18n";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -47,16 +49,24 @@ export const Route = createRootRoute({
 });
 
 function RootComponent() {
+  const lang = htmlLangFromPath(useLocation().pathname);
+
   return (
-    <RootDocument>
+    <RootDocument lang={lang}>
       <Outlet />
     </RootDocument>
   );
 }
 
-function RootDocument({ children }: { children: React.ReactNode }) {
+function RootDocument({
+  lang,
+  children,
+}: {
+  lang: string;
+  children: React.ReactNode;
+}) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <HeadContent />
         {/* Plausible and OpenAnalytics count visits without cookies, so they run

@@ -10,6 +10,13 @@ export const blogSource = loader({
 export const docsSource = loader({
   source: toFumadocsSource(docs, docsMeta),
   baseUrl: "/docs",
+  // English keeps its unprefixed URLs; zh-cn lives under /zh-cn/docs and
+  // falls back to English content where a translation doesn't exist yet.
+  i18n: {
+    languages: ["en", "zh-cn"],
+    defaultLanguage: "en",
+    hideLocale: "default-locale",
+  },
   plugins: [
     {
       transformPageTree: {

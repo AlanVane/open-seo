@@ -8,6 +8,7 @@
     "build": "vite build && node scripts/generate-sitemap.js && node scripts/generate-social-cards.js",
     "build:app": "vite build",
     "sitemap": "node scripts/generate-sitemap.js",
+    "docs:translations": "node scripts/check-doc-translations.js",
     "start": "wrangler dev",
     "preview": "vite preview",
     "types:check": "fumadocs-mdx && tsc --noEmit",

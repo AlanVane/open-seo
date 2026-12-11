@@ -76,6 +76,8 @@ import { Route as MarketingFeaturesRankTrackingRouteImport } from './routes/_mar
 import { Route as MarketingFeaturesSavedKeywordsRouteImport } from './routes/_marketing/features/saved-keywords'
 import { Route as MarketingFeaturesSiteAuditRouteImport } from './routes/_marketing/features/site-audit'
 import { Route as MarketingLibraryIndexRouteImport } from './routes/_marketing/library/index'
+import { Route as ZhCnDocsIndexRouteImport } from './routes/zh-cn/docs/index'
+import { Route as ZhCnDocsSplatRouteImport } from './routes/zh-cn/docs/$'
 import { Route as MarketingLibraryAiAgentSeoIndexRouteImport } from './routes/_marketing/library/ai-agent-seo/index'
 import { Route as MarketingLibraryAiAgentSeoHumanInTheLoopContentRouteImport } from './routes/_marketing/library/ai-agent-seo/human-in-the-loop-content'
 import { Route as MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRouteImport } from './routes/_marketing/library/ai-agent-seo/run-seo-from-your-ai-assistant'
@@ -466,6 +468,16 @@ const MarketingLibraryIndexRoute = MarketingLibraryIndexRouteImport.update({
   path: '/library/',
   getParentRoute: () => MarketingRoute,
 } as any)
+const ZhCnDocsIndexRoute = ZhCnDocsIndexRouteImport.update({
+  id: '/zh-cn/docs/',
+  path: '/zh-cn/docs/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ZhCnDocsSplatRoute = ZhCnDocsSplatRouteImport.update({
+  id: '/zh-cn/docs/$',
+  path: '/zh-cn/docs/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MarketingLibraryAiAgentSeoIndexRoute =
   MarketingLibraryAiAgentSeoIndexRouteImport.update({
     id: '/library/ai-agent-seo/',
@@ -733,8 +745,10 @@ export interface FileRoutesByFullPath {
   '/features/rank-tracking': typeof MarketingFeaturesRankTrackingRoute
   '/features/saved-keywords': typeof MarketingFeaturesSavedKeywordsRoute
   '/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
+  '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/features/': typeof MarketingFeaturesIndexRoute
   '/library/': typeof MarketingLibraryIndexRoute
+  '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   '/library/ai-agent-seo/skills-memory-and-the-trace': typeof MarketingLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
@@ -832,8 +846,10 @@ export interface FileRoutesByTo {
   '/features/rank-tracking': typeof MarketingFeaturesRankTrackingRoute
   '/features/saved-keywords': typeof MarketingFeaturesSavedKeywordsRoute
   '/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
+  '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/features': typeof MarketingFeaturesIndexRoute
   '/library': typeof MarketingLibraryIndexRoute
+  '/zh-cn/docs': typeof ZhCnDocsIndexRoute
   '/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   '/library/ai-agent-seo/skills-memory-and-the-trace': typeof MarketingLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
@@ -935,8 +951,10 @@ export interface FileRoutesById {
   '/_marketing/features/rank-tracking': typeof MarketingFeaturesRankTrackingRoute
   '/_marketing/features/saved-keywords': typeof MarketingFeaturesSavedKeywordsRoute
   '/_marketing/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
+  '/zh-cn/docs/$': typeof ZhCnDocsSplatRoute
   '/_marketing/features/': typeof MarketingFeaturesIndexRoute
   '/_marketing/library/': typeof MarketingLibraryIndexRoute
+  '/zh-cn/docs/': typeof ZhCnDocsIndexRoute
   '/_marketing/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/_marketing/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   '/_marketing/library/ai-agent-seo/skills-memory-and-the-trace': typeof MarketingLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
@@ -1037,8 +1055,10 @@ export interface FileRouteTypes {
     | '/features/rank-tracking'
     | '/features/saved-keywords'
     | '/features/site-audit'
+    | '/zh-cn/docs/$'
     | '/features/'
     | '/library/'
+    | '/zh-cn/docs/'
     | '/library/ai-agent-seo/human-in-the-loop-content'
     | '/library/ai-agent-seo/run-seo-from-your-ai-assistant'
     | '/library/ai-agent-seo/skills-memory-and-the-trace'
@@ -1136,8 +1156,10 @@ export interface FileRouteTypes {
     | '/features/rank-tracking'
     | '/features/saved-keywords'
     | '/features/site-audit'
+    | '/zh-cn/docs/$'
     | '/features'
     | '/library'
+    | '/zh-cn/docs'
     | '/library/ai-agent-seo/human-in-the-loop-content'
     | '/library/ai-agent-seo/run-seo-from-your-ai-assistant'
     | '/library/ai-agent-seo/skills-memory-and-the-trace'
@@ -1238,8 +1260,10 @@ export interface FileRouteTypes {
     | '/_marketing/features/rank-tracking'
     | '/_marketing/features/saved-keywords'
     | '/_marketing/features/site-audit'
+    | '/zh-cn/docs/$'
     | '/_marketing/features/'
     | '/_marketing/library/'
+    | '/zh-cn/docs/'
     | '/_marketing/library/ai-agent-seo/human-in-the-loop-content'
     | '/_marketing/library/ai-agent-seo/run-seo-from-your-ai-assistant'
     | '/_marketing/library/ai-agent-seo/skills-memory-and-the-trace'
@@ -1300,6 +1324,8 @@ export interface RootRouteChildren {
   JsScriptDotjsRoute: typeof JsScriptDotjsRoute
   DocsIndexRoute: typeof DocsIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
+  ZhCnDocsSplatRoute: typeof ZhCnDocsSplatRoute
+  ZhCnDocsIndexRoute: typeof ZhCnDocsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1773,6 +1799,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingLibraryIndexRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/zh-cn/docs/': {
+      id: '/zh-cn/docs/'
+      path: '/zh-cn/docs'
+      fullPath: '/zh-cn/docs/'
+      preLoaderRoute: typeof ZhCnDocsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/zh-cn/docs/$': {
+      id: '/zh-cn/docs/$'
+      path: '/zh-cn/docs/$'
+      fullPath: '/zh-cn/docs/$'
+      preLoaderRoute: typeof ZhCnDocsSplatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_marketing/library/ai-agent-seo/': {
       id: '/_marketing/library/ai-agent-seo/'
       path: '/library/ai-agent-seo'
@@ -2243,6 +2283,8 @@ const rootRouteChildren: RootRouteChildren = {
   JsScriptDotjsRoute: JsScriptDotjsRoute,
   DocsIndexRoute: DocsIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,
+  ZhCnDocsSplatRoute: ZhCnDocsSplatRoute,
+  ZhCnDocsIndexRoute: ZhCnDocsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,16 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DocsLayout } from "fumadocs-ui/layouts/docs";
-import { ContentPost, mdxComponents } from "@/components/content-post";
-import { baseOptions } from "@/lib/layout.shared";
+import { DocsPostView, docsClientMdxLoader } from "@/components/docs-page";
 import { getDocsPageTree, getDocsPost } from "@/lib/content.functions";
 import { buildPageSeo } from "@/lib/seo";
-import browserCollections from "fumadocs-mdx:collections/browser";
+import { docsAlternates } from "@/lib/docs-i18n";
 
 export const Route = createFileRoute("/docs/$")({
   loader: async ({ params }: { params: { _splat?: string } }) => {
     const slugs = params._splat?.split("/") ?? [];
-    const page = await getDocsPost({ data: slugs });
-    await clientMdxLoader.preload(page.path);
+    const page = await getDocsPost({ data: { slugs } });
+    await docsClientMdxLoader.preload(page.path);
     return {
       ...page,
       pageTree: await getDocsPageTree(),
@@ -18,38 +16,35 @@ export const Route = createFileRoute("/docs/$")({
   },
   head: ({ loaderData }: { loaderData?: unknown }) => {
     const data = loaderData as
-      | { title?: string; description?: string; url?: string }
+      | {
+          title?: string;
+          description?: string;
+          url?: string;
+          slugs?: string[];
+          translations?: string[];
+        }
       | undefined;
     return buildPageSeo({
       title: data?.title ?? "OpenSEO Docs",
       description: data?.description,
       path: data?.url ?? "/docs",
       titleSuffix: "OpenSEO",
+      alternates: data?.slugs
+        ? docsAlternates(data.slugs, data.translations ?? [])
+        : undefined,
     });
   },
   component: DocsPost,
-});
-
-const clientMdxLoader = browserCollections.docs.createClientLoader({
-  id: "docs",
-  component({ default: MDX }) {
-    return <MDX components={mdxComponents} />;
-  },
 });
 
 function DocsPost() {
   const data = Route.useLoaderData();
 
   return (
-    <DocsLayout tree={data.pageTree} {...baseOptions()}>
-      <ContentPost
-        backLabel="Back to Docs"
-        backTo="/docs"
-        title={data.title}
-        description={data.description}
-      >
-        {clientMdxLoader.useContent(data.path)}
-      </ContentPost>
-    </DocsLayout>
+    <DocsPostView
+      page={data}
+      pageTree={data.pageTree}
+      locale="en"
+    />
   );
 }
