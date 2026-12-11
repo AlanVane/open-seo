@@ -1,0 +1,56 @@
+---
+title: "Keyword Clustering Agent Skill"
+description: "和你的 AI agent 一起，按意图给关键词聚类，并映射到现有或计划中的页面。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+<RunSkillCallout command="/keyword-clustering" />
+
+Keyword Clustering Agent Skill 把一团乱麻的关键词列表变成页面计划。
+
+agent 给关键词分组、比较意图，判断哪些词条该放在同一个页面。它用关键词集合、SERP 上下文和你的站点上下文来推荐页面组。
+
+你会得到一张内容地图：哪些关键词归一起、哪些页面该做它们、现有页面各占哪个位置、哪里可能出现关键词蚕食。
+
+## 这个技能帮你的 agent 做什么
+
+- 按意图、SERP 相似度和页面类型给关键词分组。
+- 分开看起来相似、但需要不同页面的词条。
+- 现有 URL 合适时就映射过去。
+- 没有页面匹配搜索意图时，推荐新页面。
+- 标出弱的、偏离策略的、不要去做的关键词。
+- 只有用户确认后才建议修改已存关键词标签。
+
+## 什么时候用
+
+已经有关键词、但还没有内容计划时，用这个技能。
+
+关键词导出大到没法手动整理、多个页面可能抢同一个意图，或要把研究结果变成页面简报时，它都帮得上。
+
+## 你会得到什么
+
+agent 应该返回：聚类结果、主关键词、次关键词、搜索意图、页面目标、优先级，以及关于蚕食或合并的备注。
+
+## 怎么获得最好的结果
+
+- 提供关键词列表、已存关键词标签、Search Console 导出、种子话题或目标域名。
+- 想让 agent 把关键词映射到现有 URL，就提供现有页面。
+- 重要或拿不准的词条，让 agent 检查 SERP 重叠。
+- 标签的最终改动保持由用户确认。
+
+## 配合 OpenSEO MCP 使用
+
+设置好 [OpenSEO MCP](/docs/mcp)，你的 agent 聚类时就能读取已存关键词、查看 SERP、使用 OpenSEO 项目上下文。
+
+## 阅读技能源文件
+
+源 `SKILL.md` 在 GitHub 上：
+
+- [Keyword Clustering 技能](https://github.com/every-app/open-seo/tree/main/.agents/skills/keyword-clustering)
+
+## 相关技能
+
+- [Keyword Research](/docs/skills/keyword-research)：还需要更多候选词条时。
+- [Competitor Analysis](/docs/skills/competitor-analysis)：想让竞争对手页面参与这张地图时。
+- [SEO Coach](/docs/skills/seo-coach)：拿不准聚类是不是下一步时。

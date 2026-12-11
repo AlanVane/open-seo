@@ -1,6 +1,39 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
+import type { DocsLocale } from "@/lib/docs-i18n";
 
-export function baseOptions(): BaseLayoutProps {
+const COPY = {
+  en: {
+    resources: "Resources",
+    blog: "Blog",
+    blogDescription: "SEO articles and guides.",
+    mcp: "MCP",
+    mcpDescription: "Connect OpenSEO to AI clients.",
+    skills: "Skills",
+    skillsDescription: "Focused OpenSEO workflows.",
+    docsHome: "Docs",
+  },
+  "zh-cn": {
+    resources: "资源",
+    blog: "博客",
+    blogDescription: "SEO 文章与指南。",
+    mcp: "MCP",
+    mcpDescription: "将 OpenSEO 接入 AI 客户端。",
+    skills: "技能",
+    skillsDescription: "OpenSEO 专项工作流。",
+    docsHome: "文档",
+  },
+} as const;
+
+export function baseOptions(
+  locale: DocsLocale = "en",
+  /** Link that switches the current page to the other language. */
+  languageToggle?: { url: string; label: string },
+): BaseLayoutProps {
+  const copy = COPY[locale];
+  // Docs links stay inside the current locale's tree; untranslated pages fall
+  // back to English content under the same URL. Blog has no translation yet.
+  const docsPrefix = locale === "zh-cn" ? "/zh-cn/docs" : "/docs";
+
   return {
     nav: {
       title: <span className="font-semibold">OpenSEO</span>,
@@ -10,23 +43,23 @@ export function baseOptions(): BaseLayoutProps {
     },
     links: [
       {
-        text: "Resources",
+        text: copy.resources,
         url: "/blogs",
         items: [
           {
-            text: "Blog",
-            description: "SEO articles and guides.",
+            text: copy.blog,
+            description: copy.blogDescription,
             url: "/blogs",
           },
           {
-            text: "MCP",
-            description: "Connect OpenSEO to AI clients.",
-            url: "/docs/mcp",
+            text: copy.mcp,
+            description: copy.mcpDescription,
+            url: `${docsPrefix}/mcp`,
           },
           {
-            text: "Skills",
-            description: "Focused OpenSEO workflows.",
-            url: "/docs/skills",
+            text: copy.skills,
+            description: copy.skillsDescription,
+            url: `${docsPrefix}/skills`,
           },
         ],
       },
@@ -35,6 +68,9 @@ export function baseOptions(): BaseLayoutProps {
         url: "https://github.com/every-app/open-seo",
         external: true,
       },
+      ...(languageToggle
+        ? [{ text: languageToggle.label, url: languageToggle.url }]
+        : []),
     ],
   };
 }

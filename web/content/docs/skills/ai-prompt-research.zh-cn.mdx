@@ -1,0 +1,57 @@
+---
+title: "AI Prompt Research Agent Skill"
+description: "找出人们关于你市场的问题，ChatGPT 怎么回答，以及哪些网站被引用。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+<RunSkillCallout command="/ai-prompt-research" />
+
+问你的助手，你的市场里会出现哪些问题。助手研究它们，按提问者想要什么分组，显示你的品牌已经出现在哪、哪些网站代替你被引用。
+
+提示词研究不保存跟踪、也不收集新回答。找到值得盯的提示词后，在应用里用 Prompt Research 页面的 **Track selected** 添加。
+
+## 什么时候用
+
+- 挑要跟踪的提示词之前。
+- 想要针对你市场的提示词点子时。
+- 想看你的话题上 ChatGPT 依赖哪些网站。
+- 对比几个产品品类或使用场景下出现的问题。
+
+比如：「人们问 ChatGPT 自由职业者怎么开发票时都问什么，谁被引用？」
+
+## 你会得到什么
+
+一份简短的报告，包含：
+
+- 最大的几组提示词和最有潜力的突破口：问题多、而你的品牌很少出现的地方
+- 每组里有代表性的提示词
+- 每组里被引用最多的域名，以及它们是什么类型的来源，比如评测文章、论坛或竞争对手页面
+- 值得跟踪的 10 到 20 条确切提示词
+
+## 怎么读结果
+
+问题来自 DataForSEO 的数据集，主要从 Google「People also ask」问题构建。它们不是记录下来的 ChatGPT 提示词，也没人能看到一个问题在 AI 里被问多少次，所以报告不显示 AI 搜索量。提示词数据只覆盖美式英语。
+
+提示词和引用来自 DataForSEO 的数据集，不是 OpenSEO 为你收集的回答。要看 ChatGPT、Gemini 和 Google AI Overviews 带日期的回答，先在 Prompt Tracking 里跟踪这些提示词，再用 [AI Visibility Audit](/docs/skills/ai-visibility-audit) 采取行动。
+
+## 怎么获得最好的结果
+
+- 点名要覆盖的产品品类或问题。
+- 用短词，比如 "crm"，不要用长句。长句返回的提示词很少。
+- 提一下你想在引用里盯住的竞争对手。
+
+每次研究调用消耗额度。结果缓存 24 小时。你同意的话，助手还可以把排最前的提示词直接问一遍 ChatGPT，看看今天的回答和它背后的搜索，这会消耗少量额度。
+
+## 配合 OpenSEO 使用
+
+通过 [OpenSEO MCP](/docs/mcp) 连接你的助手，并[安装技能](/docs/skills/setup)。
+
+## 阅读技能源文件
+
+- [AI Prompt Research 技能（GitHub）](https://github.com/every-app/open-seo/tree/main/.agents/skills/ai-prompt-research)
+
+## 相关技能
+
+- [AI Visibility Audit](/docs/skills/ai-visibility-audit)：有了回答后决定改什么。
+- [Keyword Research](/docs/skills/keyword-research)：看 Google 搜索需求。

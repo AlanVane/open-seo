@@ -1,0 +1,125 @@
+---
+title: "设置 OpenSEO MCP"
+description: "将 OpenSEO MCP 接入 ChatGPT、Claude、Codex 等 AI 客户端。"
+---
+
+OpenSEO MCP 让兼容的 AI 客户端调用 OpenSEO 工具：关键词研究、SERP 检查、本地商家研究、竞品搜索情报、域名研究、外链概览、已保存关键词、排名跟踪、共享项目上下文，以及 Google Search Console 表现与 URL 检查。
+
+在 ChatGPT 或 Claude 里，直接从它们的应用目录添加 OpenSEO：
+
+<AddToAgentButtons />
+
+其他客户端使用托管 MCP 服务器地址：
+
+```txt
+https://app.openseo.so/mcp
+```
+
+首次连接会跳转到 OpenSEO 登录页。授权完成后，你的 MCP 客户端就能以你批准的项目上下文和账户权限调用 OpenSEO 工具。无界面环境和 CI 请改用 [API 密钥连接](#connect-with-an-api-key)。
+
+最新的设置界面和可复制的端点地址，见 [OpenSEO 的 Agent 设置页](https://app.openseo.so/ai)。
+
+设置提示词、插件命令和技能更新，见 [Agent 设置](/docs/agent-setup)。
+
+还没有账户？先试试[免费 SEO 工具](/tools)。
+
+## 选择客户端
+
+| 客户端 | 连接方式 |
+| --- | --- |
+| 网页版或桌面版 ChatGPT | [ChatGPT 指南](/docs/chatgpt)：OpenSEO 插件，或自定义连接 |
+| 网页、桌面、移动端 Claude，以及 Claude Code 和 Claude Cowork | [Claude 指南](/docs/claude-code-plugin)：连接器、插件或自定义连接器 |
+| ChatGPT 桌面应用或 CLI 中的 Codex | [Codex 指南](/docs/codex-plugin)：插件，或仅 MCP |
+| Cursor | [见下文](#cursor) |
+| Hermes 或 Grok Bot | Agent 设置：[Hermes](/docs/agent-setup#hermes)、[Grok Bot](/docs/agent-setup#grok-bot) |
+| 其他 MCP 客户端 | 添加上面的服务器地址并完成登录授权，或[使用 API 密钥连接](#connect-with-an-api-key) |
+
+## Cursor
+
+1. 打开 Cursor Settings -> Tools & Integrations -> MCP Tools。
+2. 点击 New MCP Server，Cursor 会打开 `mcp.json`。
+3. 添加：
+
+```json
+{
+  "mcpServers": {
+    "openseo": {
+      "url": "https://app.openseo.so/mcp"
+    }
+  }
+}
+```
+
+4. 收到提示时批准 OpenSEO 登录。
+
+## 使用 API 密钥连接 [#connect-with-an-api-key]
+
+在无界面环境、CI 或不方便走 OAuth 的客户端里，可以使用 API 密钥。API 密钥与个人绑定：Agent 用你的密钥做的任何操作，都等同于你在创建密钥时所在工作区的身份。
+
+在 [OpenSEO 应用](https://app.openseo.so/settings)中打开 **Settings -> API keys**，创建密钥并在生成后立即复制，它只显示这一次。
+
+Claude Code 运行：
+
+```bash
+claude mcp add --transport http --scope user openseo https://app.openseo.so/mcp --header "Authorization: Bearer oseo_YOUR_KEY"
+```
+
+Cursor 在 `mcp.json` 的服务器条目里加 `headers`：
+
+```json
+{
+  "mcpServers": {
+    "openseo": {
+      "url": "https://app.openseo.so/mcp",
+      "headers": {
+        "Authorization": "Bearer oseo_YOUR_KEY"
+      }
+    }
+  }
+}
+```
+
+Codex CLI 把密钥放进环境变量再引用：
+
+```bash
+export OPENSEO_API_KEY=oseo_YOUR_KEY
+codex mcp add openseo --url https://app.openseo.so/mcp --bearer-token-env-var OPENSEO_API_KEY
+```
+
+任何支持自定义 HTTP 头的客户端都可以发送 `Authorization: Bearer oseo_YOUR_KEY` 或 `x-api-key: oseo_YOUR_KEY`。
+
+## 工作区与撤销授权
+
+OAuth 连接和 API 密钥都绑定在授权或创建时所用的工作区。要在另一个工作区使用 OpenSEO，重新连接并在授权页选择该工作区，或者先在应用里切换过去再创建密钥。要断开某个 Agent，打开 [Settings](https://app.openseo.so/settings)，在 **Connected agents** 下选择 **Disconnect**。要撤销密钥，在 **API keys** 下选择 **Revoke key**。被断开的 Agent 需要重新登录才能继续调用 OpenSEO。
+
+## 可用工具
+
+Agent 通过 OpenSEO MCP 能做什么、哪些工具消耗额度，见 [OpenSEO MCP 工具](/docs/mcp-tools)。
+
+## 设置完成后
+
+支持的引擎、研究覆盖范围和费用，见 [AI 可见度指南](/docs/ai-visibility)。
+
+OpenSEO MCP 连接好之后，接着[设置 OpenSEO Agent Skills](/docs/skills/setup)。MCP 让 Agent 能拿到 OpenSEO 数据；Skills 是独立的 `SKILL.md` 文件，告诉 Agent 怎么把这些数据用在具体的 SEO 任务上。
+
+从一个专项工作流开始，不要让 Agent 宽泛地"做 SEO"。
+
+- 用 [SEO project setup](/docs/skills/seo-project-setup) 把目标、定位、竞争对手和重点页面存入项目上下文，其他技能都会复用它们。
+- 如果刚接触 SEO，或不确定先跑哪个工作流，用 [SEO coach](/docs/skills/seo-coach)。
+- 用 [AI Prompt Research](/docs/skills/ai-prompt-research) 在决定跟踪什么之前，先找到相关问题和被引用的来源。
+- 用 [AI Visibility Audit](/docs/skills/ai-visibility-audit) 排查竞争对手为什么出现、可以尝试哪些改动。
+- 用 [keyword research](/docs/skills/keyword-research) 发现关键词机会。
+- 用 [competitive landscape](/docs/skills/competitive-landscape) 在选定竞争对手或页面前先摸清市场。
+- 用 [competitor analysis](/docs/skills/competitor-analysis) 深入研究某个竞争对手。
+- 用 [keyword clustering](/docs/skills/keyword-clustering) 把关键词整理成页面分组。
+- 用 [link prospecting](/docs/skills/link-prospecting) 为可被链接的内容寻找外联对象。
+
+## 故障排查
+
+客户端连不上时，检查服务器地址是否恰好是 `https://app.openseo.so/mcp`。
+
+授权失败时，在客户端里断开 OpenSEO 服务器，重新添加，再走一遍登录流程。
+
+Agent 找不到项目时，让它先列出 OpenSEO 项目，后续工具调用使用返回的项目 ID。
+
+客户端专属错误见 [ChatGPT](/docs/chatgpt#troubleshooting)、[Claude](/docs/claude-code-plugin#troubleshooting) 和 [Codex](/docs/codex-plugin#troubleshooting) 的故障排查部分。

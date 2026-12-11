@@ -17,6 +17,12 @@ const LIBRARY_ROUTES_DIR = join(__dirname, "../src/routes/_marketing/library");
 const DEFAULT_SITE_URL = "https://openseo.so";
 const SITE_URL = (process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
 
+// Docs languages; English is the source language at unprefixed /docs URLs,
+// each other locale lives under /<locale>/docs. A localized URL is only a
+// real page once a sibling `<name>.<locale>.<ext>` translation file exists.
+const DOCS_TRANSLATED_LOCALES = ["zh-cn"];
+const HREFLANG_BY_LOCALE = { "zh-cn": "zh-CN" };
+
 const STATIC_PATHS = [
   "/",
   "/pricing",
@@ -43,9 +49,16 @@ const STATIC_PATHS = [
   ...Object.values(FREE_TOOL_PATHS),
 ];
 
+/**
+ * Walks a content directory and returns source entries. When `locales` is
+ * non-empty, a file named `<name>.<locale>.<ext>` is a translation of
+ * `<name>.<ext>`: translation files are skipped, and each source entry lists
+ * the translations found next to it.
+ */
 function getContentEntries(
   contentDir,
   basePath,
+  locales = [],
   dir = contentDir,
   segments = [],
 ) {
@@ -61,7 +74,7 @@ function getContentEntries(
     const entryPath = join(dir, entry.name);
 
     if (entry.isDirectory()) {
-      return getContentEntries(contentDir, basePath, entryPath, [
+      return getContentEntries(contentDir, basePath, locales, entryPath, [
         ...segments,
         entry.name,
       ]);
@@ -72,15 +85,42 @@ function getContentEntries(
     }
 
     const slug = entry.name.replace(/\.(md|mdx)$/i, "");
+    const localeSuffix = locales.find((locale) => slug.endsWith(`.${locale}`));
+
+    // Translations are discovered from their source entry instead.
+    if (localeSuffix) {
+      return [];
+    }
+
     const pathSegments = slug === "index" ? segments : [...segments, slug];
+    const path =
+      pathSegments.length > 0
+        ? `${basePath}/${pathSegments.join("/")}`
+        : basePath;
+
+    const translations = locales.flatMap((locale) => {
+      const translatedName = entry.name.replace(
+        /\.(md|mdx)$/i,
+        (ext) => `.${locale}${ext}`,
+      );
+      const translatedPath = join(dir, translatedName);
+      if (!existsSync(translatedPath)) {
+        return [];
+      }
+      return [
+        {
+          locale,
+          path: `/${locale}${path}`,
+          lastmod: statSync(translatedPath).mtime.toISOString(),
+        },
+      ];
+    });
 
     return [
       {
-        path:
-          pathSegments.length > 0
-            ? `${basePath}/${pathSegments.join("/")}`
-            : basePath,
+        path,
         lastmod: statSync(entryPath).mtime.toISOString(),
+        translations,
       },
     ];
   });
@@ -123,21 +163,57 @@ function toCanonicalUrl(path) {
   return `${SITE_URL}${path.replace(/\/+$/, "")}`;
 }
 
+/** hreflang xhtml links shared by every URL of a language cluster. */
+function hreflangCluster(enPath, translations) {
+  return [
+    { hreflang: "en", href: enPath },
+    ...translations.map((translation) => ({
+      hreflang: HREFLANG_BY_LOCALE[translation.locale] ?? translation.locale,
+      href: translation.path,
+    })),
+    { hreflang: "x-default", href: enPath },
+  ].map(
+    ({ hreflang, href }) =>
+      `    <xhtml:link rel="alternate" hreflang="${hreflang}" href="${toCanonicalUrl(href)}"/>`,
+  );
+}
+
 function main() {
   if (!existsSync(DIST_DIR) || !statSync(DIST_DIR).isDirectory()) {
     throw new Error(`Build output directory does not exist: ${DIST_DIR}`);
   }
 
   const entries = new Map();
+  const hreflangLinks = new Map();
+
   for (const path of [...STATIC_PATHS, ...getLibraryPaths()]) {
     entries.set(path, { path, lastmod: null });
   }
-  for (const entry of [
+
+  const contentEntries = [
     ...getContentEntries(BLOG_CONTENT_DIR, "/blogs"),
-    ...getContentEntries(DOCS_CONTENT_DIR, "/docs"),
-  ]) {
+    ...getContentEntries(DOCS_CONTENT_DIR, "/docs", DOCS_TRANSLATED_LOCALES),
+  ];
+  for (const entry of contentEntries) {
     entries.set(entry.path, entry);
+    if (entry.translations.length === 0) continue;
+
+    const cluster = hreflangCluster(entry.path, entry.translations);
+    hreflangLinks.set(entry.path, cluster);
+    for (const translation of entry.translations) {
+      entries.set(translation.path, translation);
+      hreflangLinks.set(translation.path, cluster);
+    }
   }
+
+  // The docs index has localized chrome, so /zh-cn/docs is a real page even
+  // though no index content file backs it.
+  entries.set("/zh-cn/docs", { path: "/zh-cn/docs", lastmod: null });
+  const docsIndexCluster = hreflangCluster("/docs", [
+    { locale: "zh-cn", path: "/zh-cn/docs" },
+  ]);
+  hreflangLinks.set("/docs", docsIndexCluster);
+  hreflangLinks.set("/zh-cn/docs", docsIndexCluster);
 
   const sorted = Array.from(entries.values()).sort((a, b) =>
     toCanonicalUrl(a.path).localeCompare(toCanonicalUrl(b.path)),
@@ -147,11 +223,13 @@ function main() {
     .map(({ path, lastmod }) => {
       const loc = toCanonicalUrl(path);
       const lastmodTag = lastmod ? `\n    <lastmod>${lastmod}</lastmod>` : "";
-      return `  <url>\n    <loc>${loc}</loc>${lastmodTag}\n  </url>`;
+      const links = hreflangLinks.get(path);
+      const linksTag = links ? `\n${links.join("\n")}` : "";
+      return `  <url>\n    <loc>${loc}</loc>${linksTag}${lastmodTag}\n  </url>`;
     })
     .join("\n");
 
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapBody}\n</urlset>\n`;
+  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${sitemapBody}\n</urlset>\n`;
 
   const sitemapPath = join(DIST_DIR, "sitemap.xml");
   writeFileSync(sitemapPath, sitemapXml);

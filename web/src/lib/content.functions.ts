@@ -1,5 +1,10 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
+import {
+  DOCS_DEFAULT_LOCALE,
+  DOCS_TRANSLATED_LOCALES,
+  type DocsLocale,
+} from "@/lib/docs-i18n";
 import { blogSource, docsSource } from "@/lib/source";
 
 export const getBlogPost = createServerFn({ method: "GET" })
@@ -33,24 +38,45 @@ export const getBlogPosts = createServerFn({ method: "GET" }).handler(
   },
 );
 
-function getContentPost(slugs: string[]) {
-  const page = docsSource.getPage(slugs);
+/**
+ * Locales in which the page exists as an actual translation file. With the
+ * "dot" parser a translation keeps the locale in its path (mcp.zh-cn.mdx);
+ * an untranslated page resolves to the English file instead.
+ */
+function getTranslatedLocales(slugs: string[]): DocsLocale[] {
+  return DOCS_TRANSLATED_LOCALES.filter((locale) =>
+    docsSource.getPage(slugs, locale)?.path.includes(`.${locale}.`),
+  );
+}
+
+function getContentPost(
+  slugs: string[],
+  language: string = DOCS_DEFAULT_LOCALE,
+) {
+  const page = docsSource.getPage(slugs, language);
   if (!page) throw notFound();
+
+  const translations = getTranslatedLocales(slugs);
 
   return {
     path: page.path,
     title: page.data.title,
     description: page.data.description,
     url: page.url,
+    slugs: page.slugs,
+    translated:
+      language === DOCS_DEFAULT_LOCALE ||
+      translations.includes(language as DocsLocale),
+    translations,
   };
 }
 
-function getContentPosts() {
+function getContentPosts(language?: string) {
   const topLevelOrder = new Map([
     ["mcp", 0],
     ["skills", 1],
   ]);
-  const pages = docsSource.getPages();
+  const pages = docsSource.getPages(language);
 
   return pages
     .map((page: (typeof pages)[number]) => ({
@@ -73,13 +99,13 @@ function getContentPosts() {
 }
 
 export const getDocsPost = createServerFn({ method: "GET" })
-  .inputValidator((slugs: string[]) => slugs)
-  .handler(async ({ data: slugs }) => getContentPost(slugs));
+  .inputValidator((input: { slugs: string[]; language?: string }) => input)
+  .handler(async ({ data }) => getContentPost(data.slugs, data.language));
 
-export const getDocsPosts = createServerFn({ method: "GET" }).handler(
-  async () => getContentPosts(),
-);
+export const getDocsPosts = createServerFn({ method: "GET" })
+  .inputValidator((input: { language?: string } | undefined) => input)
+  .handler(async ({ data }) => getContentPosts(data?.language));
 
-export const getDocsPageTree = createServerFn({ method: "GET" }).handler(
-  async () => docsSource.getPageTree() as any,
-);
+export const getDocsPageTree = createServerFn({ method: "GET" })
+  .inputValidator((input: { language?: string } | undefined) => input)
+  .handler(async ({ data }) => docsSource.getPageTree(data?.language) as any);

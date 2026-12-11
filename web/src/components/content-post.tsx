@@ -1,21 +1,32 @@
 import { Link } from "@tanstack/react-router";
 import { DocsBody } from "fumadocs-ui/page";
 import defaultMdxComponents from "fumadocs-ui/mdx";
-import { Suspense } from "react";
+import FumadocsLink from "fumadocs-core/link";
+import { Suspense, useContext } from "react";
 import { RunSkillCallout } from "@/components/run-skill-callout";
 import { AgentPrompt } from "@/components/agent-prompt";
 import { AddToAgentButtons } from "@/components/add-to-agent-links";
+import { DocsLocaleContext, localizedDocsHref } from "@/lib/docs-i18n";
 
 type ContentPostProps = {
   backLabel: string;
-  backTo: "/docs";
+  backTo: "/docs" | "/zh-cn/docs";
   title: string;
   description?: string;
   children: React.ReactNode;
 };
 
+/** MDX anchor that keeps in-page docs links in the locale being rendered. */
+function LocalizedAnchor(props: React.ComponentProps<typeof FumadocsLink>) {
+  const locale = useContext(DocsLocaleContext);
+  return (
+    <FumadocsLink {...props} href={localizedDocsHref(props.href, locale)} />
+  );
+}
+
 export const mdxComponents = {
   ...defaultMdxComponents,
+  a: LocalizedAnchor,
   RunSkillCallout,
   AgentPrompt,
   AddToAgentButtons,

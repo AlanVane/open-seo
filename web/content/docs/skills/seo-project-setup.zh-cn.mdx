@@ -1,0 +1,58 @@
+---
+title: "SEO Project Setup Agent Skill"
+description: "一次性问询，把网站的目标、定位、竞争对手和重点页面保存到 OpenSEO 项目上下文。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+<RunSkillCallout command="/seo-project-setup" />
+
+SEO Project Setup Agent Skill 在为网站做 SEO 之前，给你的 agent 提供所需的上下文。
+
+agent 只问一次网站、目标、定位、竞争对手和重点页面，然后把答案保存到 OpenSEO 的项目上下文。
+
+其他每个技能都会读这份上下文，你也可以自己在项目的 Context 页面（侧栏 AI 下）编辑。它跨会话、跨机器、跨 agent 生效。
+
+## 这个技能帮你的 agent 做什么
+
+- 确认 OpenSEO 项目无误，读取已保存的内容。
+- 保存基本信息：业务做什么、当前目标、定位和写作偏好。
+- 把竞争对手和重要页面保存成结构化条目。
+- 连接 Google Search Console，或偏好文件时整理 CSV 导出。
+- 推荐下一个要运行的 OpenSEO Agent Skill。
+
+## 什么时候用
+
+为一个网站、客户、产品或内容项目开始 SEO 工作时，用这个技能。
+
+目标变了就重跑一次，或用来补全其他技能留下的空缺。
+
+## 你会得到什么
+
+一份简短的项目摘要：范围内的站点、目标、定位、已保存的竞争对手和重点页面、Search Console 状态、还缺什么，以及接下来该跑的工作流。
+
+## 怎么获得最好的结果
+
+- 提供主域名和重要的子域名。
+- 告诉 agent SEO 要支撑什么：注册、线索、收入、知名度，还是从流量下跌中恢复。
+- 有的话提供定位笔记、竞争对手名字或客户背景。
+- 点名真正给你赚钱的页面，以及值得拿外链的研究、工具或模板。
+- agent 要起草内容的话，说明语气偏好和要避免的词。
+- 连接 Search Console，无法直连时添加导出文件。
+
+## 配合 OpenSEO MCP 使用
+
+设置好 [OpenSEO MCP](/docs/mcp)，你的 agent 就能读写项目上下文，并在后续工作流里使用实时 SEO 数据。两个上下文工具免费。
+
+## 阅读技能源文件
+
+源 `SKILL.md` 在 GitHub 上：
+
+- [SEO Project Setup 技能](https://github.com/every-app/open-seo/tree/main/.agents/skills/seo-project-setup)
+
+## 相关技能
+
+- [SEO Coach](/docs/skills/seo-coach)：刚接触 SEO 或不知道从哪开始时。
+- [SEO Audit](/docs/skills/seo-audit)：设置完成后，想要一份讲清先做什么的通俗报告时。
+- [Keyword Research](/docs/skills/keyword-research)：准备寻找搜索机会时。
+- [Competitive Landscape](/docs/skills/competitive-landscape)：需要先摸清市场时。

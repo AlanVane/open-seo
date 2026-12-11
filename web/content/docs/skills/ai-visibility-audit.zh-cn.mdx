@@ -1,0 +1,55 @@
+---
+title: "AI Visibility Audit Agent Skill"
+description: "弄清 AI 回答为什么推荐竞争对手而不是你，以及最可能让你的品牌被提及或引用的那几个改动。"
+---
+
+<AddToAgentButtons copySetupPrompt />
+
+<RunSkillCallout command="/ai-visibility-audit" />
+
+问你的助手，为什么 ChatGPT、Gemini 或 Google AI 推荐的是你的竞争对手。助手读你的 AI 可见度结果，顺着这些回答引用的页面查下去，检查你自己的网站，然后推荐 1 到 3 个改动。
+
+已经跟踪提示词的话，审计用你最新的结果，不买新的跟踪回答。它可能把其中一两条提示词直接问一遍 ChatGPT，看它回答前跑了哪些搜索，这会消耗少量额度。还没跟踪的话，助手会提出一小组提示词、报出费用，你批准后跑一次检查。
+
+## 什么时候用
+
+- 你想让人在品类里问 AI 要推荐时能看到你。
+- AI 回答点了竞争对手的名字，没点你的。
+- 你有跟踪结果，想知道拿这些结果做什么。
+- 你需要一份能分享给客户或团队的 AI 可见度（GEO 或 AEO）报告。
+
+比如：「为什么 ChatGPT 推荐我们的竞争对手做项目管理软件，我们该改什么？」
+
+## 你会得到什么
+
+一份简短的报告，包含：
+
+- 你的现状：按话题和引擎统计你被提及或引用的频率
+- 1 到 3 条建议，每条都绑定它背后的提示词、引用页面和搜索，比如去上某篇评测文章、改进自己的某个页面、补一篇缺失的对比页，或一条挡住 AI 搜索的爬虫规则
+- 你的市场里 AI 引用最多的来源，以及它们列没列你
+- 其余查过但没入选的内容和原因
+
+## 怎么读结果
+
+发现只描述你跟踪的那批提示词、引擎和运行。它们不衡量每一次 AI 对话、不衡量流量，也不是固定排名。
+
+建议基于审计读过的回答和页面，但任何改动都不保证在未来的回答里获得提及或引用。想知道改动后可见度有没有变化，继续跟踪，看 Prompt Tracking 里的趋势。
+
+## 怎么获得最好的结果
+
+- 先在项目上下文里设好品牌、网站和主要竞争对手。
+- 跟踪一批中性提示词，覆盖你售卖的各个话题。
+- 点名你最关心的那个话题或引擎。
+
+## 配合 OpenSEO 使用
+
+通过 [OpenSEO MCP](/docs/mcp) 连接你的助手，并[安装技能](/docs/skills/setup)。
+
+## 阅读技能源文件
+
+- [AI Visibility Audit 技能（GitHub）](https://github.com/every-app/open-seo/tree/main/.agents/skills/ai-visibility-audit)
+
+## 相关技能
+
+- [AI Prompt Research](/docs/skills/ai-prompt-research)：跟踪之前先找到有需求的提示词。
+- [Link Prospecting](/docs/skills/link-prospecting)：去够到 AI 回答引用的那些网站。

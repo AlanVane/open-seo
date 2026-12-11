@@ -66,6 +66,8 @@ type BuildSeoParams = {
   titleSuffix?: string;
   ogType?: "website" | "article";
   imageAlt?: string;
+  /** Language variants of this page, emitted as hreflang alternate links. */
+  alternates?: Array<{ locale: string; path: string }>;
 };
 
 export function buildPageSeo({
@@ -75,6 +77,7 @@ export function buildPageSeo({
   titleSuffix,
   ogType = "website",
   imageAlt,
+  alternates,
 }: BuildSeoParams) {
   const fullTitle = titleSuffix ? `${title} - ${titleSuffix}` : title;
   const canonicalPath = toCanonicalPath(path);
@@ -115,6 +118,13 @@ export function buildPageSeo({
       { name: "twitter:image", content: socialImageUrl },
       { name: "twitter:image:alt", content: socialImageAlt },
     ],
-    links: [{ rel: "canonical", href: canonicalUrl }],
+    links: [
+      { rel: "canonical", href: canonicalUrl },
+      ...(alternates ?? []).map((alternate) => ({
+        rel: "alternate",
+        hrefLang: alternate.locale,
+        href: toCanonicalUrl(alternate.path),
+      })),
+    ],
   };
 }

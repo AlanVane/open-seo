@@ -13,7 +13,7 @@ type ContentIndexProps = {
   description: string;
   emptyLabel: string;
   items: ContentIndexItem[];
-  route: "/docs/$";
+  route: "/docs/$" | "/zh-cn/docs/$";
 };
 
 export function ContentIndex({
