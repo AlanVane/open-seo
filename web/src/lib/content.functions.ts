@@ -1,10 +1,10 @@
 import { notFound } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import {
-  DOCS_DEFAULT_LOCALE,
-  DOCS_TRANSLATED_LOCALES,
-  type DocsLocale,
-} from "@/lib/docs-i18n";
+  SITE_DEFAULT_LOCALE,
+  SITE_TRANSLATED_LOCALES,
+  type SiteLocale,
+} from "@/lib/site-i18n";
 import { blogSource, docsSource } from "@/lib/source";
 
 export const getBlogPost = createServerFn({ method: "GET" })
@@ -43,15 +43,15 @@ export const getBlogPosts = createServerFn({ method: "GET" }).handler(
  * "dot" parser a translation keeps the locale in its path (mcp.zh-cn.mdx);
  * an untranslated page resolves to the English file instead.
  */
-function getTranslatedLocales(slugs: string[]): DocsLocale[] {
-  return DOCS_TRANSLATED_LOCALES.filter((locale) =>
+function getTranslatedLocales(slugs: string[]): SiteLocale[] {
+  return SITE_TRANSLATED_LOCALES.filter((locale) =>
     docsSource.getPage(slugs, locale)?.path.includes(`.${locale}.`),
   );
 }
 
 function getContentPost(
   slugs: string[],
-  language: string = DOCS_DEFAULT_LOCALE,
+  language: string = SITE_DEFAULT_LOCALE,
 ) {
   const page = docsSource.getPage(slugs, language);
   if (!page) throw notFound();
@@ -65,8 +65,8 @@ function getContentPost(
     url: page.url,
     slugs: page.slugs,
     translated:
-      language === DOCS_DEFAULT_LOCALE ||
-      translations.includes(language as DocsLocale),
+      language === SITE_DEFAULT_LOCALE ||
+      translations.includes(language as SiteLocale),
     translations,
   };
 }

@@ -1,11 +1,15 @@
 import type { FeaturePage } from "@/lib/feature-pages";
 import { buildBreadcrumbJsonLd, SITE_URL, toCanonicalUrl } from "@/lib/seo";
+import type { SiteLocale } from "@/lib/site-i18n";
+import { featurePageCopy } from "@/lib/site-copy";
 
 type FeaturePageProps = {
   page: FeaturePage;
+  locale?: SiteLocale;
 };
 
-export function FeaturePageTemplate({ page }: FeaturePageProps) {
+export function FeaturePageTemplate({ page, locale = "en" }: FeaturePageProps) {
+  const copy = featurePageCopy[locale];
   return (
     <article className="mx-auto max-w-5xl">
       <header className="max-w-3xl">
@@ -23,7 +27,7 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
             href="https://app.openseo.so/sign-up"
             className="inline-flex h-11 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
-            Try OpenSEO
+            {copy.tryCta}
             <span aria-hidden="true" className="ml-2">
               &rarr;
             </span>
@@ -31,7 +35,7 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
         </div>
       </header>
 
-      <FeatureImage page={page} />
+      <FeatureImage page={page} locale={locale} />
 
       {page.toolCallout ? (
         <ToolCallout callout={page.toolCallout} />
@@ -53,7 +57,7 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-          {page.headings?.workflows ?? "What you can do"}
+          {page.headings?.workflows ?? copy.headings.workflows}
         </h2>
         <ol className="mt-5 grid gap-4 md:grid-cols-3">
           {page.workflows.map((workflow, index) => (
@@ -75,15 +79,15 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
         </ol>
       </section>
 
-      {page.showMetrics ? <MetricsSection page={page} /> : null}
+      {page.showMetrics ? <MetricsSection page={page} locale={locale} /> : null}
 
       <div className="mt-12 grid gap-5 md:grid-cols-2">
         <ListSection
-          title={page.headings?.useCases ?? "Use cases"}
+          title={page.headings?.useCases ?? copy.headings.useCases}
           items={page.useCases}
         />
         <ListSection
-          title={page.headings?.differentiators ?? "Why OpenSEO"}
+          title={page.headings?.differentiators ?? copy.headings.differentiators}
           items={page.differentiators}
         />
       </div>
@@ -99,7 +103,7 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-          {page.headings?.related ?? "Related features"}
+          {page.headings?.related ?? copy.headings.related}
         </h2>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           {page.related.map((item) => (
@@ -122,7 +126,7 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-          {page.headings?.faq ?? "FAQ"}
+          {page.headings?.faq ?? copy.headings.faq}
         </h2>
         <div className="mt-5 divide-y divide-[var(--color-border-subtle)] rounded-lg border border-[var(--color-border-subtle)] bg-white">
           {page.faqs.map((faq) => (
@@ -140,17 +144,17 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
 
       <section className="mt-12 rounded-xl border border-[var(--color-border-subtle)] bg-white p-6 md:p-8">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-          Try OpenSEO
+          {copy.bottomCtaTitle}
         </h2>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-brand-muted)]">
-          The open source alternative to bloated, expensive, legacy SEO tools.
+          {copy.bottomCtaDescription}
         </p>
         <div className="mt-4">
           <a
             href="https://app.openseo.so/sign-up"
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
-            Try OpenSEO
+            {copy.tryCta}
             <span aria-hidden="true" className="ml-2">
               &rarr;
             </span>
@@ -159,7 +163,7 @@ export function FeaturePageTemplate({ page }: FeaturePageProps) {
       </section>
 
       {page.structuredData
-        ? buildFeatureJsonLd(page).map((block) => (
+        ? buildFeatureJsonLd(page, copy).map((block) => (
             <script
               key={block["@type"]}
               type="application/ld+json"
@@ -249,7 +253,7 @@ function ContextSections({
   );
 }
 
-function buildFeatureJsonLd(page: FeaturePage) {
+function buildFeatureJsonLd(page: FeaturePage, copy: typeof featurePageCopy.en) {
   const path = `/features/${page.slug}`;
   return [
     {
@@ -281,14 +285,15 @@ function buildFeatureJsonLd(page: FeaturePage) {
       })),
     },
     buildBreadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      { name: "Features", path: "/features" },
+      { name: copy.breadcrumbHome, path: "/" },
+      { name: copy.breadcrumbFeatures, path: "/features" },
       { name: page.eyebrow, path },
     ]),
   ];
 }
 
-function FeatureImage({ page }: FeaturePageProps) {
+function FeatureImage({ page, locale = "en" }: FeaturePageProps) {
+  const copy = featurePageCopy[locale];
   return (
     <figure className="mt-10 rounded-xl border border-[var(--color-border-subtle)] bg-white p-3">
       <img
@@ -301,17 +306,18 @@ function FeatureImage({ page }: FeaturePageProps) {
         className="aspect-[16/10] w-full rounded-lg border border-[#ebe4da] object-cover object-top"
       />
       <figcaption className="px-1 pt-2 text-[11px] text-[var(--color-brand-muted)]">
-        {page.eyebrow} in OpenSEO.
+        {copy.imageCaption(page.eyebrow)}
       </figcaption>
     </figure>
   );
 }
 
-function MetricsSection({ page }: FeaturePageProps) {
+function MetricsSection({ page, locale = "en" }: FeaturePageProps) {
+  const copy = featurePageCopy[locale];
   return (
     <section className="mt-12">
       <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-        {page.headings?.metrics ?? "Data you can act on"}
+        {page.headings?.metrics ?? copy.headings.metrics}
       </h2>
       <dl className="mt-5 grid overflow-hidden rounded-lg border border-[var(--color-border-subtle)] bg-white sm:grid-cols-2 md:grid-cols-4">
         {page.metrics.map((metric, index) => (

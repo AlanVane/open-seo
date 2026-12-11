@@ -1,0 +1,123 @@
+---
+title: "OpenSEO 与 DataForSEO 对比：为什么用 OpenSEO？"
+description: "OpenSEO 建立在 DataForSEO 的数据之上。OpenSEO 在其之上加了什么、花多少钱，以及为什么哪怕你想直接付钱给 DataForSEO，自托管 OpenSEO 也更划算。"
+---
+
+我们大概是 DataForSEO 最大的粉丝。DataForSEO 的数据是 OpenSEO 很多功能的地基，比如关键词研究、外链和竞争对手分析。没有高质量数据，SEO 工具一文不值。长期以来，大多数人拿到这些数据的唯一方式是昂贵的订阅。现在 DataForSEO 的按量付费模式催生了一批新的平价 SEO 工具和工作流。
+
+那么，DataForSEO 这么好，为什么还要用 OpenSEO？
+
+## 一句话结论
+
+DataForSEO 专注于提供最好的 SEO 数据。OpenSEO 专注于做你的 AI agent 最好用的 SEO 工具，同时给你一个漂亮易用的应用。三件事让它对 agent 特别好用：
+
+- **数据。** 同样的 DataForSEO 数据，按量付费，经过裁剪让 agent 真正能用。
+- **工具。** 排名监控、提示词追踪、报告、技能，还有跨会话延续的项目上下文。
+- **集成。** 一键连接 Google Search Console 和 Google Analytics。
+
+我们在数据上加收 28% 的费用。如果你更想直接付钱给 DataForSEO，可以用自己的 DataForSEO 账号自托管 OpenSEO，跳过这笔费用。
+
+## 我们为什么做 OpenSEO
+
+我们开始做 OpenSEO，是因为看到很多人在 DataForSEO 之上 vibe coding 自己的仪表盘和 Claude Code 工作流。这么干的人大概有几千个，而且基本都在做同样的东西。OpenSEO 的目标是做一个平台，把这些工作流全部交付，并让所有 SEO 水平的人都用得上。
+
+## OpenSEO 有什么不同？
+
+OpenSEO 关注用户和 agent 的体验。DataForSEO 关注提供最好的 SEO 数据。
+
+DataForSEO「只是」提供数据（这本身极难也极有价值）。OpenSEO 提供数据、工具和集成，打包成一个易用的应用和一个[强大的 MCP](/features/mcp)。
+
+我们的目标是让第一次做 SEO 的人觉得简单，同时强大到能成为有 50 个客户的代理商老板的首选 AI 工具。
+
+- **数据。** 我们给你 DataForSEO 的数据，按量付费。
+- **工具。** 我们让数据更容易被 AI 使用，并做出排名监控、提示词追踪、项目上下文这类项目级功能。
+- **集成。** 我们把连接 Google Search Console 和 Google Analytics 做得极其简单，不需要创建 Google Cloud 项目。
+
+下面看每一项实际意味着什么。
+
+## 数据
+
+是同样的数据。OpenSEO 显示的搜索量或外链数都来自 DataForSEO。我们没有秘密的更好索引，也不想要一个。DataForSEO 擅长这个，我们宁愿把时间花在上面那层。
+
+我们做的是决定你怎么拿到数据。几点经验：
+
+- **Agent 不需要完整的 API 响应。** DataForSEO 的 API 是为开发者建的，响应非常详尽。他们的 MCP 服务器原样返回这些响应，除非你自己设置字段过滤。这是 agent 要费力读完的大量 token。
+- **所以我们做了裁剪。** 我们的关键词研究工具去掉了 12 个月趋势数据——它占每个关键词行约 80% 的体积，而且选目标时很少用得上。如果 agent 想要几个关键词的趋势，它会单独请求。Google 结果只返回排名、域名、标题、网址和描述。这才是 agent 真正用的东西。
+- **Agent 先知道价格。** 每个工具在调用前告诉 agent 大概花费，所以它会规划研究，而不是烧光你的余额。
+- **一个坏关键词不毁掉整批。** 一次查询一批种子词或 SERP，某个失败了你仍能拿到其余结果。
+- **一段时间内重试免费。** 12 小时内在同一个项目里要同样的 Google 结果，会直接拿到保存的结果，不再收费。Agent 弄丢响应、重新请求的次数比你以为的多。
+
+更小、更干净的响应意味着 agent 的上下文能装下更多研究，读结果时也少犯错。
+
+### 花多少钱
+
+我们想坦白讲清楚怎么赚钱。OpenSEO 在 DataForSEO 的价格上加收 28%。这就是我们支付托管和支持、并为产品开发出钱的来源。
+
+所以 DataForSEO 那边 $0.10 的关键词研究调用，在 OpenSEO 大约 $0.13。托管套餐每月 10 美元，内含 10 美元用量。你的 Search Console 和 Google Analytics 数据、项目上下文和报告不消耗任何积分，标准站点审计也包含在内。[估算你自己的月开销](/pricing)。
+
+话虽如此，OpenSEO 最终可能比你自己的脚本还便宜，因为我们有全职工程团队持续压低成本、保证每个功能好用。最好的例子是排名监控。定时检查走 DataForSEO 的任务队列而不是实时 API，成本只有大约三分之一。代价是你要自己提交任务、轮询结果、处理卡住的任务，做起来很烦。所以大多数自建方案直接调实时 API，付全价。
+
+## 工具
+
+这是我们看着所有人反复重造的部分。
+
+SEO 不是一次聊天。它是数周的调研、写作和检查有没有效果。每个新的 Claude 会话都从零开始，于是你要重新解释自己的业务、重新列竞争对手，有时还要为同样的研究再付一次钱。
+
+OpenSEO 把这些全放进一个项目：
+
+- **项目上下文。** 你的业务、目标、定位、竞争对手、关键页面和写作偏好。你的 agent 每次会话开始时都会读它，你不用再重复自己。
+- **研究记录。** 已经查过什么，下一个会话先查记录，不为同样的数据付两次钱。
+- **排名监控和提示词追踪。** 按计划追踪你的 Google 排名，以及 ChatGPT 这类 AI 助手怎么提到你的品牌，不用开着你的笔记本。
+- **报告。** 你的 agent 把完成的工作存成项目里的报告，而不是埋在聊天记录里。可以分享、打印，把喜欢的格式存成模板，让每份报告长得一样。
+- **技能。** 我们为关键词研究、竞争对手分析、站点审计、本地 SEO、外链开拓等提供[技能](/docs/skills)。我们根据真实客户的使用效果持续改进。可以照用，也可以复制一份改成你自己的。
+
+这些你也可以都存在笔记本上的一个 markdown 文件夹里，很多人就是这么干的。区别在于 OpenSEO 项目能跨 Claude、Codex、Cursor 和 ChatGPT 使用，也能跨整个团队使用，没人需要同步文件。如果你是管 50 个客户的代理商，那就是 50 个你不用操心的项目。
+
+## 集成
+
+DataForSEO 告诉你市场的情况：人们在搜什么、谁排前面。它看不到你自己的网站表现如何。那些数据在你的 Google 账号里。
+
+OpenSEO 连接：
+
+- **Google Search Console。** 你真正有曝光的查询，带真实的点击、展示和排名。这是你对自己网站拥有的最准确的 SEO 数据。
+- **Google Analytics。** 哪些自然流量落地页带来了真正转化的访客。
+
+正常情况下，把这些接进 Claude 意味着[创建 Google Cloud 项目](/google-search-console-mcp)、配置 OAuth 客户端、下载凭据、运行本地服务器。用 OpenSEO，你只用 Google 登录并选择你的资源。
+
+真正的价值在于所有数据在一个地方。你的 agent 能找出你卡在第二页但有真实展示量的关键词，逐个拉取搜索量和难度，再看看谁排在你前面。任何单一数据源都做不到这一点。
+
+我们计划加入更多集成，比如 WordPress、Shopify 和其他分析工具，让 agent 看到你业务的更多面向。
+
+## 想直接用 DataForSEO？自托管 OpenSEO
+
+SEO 专家和喜欢 vibe coding 或自托管的人可能想直接用 DataForSEO。如果你是这种人，我们仍建议自托管 OpenSEO，而不是从零开始。只要你在用 DataForSEO，OpenSEO 几乎总是好的地基。
+
+OpenSEO 以 MIT 许可证[开源](https://github.com/every-app/open-seo)（[我们为什么开源](/blogs/why-openseo-is-open-source)）。用自己的 DataForSEO 账号自托管，你按 DataForSEO 的原价付费，没有加价。
+
+你仍然得到上面的一切：对 agent 友好的工具、走更便宜队列的排名监控、项目上下文、报告和技能。不用重造其中任何一样，也不用重写高效调用 DataForSEO 的那些模式。而且代码是你的，什么都能改：加一个我们不支持的端点、改某个工具的返回，或者在上面做你自己的功能和技能。
+
+你放弃的是托管的那部分。自己负责托管和更新，还需要自己的 Google OAuth 客户端来连接 Search Console 和 Analytics。[自托管指南](/docs/self-hosting)。
+
+跳过 OpenSEO 的唯一真正理由是你不需要它的任何功能，比如你在建只需要原始 API 响应的数据管道。
+
+## 常见问题
+
+### OpenSEO 用的是 DataForSEO 吗？
+
+是。关键词、搜索结果、排名、外链、本地和 AI 可见度数据都来自 DataForSEO。你的 Search Console 和 Google Analytics 数据来自 Google。
+
+### OpenSEO 的数据和 DataForSEO 的不一样吗？
+
+是同样的数据。OpenSEO 决定你的 agent 拿到哪些字段、以什么格式。
+
+### 用 OpenSEO 需要 DataForSEO 账号吗？
+
+托管版不需要。自托管需要。
+
+### DataForSEO MCP 和 OpenSEO 能一起用吗？
+
+能。有人保留 DataForSEO MCP 连接，用它调 OpenSEO 没覆盖的端点。
+
+### 自托管能省多少？
+
+省掉数据上 28% 的费用，但要自己承担托管成本。DataForSEO 最低充值 50 美元。

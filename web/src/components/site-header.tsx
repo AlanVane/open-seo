@@ -1,15 +1,8 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { featureGroups } from "@/lib/feature-pages";
-
-// Ordered by how often mobile visitors open them. Skills, Strategy Library and
-// Blog stay reachable from Docs, the footer and the desktop nav.
-const mobileNavLinks = [
-  { label: "Pricing", href: "/pricing" },
-  { label: "Features", href: "/features" },
-  { label: "Agent setup", href: "/docs/agent-setup" },
-  { label: "Docs", href: "/docs" },
-];
+import { featureGroupsFor } from "@/lib/feature-pages.zh-cn";
+import { chromeCopy } from "@/lib/site-copy";
+import { localeFromPath, siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 function GitHubIcon({ size = 18 }: { size?: number }) {
   return (
@@ -77,6 +70,18 @@ function ArrowRightIcon({ size = 22 }: { size?: number }) {
 
 export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
+  const copy = chromeCopy[locale];
+
+  // Ordered by how often mobile visitors open them. Skills, Strategy Library
+  // and Blog stay reachable from Docs, the footer and the desktop nav.
+  const mobileNavLinks = [
+    { label: copy.pricing, href: siteHref("/pricing", locale) },
+    { label: copy.features, href: siteHref("/features", locale) },
+    { label: copy.agentSetup, href: siteHref("/docs/agent-setup", locale) },
+    { label: copy.docs, href: siteHref("/docs", locale) },
+  ];
 
   // Keep the page behind the open mobile menu from scrolling. The menu is
   // md:hidden, so close it at desktop widths to release the lock.
@@ -107,27 +112,27 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
           className="flex h-16 items-center gap-10 md:h-[76px] lg:gap-14"
         >
           <Link
-            to="/"
+            to={siteHref("/", locale)}
             className="text-xl font-medium tracking-[-0.06em] hover:opacity-80 transition-opacity"
           >
             OpenSEO
           </Link>
 
           <div className="hidden items-center gap-7 md:flex">
-            <FeatureDropdown />
-            <ResourcesDropdown />
+            <FeatureDropdown locale={locale} />
+            <ResourcesDropdown locale={locale} />
             <Link
-              to="/pricing"
+              to={siteHref("/pricing", locale)}
               className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900"
             >
-              Pricing
+              {copy.pricing}
             </Link>
           </div>
 
           <div className="ml-auto flex items-center justify-end gap-2 sm:gap-3">
             <button
               type="button"
-              aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+              aria-label={mobileMenuOpen ? copy.closeMenu : copy.openMenu}
               aria-expanded={mobileMenuOpen}
               onClick={() => setMobileMenuOpen((open) => !open)}
               className="-mr-2 inline-flex h-11 w-11 items-center justify-center rounded-full text-neutral-900 transition-colors hover:bg-[#ebe5dd] md:hidden"
@@ -138,7 +143,7 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
               href="https://github.com/every-app/open-seo"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`GitHub, ${githubStarCount} stars`}
+              aria-label={copy.githubStars(githubStarCount)}
               className="group hidden h-9 items-center gap-1.5 px-2 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 md:inline-flex"
             >
               <GitHubIcon size={16} />
@@ -150,7 +155,7 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
               href="https://app.openseo.so/sign-in"
               className="hidden h-9 items-center gap-2 border-l border-[#ded9d2] pl-5 text-sm font-medium text-neutral-900 transition-colors hover:text-neutral-600 md:inline-flex"
             >
-              Sign in <span aria-hidden="true">↗</span>
+              {copy.signIn} <span aria-hidden="true">↗</span>
             </a>
           </div>
         </nav>
@@ -179,14 +184,14 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex h-13 items-center justify-center rounded-xl bg-neutral-950 px-3 text-base font-medium text-white transition-colors hover:bg-neutral-800"
               >
-                Try OpenSEO
+                {copy.tryOpenSeo}
               </a>
               <a
                 href="https://app.openseo.so/sign-in"
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex h-13 items-center justify-center rounded-xl border border-[#ded9d2] bg-white px-3 text-base font-medium text-neutral-800 transition-colors hover:border-neutral-900"
               >
-                Sign in
+                {copy.signIn}
               </a>
             </div>
 
@@ -195,7 +200,7 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              aria-label={`GitHub, ${githubStarCount} stars`}
+              aria-label={copy.githubStars(githubStarCount)}
               className="mt-4 inline-flex h-12 items-center gap-2 rounded-full border border-[#ded9d2] px-5 text-base font-medium text-neutral-900 transition-colors hover:border-neutral-900"
             >
               <GitHubIcon size={18} />
@@ -208,32 +213,34 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
   );
 }
 
-function ResourcesDropdown() {
+function ResourcesDropdown({ locale }: { locale: SiteLocale }) {
+  const copy = chromeCopy[locale];
+  const { resourceItems } = copy;
   const resources = [
     {
-      label: "MCP",
-      href: "/docs/mcp",
-      description: "Connect OpenSEO to AI clients.",
+      label: resourceItems.mcp.label,
+      href: siteHref("/docs/mcp", locale),
+      description: resourceItems.mcp.description,
     },
     {
-      label: "Skills",
-      href: "/docs/skills",
-      description: "Focused OpenSEO workflows.",
+      label: resourceItems.skills.label,
+      href: siteHref("/docs/skills", locale),
+      description: resourceItems.skills.description,
     },
     {
-      label: "Strategy Library",
-      href: "/library",
-      description: "Practical SEO strategies grouped by topic.",
+      label: resourceItems.library.label,
+      href: siteHref("/library", locale),
+      description: resourceItems.library.description,
     },
     {
-      label: "Blog",
-      href: "/blogs",
-      description: "SEO articles and guides.",
+      label: resourceItems.blog.label,
+      href: siteHref("/blogs", locale),
+      description: resourceItems.blog.description,
     },
     {
-      label: "Docs",
-      href: "/docs",
-      description: "Setup, MCP, skills, and self-hosting guides.",
+      label: resourceItems.docs.label,
+      href: siteHref("/docs", locale),
+      description: resourceItems.docs.description,
     },
   ];
 
@@ -243,13 +250,13 @@ function ResourcesDropdown() {
         href="/blogs"
         className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 md:hidden"
       >
-        Resources
+        {copy.resources}
       </a>
       <button
         type="button"
         className="hidden h-10 items-center text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 md:inline-flex"
       >
-        Resources
+        {copy.resources}
       </button>
       <div className="pointer-events-none absolute left-0 top-[calc(100%-2px)] z-20 hidden w-[280px] pt-2 opacity-0 transition md:block group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
         <div className="rounded-lg border border-[var(--color-border-subtle)] bg-white p-3 shadow-xl shadow-neutral-900/10">
@@ -273,46 +280,47 @@ function ResourcesDropdown() {
   );
 }
 
-const featureColumns = [
-  ...featureGroups.map((group) => ({
-    label: group.label,
-    links: group.pages.map((page) => ({
-      href: `/features/${page.slug}`,
-      title: page.eyebrow,
-      description: page.navDescription,
+function FeatureDropdown({ locale }: { locale: SiteLocale }) {
+  const copy = chromeCopy[locale];
+  const featureColumns = [
+    ...featureGroupsFor(locale).map((group) => ({
+      label: group.label,
+      links: group.pages.map((page) => ({
+        href: siteHref(`/features/${page.slug}`, locale),
+        title: page.eyebrow,
+        description: page.navDescription,
+      })),
     })),
-  })),
-  {
-    label: "AI agents",
-    links: [
-      {
-        href: "/features/mcp",
-        title: "OpenSEO MCP",
-        description: "Connect Claude, Codex, and agents.",
-      },
-      {
-        href: "/google-search-console-mcp",
-        title: "Search Console MCP",
-        description: "Search Console data for agents.",
-      },
-    ],
-  },
-];
+    {
+      label: copy.aiAgents,
+      links: [
+        {
+          href: siteHref("/features/mcp", locale),
+          title: copy.openSeoMcp.label,
+          description: copy.openSeoMcp.description,
+        },
+        {
+          href: siteHref("/google-search-console-mcp", locale),
+          title: copy.searchConsoleMcp.label,
+          description: copy.searchConsoleMcp.description,
+        },
+      ],
+    },
+  ];
 
-function FeatureDropdown() {
   return (
     <div className="group relative">
       <Link
-        to="/features"
+        to={siteHref("/features", locale)}
         className="text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 md:hidden"
       >
-        Features
+        {copy.features}
       </Link>
       <button
         type="button"
         className="hidden h-10 items-center text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 md:inline-flex"
       >
-        Features
+        {copy.features}
       </button>
       <div className="pointer-events-none absolute left-0 top-[calc(100%-2px)] z-20 hidden w-[560px] pt-2 opacity-0 transition md:block group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
         <div className="rounded-lg border border-[var(--color-border-subtle)] bg-white p-5 shadow-xl shadow-neutral-900/10">
@@ -344,10 +352,10 @@ function FeatureDropdown() {
                 ))}
                 {index === featureColumns.length - 1 ? (
                   <a
-                    href="/features"
+                    href={siteHref("/features", locale)}
                     className="self-start rounded-md border border-[var(--color-border-subtle)] bg-[#f5f1ec] px-2 py-1.5 text-sm font-medium text-neutral-900 transition-colors hover:border-neutral-900"
                   >
-                    View all features <span aria-hidden="true">&rarr;</span>
+                    {copy.viewAllFeatures} <span aria-hidden="true">&rarr;</span>
                   </a>
                 ) : null}
               </div>

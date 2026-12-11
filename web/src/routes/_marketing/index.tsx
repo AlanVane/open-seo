@@ -1,18 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LandingPage } from "@/components/landing-page";
+import { LandingPage } from "@/components/landing/landing-page";
+import { landingCopy } from "@/components/landing/copy";
 import { buildPageSeo } from "@/lib/seo";
-
-const homeTitle = "OpenSEO - Open Source SEO Platform";
-const homeDescription =
-  "OpenSEO is the open source alternative to Ahrefs and Semrush. Keyword research, backlinks, rank tracking, and site audits, billed by usage instead of a $100-plus monthly subscription. Self-host the software for free, or connect it to your AI agents over MCP.";
 
 export const Route = createFileRoute("/_marketing/")({
   head: () => {
     const seo = buildPageSeo({
-      title: homeTitle,
-      description: homeDescription,
+      title: landingCopy.en.seo.title,
+      description: landingCopy.en.seo.description,
       path: "/",
-      imageAlt: "OpenSEO keyword research dashboard preview",
+      imageAlt: landingCopy.en.seo.imageAlt,
     });
 
     return {
@@ -32,5 +29,5 @@ export const Route = createFileRoute("/_marketing/")({
       ],
     };
   },
-  component: LandingPage,
+  component: () => <LandingPage locale="en" />,
 });

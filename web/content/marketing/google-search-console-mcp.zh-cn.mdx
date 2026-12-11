@@ -1,0 +1,132 @@
+---
+title: "适用于 Claude 和 ChatGPT 的 Google Search Console MCP 服务器"
+description: "用 Google 账号登录，把 Search Console 连接到 Claude、ChatGPT 或 Cursor。直接询问点击、展示、排名和收录情况。只读。"
+---
+
+## 有 Search Console 的 MCP 服务器吗？
+
+有几个，都来自其他开发者。截至 2026 年 11 月，Google 没有发布官方的 Search Console MCP 服务器。它为 [Google Analytics](https://github.com/googleanalytics/google-analytics-mcp) 发布了一个，所以很多人也期待 Search Console 出官方版本。
+
+你有两类选择：
+
+- 自己运行的开源服务器。免费。你要创建 Google Cloud 项目、启用 Search Console API、自己创建凭据，并让服务器在自己的电脑上一直运行。
+- 托管服务器。服务商处理 Google 连接，你用 Google 账号登录。OpenSEO 就是这一类。
+
+### 开源服务器
+
+人们比较时最常提到这两个：
+
+- [mcp-gsc](https://github.com/AminForou/mcp-gsc) 用 Python 编写，MIT 许可证，star 数最多，约 2,200 个。覆盖搜索分析、网址检查和站点地图。用你自己的 OAuth 客户端或服务账号登录。默认只读，除非你启用那些添加或移除资源和站点地图的工具。
+- [mcp-server-gsc](https://github.com/ahonn/mcp-server-gsc) 用 TypeScript 编写，MIT 许可证。专注搜索分析，单次请求最多 25,000 行，支持正则过滤。用添加到你资源的服务账号登录。
+
+如果你熟悉 Google Cloud 控制台，而且只需要 Search Console 数据，这两个都好用。都需要一个 Google Cloud 项目。
+
+### OpenSEO 的位置
+
+OpenSEO 的 Search Console MCP 是托管的，不需要创建 Google Cloud 项目。注册、连接你的资源、开始提问。它是只读的：你的 agent 可以读取效果数据并检查网址，但不能更改你账号里的任何东西。同一个连接还给 agent 关键词研究、排名监控和外链数据，这些 Search Console 没有。费用每月 10 美元，Search Console 工具不消耗积分。OpenSEO 也是开源的，你可以[自托管](/docs/self-hosting)，配上自己的 Google OAuth 客户端。
+
+## 三步完成设置
+
+1. 注册 OpenSEO（每月 10 美元）。
+2. 完成引导流程。提示时点击 **Connect Search Console**，选择你的资源。
+3. 把 OpenSEO MCP 端点添加到你的客户端（步骤见下文），提示时批准 OpenSEO 登录。
+
+在 ChatGPT 或 Claude 里，从它们的目录添加 OpenSEO：
+
+<AddToAgentButtons />
+
+其他客户端，托管 MCP 服务器的地址是：
+
+```txt
+https://app.openseo.so/mcp
+```
+
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user openseo https://app.openseo.so/mcp
+```
+
+### Claude
+
+从 Claude 的目录添加 [OpenSEO connector](https://claude.ai/directory/connectors/openseo) 并登录。网页版、桌面版和移动版都可用。你也可以在 Claude 里打开 **Customize → Connectors**，搜索 OpenSEO，选择 **Connect to Claude**。
+
+### Cursor
+
+1. 打开 Cursor Settings → Tools & Integrations → MCP Tools。
+2. 点击 **New MCP Server**（会打开 `mcp.json`）并添加：
+
+```json
+{
+  "mcpServers": {
+    "openseo": {
+      "url": "https://app.openseo.so/mcp"
+    }
+  }
+}
+```
+
+### Codex CLI
+
+```bash
+codex mcp add openseo --url https://app.openseo.so/mcp
+```
+
+ChatGPT 网页版或桌面版，参照 [ChatGPT 设置步骤和套餐要求](/docs/chatgpt)。其他远程 MCP 客户端，添加 `https://app.openseo.so/mcp` 并登录。完整设置和排障见 [MCP 文档](/docs/mcp)。
+
+### 自己动手（开源 GSC MCP 服务器）
+
+1. 创建 Google Cloud 项目
+2. 启用 Search Console API
+3. 配置 OAuth 同意屏幕
+4. 创建 OAuth 客户端凭据
+5. 下载 `credentials.json`
+6. 安装并运行本地 MCP 服务器
+
+## 值得直接问它的问题
+
+- 「我有哪些查询排在第二页、离推上第一页很近？」
+- 「给我看展示量涨了但点击量没动的页面——多半是标题或 meta 的问题。」
+- 「我的博客文章有没有在为同一个查询互相竞争？」
+- 「`/pricing` 收录了吗？如果没有，是什么挡住了它？」
+- 「过去 28 天哪些查询掉的点击最多？」
+
+## 你的 agent 能读到什么
+
+两个只读工具，作用于你连接的资源。两者都拉取 Google 自己的数字，都不消耗积分。
+
+**搜索效果。** 你网站的点击量、展示量、CTR 和平均排名，可按查询、页面、国家、设备和日期切分。一个问题就能拉取长达 16 个月的历史。
+
+**网址检查。** 页面是否收录，如果没有，原因是什么：收录状态、上次抓取时间、Google 选定的规范网址与你声明的规范网址对比，外加移动设备和富媒体结果检查。一次最多 10 个网址。
+
+agent 能读取和检查。它不能更改你账号里的任何东西。
+
+## 费用
+
+Search Console 工具消耗零积分——Google 不收你读取自己数据的钱，所以通过 OpenSEO 读取也永远不消耗用量。它们包含在 OpenSEO 套餐里（每月 10 美元，内含研究工具的每月用量积分），与走同一个 MCP 端点、按积分计费的各项工具（关键词研究、排名监控、外链）并列。OpenSEO 也是开源的，你可以改为自托管。见下方常见问题。
+
+## OpenSEO 与其他方案对比
+
+<ComparisonTable />
+
+## 常见问题
+
+### 多少钱？
+
+Search Console MCP 工具包含在每月 10 美元的 OpenSEO 套餐里（带 30 天退款保证），消耗零积分。OpenSEO 的其他工具（关键词研究、排名监控、外链）用套餐内含的用量积分，走同一个端点。自托管的话，软件免费，Search Console 工具也不消耗付费数据。
+
+### 开源吗？
+
+开源。OpenSEO 以 MIT 许可证开源，你可以[自托管](/docs/self-hosting)整个产品，包括 Search Console MCP。软件免费，Google 也不收 Search Console 数据的钱。关键词、排名和外链工具需要你自己的 DataForSEO 账号，最低充值 50 美元。这里的一键连接用的是 OpenSEO 托管的 Google 应用。自托管则要带自己的 Google OAuth 客户端——正是托管版帮你省掉的那步 Cloud 控制台操作。
+
+### 只读吗？
+
+只读。OpenSEO 申请只读权限（`webmasters.readonly`）。你的 agent 可以读取效果数据并检查网址，但不能更改你的账号。
+
+### 哪些 AI 客户端能用？
+
+任何 MCP 客户端，包括 Claude Code、Claude Desktop、Cursor、Codex 和 OpenClaw。添加 OpenSEO MCP 端点并登录。
+
+### 数据多新？
+
+是 Google 自己的数据，所以最近几天可能不完整。历史回溯 16 个月，与 Search Console 界面一致。

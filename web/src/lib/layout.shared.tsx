@@ -1,5 +1,5 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import type { DocsLocale } from "@/lib/docs-i18n";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const COPY = {
   en: {
@@ -25,7 +25,7 @@ const COPY = {
 } as const;
 
 export function baseOptions(
-  locale: DocsLocale = "en",
+  locale: SiteLocale = "en",
   /** Link that switches the current page to the other language. */
   languageToggle?: { url: string; label: string },
 ): BaseLayoutProps {

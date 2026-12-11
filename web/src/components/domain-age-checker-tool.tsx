@@ -1,8 +1,10 @@
 import { ToolTable } from "@/lib/free-tools/tool-table";
 import { useState } from "react";
+import { toolComponentCopy } from "@/lib/free-tools/copy";
 import { FIELD_CLASS, SubmitButton, ToolForm } from "@/lib/free-tools/form";
 import { UpsellCard } from "@/lib/free-tools/upsell-card";
 import { useToolRun } from "@/lib/free-tools/use-tool-run";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const TOOL = "domain-age-checker";
 const MAX_DOMAINS = 10;
@@ -18,25 +20,24 @@ type AgeRow = {
   error: string | null;
 };
 
-function formatDate(value: string | null): string {
+function formatDate(value: string | null, dataLocale: string): string {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString("en-US", {
+  return date.toLocaleDateString(dataLocale, {
     year: "numeric",
     month: "short",
     day: "numeric",
   });
 }
 
-function formatAge(row: AgeRow): string {
-  if (row.ageYears === null || row.ageMonths === null) return "—";
-  const years = row.ageYears === 1 ? "1 year" : `${row.ageYears} years`;
-  const months = row.ageMonths === 1 ? "1 month" : `${row.ageMonths} months`;
-  return row.ageYears === 0 ? months : `${years}, ${months}`;
-}
-
-export function DomainAgeCheckerTool() {
+export function DomainAgeCheckerTool({
+  locale = "en",
+}: {
+  locale?: SiteLocale;
+}) {
+  const t = toolComponentCopy[locale].domainAge;
+  const dataLocale = locale === "zh-cn" ? "zh-CN" : "en-US";
   const [domains, setDomains] = useState("");
   const { status, errorMessage, result, run } = useToolRun<{
     rows: AgeRow[];
@@ -55,10 +56,11 @@ export function DomainAgeCheckerTool() {
         input={{ domains: entered.slice(0, MAX_DOMAINS) }}
         status={status}
         errorMessage={errorMessage}
-        cacheDuration="7 days"
+        cacheDuration={t.cacheDuration}
+        locale={locale}
       >
         <label htmlFor="age-domains" className="sr-only">
-          Domains to check, one per line
+          {t.srLabel}
         </label>
         <textarea
           id="age-domains"
@@ -73,31 +75,30 @@ export function DomainAgeCheckerTool() {
           className={`${FIELD_CLASS} h-auto py-2.5`}
         />
         <p className="mt-2 text-xs text-[var(--color-brand-muted)]">
-          One domain per line, up to {MAX_DOMAINS}.
+          {t.limitNote(MAX_DOMAINS)}
         </p>
         {overLimit ? (
           <p className="mt-1 text-xs text-neutral-900">
-            You pasted {entered.length} domains. Only the first {MAX_DOMAINS}{" "}
-            domains are checked.
+            {t.overLimit(entered.length, MAX_DOMAINS)}
           </p>
         ) : null}
         <div className="mt-3">
-          <SubmitButton status={status} idleLabel="Check domain age" />
+          <SubmitButton status={status} idleLabel={t.idle} locale={locale} />
         </div>
       </ToolForm>
 
       {status === "done" && result ? (
         <div className="mt-6">
-          <ToolTable label="Domain Age Checker results">
+          <ToolTable label={t.resultsTableLabel} locale={locale}>
             <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--color-border-subtle)] text-xs text-[var(--color-brand-muted)]">
-                  <th className="px-4 py-3 font-medium">Domain</th>
-                  <th className="px-4 py-3 font-medium">Age</th>
-                  <th className="px-4 py-3 font-medium">Registered</th>
-                  <th className="px-4 py-3 font-medium">Updated</th>
-                  <th className="px-4 py-3 font-medium">Expires</th>
-                  <th className="px-4 py-3 font-medium">Registrar</th>
+                  <th className="px-4 py-3 font-medium">{t.headerDomain}</th>
+                  <th className="px-4 py-3 font-medium">{t.headerAge}</th>
+                  <th className="px-4 py-3 font-medium">{t.headerRegistered}</th>
+                  <th className="px-4 py-3 font-medium">{t.headerUpdated}</th>
+                  <th className="px-4 py-3 font-medium">{t.headerExpires}</th>
+                  <th className="px-4 py-3 font-medium">{t.headerRegistrar}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -116,16 +117,18 @@ export function DomainAgeCheckerTool() {
                     ) : (
                       <>
                         <td className="px-4 py-3 align-top text-neutral-950">
-                          {formatAge(row)}
+                          {row.ageYears === null || row.ageMonths === null
+                            ? "—"
+                            : t.formatAge(row.ageYears, row.ageMonths)}
                         </td>
                         <td className="px-4 py-3 align-top text-neutral-700">
-                          {formatDate(row.created)}
+                          {formatDate(row.created, dataLocale)}
                         </td>
                         <td className="px-4 py-3 align-top text-neutral-700">
-                          {formatDate(row.updated)}
+                          {formatDate(row.updated, dataLocale)}
                         </td>
                         <td className="px-4 py-3 align-top text-neutral-700">
-                          {formatDate(row.expires)}
+                          {formatDate(row.expires, dataLocale)}
                         </td>
                         <td className="max-w-[200px] truncate px-4 py-3 align-top text-neutral-700">
                           {row.registrar ?? "—"}
@@ -138,9 +141,8 @@ export function DomainAgeCheckerTool() {
             </table>
           </ToolTable>
 
-          <UpsellCard tool={TOOL} cta="See ranking keywords">
-            Age alone says very little. What matters is whether the domain has
-            earned links and rankings in those years — OpenSEO shows both.
+          <UpsellCard tool={TOOL} cta={t.upsellCta} locale={locale}>
+            {t.upsellBody}
           </UpsellCard>
         </div>
       ) : null}

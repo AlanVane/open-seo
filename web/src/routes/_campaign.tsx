@@ -1,6 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { SIGNUP_URL } from "@/components/landing-page";
+import { SIGNUP_URL } from "@/components/landing/landing-page";
 import { PrivacyChoicesLink } from "@/components/privacy-choices";
 
 /**

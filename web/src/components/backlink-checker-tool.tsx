@@ -1,9 +1,11 @@
 import { ToolTable } from "@/lib/free-tools/tool-table";
 import { useEffect, useState } from "react";
+import { toolComponentCopy } from "@/lib/free-tools/copy";
 import { FIELD_CLASS, SubmitButton, ToolForm } from "@/lib/free-tools/form";
 import { formatCount, InfoTip, MetricGrid } from "@/lib/free-tools/metric-grid";
 import { UpsellCard } from "@/lib/free-tools/upsell-card";
 import { useToolRun } from "@/lib/free-tools/use-tool-run";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const TOOL = "backlink-checker";
 
@@ -30,9 +32,12 @@ type CheckResult = {
 
 export function BacklinkCheckerTool({
   initialTarget,
+  locale = "en",
 }: {
   initialTarget?: string;
+  locale?: SiteLocale;
 }) {
+  const t = toolComponentCopy[locale].backlinkChecker;
   const [target, setTarget] = useState("");
   const { status, errorMessage, result, run } = useToolRun<CheckResult>(
     TOOL,
@@ -52,10 +57,11 @@ export function BacklinkCheckerTool({
         input={{ target }}
         status={status}
         errorMessage={errorMessage}
+        locale={locale}
       >
         <div className="flex flex-col gap-2 sm:flex-row">
           <label htmlFor="backlink-target" className="sr-only">
-            Domain to check
+            {t.srLabel}
           </label>
           <input
             id="backlink-target"
@@ -71,16 +77,25 @@ export function BacklinkCheckerTool({
             disabled={status === "loading"}
             className={FIELD_CLASS}
           />
-          <SubmitButton status={status} idleLabel="Check backlinks" />
+          <SubmitButton status={status} idleLabel={t.idle} locale={locale} />
         </div>
       </ToolForm>
 
-      {status === "done" && result ? <CheckResults result={result} /> : null}
+      {status === "done" && result ? (
+        <CheckResults result={result} locale={locale} />
+      ) : null}
     </div>
   );
 }
 
-function CheckResults({ result }: { result: CheckResult }) {
+function CheckResults({
+  result,
+  locale,
+}: {
+  result: CheckResult;
+  locale: SiteLocale;
+}) {
+  const t = toolComponentCopy[locale].backlinkChecker;
   const { summary, topBacklinks } = result;
   const total = summary.backlinks;
   const hasMore = typeof total === "number" && total > topBacklinks.length;
@@ -88,59 +103,57 @@ function CheckResults({ result }: { result: CheckResult }) {
   return (
     <div className="mt-6">
       <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
-        Backlink profile for{" "}
+        {t.profileBefore}
         <span className="text-[var(--color-brand-accent)]">
           {result.target}
         </span>
+        {t.profileAfter}
       </h2>
 
       <div className="mt-4">
         <MetricGrid
           metrics={[
             {
-              label: "Domain rank",
+              label: t.metricDomainRank,
               value: formatCount(summary.rank),
-              tip: "DataForSEO's 0-100 strength score for a domain's link profile. Similar idea to Ahrefs DR or Moz DA, but each tool uses its own index and formula, so numbers differ between tools.",
+              tip: t.metricDomainRankTip,
             },
             {
-              label: "Backlinks",
+              label: t.metricBacklinks,
               value: formatCount(summary.backlinks),
-              tip: "Total individual links pointing at this domain, counting multiple links from the same website.",
+              tip: t.metricBacklinksTip,
             },
             {
-              label: "Referring domains",
+              label: t.metricReferringDomains,
               value: formatCount(summary.referringDomains),
-              tip: "Unique websites that link to this domain at least once.",
+              tip: t.metricReferringDomainsTip,
             },
             {
-              label: "Broken backlinks",
+              label: t.metricBroken,
               value: formatCount(summary.brokenBacklinks),
-              tip: "Links pointing at pages on this domain that no longer load, such as deleted pages returning 404.",
+              tip: t.metricBrokenTip,
             },
           ]}
         />
       </div>
 
       {topBacklinks.length > 0 ? (
-        <ToolTable label="Backlink Checker results" className="mt-4">
+        <ToolTable label={t.resultsTableLabel} className="mt-4" locale={locale}>
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--color-border-subtle)] text-xs text-[var(--color-brand-muted)]">
                 <th className="px-4 py-3 font-medium">
-                  Rank
-                  <InfoTip tip="Strength (0-100) of the linking website's own link profile. Links from higher-rank domains generally carry more weight." />
+                  {t.headerRank}
+                  <InfoTip tip={t.headerRankTip} locale={locale} />
                 </th>
-                <th className="px-4 py-3 font-medium">Referring page</th>
+                <th className="px-4 py-3 font-medium">{t.headerReferringPage}</th>
                 <th className="px-4 py-3 font-medium">
-                  Anchor and target
-                  <InfoTip tip="The clickable text of the link, and the page on this domain the link points to." />
+                  {t.headerAnchorTarget}
+                  <InfoTip tip={t.headerAnchorTargetTip} locale={locale} />
                 </th>
                 <th className="px-4 py-3 font-medium">
-                  Type
-                  <InfoTip
-                    tip="Follow links can pass ranking value to the target. Nofollow links ask search engines not to count them."
-                    align="right"
-                  />
+                  {t.headerType}
+                  <InfoTip tip={t.headerTypeTip} align="right" locale={locale} />
                 </th>
               </tr>
             </thead>
@@ -183,7 +196,7 @@ function CheckResults({ result }: { result: CheckResult }) {
                           : "rounded-full px-2 py-0.5 text-xs text-neutral-500"
                       }
                     >
-                      {row.dofollow ? "Follow" : "Nofollow"}
+                      {row.dofollow ? t.follow : t.nofollow}
                     </span>
                   </td>
                 </tr>
@@ -193,26 +206,17 @@ function CheckResults({ result }: { result: CheckResult }) {
         </ToolTable>
       ) : (
         <p className="mt-4 rounded-lg border border-[var(--color-border-subtle)] bg-white p-5 text-sm text-neutral-700">
-          No live backlinks found for this domain in the index yet.
+          {t.empty}
         </p>
       )}
 
-      <UpsellCard tool={TOOL} cta="Explore more backlinks">
-        {hasMore ? (
-          <>
-            Showing the top {topBacklinks.length} backlinks, one per referring
-            domain, strongest domains first.{" "}
-            <span className="font-medium text-neutral-950">
-              {formatCount(total)} total backlinks
-            </span>{" "}
-            are in the index for this domain.
-          </>
-        ) : (
-          <>
-            Explore the full picture: referring domains, anchors, new and lost
-            links, and spam signals.
-          </>
-        )}
+      <UpsellCard tool={TOOL} cta={t.upsellCta} locale={locale}>
+        {hasMore
+          ? t.upsellMore(
+              topBacklinks.length,
+              formatCount(total),
+            )
+          : t.upsellFull}
       </UpsellCard>
     </div>
   );

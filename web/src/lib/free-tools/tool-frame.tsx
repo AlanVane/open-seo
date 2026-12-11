@@ -1,7 +1,10 @@
 import type { ReactNode } from "react";
 import { trackTool } from "@/lib/free-tools/analytics";
+import { toolFrameCopy } from "@/lib/free-tools/copy";
 import { type FreeTool, freeTools } from "@/lib/free-tools/tool-pages";
+import { freeToolsZh } from "@/lib/free-tools/tool-pages.zh-cn";
 import { buildBreadcrumbJsonLd, SITE_URL, toCanonicalUrl } from "@/lib/seo";
+import { siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 const SIGNUP_URL = "https://app.openseo.so/sign-up";
 
@@ -15,6 +18,7 @@ type ToolFrameProps = {
   faqs: ToolFaq[];
   cta: { heading: string; body: string; featureLabel: string };
   children: ReactNode;
+  locale?: SiteLocale;
 };
 
 /**
@@ -29,12 +33,14 @@ export function ToolFrame({
   faqs,
   cta,
   children,
+  locale = "en",
 }: ToolFrameProps) {
+  const t = toolFrameCopy[locale];
   return (
     <article className="mx-auto max-w-5xl">
       <header className="max-w-3xl">
         <p className="text-sm font-medium text-[var(--color-brand-accent)]">
-          Free tool
+          {t.badge}
         </p>
         <h1 className="mt-3 text-4xl font-semibold leading-tight tracking-tight text-neutral-950 md:text-6xl">
           {heading}
@@ -48,7 +54,7 @@ export function ToolFrame({
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-          What you get
+          {t.whatYouGet}
         </h2>
         <ol className="mt-5 grid gap-4 md:grid-cols-3">
           {highlights.map((item, index) => (
@@ -72,7 +78,7 @@ export function ToolFrame({
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-          FAQ
+          {t.faq}
         </h2>
         <div className="mt-5 divide-y divide-[var(--color-border-subtle)] rounded-lg border border-[var(--color-border-subtle)] bg-white">
           {faqs.map((faq) => (
@@ -101,13 +107,13 @@ export function ToolFrame({
             onClick={() => trackTool("tool_cta_click", tool.slug)}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
-            Try OpenSEO
+            {t.tryOpenSeo}
             <span aria-hidden="true" className="ml-2">
               &rarr;
             </span>
           </a>
           <a
-            href={tool.featureHref}
+            href={siteHref(tool.featureHref, locale)}
             className="text-sm font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
           >
             {cta.featureLabel}
@@ -118,9 +124,9 @@ export function ToolFrame({
         </div>
       </section>
 
-      <RelatedTools tool={tool} />
+      <RelatedTools tool={tool} locale={locale} />
 
-      {buildToolJsonLd(tool, faqs).map((block) => (
+      {buildToolJsonLd(tool, faqs, locale).map((block) => (
         <script
           key={block["@type"]}
           type="application/ld+json"
@@ -131,42 +137,52 @@ export function ToolFrame({
   );
 }
 
-function RelatedTools({ tool }: { tool: FreeTool }) {
+function RelatedTools({
+  tool,
+  locale,
+}: {
+  tool: FreeTool;
+  locale: SiteLocale;
+}) {
+  const t = toolFrameCopy[locale];
   return (
     <section className="mt-12">
       <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-        More free tools
+        {t.moreFreeTools}
       </h2>
       <div className="mt-4 grid gap-3 md:grid-cols-3">
         {tool.related
           .map((slug) => freeTools[slug])
-          .map((sibling) => (
-            <a
-              key={sibling.slug}
-              href={sibling.path}
-              className="rounded-lg border border-[var(--color-border-subtle)] bg-white p-4 transition-colors hover:border-neutral-900"
-            >
-              <span className="text-sm font-medium text-neutral-950">
-                {sibling.name}
-                <span
-                  aria-hidden="true"
-                  className="ml-1 text-[var(--color-brand-accent)]"
-                >
-                  &rarr;
+          .map((sibling) => {
+            const zh = freeToolsZh[sibling.slug];
+            return (
+              <a
+                key={sibling.slug}
+                href={siteHref(sibling.path, locale)}
+                className="rounded-lg border border-[var(--color-border-subtle)] bg-white p-4 transition-colors hover:border-neutral-900"
+              >
+                <span className="text-sm font-medium text-neutral-950">
+                  {locale === "zh-cn" ? zh.name : sibling.name}
+                  <span
+                    aria-hidden="true"
+                    className="ml-1 text-[var(--color-brand-accent)]"
+                  >
+                    &rarr;
+                  </span>
                 </span>
-              </span>
-              <span className="mt-1 block text-xs leading-5 text-[var(--color-brand-muted)]">
-                {sibling.shortDescription}
-              </span>
-            </a>
-          ))}
+                <span className="mt-1 block text-xs leading-5 text-[var(--color-brand-muted)]">
+                  {locale === "zh-cn" ? zh.shortDescription : sibling.shortDescription}
+                </span>
+              </a>
+            );
+          })}
       </div>
       <div className="mt-4">
         <a
-          href="/tools"
+          href={siteHref("/tools", locale)}
           className="text-sm font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
         >
-          All free SEO tools
+          {t.allFreeTools}
           <span aria-hidden="true" className="ml-1">
             &rarr;
           </span>
@@ -182,16 +198,21 @@ type ToolFaq = { question: string; answer: string };
  * Every free tool page emits the same three blocks: the tool itself, its FAQ,
  * and the Home -> Free tools -> Tool trail.
  */
-function buildToolJsonLd(tool: FreeTool, faqs: ToolFaq[]) {
+function buildToolJsonLd(tool: FreeTool, faqs: ToolFaq[], locale: SiteLocale) {
+  const zh = freeToolsZh[tool.slug];
+  const name = locale === "zh-cn" ? zh.name : tool.name;
+  const description =
+    locale === "zh-cn" ? zh.shortDescription : tool.shortDescription;
+  const path = locale === "zh-cn" ? `/zh-cn${tool.path}` : tool.path;
   return [
     {
       "@context": "https://schema.org",
       "@type": "SoftwareApplication",
-      name: `OpenSEO ${tool.name}`,
+      name: `OpenSEO ${name}`,
       applicationCategory: "SEO",
       operatingSystem: "Web",
-      url: toCanonicalUrl(tool.path),
-      description: tool.shortDescription,
+      url: toCanonicalUrl(path),
+      description,
       offers: {
         "@type": "Offer",
         price: "0",
@@ -213,9 +234,9 @@ function buildToolJsonLd(tool: FreeTool, faqs: ToolFaq[]) {
       })),
     },
     buildBreadcrumbJsonLd([
-      { name: "Home", path: "/" },
-      { name: "Free tools", path: "/tools" },
-      { name: tool.name, path: tool.path },
+      { name: locale === "zh-cn" ? "首页" : "Home", path: locale === "zh-cn" ? "/zh-cn" : "/" },
+      { name: locale === "zh-cn" ? "免费工具" : "Free tools", path: locale === "zh-cn" ? "/zh-cn/tools" : "/tools" },
+      { name, path },
     ]),
   ];
 }

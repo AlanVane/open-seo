@@ -1,22 +1,20 @@
 import { useEffect, useRef, useState } from "react";
+import { toolComponentCopy } from "@/lib/free-tools/copy";
 import { trackTool } from "@/lib/free-tools/analytics";
 import { FIELD_CLASS, FieldLabel } from "@/lib/free-tools/form";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const TOOL = "serp-simulator";
 const DESKTOP_TITLE_WIDTH = 600;
 const TITLE_FONT = "20px Arial, sans-serif";
+const EXAMPLE_URL = "https://openseo.so/serp-simulator";
 
-const EXAMPLE = {
-  title: "Free SERP Simulator: Preview Your Google Snippet - OpenSEO",
-  description:
-    "Preview your title and meta description on desktop and mobile. Check how your text fits before publishing. Free, no signup.",
-  url: "https://openseo.so/serp-simulator",
-};
-
-export function SerpSimulatorTool() {
-  const [title, setTitle] = useState(EXAMPLE.title);
-  const [description, setDescription] = useState(EXAMPLE.description);
-  const [url, setUrl] = useState(EXAMPLE.url);
+export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
+  const t = toolComponentCopy[locale].serpSimulator;
+  const dataLocale = locale === "zh-cn" ? "zh-CN" : "en-US";
+  const [title, setTitle] = useState(t.exampleTitle);
+  const [description, setDescription] = useState(t.exampleDescription);
+  const [url, setUrl] = useState(EXAMPLE_URL);
   const [showDate, setShowDate] = useState(false);
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [titleWidth, setTitleWidth] = useState<number | null>(null);
@@ -40,7 +38,7 @@ export function SerpSimulatorTool() {
 
   const displayUrl = url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
   const [host, ...segments] = displayUrl.split("/");
-  const today = new Date().toLocaleDateString("en-US", {
+  const today = new Date().toLocaleDateString(dataLocale, {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -53,7 +51,7 @@ export function SerpSimulatorTool() {
       <div className="rounded-xl border border-[var(--color-border-subtle)] bg-white p-4 md:p-5">
         <div className="grid gap-3">
           <div>
-            <FieldLabel htmlFor="serp-title">Page title</FieldLabel>
+            <FieldLabel htmlFor="serp-title">{t.labelTitle}</FieldLabel>
             <input
               id="serp-title"
               type="text"
@@ -68,16 +66,16 @@ export function SerpSimulatorTool() {
             <p
               className={`mt-1.5 text-xs ${overDesktop ? "text-amber-800" : "text-[var(--color-brand-muted)]"}`}
             >
-              {title.length} characters &middot;{" "}
-              {titleWidth === null ? "Measuring width…" : `${titleWidth}px`}
-              {overDesktop
-                ? " · Exceeds the 600px desktop preview"
-                : " · Desktop guide: 600px"}
+              {t.characterCount(title.length)} &middot;{" "}
+              {titleWidth === null ? t.measuringWidth : `${titleWidth}px`}
+              {overDesktop ? t.overDesktop : t.desktopGuide}
             </p>
           </div>
 
           <div>
-            <FieldLabel htmlFor="serp-description">Meta description</FieldLabel>
+            <FieldLabel htmlFor="serp-description">
+              {t.labelDescription}
+            </FieldLabel>
             <textarea
               id="serp-description"
               rows={3}
@@ -90,14 +88,14 @@ export function SerpSimulatorTool() {
               className={`mt-1 ${FIELD_CLASS} h-auto py-2.5`}
             />
             <p className="mt-1.5 text-xs text-[var(--color-brand-muted)]">
-              {description.length} characters &middot; Check how the text wraps
-              in each preview.
+              {t.characterCount(description.length)} &middot;{" "}
+              {t.descriptionNote}
             </p>
           </div>
 
           <div className="grid gap-3 md:grid-cols-[1fr_auto] md:items-end">
             <div>
-              <FieldLabel htmlFor="serp-url">URL</FieldLabel>
+              <FieldLabel htmlFor="serp-url">{t.labelUrl}</FieldLabel>
               <input
                 id="serp-url"
                 type="text"
@@ -118,23 +116,23 @@ export function SerpSimulatorTool() {
                 onChange={(e) => setShowDate(e.target.checked)}
                 className="h-4 w-4 rounded border-[var(--color-border-subtle)]"
               />
-              Show date
+              {t.showDate}
             </label>
           </div>
         </div>
         <p className="mt-2.5 text-xs text-[var(--color-brand-muted)]">
-          Free &middot; No signup &middot; Your text stays in your browser
+          {t.privacyNote}
         </p>
       </div>
 
-      <section className="mt-6" aria-label="Search result preview">
+      <section className="mt-6" aria-label={t.previewAria}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-lg font-semibold text-neutral-950">
-            Search preview
+            {t.previewHeading}
           </h2>
           <div
             role="group"
-            aria-label="Preview device"
+            aria-label={t.deviceGroupAria}
             className="inline-flex rounded-lg border border-[var(--color-border-subtle)] bg-white p-1"
           >
             {(["desktop", "mobile"] as const).map((option) => (
@@ -145,25 +143,23 @@ export function SerpSimulatorTool() {
                 onClick={() => setDevice(option)}
                 className={`min-h-11 rounded-md px-4 text-sm font-medium capitalize focus-visible:outline-2 focus-visible:outline-offset-2 ${device === option ? "bg-neutral-950 text-white" : "text-neutral-700 hover:bg-neutral-100"}`}
               >
-                {option}
+                {option === "desktop" ? t.deviceDesktop : t.deviceMobile}
               </button>
             ))}
           </div>
         </div>
         <p className="mt-2 text-xs text-[var(--color-brand-muted)]">
-          {desktop
-            ? "Desktop preview at 600px text width."
-            : "Mobile preview at 328px text width."}{" "}
-          Layout and truncation are approximate.
+          {desktop ? t.desktopPreviewNote : t.mobilePreviewNote}{" "}
+          {t.approximateNote}
         </p>
         <p
           className={`mt-2 text-xs text-[var(--color-brand-muted)] ${desktop ? "min-[700px]:hidden" : "min-[420px]:hidden"}`}
         >
-          Scroll sideways to see the full preview.
+          {t.scrollSideways}
         </p>
         <div
           role="region"
-          aria-label={`${device} search preview`}
+          aria-label={t.regionAria(device)}
           tabIndex={0}
           className="mt-3 overflow-x-auto rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
         >
@@ -199,8 +195,7 @@ export function SerpSimulatorTool() {
       </section>
 
       <p className="mt-3 text-xs text-[var(--color-brand-muted)]">
-        Google may rewrite your title or description for a search query. Actual
-        results also vary by screen size and layout.
+        {t.googleNote}
       </p>
     </div>
   );

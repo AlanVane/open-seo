@@ -1,5 +1,6 @@
 import { ToolTable } from "@/lib/free-tools/tool-table";
 import { useState } from "react";
+import { toolComponentCopy } from "@/lib/free-tools/copy";
 import { DEFAULT_COUNTRY_CODE } from "@/lib/free-tools/countries";
 import {
   CountrySelect,
@@ -15,6 +16,7 @@ import {
 } from "@/lib/free-tools/metric-grid";
 import { UpsellCard } from "@/lib/free-tools/upsell-card";
 import { useToolRun } from "@/lib/free-tools/use-tool-run";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const TOOL = "website-traffic-checker";
 
@@ -47,7 +49,12 @@ type TrafficResult = {
   comparison: DomainTraffic | null;
 };
 
-export function WebsiteTrafficCheckerTool() {
+export function WebsiteTrafficCheckerTool({
+  locale = "en",
+}: {
+  locale?: SiteLocale;
+}) {
+  const t = toolComponentCopy[locale].trafficChecker;
   const [target, setTarget] = useState("");
   const [compare, setCompare] = useState("");
   const [locationCode, setLocationCode] = useState(DEFAULT_COUNTRY_CODE);
@@ -63,10 +70,11 @@ export function WebsiteTrafficCheckerTool() {
         input={{ target, compare: compare.trim() || undefined, locationCode }}
         status={status}
         errorMessage={errorMessage}
+        locale={locale}
       >
         <div className="grid gap-3 md:grid-cols-3">
           <div>
-            <FieldLabel htmlFor="traffic-target">Domain</FieldLabel>
+            <FieldLabel htmlFor="traffic-target">{t.labelDomain}</FieldLabel>
             <input
               id="traffic-target"
               name="target"
@@ -83,9 +91,7 @@ export function WebsiteTrafficCheckerTool() {
             />
           </div>
           <div>
-            <FieldLabel htmlFor="traffic-compare">
-              Compare with (optional)
-            </FieldLabel>
+            <FieldLabel htmlFor="traffic-compare">{t.labelCompare}</FieldLabel>
             <input
               id="traffic-compare"
               name="compare"
@@ -101,19 +107,20 @@ export function WebsiteTrafficCheckerTool() {
             />
           </div>
           <div>
-            <FieldLabel htmlFor="traffic-country">Country</FieldLabel>
+            <FieldLabel htmlFor="traffic-country">{t.labelCountry}</FieldLabel>
             <div className="mt-1">
               <CountrySelect
                 id="traffic-country"
                 value={locationCode}
                 onChange={setLocationCode}
                 disabled={status === "loading"}
+                locale={locale}
               />
             </div>
           </div>
         </div>
         <div className="mt-3">
-          <SubmitButton status={status} idleLabel="Check traffic" />
+          <SubmitButton status={status} idleLabel={t.idle} locale={locale} />
         </div>
       </ToolForm>
 
@@ -122,14 +129,18 @@ export function WebsiteTrafficCheckerTool() {
           {result.comparison ? (
             <section>
               <h2 className="text-lg font-semibold text-neutral-950">
-                Compare domains
+                {t.compareHeading}
               </h2>
-              <ToolTable label="Domain traffic comparison" className="mt-3">
+              <ToolTable
+                label={t.compareTableLabel}
+                className="mt-3"
+                locale={locale}
+              >
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead>
                     <tr className="border-b border-[var(--color-border-subtle)]">
                       <th scope="col" className="px-4 py-3 font-medium">
-                        Metric
+                        {t.headerMetric}
                       </th>
                       <th
                         scope="col"
@@ -148,22 +159,22 @@ export function WebsiteTrafficCheckerTool() {
                   <tbody className="divide-y divide-[var(--color-border-subtle)]">
                     {[
                       {
-                        label: "Estimated visits / month",
+                        label: t.rowVisits,
                         key: "organicTraffic" as const,
                         format: formatCount,
                       },
                       {
-                        label: "Organic keywords",
+                        label: t.rowKeywords,
                         key: "organicKeywords" as const,
                         format: formatCount,
                       },
                       {
-                        label: "Traffic value / month",
+                        label: t.rowTrafficValue,
                         key: "trafficValue" as const,
                         format: formatMoney,
                       },
                       {
-                        label: "Ranking pages",
+                        label: t.rowPages,
                         key: "totalPages" as const,
                         format: formatCount,
                       },
@@ -187,22 +198,24 @@ export function WebsiteTrafficCheckerTool() {
                 </table>
               </ToolTable>
               <p className="mt-2 text-xs text-[var(--color-brand-muted)]">
-                Traffic is estimated from rankings. Traffic value estimates the
-                monthly cost of equivalent Google Ads clicks.
+                {t.compareNote}
               </p>
             </section>
           ) : null}
           <DomainReport
             data={result.primary}
             showMetrics={!result.comparison}
+            locale={locale}
           />
           {result.comparison ? (
-            <DomainReport data={result.comparison} showMetrics={false} />
+            <DomainReport
+              data={result.comparison}
+              showMetrics={false}
+              locale={locale}
+            />
           ) : null}
-          <UpsellCard tool={TOOL} cta="Explore more keywords and pages">
-            The free checker shows the top 5 keywords and pages per domain.
-            OpenSEO lets you browse more keywords and pages, filter the results,
-            and save keywords for rank tracking.
+          <UpsellCard tool={TOOL} cta={t.upsellCta} locale={locale}>
+            {t.upsellBody}
           </UpsellCard>
         </div>
       ) : null}
@@ -213,10 +226,13 @@ export function WebsiteTrafficCheckerTool() {
 function DomainReport({
   data,
   showMetrics = true,
+  locale,
 }: {
   data: DomainTraffic;
   showMetrics?: boolean;
+  locale: SiteLocale;
 }) {
+  const t = toolComponentCopy[locale].trafficChecker;
   return (
     <section>
       <h2 className="text-lg font-semibold tracking-tight text-neutral-950">
@@ -228,24 +244,24 @@ function DomainReport({
           <MetricGrid
             metrics={[
               {
-                label: "Organic traffic / month",
+                label: t.metricTraffic,
                 value: formatCount(data.organicTraffic),
-                tip: "DataForSEO's estimated monthly organic visits, derived from the keywords this domain ranks for and their search volume. An estimate, not analytics data.",
+                tip: t.metricTrafficTip,
               },
               {
-                label: "Organic keywords",
+                label: t.metricKeywords,
                 value: formatCount(data.organicKeywords),
-                tip: "How many keywords this domain ranks for in the selected country's top 100 organic results.",
+                tip: t.metricKeywordsTip,
               },
               {
-                label: "Traffic value",
+                label: t.metricValue,
                 value: formatMoney(data.trafficValue),
-                tip: "What this organic traffic would cost per month to buy through Google Ads at current CPCs.",
+                tip: t.metricValueTip,
               },
               {
-                label: "Ranking pages",
+                label: t.metricPages,
                 value: formatCount(data.totalPages),
-                tip: "How many pages on this domain rank for at least one keyword in the selected country.",
+                tip: t.metricPagesTip,
               },
             ]}
           />
@@ -253,13 +269,13 @@ function DomainReport({
       ) : null}
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <ToolTable label={`Top keywords for ${data.domain}`}>
+        <ToolTable label={t.topKeywordsLabel(data.domain)} locale={locale}>
           <table className="w-full min-w-[320px] text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--color-border-subtle)] text-xs text-[var(--color-brand-muted)]">
-                <th className="px-4 py-3 font-medium">Top keyword</th>
-                <th className="px-4 py-3 font-medium">Volume</th>
-                <th className="px-4 py-3 font-medium">Position</th>
+                <th className="px-4 py-3 font-medium">{t.headerTopKeyword}</th>
+                <th className="px-4 py-3 font-medium">{t.headerVolume}</th>
+                <th className="px-4 py-3 font-medium">{t.headerPosition}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -289,7 +305,7 @@ function DomainReport({
                     colSpan={3}
                     className="px-4 py-4 text-sm text-neutral-700"
                   >
-                    No ranking keywords found for this country.
+                    {t.keywordsEmpty}
                   </td>
                 </tr>
               ) : null}
@@ -297,13 +313,13 @@ function DomainReport({
           </table>
         </ToolTable>
 
-        <ToolTable label={`Top pages for ${data.domain}`}>
+        <ToolTable label={t.topPagesLabel(data.domain)} locale={locale}>
           <table className="w-full min-w-[320px] text-left text-sm">
             <thead>
               <tr className="border-b border-[var(--color-border-subtle)] text-xs text-[var(--color-brand-muted)]">
-                <th className="px-4 py-3 font-medium">Top page</th>
-                <th className="px-4 py-3 font-medium">Traffic</th>
-                <th className="px-4 py-3 font-medium">Keywords</th>
+                <th className="px-4 py-3 font-medium">{t.headerTopPage}</th>
+                <th className="px-4 py-3 font-medium">{t.headerTraffic}</th>
+                <th className="px-4 py-3 font-medium">{t.headerKeywords}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[var(--color-border-subtle)]">
@@ -326,7 +342,7 @@ function DomainReport({
                     colSpan={3}
                     className="px-4 py-4 text-sm text-neutral-700"
                   >
-                    No ranking pages found for this country.
+                    {t.pagesEmpty}
                   </td>
                 </tr>
               ) : null}

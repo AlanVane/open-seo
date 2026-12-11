@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { toolComponentCopy } from "@/lib/free-tools/copy";
 import { trackTool } from "@/lib/free-tools/analytics";
 import {
   FIELD_CLASS,
@@ -11,15 +12,21 @@ import { UpsellCard } from "@/lib/free-tools/upsell-card";
 import {
   isAccepted,
   SEO_REPORT_API_PATH,
-  SEO_REPORT_MESSAGES,
+  SeoReportAccepted,
   SeoReportRefusal,
   type SeoReportResponse,
   type SeoReportStatus,
 } from "@/lib/seo-report/contract";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const TOOL = "seo-report";
 const PANEL =
   "rounded-xl border border-[var(--color-border-subtle)] bg-white p-4 md:p-5";
+
+const VALID_STATUSES: ReadonlySet<string> = new Set([
+  ...Object.values(SeoReportAccepted),
+  ...Object.values(SeoReportRefusal),
+]);
 
 async function sendRequest(body: Record<string, unknown>) {
   const response = await fetch(SEO_REPORT_API_PATH, {
@@ -28,16 +35,43 @@ async function sendRequest(body: Record<string, unknown>) {
     body: JSON.stringify(body),
   });
   const answer: Partial<SeoReportResponse> = await response.json();
-  return answer.status && answer.status in SEO_REPORT_MESSAGES
+  return answer.status && VALID_STATUSES.has(answer.status)
     ? answer.status
     : SeoReportRefusal.InvalidRequest;
 }
 
-export function SeoReportTool({ initialSite }: { initialSite?: string }) {
+export function SeoReportTool({
+  initialSite,
+  locale = "en",
+}: {
+  initialSite?: string;
+  locale?: SiteLocale;
+}) {
+  const t = toolComponentCopy[locale].seoReport;
   const [site, setSite] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<ToolStatus>("idle");
   const [answer, setAnswer] = useState<SeoReportStatus | null>(null);
+
+  const messages: Record<SeoReportStatus, string> = {
+    [SeoReportAccepted.Writing]: t.accepted,
+    [SeoReportAccepted.InLine]: t.inLine,
+    [SeoReportAccepted.Sent]: t.sent,
+    [SeoReportRefusal.InvalidRequest]: t.invalidRequest,
+    [SeoReportRefusal.InvalidSite]: t.invalidSite,
+    [SeoReportRefusal.InvalidEmail]: t.invalidEmail,
+    [SeoReportRefusal.SiteNotFound]: t.siteNotFound,
+    [SeoReportRefusal.Removed]: t.removed,
+    [SeoReportRefusal.NotHuman]: t.notHuman,
+    [SeoReportRefusal.OriginNotAllowed]: t.originNotAllowed,
+    [SeoReportRefusal.RateLimited]: t.rateLimited,
+    [SeoReportRefusal.EmailLimit]: t.emailLimit,
+    [SeoReportRefusal.NetworkLimit]: t.networkLimit,
+    [SeoReportRefusal.DayFull]: t.dayFull,
+    [SeoReportRefusal.LineFull]: t.lineFull,
+    [SeoReportRefusal.SiteBusy]: t.siteBusy,
+    [SeoReportRefusal.Unavailable]: t.unavailable,
+  };
 
   // Applied after hydration so the prerendered HTML and the first client
   // render agree, whatever ?site= the visitor arrived with.
@@ -63,11 +97,10 @@ export function SeoReportTool({ initialSite }: { initialSite?: string }) {
     return (
       <div>
         <p role="status" className={`${PANEL} font-medium text-neutral-950`}>
-          {SEO_REPORT_MESSAGES[answer]}
+          {messages[answer]}
         </p>
-        <UpsellCard tool={TOOL} cta="Try OpenSEO">
-          The report names the keywords worth going after. OpenSEO tracks where
-          you rank for them.
+        <UpsellCard tool={TOOL} cta={t.upsellCta} locale={locale}>
+          {t.upsellBody}
         </UpsellCard>
       </div>
     );
@@ -77,12 +110,13 @@ export function SeoReportTool({ initialSite }: { initialSite?: string }) {
       onSubmit={send}
       input={{ site, email }}
       status={status}
-      errorMessage={answer ? SEO_REPORT_MESSAGES[answer] : ""}
+      errorMessage={answer ? messages[answer] : ""}
       notes={false}
+      locale={locale}
     >
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
         <div>
-          <FieldLabel htmlFor="seo-report-site">Website</FieldLabel>
+          <FieldLabel htmlFor="seo-report-site">{t.labelSite}</FieldLabel>
           <input
             id="seo-report-site"
             name="site"
@@ -101,7 +135,7 @@ export function SeoReportTool({ initialSite }: { initialSite?: string }) {
           />
         </div>
         <div>
-          <FieldLabel htmlFor="seo-report-email">Email</FieldLabel>
+          <FieldLabel htmlFor="seo-report-email">{t.labelEmail}</FieldLabel>
           <input
             id="seo-report-email"
             name="email"
@@ -118,13 +152,13 @@ export function SeoReportTool({ initialSite }: { initialSite?: string }) {
         </div>
         <SubmitButton
           status={status}
-          idleLabel="Email me the report"
-          loadingLabel="Sending…"
+          idleLabel={t.idle}
+          loadingLabel={t.loading}
+          locale={locale}
         />
       </div>
       <p className="mt-2.5 text-xs text-[var(--color-brand-muted)]">
-        Free. We email the report and nothing else. Reports use United States
-        search data, in English.
+        {t.note}
       </p>
     </ToolForm>
   );

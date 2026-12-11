@@ -7,7 +7,10 @@ import {
   type ReactNode,
 } from "react";
 import { TOOL_COUNTRIES } from "@/lib/free-tools/countries";
+import { toolFormCopy } from "@/lib/free-tools/copy";
 import { useTurnstile } from "@/lib/free-tools/turnstile";
+import { localizedCountryLabel } from "../../../../src/shared/keyword-locations";
+import type { SiteLocale } from "@/lib/site-i18n";
 
 const SITE_KEY =
   import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() ||
@@ -42,11 +45,13 @@ export function CountrySelect({
   value,
   onChange,
   disabled,
+  locale = "en",
 }: {
   id: string;
   value: number;
   onChange: (code: number) => void;
   disabled?: boolean;
+  locale?: SiteLocale;
 }) {
   return (
     <select
@@ -59,7 +64,10 @@ export function CountrySelect({
     >
       {TOOL_COUNTRIES.map((country) => (
         <option key={country.code} value={country.code}>
-          {country.label}
+          {localizedCountryLabel(
+            country,
+            locale === "zh-cn" ? "zh-CN" : "en",
+          )}
         </option>
       ))}
     </select>
@@ -69,12 +77,15 @@ export function CountrySelect({
 export function SubmitButton({
   status,
   idleLabel,
-  loadingLabel = "Checking…",
+  loadingLabel,
+  locale = "en",
 }: {
   status: ToolStatus;
   idleLabel: string;
   loadingLabel?: string;
+  locale?: SiteLocale;
 }) {
+  const t = toolFormCopy[locale];
   const verificationStatus = useContext(VerificationContext);
   return (
     <button
@@ -83,9 +94,9 @@ export function SubmitButton({
       className="h-11 shrink-0 rounded-lg bg-neutral-950 px-6 text-sm font-medium text-white transition-colors hover:bg-neutral-800 disabled:opacity-50"
     >
       {status === "loading"
-        ? loadingLabel
+        ? (loadingLabel ?? t.checking)
         : verificationStatus === "loading"
-          ? "Verifying…"
+          ? t.verifying
           : idleLabel}
     </button>
   );
@@ -100,8 +111,9 @@ export function ToolForm({
   input,
   status,
   errorMessage,
-  cacheDuration = "24 hours",
+  cacheDuration,
   notes = true,
+  locale = "en",
   children,
 }: {
   onSubmit: (input: Record<string, unknown>, token: string) => Promise<void>;
@@ -111,8 +123,11 @@ export function ToolForm({
   cacheDuration?: string;
   /** The small print under the form. Errors always show. */
   notes?: boolean;
+  locale?: SiteLocale;
   children: ReactNode;
 }) {
+  const t = toolFormCopy[locale];
+  const cacheText = cacheDuration ?? (locale === "zh-cn" ? "24 小时" : "24 hours");
   const token = useRef("");
   const submitting = useRef(false);
   const [verification, setVerification] = useState<VerificationStatus>(
@@ -158,7 +173,7 @@ export function ToolForm({
       {SITE_KEY ? <div ref={widget.container} /> : null}
       {notes ? (
         <p className="mt-2.5 text-xs text-[var(--color-brand-muted)]">
-          Free &middot; No signup
+          {t.freeNoSignup}
         </p>
       ) : null}
       {notes && verification === "loading" && status !== "loading" ? (
@@ -166,17 +181,14 @@ export function ToolForm({
           role="status"
           className="mt-2 text-xs text-[var(--color-brand-muted)]"
         >
-          Verifying your browser. Complete the check above if prompted.
+          {t.verifyPrompt}
         </p>
       ) : null}
       {verification === "error" ? (
         <div role="alert" className="mt-2 text-sm text-red-600">
-          <p>
-            Verification could not complete. Check your connection and try
-            again.
-          </p>
+          <p>{t.verifyError}</p>
           <button type="button" onClick={retry} className="mt-1 underline">
-            Retry verification
+            {t.retryVerification}
           </button>
         </div>
       ) : null}
@@ -190,7 +202,7 @@ export function ToolForm({
           role="status"
           className="mt-2 text-xs text-[var(--color-brand-muted)]"
         >
-          Results may be cached for up to {cacheDuration}.
+          {t.cacheNotice(cacheText)}
         </p>
       ) : null}
     </form>
