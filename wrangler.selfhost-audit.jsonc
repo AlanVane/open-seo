@@ -1,0 +1,71 @@
+// Audit worker for the fallback self-host deploy. Deploy it before the app
+// worker so AUDIT_ENGINE and the cross-script workflow resolve.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "open-seo-selfhost-audit",
+  "main": "dist/open_seo_audit/index.js",
+  "base_dir": "dist/open_seo_audit",
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.js", "**/*.mjs"],
+    },
+  ],
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "workers_dev": false,
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AUDIT_SCRATCHPAD",
+        "class_name": "AuditScratchpad",
+      },
+    ],
+  },
+  "workflows": [
+    {
+      "name": "site-audit-workflow-selfhost",
+      "binding": "SITE_AUDIT_WORKFLOW",
+      "class_name": "SiteAuditWorkflow",
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "8661483dfb48426896beb2ef91133332",
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "open-seo-db-selfhost",
+      "database_id": "efb94390-bb39-4152-bdda-22ba28cb946e",
+      "migrations_dir": "drizzle/sqlite",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "open-seo-r2-selfhost",
+      "binding": "R2",
+    },
+  ],
+  "exports": {
+    "AuditScratchpad": {
+      "type": "durable-object",
+      "state": "created",
+      "storage": "sqlite",
+    },
+    "SiteAuditWorkflow": {
+      "type": "workflow",
+      "name": "site-audit-workflow-selfhost",
+    },
+  },
+}
