@@ -1,0 +1,164 @@
+// Fallback self-host deploy for this Cloudflare account. Alchemy's deploy path
+// is unavailable here, so this config pins the resources it created. Run:
+// pnpm deploy:selfhost:wrangler
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "open-seo-selfhost",
+  "main": "dist/server/index.js",
+  "base_dir": "dist/server",
+  "no_bundle": true,
+  "find_additional_modules": true,
+  "rules": [
+    {
+      "type": "ESModule",
+      "globs": ["**/*.js", "**/*.mjs"],
+    },
+  ],
+  "compatibility_date": "2025-09-02",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": "dist/client",
+  },
+  "observability": {
+    "enabled": true,
+    "traces": {
+      "enabled": true,
+    },
+  },
+  "placement": {
+    "mode": "smart",
+  },
+  "triggers": {
+    "crons": ["*/5 * * * *", "17 3 * * *"],
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SAM_CHAT",
+        "class_name": "SamChatAgent",
+      },
+    ],
+  },
+  "services": [
+    {
+      "binding": "AUDIT_ENGINE",
+      "service": "open-seo-selfhost-audit",
+    },
+  ],
+  "workflows": [
+    {
+      "name": "site-audit-workflow-selfhost",
+      "binding": "SITE_AUDIT_WORKFLOW",
+      "class_name": "SiteAuditWorkflow",
+      "script_name": "open-seo-selfhost-audit",
+    },
+    {
+      "name": "rank-check-workflow-selfhost",
+      "binding": "RANK_CHECK_WORKFLOW",
+      "class_name": "RankCheckWorkflow",
+    },
+    {
+      "name": "ai-visibility-workflow-selfhost",
+      "binding": "AI_VISIBILITY_WORKFLOW",
+      "class_name": "AiVisibilityWorkflow",
+    },
+    {
+      "name": "local-rank-workflow-selfhost",
+      "binding": "LOCAL_RANK_WORKFLOW",
+      "class_name": "LocalRankWorkflow",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "MCP_RATE_LIMIT",
+      "namespace_id": "1001",
+      "simple": {
+        "limit": 5000,
+        "period": 60,
+      },
+    },
+    {
+      "name": "AUTH_RATE_LIMIT",
+      "namespace_id": "1002",
+      "simple": {
+        "limit": 20,
+        "period": 60,
+      },
+    },
+    {
+      "name": "SAVE_KEYWORDS_RATE_LIMIT",
+      "namespace_id": "1003",
+      "simple": {
+        "limit": 60,
+        "period": 60,
+      },
+    },
+    {
+      "name": "CSP_REPORT_RATE_LIMIT",
+      "namespace_id": "1004",
+      "simple": {
+        "limit": 30,
+        "period": 60,
+      },
+    },
+    {
+      "name": "EMBED_RATE_LIMIT",
+      "namespace_id": "1005",
+      "simple": {
+        "limit": 60,
+        "period": 60,
+      },
+    },
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "KV",
+      "id": "8661483dfb48426896beb2ef91133332",
+    },
+    {
+      "binding": "OAUTH_KV",
+      "id": "3ffafc5ecbfd438daa8c6487d58ad40b",
+    },
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "open-seo-db-selfhost",
+      "database_id": "efb94390-bb39-4152-bdda-22ba28cb946e",
+      "migrations_dir": "drizzle/sqlite",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "bucket_name": "open-seo-r2-selfhost",
+      "binding": "R2",
+    },
+  ],
+  "exports": {
+    "OnboardingChatAgent": {
+      "type": "durable-object",
+      "state": "deleted",
+    },
+    "SamChatAgent": {
+      "type": "durable-object",
+      "state": "created",
+      "storage": "sqlite",
+    },
+    "AuditScratchpad": {
+      "type": "durable-object",
+      "state": "deleted",
+    },
+    "RankCheckWorkflow": {
+      "type": "workflow",
+      "name": "rank-check-workflow-selfhost",
+    },
+    "AiVisibilityWorkflow": {
+      "type": "workflow",
+      "name": "ai-visibility-workflow-selfhost",
+    },
+    "LocalRankWorkflow": {
+      "type": "workflow",
+      "name": "local-rank-workflow-selfhost",
+    },
+  },
+}
