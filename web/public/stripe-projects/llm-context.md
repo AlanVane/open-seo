@@ -11,7 +11,7 @@ stripe projects add openseo/api
 Once Stripe has verified the Stripe account's email, this creates an OpenSEO account for it, or links the existing OpenSEO account with that email. It writes two variables:
 
 - `OPENSEO_API_KEY`: an OpenSEO API key (`oseo_...`)
-- `OPENSEO_API_MCP_URL`: the MCP server, `https://seo.alanpally.com/mcp`
+- `OPENSEO_API_MCP_URL`: the MCP server, `https://app.seodeck.dev/mcp`
 
 The prefix comes from the resource name, so run `stripe projects env` to see the exact names in this project.
 
@@ -22,13 +22,13 @@ The MCP server takes the key as a bearer token: `Authorization: Bearer $OPENSEO_
 Claude Code:
 
 ```bash
-claude mcp add --transport http openseo https://seo.alanpally.com/mcp --header "Authorization: Bearer $OPENSEO_API_KEY"
+claude mcp add --transport http openseo https://app.seodeck.dev/mcp --header "Authorization: Bearer $OPENSEO_API_KEY"
 ```
 
 Codex CLI:
 
 ```bash
-codex mcp add openseo --url https://seo.alanpally.com/mcp --bearer-token-env-var OPENSEO_API_KEY
+codex mcp add openseo --url https://app.seodeck.dev/mcp --bearer-token-env-var OPENSEO_API_KEY
 ```
 
 Other clients (`.mcp.json` style):
@@ -38,7 +38,7 @@ Other clients (`.mcp.json` style):
   "mcpServers": {
     "openseo": {
       "type": "http",
-      "url": "https://seo.alanpally.com/mcp",
+      "url": "https://app.seodeck.dev/mcp",
       "headers": { "Authorization": "Bearer ${OPENSEO_API_KEY}" }
     }
   }
@@ -49,7 +49,7 @@ Start with the `list_projects` tool, or `create_project` with the user's website
 
 ## Credits and billing
 
-New accounts start with free credits. Research tools spend credits; when they run out, tools return an error with a billing link. Plans (from $10/month) and credit top-ups are bought in OpenSEO at https://seo.alanpally.com/billing, not through Stripe Projects. Leave purchases to the human. Prices: https://seodeck.dev/pricing
+New accounts start with free credits. Research tools spend credits; when they run out, tools return an error with a billing link. Plans (from $10/month) and credit top-ups are bought in OpenSEO at https://app.seodeck.dev/billing, not through Stripe Projects. Leave purchases to the human. Prices: https://seodeck.dev/pricing
 
 ## Manage
 

@@ -9,7 +9,7 @@ OpenSEO does keyword research, rank tracking, backlink checks, site audits, comp
 
 OpenSEO's software costs nothing. You pay for search data, such as search volumes, rankings and backlinks, which come from [DataForSEO](https://dataforseo.com/) and are charged per lookup. You either pay DataForSEO yourself or pay us to do it for you.
 
-|                                   | Self-hosted                                                                                  | Hosted at seo.alanpally.com                  |
+|                                   | Self-hosted                                                                                  | Hosted at app.seodeck.dev                  |
 | --------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------- |
 | Software                          | $0                                                                                           | From $10 a month, with $10 of usage included |
 | Search data                       | DataForSEO's prices, paid to them. New accounts get $1 of credit. The minimum top-up is $50. | DataForSEO's price plus 28%                  |

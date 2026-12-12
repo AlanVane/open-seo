@@ -3,7 +3,7 @@
  * point here, so a deployment that runs the app on its own domain changes
  * only this file.
  */
-export const APP_ORIGIN = "https://seo.alanpally.com";
+export const APP_ORIGIN = "https://app.seodeck.dev";
 
 /** Where someone makes an account. */
 export const APP_SIGN_UP_URL = `${APP_ORIGIN}/sign-up`;

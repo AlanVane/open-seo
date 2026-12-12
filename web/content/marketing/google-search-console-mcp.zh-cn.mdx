@@ -38,13 +38,13 @@ OpenSEO 的 Search Console MCP 是托管的，不需要创建 Google Cloud 项�
 其他客户端，托管 MCP 服务器的地址是：
 
 ```txt
-https://seo.alanpally.com/mcp
+https://app.seodeck.dev/mcp
 ```
 
 ### Claude Code
 
 ```bash
-claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp
+claude mcp add --transport http --scope user openseo https://app.seodeck.dev/mcp
 ```
 
 ### Claude
@@ -60,7 +60,7 @@ claude mcp add --transport http --scope user openseo https://seo.alanpally.com/m
 {
   "mcpServers": {
     "openseo": {
-      "url": "https://seo.alanpally.com/mcp"
+      "url": "https://app.seodeck.dev/mcp"
     }
   }
 }
@@ -69,10 +69,10 @@ claude mcp add --transport http --scope user openseo https://seo.alanpally.com/m
 ### Codex CLI
 
 ```bash
-codex mcp add openseo --url https://seo.alanpally.com/mcp
+codex mcp add openseo --url https://app.seodeck.dev/mcp
 ```
 
-ChatGPT 网页版或桌面版，参照 [ChatGPT 设置步骤和套餐要求](/docs/chatgpt)。其他远程 MCP 客户端，添加 `https://seo.alanpally.com/mcp` 并登录。完整设置和排障见 [MCP 文档](/docs/mcp)。
+ChatGPT 网页版或桌面版，参照 [ChatGPT 设置步骤和套餐要求](/docs/chatgpt)。其他远程 MCP 客户端，添加 `https://app.seodeck.dev/mcp` 并登录。完整设置和排障见 [MCP 文档](/docs/mcp)。
 
 ### 自己动手（开源 GSC MCP 服务器）
 

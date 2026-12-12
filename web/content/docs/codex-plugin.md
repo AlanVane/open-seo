@@ -20,7 +20,7 @@ Check [OpenAI's plan support](https://learn.chatgpt.com/docs/pricing) for access
 The plugin includes MCP and the SEO skills. For MCP alone:
 
 1. Open **Codex**, then **Settings → MCP servers → Add server**.
-2. Name it `openseo`, choose **Streamable HTTP**, and enter `https://seo.alanpally.com/mcp`.
+2. Name it `openseo`, choose **Streamable HTTP**, and enter `https://app.seodeck.dev/mcp`.
 3. Save and select **Restart** when prompted.
 4. Select **Authenticate** for OpenSEO and approve sign-in when prompted. Skip this step for a local server configured without authentication.
 5. Start a new Codex chat and ask: “Use OpenSEO to check my connection and list my projects.”
@@ -39,7 +39,7 @@ codex mcp login openseo
 
 `codex mcp login` opens a browser to approve the OpenSEO connection. If it reports that `openseo` isn't found, restart Codex first — bundled MCP servers only register after a restart, not immediately after install — then run `codex mcp login openseo` again.
 
-Codex connects OpenSEO MCP at `https://seo.alanpally.com/mcp` and enables twelve skills:
+Codex connects OpenSEO MCP at `https://app.seodeck.dev/mcp` and enables twelve skills:
 
 - SEO Project Setup
 - SEO Coach
@@ -59,7 +59,7 @@ Codex connects OpenSEO MCP at `https://seo.alanpally.com/mcp` and enables twelve
 Use this if you want OpenSEO's tools without the skills. Run this in your terminal:
 
 ```bash
-codex mcp add openseo --url https://seo.alanpally.com/mcp
+codex mcp add openseo --url https://app.seodeck.dev/mcp
 ```
 
 Approve the login when prompted. To use an API key instead of signing in, see [Connect with an API key](/docs/mcp#connect-with-an-api-key).
@@ -97,7 +97,7 @@ codex mcp login openseo
 
 If a `codex plugin` command reports "unrecognized subcommand," run `codex plugin --help` to see the subcommands your installed version actually supports — they've changed across versions (for example, `add`/`remove`, not `install`/`uninstall`).
 
-If Codex reports `Authorization server response missing required issuer: expected https://seo.alanpally.com`, upgrade Codex CLI or the Codex desktop app to 0.147.0 or later. Codex 0.143 through 0.146 drop the issuer from the OAuth callback. You can also [connect with an API key](/docs/mcp#connect-with-an-api-key) instead of OAuth.
+If Codex reports `Authorization server response missing required issuer: expected https://app.seodeck.dev`, upgrade Codex CLI or the Codex desktop app to 0.147.0 or later. Codex 0.143 through 0.146 drop the issuer from the OAuth callback. You can also [connect with an API key](/docs/mcp#connect-with-an-api-key) instead of OAuth.
 
 ## Other clients
 

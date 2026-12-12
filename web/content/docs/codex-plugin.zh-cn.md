@@ -20,7 +20,7 @@ Codex 客户端的访问权限见 [OpenAI 的套餐支持说明](https://learn.c
 插件包含 MCP 和 SEO 技能。只要 MCP 的话：
 
 1. 打开 **Codex**，进入 **Settings → MCP servers → Add server**。
-2. 命名为 `openseo`，选 **Streamable HTTP**，填入 `https://seo.alanpally.com/mcp`。
+2. 命名为 `openseo`，选 **Streamable HTTP**，填入 `https://app.seodeck.dev/mcp`。
 3. 保存，提示时选 **Restart**。
 4. 选 OpenSEO 的 **Authenticate**，提示时批准登录。本地服务器没配认证就跳过这步。
 5. 开一个新的 Codex 对话，问："Use OpenSEO to check my connection and list my projects."
@@ -39,7 +39,7 @@ codex mcp login openseo
 
 `codex mcp login` 会打开浏览器让你批准 OpenSEO 连接。它报 `openseo` 未找到，就先重启 Codex——内置的 MCP 服务器要重启后才注册，不是装完马上就有——再运行一次 `codex mcp login openseo`。
 
-Codex 会在 `https://seo.alanpally.com/mcp` 连接 OpenSEO MCP，并启用十二个技能：
+Codex 会在 `https://app.seodeck.dev/mcp` 连接 OpenSEO MCP，并启用十二个技能：
 
 - SEO Project Setup
 - SEO Coach
@@ -59,7 +59,7 @@ Codex 会在 `https://seo.alanpally.com/mcp` 连接 OpenSEO MCP，并启用十�
 只要 OpenSEO 的工具、不要技能时用这个。在终端运行：
 
 ```bash
-codex mcp add openseo --url https://seo.alanpally.com/mcp
+codex mcp add openseo --url https://app.seodeck.dev/mcp
 ```
 
 提示时批准登录。想用 API 密钥代替登录，见[使用 API 密钥连接](/docs/mcp#connect-with-an-api-key)。
@@ -97,7 +97,7 @@ codex mcp login openseo
 
 `codex plugin` 命令报 "unrecognized subcommand"，运行 `codex plugin --help` 看你装的版本实际支持哪些子命令——这些子命令在版本间变过（例如是 `add`/`remove`，不是 `install`/`uninstall`）。
 
-Codex 报 `Authorization server response missing required issuer: expected https://seo.alanpally.com`，把 Codex CLI 或 Codex 桌面应用升级到 0.147.0 或更高。Codex 0.143 到 0.146 会在 OAuth 回调里丢掉 issuer。也可以改用 [API 密钥连接](/docs/mcp#connect-with-an-api-key)代替 OAuth。
+Codex 报 `Authorization server response missing required issuer: expected https://app.seodeck.dev`，把 Codex CLI 或 Codex 桌面应用升级到 0.147.0 或更高。Codex 0.143 到 0.146 会在 OAuth 回调里丢掉 issuer。也可以改用 [API 密钥连接](/docs/mcp#connect-with-an-api-key)代替 OAuth。
 
 ## 其他客户端
 

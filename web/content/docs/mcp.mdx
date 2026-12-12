@@ -12,12 +12,12 @@ In ChatGPT or Claude, add OpenSEO from their directories:
 For other clients, the hosted MCP server URL is:
 
 ```txt
-https://seo.alanpally.com/mcp
+https://app.seodeck.dev/mcp
 ```
 
 The first connection sends you through OpenSEO login. After authorization, your MCP client can call OpenSEO tools with the project context and account scopes you approved. For headless environments and CI, [connect with an API key](#connect-with-an-api-key) instead.
 
-For the most current setup UI and a copyable endpoint, open [Agent setup in OpenSEO](https://seo.alanpally.com/ai).
+For the most current setup UI and a copyable endpoint, open [Agent setup in OpenSEO](https://app.seodeck.dev/ai).
 
 For setup prompts, plugin commands, and skill updates, see [Agent setup](/docs/agent-setup).
 
@@ -44,7 +44,7 @@ No account yet? Try the [free SEO tools](/tools).
 {
   "mcpServers": {
     "openseo": {
-      "url": "https://seo.alanpally.com/mcp"
+      "url": "https://app.seodeck.dev/mcp"
     }
   }
 }
@@ -56,12 +56,12 @@ No account yet? Try the [free SEO tools](/tools).
 
 Use an API key in headless environments, CI, or clients where OAuth is inconvenient. API keys are personal: anything an agent does with your key acts as you in the workspace that was active when you created it.
 
-In the [OpenSEO app](https://seo.alanpally.com/settings), open **Settings -> API keys**, create a key, and copy it when it appears. It won't be shown again.
+In the [OpenSEO app](https://app.seodeck.dev/settings), open **Settings -> API keys**, create a key, and copy it when it appears. It won't be shown again.
 
 For Claude Code, run:
 
 ```bash
-claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp --header "Authorization: Bearer oseo_YOUR_KEY"
+claude mcp add --transport http --scope user openseo https://app.seodeck.dev/mcp --header "Authorization: Bearer oseo_YOUR_KEY"
 ```
 
 For Cursor, add `headers` to the server entry in `mcp.json`:
@@ -70,7 +70,7 @@ For Cursor, add `headers` to the server entry in `mcp.json`:
 {
   "mcpServers": {
     "openseo": {
-      "url": "https://seo.alanpally.com/mcp",
+      "url": "https://app.seodeck.dev/mcp",
       "headers": {
         "Authorization": "Bearer oseo_YOUR_KEY"
       }
@@ -83,14 +83,14 @@ For Codex CLI, put the key in an environment variable and reference it:
 
 ```bash
 export OPENSEO_API_KEY=oseo_YOUR_KEY
-codex mcp add openseo --url https://seo.alanpally.com/mcp --bearer-token-env-var OPENSEO_API_KEY
+codex mcp add openseo --url https://app.seodeck.dev/mcp --bearer-token-env-var OPENSEO_API_KEY
 ```
 
 Any other client that supports custom HTTP headers can send `Authorization: Bearer oseo_YOUR_KEY` or `x-api-key: oseo_YOUR_KEY`.
 
 ## Workspaces and revoking access
 
-An OAuth connection or API key is tied to the workspace that was active when you authorized or created it. To use OpenSEO in another workspace, connect again and pick that workspace on the authorization page, or switch to it in the app before creating a key. To disconnect an agent, open [Settings](https://seo.alanpally.com/settings) and choose **Disconnect** under **Connected agents**. To revoke a key, choose **Revoke key** under **API keys**. A disconnected agent has to sign in again before it can call OpenSEO.
+An OAuth connection or API key is tied to the workspace that was active when you authorized or created it. To use OpenSEO in another workspace, connect again and pick that workspace on the authorization page, or switch to it in the app before creating a key. To disconnect an agent, open [Settings](https://app.seodeck.dev/settings) and choose **Disconnect** under **Connected agents**. To revoke a key, choose **Revoke key** under **API keys**. A disconnected agent has to sign in again before it can call OpenSEO.
 
 ## Available tools
 
@@ -116,7 +116,7 @@ Start with one focused workflow instead of asking your agent to "do SEO" broadly
 
 ## Troubleshooting
 
-If your client cannot connect, check that the server URL is exactly `https://seo.alanpally.com/mcp`.
+If your client cannot connect, check that the server URL is exactly `https://app.seodeck.dev/mcp`.
 
 If authorization fails, disconnect the OpenSEO server in your client, add it again, and repeat the login flow.
 

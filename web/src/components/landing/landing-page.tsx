@@ -682,7 +682,7 @@ export function McpTerminal() {
           {"\n"}
           <span className="t-orange">↳</span>
           <span className="t-dim"> View data in app: </span>
-          <span className="t-bright">seo.alanpally.com/keywords</span>
+          <span className="t-bright">app.seodeck.dev/keywords</span>
         </code>
       </pre>
     </div>
@@ -1035,7 +1035,7 @@ function beyondData(c: LandingCopy) {
       ],
       link: {
         label: c.beyond.cards.agentReports.linkLabel,
-        href: "https://seo.alanpally.com/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY",
+        href: "https://app.seodeck.dev/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY",
       },
     },
   ];

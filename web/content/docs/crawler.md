@@ -16,7 +16,7 @@ OpenSEO-Audit/1.0
 Requests from OpenSEO's hosted app are also signed with [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/), an HTTP message signature standard. A user agent can be faked, but a signature can't. The public key is published at:
 
 ```
-https://seo.alanpally.com/.well-known/http-message-signatures-directory
+https://app.seodeck.dev/.well-known/http-message-signatures-directory
 ```
 
 The crawler runs on Cloudflare Workers, so it has no fixed IP addresses. Use the signature to verify it instead of an IP list.

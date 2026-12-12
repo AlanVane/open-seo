@@ -78,7 +78,7 @@ About five minutes start to finish:
 If you work in Claude Code, you can add the same server from the terminal:
 
 ```bash
-claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp
+claude mcp add --transport http --scope user openseo https://app.seodeck.dev/mcp
 ```
 
 ---
