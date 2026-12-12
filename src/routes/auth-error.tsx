@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { btnClass } from "@/client/components/optic";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
 import { googleAuthErrorCopy } from "@/client/features/integrations/googleAuthErrorCopy";
+import { wordmarkPreloadLinks } from "@/client/components/Wordmark";
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
@@ -12,7 +13,10 @@ const authErrorSearchSchema = z.object({
 });
 
 export const Route = createFileRoute("/auth-error")({
-  head: () => pageHeadKey("pageTitle.connectionError"),
+  head: () => ({
+    ...pageHeadKey("pageTitle.connectionError"),
+    links: wordmarkPreloadLinks,
+  }),
   validateSearch: authErrorSearchSchema,
   component: AuthErrorPage,
 });

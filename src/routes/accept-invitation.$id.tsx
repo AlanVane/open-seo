@@ -9,11 +9,15 @@ import { clearLastProjectId } from "@/client/lib/active-project";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient, signOutAndRedirect, useSession } from "@/lib/auth-client";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
+import { wordmarkPreloadLinks } from "@/client/components/Wordmark";
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/accept-invitation/$id")({
-  head: () => pageHeadKey("pageTitle.acceptInvitation"),
+  head: () => ({
+    ...pageHeadKey("pageTitle.acceptInvitation"),
+    links: wordmarkPreloadLinks,
+  }),
   beforeLoad: () => {
     if (!usesBetterAuthClient()) {
       throw notFound();

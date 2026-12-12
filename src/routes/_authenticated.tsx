@@ -6,6 +6,7 @@ import {
 } from "@tanstack/react-router";
 import { cn } from "cn";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
+import { wordmarkPreloadLinks } from "@/client/components/Wordmark";
 import { useHostedAuthRouteGuard } from "@/client/features/auth/useHostedAuthRouteGuard";
 import { PageLoading } from "@/client/components/Spinner";
 import { btnClass } from "@/client/components/optic";
@@ -13,6 +14,7 @@ import { usesBetterAuthClient } from "@/lib/auth-mode";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_authenticated")({
+  head: () => ({ links: wordmarkPreloadLinks }),
   component: AuthenticatedShellLayout,
 });
 

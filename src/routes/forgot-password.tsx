@@ -13,11 +13,15 @@ import { authClient } from "@/lib/auth-client";
 import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
 import { getSignInSearch, normalizeAuthRedirect } from "@/lib/auth-redirect";
 import { z } from "zod";
+import { wordmarkPreloadLinks } from "@/client/components/Wordmark";
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/forgot-password")({
-  head: () => pageHeadKey("pageTitle.forgotPassword"),
+  head: () => ({
+    ...pageHeadKey("pageTitle.forgotPassword"),
+    links: wordmarkPreloadLinks,
+  }),
   validateSearch: authRedirectSearchSchema,
   component: ForgotPasswordPage,
 });

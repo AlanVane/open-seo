@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useT } from "@/client/i18n/I18nProvider";
 import { Panel } from "@/client/components/optic";
+import { Wordmark } from "@/client/components/Wordmark";
 import {
   Tooltip,
   TooltipContent,
@@ -24,8 +25,7 @@ export function OnboardingCard({
   return (
     <div className="w-full max-w-xl py-8">
       <div className="o-ob-brand">
-        <img src="/transparent-logo.png" alt="" />
-        OpenSEO
+        <Wordmark />
       </div>
       <Panel as="main" className="o-ob-card">
         <nav className="o-ob-steps" aria-label={t("onboarding.stepsAria")}>
