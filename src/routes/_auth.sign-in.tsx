@@ -172,13 +172,27 @@ function SignInPage() {
                 {t("auth.forgotPassword")}
               </Link>
             ) : null}
-            <Link
-              to="/sign-up"
-              search={getSignInSearch(redirectTo)}
-              className="o-auth-link"
-            >
-              {t("auth.createAccountLink")}
-            </Link>
+            {showEmailForm ? (
+              <Link
+                to="/sign-up"
+                search={getSignInSearch(redirectTo)}
+                className="o-auth-link"
+              >
+                {t("auth.createAccountLink")}
+              </Link>
+            ) : (
+              // Mirrors sign-up's "Already have an account? Sign in".
+              <span>
+                New to OpenSEO?{" "}
+                <Link
+                  to="/sign-up"
+                  search={getSignInSearch(redirectTo)}
+                  className="o-auth-link"
+                >
+                  {t("auth.createAccountLink")}
+                </Link>
+              </span>
+            )}
           </div>
         ) : null
       }

@@ -33,6 +33,7 @@ export function SavedKeywordsTable({
   onToggleTag,
   showTags,
   compact,
+  loading = false,
 }: {
   projectId: string;
   rows: SavedKeywordRow[];
@@ -46,6 +47,8 @@ export function SavedKeywordsTable({
   showTags: boolean;
   /** Narrow screens: no hover actions. */
   compact: boolean;
+  /** Ghost rows in the table's own columns while the first page loads. */
+  loading?: boolean | number;
 }) {
   const t = useT();
   const money = useMoney();
@@ -154,6 +157,7 @@ export function SavedKeywordsTable({
       columns={showTags ? columns : columns.filter((c) => c.id !== "tags")}
       rows={rows}
       getRowId={(row) => row.id}
+      loading={loading}
       sort={sort}
       onSort={onSort}
       selection={{ selected, onChange: onSelect }}

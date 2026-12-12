@@ -24,11 +24,16 @@ enum GatewayPath {
 /** Settings → Move to Every App, on self-hosted installs, for owners. */
 export function MoveToEveryAppSettings() {
   const t = useT();
-  const { data: organization } = useQuery(organizationContextQueryOptions());
+  const { data: organization, isPending } = useQuery(
+    organizationContextQueryOptions(),
+  );
   const [open, setOpen] = useState(false);
+  // Self-hosted installs nearly always run as the owner, so the section holds
+  // its place while the role loads instead of pushing the page down after.
   if (
-    !organization ||
-    !hasOrgPermission(organization.role, { organization: ["delete"] })
+    !isPending &&
+    (!organization ||
+      !hasOrgPermission(organization.role, { organization: ["delete"] }))
   ) {
     return null;
   }
@@ -51,7 +56,7 @@ export function MoveToEveryAppSettings() {
           </>
         }
       >
-        <Btn size="sm" onClick={() => setOpen(true)}>
+        <Btn size="sm" disabled={isPending} onClick={() => setOpen(true)}>
           {t("everyApp.moveTitle")}
         </Btn>
       </Row>
@@ -224,7 +229,7 @@ function MoveProgress({
   return (
     <div className="o-ws-progress-block">
       <div className="o-ws-progress-head">
-        <span>{PHASE_LABELS[state.phase]}</span>
+        <span>{t(PHASE_LABELS[state.phase])}</span>
         {files ? (
           <span className="o-ws-faint o-tnum">
             {t("everyApp.filesCount", {
@@ -236,7 +241,7 @@ function MoveProgress({
       <div
         className="o-ws-meter"
         role="progressbar"
-        aria-label={PHASE_LABELS[state.phase]}
+        aria-label={t(PHASE_LABELS[state.phase])}
         aria-valuemin={0}
         aria-valuemax={files ? undefined : 100}
         aria-valuenow={share ?? undefined}

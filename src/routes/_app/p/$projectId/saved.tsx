@@ -189,6 +189,10 @@ function SavedKeywordsPage() {
   const total = filtered
     ? (totalQuery.data?.totalCount ?? null)
     : (data?.totalCount ?? null);
+  // The count failed, not still loading: the page shows the error instead.
+  const totalFailed = filtered
+    ? totalQuery.isError && !totalQuery.data
+    : savedKeywordsQuery.isError && !data;
   const selectedRows = rows.filter((row) => selected.has(row.id));
   const selectedIds = selectedRows.map((row) => row.id);
 
@@ -277,7 +281,9 @@ function SavedKeywordsPage() {
             title={t("saved.savedTitle")}
             description={t("saved.description")}
             actions={
-              total ? (
+              // Shown while the count loads, so phones don't push the panel
+              // down when it arrives; an empty project has its own actions.
+              total !== 0 && !totalFailed ? (
                 <SavedKeywordsHeadActions
                   total={total}
                   refreshing={refreshMetricsMutation.isPending}

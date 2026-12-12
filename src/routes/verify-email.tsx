@@ -75,10 +75,12 @@ function getVerifyEmailPageCopy({
     };
   }
 
+  // The reason sits where every auth page explains itself, like an expired
+  // reset link; the card below offers the way out.
   if (errorMessage) {
     return {
       title: t("auth.couldNotConfirmEmail"),
-      helperText: undefined,
+      helperText: errorMessage,
     };
   }
 
@@ -126,6 +128,11 @@ function VerifyEmailPage() {
   // that lands we show the redirecting state instead of the resend prompt.
   const isRedirecting =
     isVerified || (bypassEmailVerification && Boolean(session?.user?.id));
+  const isWaiting = !errorMessage && (isPending || isRedirecting);
+  // A broken or expired link gets a new email the same way as the first one;
+  // only an account that no longer exists can't.
+  const canResend =
+    Boolean(email) && verificationIssueType !== "user_not_found";
   const pageCopy = getVerifyEmailPageCopy({
     isHostedMode,
     errorMessage,
@@ -214,13 +221,11 @@ function VerifyEmailPage() {
           </p>
         }
       >
-        {!isHostedMode ? null : errorMessage ? (
-          <p className="o-auth-error">{errorMessage}</p>
-        ) : isPending || isRedirecting ? (
+        {!isHostedMode ? null : isWaiting ? (
           <div className="flex justify-center py-4">
             <Spinner label={t("auth.loading")} />
           </div>
-        ) : email ? (
+        ) : canResend ? (
           <Btn
             size="lg"
             className="w-full"

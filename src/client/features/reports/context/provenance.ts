@@ -9,7 +9,7 @@ const AUTHOR_KEYS: Record<ContextAuthor, MessageKey> = {
   mcp: "context.author.mcp",
 };
 
-/** "Updated by SAM · 2 hours ago": who last wrote a piece of context. */
+/** "Updated by Sam · 2 hours ago": who last wrote a piece of context. */
 export function provenance(by: ContextAuthor, at?: string): string {
   const t = getClientT();
   const author = t(AUTHOR_KEYS[by]);

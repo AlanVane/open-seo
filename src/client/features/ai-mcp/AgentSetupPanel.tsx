@@ -22,6 +22,7 @@ export function AgentSetupPanel({
   children?: ReactNode;
 }) {
   const t = useT();
+  // Sits straight on the onboarding card: one surface, no box inside it.
   return (
     <>
       <div className="o-ob-plugin">
@@ -49,16 +50,6 @@ export function AgentSetupPanel({
           ) : null}
         </div>
         {children}
-      </div>
-      <div className="o-ob-manual">
-        <a
-          href={AGENT_SETUP_DOCS_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="o-auth-link o-auth-link-quiet"
-        >
-          {t("onboarding.agent.manual")}
-        </a>
       </div>
     </>
   );
