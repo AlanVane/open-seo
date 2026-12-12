@@ -3,7 +3,12 @@ import type { Root as PageTreeRoot } from "fumadocs-core/page-tree";
 import { ContentPost, mdxComponents } from "@/components/content-post";
 import { baseOptions } from "@/lib/layout.shared";
 import { DocsLocaleContext, docsPathForLocale } from "@/lib/docs-i18n";
-import { SITE_DEFAULT_LOCALE, type SiteLocale } from "@/lib/site-i18n";
+import {
+  LOCALE_NAMES,
+  SITE_DEFAULT_LOCALE,
+  otherLocale,
+  type SiteLocale,
+} from "@/lib/site-i18n";
 import browserCollections from "fumadocs-mdx:collections/browser";
 
 export const docsClientMdxLoader = browserCollections.docs.createClientLoader({
@@ -27,12 +32,6 @@ const BACK_LABELS: Record<SiteLocale, string> = {
   "zh-cn": "返回文档",
 };
 
-/** Display name of each locale, looked up by the toggle's target locale. */
-const TOGGLE_LABELS: Record<SiteLocale, string> = {
-  en: "English",
-  "zh-cn": "中文",
-};
-
 /**
  * Docs article shared by the English and localized routes. The language
  * toggle links to the same page in the other locale and only appears when
@@ -48,10 +47,10 @@ export function DocsPostView({
   pageTree: PageTreeRoot;
   locale: SiteLocale;
 }) {
-  const otherLocale: SiteLocale = locale === "en" ? "zh-cn" : "en";
+  const other = otherLocale(locale);
   const showToggle =
     locale !== SITE_DEFAULT_LOCALE ||
-    (page.translations ?? []).includes(otherLocale);
+    (page.translations ?? []).includes(other);
 
   return (
     <DocsLayout
@@ -60,8 +59,8 @@ export function DocsPostView({
         locale,
         showToggle
           ? {
-              url: docsPathForLocale(page.slugs, otherLocale),
-              label: TOGGLE_LABELS[otherLocale],
+              url: docsPathForLocale(page.slugs, other),
+              label: LOCALE_NAMES[other],
             }
           : undefined,
       )}

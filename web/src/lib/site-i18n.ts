@@ -9,8 +9,7 @@ export const SITE_TRANSLATED_LOCALES = ["zh-cn"] as const;
 import { FREE_TOOL_PATHS } from "@/lib/free-tools/free-tool-paths";
 
 export type SiteLocale =
-  | typeof SITE_DEFAULT_LOCALE
-  | (typeof SITE_TRANSLATED_LOCALES)[number];
+  typeof SITE_DEFAULT_LOCALE | (typeof SITE_TRANSLATED_LOCALES)[number];
 
 export const SITE_LOCALES = [
   SITE_DEFAULT_LOCALE,
@@ -36,6 +35,20 @@ export function hreflangForLocale(locale: SiteLocale): string {
 export function htmlLangFromPath(path: string): string {
   return hreflangForLocale(localeFromPath(path));
 }
+
+/** The other site locale, which is what a language switch points at. */
+export function otherLocale(locale: SiteLocale): SiteLocale {
+  return (
+    SITE_LOCALES.find((candidate) => candidate !== locale) ??
+    SITE_DEFAULT_LOCALE
+  );
+}
+
+/** What each language calls itself, in that language. */
+export const LOCALE_NAMES: Record<SiteLocale, string> = {
+  en: "English",
+  "zh-cn": "中文",
+};
 
 /**
  * Marketing pages that exist in every site locale. Links to them get the
@@ -66,17 +79,38 @@ const SITE_TRANSLATED_HREFS = new Set([
 
 const SITE_TRANSLATED_HREF_TREES = ["/docs", "/features", "/blogs", "/library"];
 
+/** Whether a marketing page exists in every site locale. */
+export function isTranslatedPage(path: string): boolean {
+  return (
+    SITE_TRANSLATED_HREFS.has(path) ||
+    SITE_TRANSLATED_HREF_TREES.some(
+      (tree) => path === tree || path.startsWith(`${tree}/`),
+    )
+  );
+}
+
 /** Localized URL of an internal marketing or docs link. */
 export function siteHref(href: string, locale: SiteLocale): string {
   if (locale === SITE_DEFAULT_LOCALE) return href;
   if (!href.startsWith("/") || href.startsWith("//")) return href;
   const [path, ...fragments] = href.split("#");
   const fragment = fragments.length > 0 ? `#${fragments.join("#")}` : "";
-  const isTranslated =
-    SITE_TRANSLATED_HREFS.has(path) ||
-    SITE_TRANSLATED_HREF_TREES.some(
-      (tree) => path === tree || path.startsWith(`${tree}/`),
-    );
-  if (!isTranslated) return href;
+  if (!isTranslatedPage(path)) return href;
   return `/${locale}${path === "/" ? "" : path}${fragment}`;
+}
+
+/**
+ * URL of the same page in another locale, read from a path that may already
+ * carry a locale prefix. Undefined when that page has no translation: the
+ * switch would only land on the English page again.
+ */
+export function localeHref(
+  path: string,
+  locale: SiteLocale,
+): string | undefined {
+  const from = localeFromPath(path);
+  const bare =
+    from === SITE_DEFAULT_LOCALE ? path : path.slice(`/${from}`.length) || "/";
+  if (!isTranslatedPage(bare)) return undefined;
+  return siteHref(bare, locale);
 }
