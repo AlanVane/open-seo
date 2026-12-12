@@ -1,0 +1,49 @@
+---
+title: "一个意图一个页面，一个主题一个中心"
+description: "500 行的关键词列表不是策略。关键词聚类把它变成站点结构，并修复正在拆散你排名的关键词蚕食。"
+---
+
+## 什么是关键词聚类？
+
+关键词聚类是把应该共用同一个页面的关键词分成一组，因为它们共享同一个意图。"keyword clustering"、"keyword grouping" 和 "cluster keywords for seo" 属于同一组，所以共用一个页面。"best keyword clustering tool" 是另一个意图，所以是另一个页面。SEO 的单位是组，不是单个关键词。
+
+## 如何把关键词聚合成主题中心（不用 $99/月 的工具）
+
+1. **从扩展后的列表开始。**[种子词](/library/keyword-research/seed-from-conversation) → [扩展](/library/keyword-research/long-tail-question-mining) → [意图标注](/library/keyword-research/search-intent-mapping)。聚之前先有 100 行以上的词，否则不值得做。
+2. **按 SERP 重叠分组，不按字面相似。**两个关键词属于一组，是因为 Google 对这两个词已经排在同样的页面。按字面匹配分组（"keyword tool" + "keyword tool io"）会造出假分组。
+3. **用意图给每组命名。**这个名字就是页面的工作标题。如果一行话说不清这个意图，说明这一组其实是两组。
+4. **把各组搭成一个中心。**核心词那组是支柱页，每个子主题组是一根辐条，向上链接。内链跟着意图的邻近关系走，不按时间顺序。
+5. **把每一组对应到一个 URL，并记录下来。**关键词地图（一张简单的表：组 → URL → 状态）就是防止日后关键词蚕食的那份产物。
+
+![关键词地图表格：每个组对应主关键词、意图和一个目标 URL，防止关键词蚕食的结构](/library/keyword-research/keyword-clustering-topical-hub-openseo.png)
+
+## 如何修复关键词蚕食
+
+蚕食是相反的问题：你的两个页面争夺同一个意图，Google 在两者之间来回切换，结果两个的排名都不如只有其中一个时。
+
+- **找出它：**在 [Search Console](/google-search-console-mcp) 里按查询 + 页面分组。任何一个查询出现你的 2 个以上 URL 轮流拿展示，就是候选。[程序化挖掘](/library/keyword-research/gsc-programmatic-discovery) 可以同时对所有页面跑同样的分组。
+- **修复它：**把较弱的页面并入较强的（301），或者让较弱的页面转向一个真正不同的意图并改标题。
+- **预防它：**用第 5 步的关键词地图。新页面上线前，先检查它认领的是哪个组。
+
+用 [OpenSEO MCP](/docs/mcp) 运行这个工作流：
+
+```text
+Using the OpenSEO MCP + Search Console: pull my queries grouped by
+query and page, flag queries where two of my URLs alternate, and
+propose merge/redirect fixes. Then cluster my researched keywords
+by shared intent and output a cluster → URL keyword map.
+```
+
+## 关键词聚类 FAQ
+
+### 最好的关键词聚类工具是什么？
+
+要在规模上按 SERP 重叠聚类，有付费工具；但对多数站点，OpenSEO 的关键词研究加一轮意图分组（上面的 MCP 提示）就够了。判断工具的标准是它是否按 SERP 重叠聚类；按词面相似度聚类的只是玩具。
+
+### 有免费的关键词聚类工具吗？
+
+没有不限量的。分组这一步本身免费（上面的 MCP 提示做的就是它），但它跑在研究过的关键词上，而高质量关键词数据在哪里都是花钱的那部分。OpenSEO 把聚类这一步包含在关键词研究里，所以没有单独要买的聚类工具；你可以免费开始，付费方案 $10/月起。
+
+### 什么是关键词映射模板？
+
+一张每个组一行的表：主关键词、支撑关键词、意图、目标 URL、状态。上面的关键词地图就是可用的例子，照抄结构即可。加一列预测，它就变成施工顺序：在定下这个季度的投入之前，先[估算每组的机会](/library/keyword-research/opportunity-sizing-forecasting)。

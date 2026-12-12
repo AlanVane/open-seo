@@ -4,7 +4,7 @@ import Content, {
   frontmatter,
 } from "../../../../../content/marketing/library/seed-from-conversation.mdx";
 import { LibrarySpokePage } from "@/components/library-page";
-import { buildPageSeo } from "@/lib/seo";
+import { buildPageSeo, pageAlternates } from "@/lib/seo";
 
 const PATH = "/library/keyword-research/seed-from-conversation";
 
@@ -47,6 +47,7 @@ export const Route = createFileRoute(
       path: PATH,
       titleSuffix: "OpenSEO Library",
       ogType: "article",
+      alternates: pageAlternates(PATH),
     }),
   component: () => (
     <>

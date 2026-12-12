@@ -4,7 +4,7 @@ import Content, {
   frontmatter,
 } from "../../../../../content/marketing/library/technical-seo-audit-checklist.mdx";
 import { LibrarySpokePage } from "@/components/library-page";
-import { buildPageSeo } from "@/lib/seo";
+import { buildPageSeo, pageAlternates } from "@/lib/seo";
 import { SITE_AUDIT_LIBRARY } from "@/lib/strategy-libraries";
 
 const PATH = "/library/site-audit/technical-seo-audit-checklist";
@@ -58,6 +58,7 @@ export const Route = createFileRoute(
       path: PATH,
       titleSuffix: "OpenSEO Library",
       ogType: "article",
+      alternates: pageAlternates(PATH),
     }),
   component: () => (
     <LibrarySpokePage

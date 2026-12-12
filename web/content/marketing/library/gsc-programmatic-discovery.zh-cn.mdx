@@ -1,0 +1,111 @@
+---
+title: "从你已有的 Search Console 里挖查询词"
+description: "你自己的 Search Console 是唯一由真正找到你的人构成的关键词数据库。挖掘策略：一步之遥的关键词、零点击页面，以及 Google 不肯具名的查询。"
+---
+
+## 什么是程序化关键词挖掘？
+
+程序化关键词挖掘，是把你自己名下的 Search Console 当作关键词数据库，然后批量地处理它，而不是一次看一条查询。其他所有来源都是从外部估算需求。Search Console 报告的是已经找到你的需求，落在已经存在的页面上，带着你已经持有的排名。这是你拥有的唯一一方关键词数据，而多数站点每个月大概只看两屏。
+
+问题在于 Google 交给你的形态是为抽查设计的，不是为策略设计的。程序化处理意味着通过 API 把整个面拉出来，和你的排名数据连起来，再问一些界面上问不出答案的问题。
+
+## 为什么你的查询报告少掉了大部分点击
+
+打开一个页面报告，记下点击总数。再把下面查询表里的点击加起来。第二个数字更小，往往小得多。Google 会对低于隐私阈值的查询做匿名化，所以给你带来大部分流量的搜索从来不以名字出现。
+
+这个缺口比多数人以为的还大。在我自己一个每月约一百次点击的页面上，界面只列出了五个查询。走 API 一查，变成十二个。一百次点击里，我能叫出名字的只有十二次——而这还是在一个我自己写、自己理解的页面上。
+
+[dark query 那篇文章](/blogs/dark-queries)详细拆解过这个问题。这一页讲的是从中提炼出的可复用策略。
+
+多年搭建 SEO 工具的 Grant Simmons 会给他的估算加一个置信度分数：
+
+> Most of my tools, I add in a confidence score, because the math is just math and reasoning is just reasoning.
+>
+> （大意：我的大多数工具都会加一个置信度分数，因为数学就是数学，推理就是推理。）
+
+他也不相信这个缺口能被彻底填上，理由是你面对的仍然是垃圾进、垃圾出。两件事同时成立：你无法找回被隐藏的确切查询，但你仍然可以用手里已有的数据，拼出一幅站得住的全景。
+
+## 如何在 Search Console 里找到一步之遥的关键词
+
+一步之遥的关键词（striking-distance keywords），指你排名大致在第 11 到 30 位之间的词。它们点击很少，却证明 Google 已经把你的页面当作可信的答案。把其中一个推上第一页，比从零挣一个新排名便宜——这让它在多数站点上是回报最高的查询矿。
+
+工作流分四步：
+
+1. 把该资源全部查询按最长的可用窗口拉出来，不要用默认的三个月。
+2. 过滤到第 11 到 30 位、展示量高于你自己噪音底线的查询。
+3. 按当前排名的页面给这些查询分组，这会把一份关键词列表变成逐页的工作队列。
+4. 每个页面的组内按展示量排序，因为展示量度量的，是 Google 正在当着你的面流失的需求。
+
+![一份排名关键词列表，过滤到第 10 到 13 位，每行显示关键词、排名和月搜索量](/library/keyword-research/gsc-striking-distance-openseo.png)
+
+上图是某个站点的一步之遥区间，过滤到第 10 到 13 位。里面没有一个核心大词，而这正是重点：这些都是站点已经排到一半的查询，其中好几个每月有几百次搜索，全部离流量只差一个页面。
+
+第三步比看起来重要。按查询排序，会把每一行当成独立的项目。按页面分组，则告诉你改哪一个 URL 就能同时接住十几个查询——这和[把关键词聚合成主题中心](/library/keyword-research/cluster-topical-hubs)背后的逻辑是同一条。
+
+## 多数人跳过的 16 个月窗口
+
+Search Console 的默认视图很短，多数人导出的窗口更短。Grant 的实操建议是别只看最近那一段：
+
+> Generally you get a lot more information when you look at the 16 months of Google Search Console data, to have an understanding of, if the article has been around for that long, all the queries that have mapped, not just the most recent queries. I think that's often forgotten.
+>
+> （大意：看满 16 个月的 Search Console 数据，信息量大得多——如果一篇文章已经存在这么久，你能看到它映射过的全部查询，而不只是最近的。这一点经常被忘掉。）
+
+16 个月是 Google 给出的完整保留窗口。把它全部拉出来，能看到的东西会变：90 天视图里消失的季节性查询、页面在改版前排过的词、一个页面慢慢偏离它本来主题的过程。一个出现了六个月然后停掉的查询是信号。90 天的导出只会让你看到一片空白。
+
+## 零点击页面，以及值得为它改写的查询
+
+这座矿的另一半朝相反方向跑。找展示量很大、点击几乎为零的页面。高展示量证明 Google 在真实需求下展示这个页面；接近零的点击说明标题和描述输掉了竞价，或者页面回答的意图不是搜索者想问的。
+
+把它们按展示量排序，读附着的查询。当查询和页面的主题对不上，你找到的是一个正在偏离主题的页面，修复方式通常是拆分而不是重写。当查询对得上而点击还是不来，要改的是标题。两条路都比写新内容便宜，而且都来自你已经拥有的数据。
+
+## 用 OpenSEO 来做
+
+Search Console 的连接跑在 OpenSEO 里，你的代理可以在查它的同时查你的排名数据，不用再接一遍集成。先连上 [OpenSEO MCP](/docs/mcp)，或者读读 [Search Console MCP](/google-search-console-mcp) 是怎么拼起来的，然后用这条提示运行工作流。
+
+```text
+Using the OpenSEO MCP, pull Search Console query data for
+[mydomain.com] over the longest window available.
+
+1. Striking distance
+Filter to queries in positions 11-30 with more than [50] impressions.
+Group them by the page that ranks, then sort each group by total
+impressions. Give me the top 10 pages by recoverable impressions.
+
+2. Zero-click pages
+List pages with high impressions and a click-through rate under 1%.
+For each, show the queries driving the impressions and tell me
+whether they match the page's actual topic.
+
+3. The gap
+For my top 10 pages by clicks, compare total clicks against the sum
+of clicks in the named-query table. Report the difference as a
+percentage. Those are the pages where I am planning blind.
+
+Output as a document I can review.
+```
+
+输出是一份按修复成本排序的工作队列，而不是一份按搜索量排序的关键词列表——那个数字从来就不是关于你的站点的。
+
+## 先做什么
+
+对最重要的那一个页面跑第一步。如果一步之遥的组里有超过五个查询，那个页面就是你下一件该编辑的东西，而且你已经知道该围绕哪十个词去改。然后把窗口拉宽到 16 个月，看看过去什么起过作用。
+
+从这里开始，你挖出的查询会喂给库里其余的部分。没有名字的问句查询属于[长尾问题挖掘](/library/keyword-research/long-tail-question-mining)。按页面分组后的查询属于[主题中心](/library/keyword-research/cluster-topical-hubs)。任何带购买语言的词，在动笔之前先进[意图分层](/library/keyword-research/search-intent-mapping)。
+
+## Search Console 关键词研究 FAQ
+
+### 可以用 Google Search Console 做关键词研究吗？
+
+可以，而且它是你手里最可靠的数据源，因为它报告的是真正到达你站点的查询，而不是在估算一个市场。它的限制是只显示你已经有排名的词，并且会隐藏低于隐私阈值的查询。用它做扩展和验证；你还没接住的需求，交给关键词工具。
+
+### 什么是一步之遥的关键词？
+
+指你排名大致在第 11 到 30 位之间的查询。它们待在第二页，点击很少，却证明 Google 已经把你的页面当作可能的答案。在多数站点上，这是改善成本最低的排名。
+
+### Google Search Console 的数据能追溯多久？
+
+16 个月。多数导出默认的窗口短得多，把整个范围拉出来，才能看到 90 天视图藏住的季节性查询和历史排名。
+
+### 为什么查询表里的点击加起来不等于总数？
+
+Google 会对搜索人数太少的查询做匿名化，它们从不以名字出现，但点击仍计入总数。缺口从一小部分到大部分都有，取决于站点规模。改在页面级别而不是查询级别读同样的页面，能找回不少计数。

@@ -5,6 +5,13 @@ import { blog, docs, docsMeta } from "fumadocs-mdx:collections/server";
 export const blogSource = loader({
   source: toFumadocsSource(blog, []),
   baseUrl: "/blogs",
+  // English keeps its unprefixed URLs; zh-cn lives under /zh-cn/blogs and
+  // falls back to English content where a translation doesn't exist yet.
+  i18n: {
+    languages: ["en", "zh-cn"],
+    defaultLanguage: "en",
+    hideLocale: "default-locale",
+  },
 });
 
 export const docsSource = loader({

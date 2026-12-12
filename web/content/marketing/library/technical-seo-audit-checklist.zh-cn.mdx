@@ -1,0 +1,130 @@
+---
+title: "以修复收尾的技术 SEO 审计清单"
+description: "一次对 318 个页面的抓取返回 1,180 条发现。其中 35 条严重，而其中 32 条可以追溯到四个缺失的 URL。如何做一次以工单而不是表格收尾的技术审计。"
+---
+
+## 一份技术 SEO 审计清单到底该产出什么？
+
+一份工单：一张开发者或编辑周一就能领走并做完的清单。大多数审计产出的是一个数量、一个百分制分数，或者一张红黄绿表，这些都不是任务。
+
+几乎每次审计都止步于此。爬虫找到问题、给它命名、数出页面数量，然后把解读还给你。最后这一步是审计死掉的地方，因为解读是贵的部分，而它被一推再推，直到没人记得这次抓取是为了什么。
+
+下面是真实站点上差距的样子。对 unscriptedseo.com 的一次抓取覆盖 318 个页面，产生 **1,180 条问题**。当成数字读，这个站点是一场灾难。按严重程度读，它不是：35 条严重、642 条警告、503 条提示。所有 35 条严重行都是同一类问题——内部链接失效。其中 32 条来自 11 个中心页指向同样四个已经不存在的 URL。
+
+![unscriptedseo.com 的 OpenSEO 站点审计摘要，显示抓取了 318 个页面、发现 1,180 条问题，分为 35 条严重、642 条警告和 503 条提示，其中「内部链接失效」一组展开后显示了它的解释、「如何修复」说明，以及每个受影响的 URL 各自列出目标 URL 和 404 状态](/library/site-audit/audit-issue-how-to-fix-openseo.png)
+
+恢复或重定向那四个 URL，就清掉了严重层级里的大部分。另外 1,145 行都是真实存在的，但它们一条都不是这个站点排不上去的原因。
+
+## 在你读任何一个 URL 之前，先按严重程度排序
+
+审计引擎给每条问题定三种严重程度之一，这个划分是有意为之，不是装饰。OpenSEO 检查的 33 类问题里，只有四类是严重的：爬虫被拦截、5xx 服务器错误、内部链接失效、标题标签缺失。二十类是警告，九类是提示。
+
+这个比例告诉你该怎么读任何一份审计。如果报告有 1,000 行且没有严重项，那这个站点有杂活要干，但没有紧急情况。如果有 12 行严重，就从那里开始，在它们清完之前忽略其他一切。
+
+三个严重层级对应三种不同的工作：
+
+1. 严重问题会让页面无法被看到或被理解。它们交给能部署的人。
+2. 警告描述的是页面互相竞争或权重泄漏。重复标题、重定向链、孤儿页。这些进内容或模板的工单，而且通常在模板层面而不是页面层面。
+3. 提示级问题是风格问题。一个标题写到 64 个字符，在你下次动这个页面时值得修，但不值得占用谁的一个冲刺。
+
+先按问题类型分组，再按页面分组。二十六行「标题过长」是一个模板决定，不是二十六个任务。
+
+## 每条问题都自带修复方法
+
+这个工作流里的分水岭很小，但它改变了经济账。`get_audit_issues` 在每一行上都返回 `how_to_fix`，按该问题类型撰写，应用里展开一组问题时显示的是同一段文字。
+
+上面那条失效的内部链接，说明写的是：_「把链接更新为指向正确的存活 URL，或者删掉它。如果目标被移动过，优先直接链到新 URL，而不是依赖重定向。」_ 对于被拦截的页面，它会指出要加入白名单的 user agent。对于内容单薄的页面，它给出三个选项，并告诉你当内容存在但由 JavaScript 渲染时该用哪一个。
+
+大多数审计工具停在发现这一步，把修复留给一篇你得自己去找的知识库文章。把修复方法带在数据里，正是让代理能拿到报告并对着它开 pull request 的东西——这就是「一份你读过的审计」和「一份被执行掉的审计」之间的差别。
+
+Patrick Stox 在离开 Ahrefs 之前花了多年造这类工具，他自己对这份工作的总结毫不华丽：
+
+> And yeah, lots of charts, lots of reports. Page Inspect, site structure, obviously a huge impact on Site Audit.
+
+他对这份工作里重复部分的建议，正是自动化修复而不是自动化诊断的论据：
+
+> Get it to where it's good enough that you're like, I can trust that, or at least 95% of the way there, which takes a lot of the burden off you.
+
+他说的是一次迁移之后他写的一个重定向匹配脚本。这在审计上同样成立：抓取不是慢的那部分，分诊才是，而分诊恰好是机器能扛到 95% 的部分。他关于在 AI 搜索时代造工具的完整对话在 [Unscripted SEO 播客](https://unscriptedseo.com/patrick-stox-on-building-in-the-geo-era/)。
+
+## 先确认爬虫实际拿到的是什么
+
+在信任报告的任何一部分之前，先确认爬虫看到的页面和浏览器看到的是同一个。这是失败时会让其他所有检查全部作废的检查，也是大多数清单漏掉的那个。
+
+两件事经常出错。一是站点的机器人防护向爬虫发起质询，那样页面会被标为受阻而不是被审计，而你读着一份关于 80 个页面的报告，却以为自己在读一份关于 800 个页面的。二是边缘节点给非浏览器客户端返回了不同的内容。
+
+Torque Partnership 的 Chris Green 经常泡在访问日志里，他见过第二种失败发生：
+
+> So if you use a CDN like Akamai or Fastly or Cloudflare, maybe that network will automatically like mark down your website and serve it a different content type. Like all of that's possible and relatively straightforward, but even those automated processes are not foolproof. I've seen it get it wrong quite recently.
+
+这个检查的实际版本是页面报告里的两列。如果 `fetchClass` 不是 `ok`，或者一个你知道有 2,000 字的页面回来词数是零，那这次抓取描述的是边缘节点而不是站点。Chris 关于专利和代理化网络的那期节目在[这里](https://unscriptedseo.com/chris-green-do-googles-patents-still-hold-up-in-an-agentic-web/)。
+
+## 工作流
+
+1. 抓取。免费方案每次抓取覆盖 50 个页面，对大多数展示型站点够用；更大的抓取在 $10/月方案上可以跑到 10,000 个页面。
+2. 在其他任何事情之前检查 `fetchClass`。如果页面回来是被拦截状态，修好访问再重新抓。否则下游的一切都是错的。
+3. 只读严重层级。修掉它，或者排进计划。
+4. 按问题类型给警告分组，问每一组是哪个模板产生的。
+5. 提示层级留在导出文件里，附在下一次内容刷新上。
+
+## 用 OpenSEO MCP 跑这套流程
+
+整个闭环通过 [OpenSEO MCP](/docs/mcp) 跑，所以代理可以一次完成抓取、分诊和起草工单。
+
+```text
+Using the OpenSEO MCP on project [name]:
+
+1. Run a site audit on [https://example.com] with a page budget of
+   [200]. Poll until it finishes.
+
+2. Before reading any issues, list the pages with fetchClass other
+   than "ok". If there are more than a handful, stop and tell me
+   the site blocked the crawl.
+
+3. Pull the issues at severity "critical". For each one, give me
+   the URL, the specific detail (target URL and status for a broken
+   link, status code for an error), and the how_to_fix text as
+   written.
+
+4. Now pull severity "warning" and group it by issueType, not by
+   URL. For each group tell me whether it looks like a per-page
+   mistake or a template producing the same fault everywhere.
+
+5. Write the output as a task list ordered by how many pages each
+   task fixes. Put the informational tier at the bottom as one
+   line.
+
+Do not give me a score.
+```
+
+最后那条指令比看上去更重要。要一个分数，你就得到一个可以争论的数字；要一份任务清单，你就得到工作。
+
+## 这份清单在哪里不再是清单
+
+两个最有价值的审计结果永远不会出现在任何工具的问题列表里，因为它们是决策而不是缺陷。
+
+第一个是删除。一次对 800 个近乎相同页面的抓取会报告 800 个健康页面。什么都没坏，站点却仍然有问题。这是[索引膨胀](/library/site-audit/index-bloat)那篇的主题。
+
+第二个是按收入排优先级。审计按严重程度排序，那是问题的属性；你的生意按哪些页面能赚钱排序，那是页面的属性。把严重清单和你的 [Search Console 表现数据](/library/keyword-research/gsc-programmatic-discovery)交叉一下，那两三件真正要紧的修复就会从三十件只是正确的修复里分离出来。
+
+## 技术 SEO 审计清单常见问题
+
+### 技术 SEO 审计包含哪些内容？
+
+至少包括：可抓取性和访问权限、状态码、canonical 与可索引信号、标题和 meta 描述、标题层级、内部链接（失效链接和孤儿页）、重复内容、图片 alt 覆盖率、服务器响应时间。OpenSEO 在这些领域检查 33 类问题，还可以选择对最多 10 个页面的样本跑 Lighthouse，得到性能和无障碍方面的发现。
+
+### 技术 SEO 审计应该多久跑一次？
+
+任何迁移、模板改动或平台升级前后各跑一次，因为这些才是产生严重问题的时刻。除此之外，稳定的站点一个季度抓一次就够。在没人改动的站点上每月审计，只会每月产出同一份报告，并把所有人训练成忽略它。
+
+### 技术 SEO 审计和 SEO 审计有什么区别？
+
+技术审计问的是搜索引擎能否访问、渲染和理解你的页面。更宽的 SEO 审计再加上内容质量、关键词覆盖和链接。技术层在前，因为一个 Google 抓不到的页面上的内容问题，不是你真正的问题。
+
+### 为什么 SEO 审计会产生这么多问题？
+
+因为大多数问题类型是页面级的，而大多数站点是模板化的，所以一个模板故障会乘以使用它的页面数量。318 个页面上 1,180 条问题的报告，通常描述的是十几个底层原因。数任何东西之前先按问题类型分组。
+
+### 有免费的技术 SEO 审计工具吗？
+
+有一部分。Google Search Console 免费报告你自己已验证的属性的覆盖和索引情况，而涉及 Google 特定信息的任何事，它都是更可靠的来源。爬虫补上 Search Console 给不了你的页面内部和内链图景。OpenSEO 开源，免费开始，免费方案每次抓取 50 个页面，$10/月方案每次 10,000 个页面。

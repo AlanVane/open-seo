@@ -1,0 +1,139 @@
+---
+title: "索引膨胀：当解法是删页面"
+description: "Homes.com 从一个 1.1 亿页面的站点里删掉 500 万个页面，从 Panda 中恢复过来。同样的直觉放在小站点上通常是错的。删任何东西之前，怎么判断自己遇到的是哪一种情况。"
+---
+
+## 什么是索引膨胀？
+
+可被索引的 URL 数量超过了站点实际有的、值得单独讲的内容。它通常以这些形式出现：分页、筛选参数、标签归档、每个回答或每条评论的固定链接，以及为没人会搜的组合批量生成的模板页。每一个都返回 200，在抓取报告里看起来很健康。什么都没坏。难处就在这里：爬虫是一个一个页面打分的，而索引膨胀是整组页面的属性。
+
+解法不受欢迎，因为它意味着删掉有人拿钱做出来的成果。但在足够大的规模上，它也是少数几个有明确前后对比记录的干预手段之一。
+
+## 删掉 500 万个页面是正确的那个版本
+
+2014 年，Grant Simmons 在 Homes.com 因网站大约 60% 的自然流量被后来的 Panda 算法打掉之后被招进来。诊断一点都不含糊：
+
+> We should clean up a lot of crap, a lot of thin pages that existed purely for just existing
+
+砍掉的规模是人们不敢相信的那部分：
+
+> it was a matter of getting rid of millions of pages from a 110 million page site, taking some really big risks in chopping.
+
+五百万个页面退出了索引。然后 Grant 做了每个 SEO 都幻想过的事：当着 John Mueller 的面，从 Google 那里得到一个明确的答案。在 SMX London 上，他描述了那个站点和这次整改：
+
+> He got on his laptop, he typed in and 20 seconds later he goes, yeah, you're under a Panda penalty. And I go, all right, well, they know that stuff.
+
+结果：
+
+> we made those changes and when Panda was pushed out at that time, the rolling updates, we got back all our traffic and then some.
+
+他总结前任代理公司为什么没修好这个问题，那是可以迁移走的教训：
+
+> They were not thinking to be aggressive. I've seen in those days recovery had to be aggressive.
+
+Grant 那一整期节目谈的是实体 SEO、度量，以及他认为报表至今仍然搞错了什么：[在这里听](https://unscriptedseo.com/grant-simmons-on-entity-seo-llms-and-the-future-of-search-visibility/)。
+
+让删除成为正确决定的有三件事，值得明说，因为它们正是大多数站点达不到的条件。那些页面是模板生成的近重复页面。它们有数百万个，多到足以改变整个域名被评估的方式。而且有一场可测量的流量崩塌需要恢复，而不是一个直觉。
+
+## 删掉是浪费一个周末的那个版本
+
+现在看小站点的情况，来自对 seoarcade.com 的一次抓取。
+
+这个站点有一个问答区。每个问题有一个页面，那个问题下的每一条单独回答也有自己的固定链接。把抓取结果筛到某一个关于关键词预测的问题上，返回了**抓到的 867 个 URL 中的 20 个**。其中八个返回 200，全部带着同一个标题，正文在 824 到 1,127 词之间高度重叠。
+
+![OpenSEO 站点审计的页面标签页筛到一个问题 slug，显示 867 个抓取 URL 中的 20 个，全部共用标题 "How does my life change with keyword forecasts? -"，词数在 824 到 1,127 之间，其中四个返回 429，其余返回 200](/library/site-audit/duplicate-answer-permalinks-openseo.png)
+
+那八个页面都在站点地图里，并报告 `isIndexable: true`。按任何基于抓取的定义，这就是索引膨胀，而显而易见的做法是给这些回答固定链接加 noindex，然后发布。
+
+然后你去查 Google 对它们做了什么，这一步几乎没人做。
+
+对该站点的六个 URL 做 Search Console URL 检查，**其中五个返回 "URL is unknown to Google"**：那个关键词预测问题页、它下面的两个回答固定链接、另一个问题的第三个回答固定链接，以及 `/?post_type=answer` 这个参数归档。唯一返回 "Submitted and indexed" 的是一个普通问题页，也就是那个本来就应该被索引的页面。它报告的 Google 选定 canonical 与它声明的一致，有三个指向它的 URL，还有一条问答富媒体结果。
+
+没有什么需要删。爬虫发现的是一团乱，索引里并没有。
+
+## 砍之前先确认
+
+这就是两个案例的区别，确认它不花任何代价。Google 的 URL 检查 API 不花钱，也不消耗 OpenSEO 点数，而它回答了唯一重要的问题：Google 知道这个 URL 存在吗？如果知道，它选了哪个 URL 作为 canonical？
+
+会回来四种判定，每一种都意味着不同的动作。
+
+- 如果 URL 对 Google 是未知的，就没什么需要删。修好站点地图让你不再提交它，然后往下走。
+- "Duplicate, Google chose a different canonical" 同样没什么需要删，因为 Google 已经把这组页面合并了。确认它选中的那个 URL 是你想要的。
+- 真正的膨胀信号是 "Crawled, currently not indexed" 或 "Discovered, currently not indexed"。Google 见过这个页面并且没有收录，所以要么让这个页面值得被索引，要么把它从站点地图和内部链接结构里拿掉。
+- 一个你本来就不想让它被索引的页面返回 "Submitted and indexed"，这是唯一该用 `noindex` 或删除的情况。
+
+在 Ahrefs 造出 Site Audit 和 Page Inspect 的 Patrick Stox 指出，Google 发现页面的输入源比多数人以为的多，这也是为什么膨胀在你删掉之后还会反复出现：
+
+> But what are the data sources for these systems? Most people will tell you sitemaps, or crawling. Well, there's more. RSS feeds are a thing.
+
+把一个 URL 从站点地图里拿掉，并不会把它从 RSS 订阅源、某个内部链接或者别人的页面上移除。如果一个 URL 在你删掉之后又回来了，说明另一个来源还在发布它。Patrick 那期谈为 GEO 时代造工具的节目在 [Unscripted SEO 播客](https://unscriptedseo.com/patrick-stox-on-building-in-the-geo-era/)。
+
+## 工作流
+
+1. 抓取站点，读页面报告而不是问题报告。膨胀不是一种问题类型，它是 URL、标题和词数里的一种模式。
+2. 按标题排序。跨很多 URL 重复的标题就是模板化重复所在的地方。接着按词数排序，因为低端是单薄模板产物的聚集地。
+3. 挑 10 个可疑 URL，在 Search Console 里检查它们。
+4. 按判定行动，而不是按抓取结果行动。未知和重复的 URL 需要修站点地图。已收录但不想要的 URL 需要 `noindex` 或 410。
+5. 30 天后重新检查同一批样本。索引变化很慢，复查是唯一能确认改动落地的方式。
+
+## 用 OpenSEO MCP 跑这套流程
+
+`get_audit_pages` 给你抓取这一侧，`inspect_urls` 给你 Google 这一侧，代理可以一次把两边接起来。两次调用都是免费的：它们读的是已存的审计状态和 Search Console，不花钱的数据供应商。
+
+```text
+Using the OpenSEO MCP on project [name]:
+
+1. From the most recent site audit, pull all crawled pages. Group
+   them by exact title and show me every title used by more than
+   two URLs, with the URL count and the word-count range.
+
+2. Do the same for URL patterns: show me any path segment or query
+   parameter that appears on more than ten URLs (things like
+   /answer/, /page/, /tag/, ?filter=).
+
+3. Pick the ten worst-looking URLs from those groups, weighted
+   toward the largest group, and run inspect_urls on them.
+
+4. Report each URL with its coverage state and its Google-selected
+   canonical. Then sort them into: unknown to Google, canonicalised
+   away, crawled but not indexed, and indexed.
+
+5. Tell me the count in each bucket and what fraction of the
+   suspect set is in the index. Recommend an action per
+   bucket, and say plainly if the answer is that there is nothing
+   to remove.
+```
+
+第五点是让这套流程保持诚实的那条指令。让一个代理去找索引膨胀，它一定会找到索引膨胀。让它回答可疑集合里有多大比例在索引里，你得到的数字可以是零。
+
+## 删除是一个规模决定
+
+这份指南里的两个故事都是真的，而且它们指向相反的方向，有用的正是这一点。
+
+在 1.1 亿个页面和一场 60% 的可测量流量损失之下，删掉 500 万个近重复页面就是那个有效的干预手段，而不够果断的前任代理公司已经在这一步上失败过。在 867 个页面、没有流量崩塌的情况下，同样的直觉只会浪费一个周末，去删 Google 从来没抓过的 URL。
+
+把它们分开的关键不是抓取报告里那团乱有多大，而是那团乱有没有进到索引里，以及有没有什么东西变得可测量地更糟。在删掉一个页面前把这两点确认清楚，审计就变成了证据，而不是一场争论。
+
+如果你的抓取有一部分返回的是被拦截状态，先把这个问题修好再跑这套流程，因为被拦截的页面不报告标题、词数为零，看起来和单薄内容一模一样。
+
+## 索引膨胀常见问题
+
+### 怎么知道我的站点有没有索引膨胀？
+
+拿你想被索引的 URL 数量，和 Search Console 页面索引报告里的已收录数量做比较。差距很大就是信号。然后检查多出来那部分的样本，因为爬虫能给你显示几百个 Google 从没抓过的近重复页面，那不叫膨胀。
+
+### 索引膨胀会影响排名吗？
+
+在规模上会，当一个域名有相当大比例的页面单薄或重复，而域名被整体评估时。在几百个页面的站点上，更常见的影响是抓取预算被浪费，以及内部链接权重分散到一堆本来也排不上的 URL 上。单独看哪个都不紧急。
+
+### 重复页面我该用 noindex 还是直接删？
+
+当这个页面对用户有用途时用 `noindex`，比如一个筛选后的列表或一个分页归档。当这个页面完全没有用途时用 410 或 301。只把它从站点地图里拿掉并不会让它退索引，只是你不再请求收录它。
+
+### 一个网站应该有多少个被索引的页面？
+
+有多少件不同的、值得排名的事就有多少个，对多数中小企业站点来说是几十个而不是几千个。数量本身不如比例重要：如果你大部分已收录的 URL 一年里一次展示都没有，那这个集合就超过了站点能支撑的规模。
+
+### 站点审计工具能查出索引膨胀吗？
+
+不能直接查，因为每个膨胀的页面都返回 200，都能通过它的单页检查。爬虫给你的是原材料：重复的标题、单薄的词数、反复出现的 URL 模式。把它和 Search Console 的 URL 检查配在一起，才知道其中哪些 URL 在 Google 手里。OpenSEO 两边都做：免费方案抓取最多 50 个页面，$10/月方案最多 10,000 个，并且对你连接的属性跑 URL 检查，不消耗点数。

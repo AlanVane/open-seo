@@ -1,0 +1,125 @@
+---
+title: "Search Console 是排名追踪器吗？免费数据在哪里到头"
+description: "Search Console 告诉你的是跨搜索者、设备和国家的平均位置，而且只针对它选择展示给你的查询。对很多站点这就够了。怎么看清你的站点是不是其中之一。"
+---
+
+## 我能免费查关键词排名吗？
+
+能，就查自己的站点，在 Google Search Console 里。它不花钱，是 Google 自己的记录而不是第三方的猜测，而且它报告了排名追踪器给不了的那个指标：点击。对一个只想知道 SEO 有没有用的站点，Search Console 是第一个答案，有时候也是唯一需要的答案。
+
+它给不了你的是排名。它给的是平均位置，而这两者的差别比名字听起来更重要。
+
+## Search Console 的位置到底是什么
+
+每次你的站点出现在一个结果集里，Google 会记录你排名最靠前那条结果的位置。报告里的数字，是这些位置在你看的这一行所汇总的全部展示、全部设备、全部国家、全部查询上的平均值。
+
+所以一个显示「位置 8.4」的查询，可能在某个州的桌面上是第 3 位，而在其他地方的移动端是第 14 位。一个显示「位置 12」的页面，可能在一个查询上是第 5，在另一个上是第 30。平均值是真的，它藏起了形状。
+
+数据的另外三个特性决定了你拿它能做什么：
+
+- **近期的数据可能是初步数据。** [24 小时视图](https://developers.google.com/search/blog/2024/12/recent-data-search-console)在几小时内就出数据。最终确定的报告来得晚一些，近期的数字还会变。
+- **它保留 16 个月。** 曾在 Homes.com 负责搜索、现在与 Fiat Growth 合作的 Grant Simmons 指出，这正是人们浪费掉的部分：「generally you get a lot more information when you look at the 16 months of Google search console data to have an understanding of if the article has been around for that long all the queries that have mapped not just the most recent queries I think that's often forgotten.」他那期谈度量的节目在 [Unscripted SEO 播客](https://unscriptedseo.com/grant-simmons-on-entity-seo-llms-and-the-future-of-search-visibility/)。
+  ![一张引用卡片，上面写着：You get a lot more information when you look at the 16 months of Google Search Console data. 署名 Fiat Growth 的 Grant Simmons（原 Homes.com），出自 The Unscripted SEO Interview Podcast。](/library/rank-tracking/quote-sixteen-months-search-console.png "Grant Simmons 谈 16 个月的 Search Console 数据")
+
+- **它不展示每一个查询。** 你的一部分点击来自 Search Console 从不报告的查询，出于隐私原因。我有一篇文章每月大约能挣一百次点击，而查询报告只解释了其中十二次。[暗查询问题](/blogs/dark-queries)讲的是其余那些该怎么办。
+
+如果你跨时间比较 Search Console，还有一件事值得知道。2025 年秋天，Google 不再在单页上返回 100 条结果。排名追踪器多年来一直抓那一页来记录靠后的位置，而每一次抓取都算作页面上每个站点的一次展示。那一页消失时，整个行业的桌面端展示量同时下台阶。如果你的展示量图表在那个月有个断崖，那就是那个断崖，而且它从来不是人的行为。
+
+## 排名追踪器多给了什么
+
+追踪器按你设定的计划问 Google 一个具体的问题：对这个关键词、从这个位置、在这种设备上，这个域名出现在哪，页面上还有什么？它把答案记成一个数字，而不是一个平均值。
+
+每次计划内的检查，追踪器把这些测量合在一起：
+
+1. **一个确定的位置。** 某个设备、某个地点、某个关键词上的单次位置，可以逐周比较。
+2. **那一次检查的排名 URL。** Search Console 在按查询和页面分组时也会报告 URL；追踪器记录的是它跑的那一次具体搜索里出现的那个 URL。
+3. **上一次的位置**，这样变化是表格里的一个数字，而不是一张要眯着看的图。
+4. **页面上的 SERP 功能**：AI 概览、本地组合、视频轮播、购物区块。当你的位置稳住而点击下滑时，这一列通常就是原因。
+5. **竞争对手的位置**，针对你完全排不上的词。Search Console 对一个你从没出现过的查询无话可说。
+
+这是一个真实追踪器上差异的样子。下面这 25 个关键词被选中，是因为 Search Console 报告 seoarcade.com 对它们的平均排名在 2 到 20 之间。从美国跑一次移动端检查后，三个有了位置，另外 22 个根本不在前 40。平均值是真的，位置不在。
+
+![OpenSEO 对 seoarcade.com 的排名追踪结果，跑过一次移动端检查：25 个被跟踪的关键词按位置排序，三个有位置、排名 URL 和 SERP 功能，其余显示在前 40 内没有位置](/library/rank-tracking/rank-tracker-positions-openseo.png "OpenSEO 里的排名追踪结果")
+
+代价是这些答案每一个都是一次付费请求。在 OpenSEO 里，一次检查每个关键词每个设备最多 1.5 美分，所以一个 25 个关键词的周追踪器每月最多 $1.50。托管版上做排名检查需要 $10 方案，每月包含 $10 的点数。OpenSEO 里读 Search Console 完全免费。
+
+## 什么时候 Search Console 就够了
+
+比工具厂商愿意承认的更常见。以下几条全部成立时，Search Console 就够了：
+
+- 你只有一个地区和一种语言，所以平均值不是在混合不同市场。
+- 你能从图表里读出方向，不需要精确到小数位的排名。
+- 你问的问题关于自己的页面，而不是竞争对手的。
+- 你在意的页面是 Google 已经展示过的，所以那些查询行存在。
+
+一个十页的咨询站、一个只有单一办公室的区域服务型生意、一个创始人想看发布的那篇文章有没有起量：把 Search Console 筛到对的页面和设备上，就能回答问题。加一个追踪器只会多出一张账单和第二个看板，而不会多出一个决定。
+
+## 什么时候你才需要追踪器
+
+四种情况，通常其中一种就会让你下定决心。
+
+- **你是本地的。** 位置取决于搜索者站在哪里，而 Search Console 的国家筛选远远太粗。[本地排名追踪](/library/rank-tracking/local-rank-tracking)讲了这件事。
+- **你要往上汇报。** 「平均排名从 14.2 提升到 13.1」是一句没人能行动的话。「与定价页相关的二十个词里有九个上了首页」才是。Search Console 每周不做大量手工活做不出第二句。
+- **你需要知道为什么位置没动而点击下滑。** 那就是 SERP 功能那一列。
+- **你想让竞争对手出现在同一张表里。** Search Console 是第一方工具，永远不会报告别人的站点。
+
+## 两个都用，顺序要对
+
+可行的模式是先 Search Console、后追踪器。Search Console 挑关键词，因为它知道哪些查询已经在展示你的站点、排到第几位；[该跟踪哪些关键词](/library/rank-tracking/which-keywords-to-track)讲的就是这个过程。然后追踪器用 Search Console 缺的精度跟住这些词。最后 Search Console 再回来，因为点击是追踪器做不出来的那个数字，一份只展示排名在动、却不展示点击怎么变的报表是半份报表。
+
+## 用 OpenSEO MCP 跑这套流程
+
+先把 Search Console 接到项目上，再接上 [OpenSEO MCP](/docs/mcp)。前三步不消耗点数。
+
+```text
+Using the OpenSEO MCP on project [name]:
+
+1. Pull Search Console performance for the last 28 days by query and
+   device. Show me the 20 queries with the most impressions, with
+   position on mobile and on desktop side by side. Flag any query
+   where the two positions differ by more than 5.
+
+2. Pull the same 20 queries by query and page. For any query that
+   returns two of my URLs, list both with their impressions.
+
+3. Pull the last 16 months by date for the whole property and tell
+   me whether impressions dropped by more than 30% in any single
+   week, with the week.
+
+4. Call get_rank_tracker for this project and list the tracked
+   keywords with their latest mobile position and previous position.
+   For each one that is also in the Search Console list, put the two
+   positions in one row: tracker position, Search Console average.
+
+5. Tell me which keywords I am tracking that Search Console shows no
+   impressions for, and which Search Console queries with more than
+   500 impressions I am not tracking.
+```
+
+第四步就是差异显形的地方。同一个词的追踪器位置和 Search Console 平均值不会一样，两者之间的差距就是这一页在讲的混合。第五步让这两份清单在时间中互相保持诚实。
+
+## 免费数据才是点击上的基准
+
+追踪器报告的一切，都是对一个结果页的描述。Search Console 是人们在那个页面上做了什么 的记录。当两者对「情况好不好」说法不同时，点击是对的，位置是解释。从一开始就按这个关系搭起来，两个你都会读对。
+
+## Search Console 与排名跟踪常见问题
+
+### Google Search Console 是排名追踪器吗？
+
+通常意义上不是。它只对你自己已验证的站点，按查询或页面报告一个平均位置，这个平均值跨设备、国家和日期混合。它的 24 小时视图展示近期的初步数据，最终确定的报告来得晚一些。排名追踪器按计划为每个关键词、设备和位置记录一个位置，而且可以包含你不拥有的站点。
+
+### 为什么我的 Search Console 位置和排名追踪器对不上？
+
+因为它们量的不是一回事。Search Console 把你在期间内每一次展示的最佳位置做平均，所以一个在某个州是 3、在别处是 15 的词，报告出来是介于两者之间的某个数。追踪器报告的是某一个地方、某一种设备、某一天的位置。它们之间差几个位置是正常的。
+
+### Search Console 的平均位置有多准？
+
+展示量和点击是 Google 自己的计数，准到你拿不到更好的数据。位置作为平均值是准的，但它不是排名。按设备和国家筛选之后，这个平均值会接近得多接近搜索者看到的样子。
+
+### 我怎么免费查关键词排名？
+
+打开 Search Console，进入效果报告，筛到你在意的页面或查询，打开平均位置这个指标。筛到单一的设备和国家，这个数字才有意义。这覆盖你自己的站点；要查竞争对手的排名，你需要一个会抓取结果的工具，而不管在哪做这件事都要花钱。
+
+### OpenSEO 读 Search Console 要消耗点数吗？
+
+不要。在 OpenSEO 里，Search Console 和 URL 检查的读取在应用里和通过 MCP 都是免费的。排名跟踪检查会消耗点数，因为它们要抓取实时结果，在托管版上还需要 $10/月方案，里面含 $10 的点数。

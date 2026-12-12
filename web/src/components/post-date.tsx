@@ -3,13 +3,15 @@
 export function PostDate({
   date,
   className,
+  dataLocale = "en-US",
 }: {
   date: string;
   className?: string;
+  dataLocale?: string;
 }) {
   return (
     <time dateTime={date} className={className}>
-      {new Date(date).toLocaleDateString("en-US", {
+      {new Date(date).toLocaleDateString(dataLocale, {
         year: "numeric",
         month: "long",
         day: "numeric",

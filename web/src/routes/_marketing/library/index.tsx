@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildPageSeo } from "@/lib/seo";
+import { buildPageSeo, pageAlternates } from "@/lib/seo";
 import {
   aiAgentSeoStrategies,
   competitiveAnalysisStrategies,
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/_marketing/library/")({
       description,
       path: PATH,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(PATH),
     }),
   component: StrategyLibraryIndexPage,
 });

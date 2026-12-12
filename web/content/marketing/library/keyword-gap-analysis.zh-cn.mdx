@@ -1,0 +1,112 @@
+---
+title: "关键词差距分析：先把品牌词减掉"
+description: "你和竞争对手之间的原始关键词差距大多是噪音，因为大部分排名词列表基本都是品牌词。如何把两边的品牌词都剥掉，把剩下的变成一份页面计划。"
+---
+
+## 什么是关键词差距分析？
+
+关键词差距分析把竞争对手有排名的关键词和你有排名的关键词做比较，把差异当成你的机会清单。这是最常被要的竞争报告，而在原始形态下它几乎没有用。
+
+原因是算术。拉一个成熟竞争对手和一个同市场小站点的排名词，两个数字并不可比。这里是房产修复行业的一对真实数据：全国品牌有 49,475 个自然排名关键词，区域运营商有 79 个。
+
+一份原始差距分析会把它报成 49,396 个机会。这个数字不是计划，它是一种「我落后了」的感觉。
+
+## 为什么你的排名词列表主要是你自己的名字
+
+看看那个小站点实际排名的词，按流量排序。
+
+![一份排名关键词列表，显示 457 的预估自然流量和 79 个自然关键词，顶部几行全是含有公司自己名字的品牌词](/library/competitive-analysis/brand-dominated-ranked-keywords-openseo.png)
+
+列表顶部每一行都是那家公司自己名字的各种写法。往下翻更奇怪：这个站点还排着几家_其他_修复公司的品牌名、一个街道地址，以及一个本地市政应用——它和该站点某个城市页用词撞了而已。
+
+把这些全去掉，真正的服务词排名就只剩短短一串：一个城市加上 water damage 在第 19 位，一个城市加 mold removal 在第 18 位，一个城市加 fire damage 在第 18 位。三个真正的立足点，不是 79 个。
+
+这才是你真正的起点，而且它比原始数字是好得多的消息，因为三个差一点就能排上去的服务页是四分之一个季度的工作量，而不是一份做不到的积压清单。
+
+同样的减法也必须跑在竞争对手那边。他们的 49,475 里包含他们的品牌词、加盟门店页、术语表，以及大量近义变体。两边都可比的数字是纯服务词。
+
+## 在 OpenSEO 里怎么做关键词差距
+
+OpenSEO 没有一个一键的「关键词差距」报告，输入两个域名返回差异。它有的是两半：你为每个域名拉排名词，由代理来做连接。实际用起来这比固定报告更灵活，因为两边的筛选都由你控制，但在你去找那个按钮之前值得先知道这一点。
+
+真正起作用的筛选是品牌词排除，它是排名词工具上的一个参数，不是你得自己再后处理的东西。
+
+```text
+Using the OpenSEO MCP, run a keyword gap between [mydomain.com]
+and [competitor.com].
+
+1. Pull ranked keywords for both domains. On both sides, exclude
+   brand terms: [my brand and its variants] and [their brand,
+   their parent company, their location-page naming pattern].
+
+2. Drop anything that is a competitor's brand name, a street
+   address, or an obvious mismatch. Show me what you dropped and
+   why, in a short list.
+
+3. Return three tables:
+   - terms they rank top 10 for and I do not rank for at all
+   - terms we both rank for where they are ahead of me
+   - terms I rank 11-30 for that they do not hold, which is
+     defensible ground rather than a gap
+
+4. For table one, group by the page on their site that ranks, so
+   I can see whether the gap is many pages or one strong page.
+
+Sort each table by search volume and tell me which table you
+would work first.
+```
+
+第三张表是大多数差距报告省略掉、也最值得拥有的一张。只看你缺了什么的差距分析，会把你从那些你其实正在悄悄赢下来的词上带走。
+
+## 从差距里学，不要照抄差距
+
+这个工作流的输出是一份「对手有而你没有」的清单。显而易见的动作是建同样的页面。通常这是错的。
+
+经营 EZMarketing 这家代理公司的 Tom Malesic 被问到怎么用竞争对手研究而不做出一个竞争对手的复制品时，把反对意见说得直白：
+
+> So for small business owners, their competitors are generally small business owners. And most small business owners' marketing is terrible. So I worry less about sounding like the competitor, and I worry more about creating the voice and sounding like the business that I'm representing.
+
+差距告诉你的是一个话题有需求，而且有人把它满足得足够好才排上了。它不告诉你他们的页面好。经常是占着第四位那个页面很薄、很旧，任何愿意好好回答这个问题的人都能打赢。
+
+Solicom AI Consulting 的 Gert Mellak 把有用的那个版本说成一次收窄，而不是一次抄写：
+
+> Let's really analyze those five. Let's go to competitors, let's see what's working for them, what can we learn from them? How can we go deeper on those five topics, angles, aspects?
+
+五个比五百个更接近正确的数字。差距报告的价值在清单的头部，不在它的长度。
+
+## 把差距变成页面
+
+清单一旦干净，它就不再是竞争分析的产物，而变成一份普通的内容计划。把活下来的词按意图分组，再按能满足它们的页面分组，和你处理任何其他关键词集完全一样。[把关键词聚成主题中心](/library/keyword-research/cluster-topical-hubs)和[搜索意图分层](/library/keyword-research/search-intent-mapping)里的工作流在这里原样适用，因为到了这一步，关键词的来源已经不重要了。
+
+有两条专门针对「来自差距的关键词」的规则：
+
+1. **下手之前先看排名页面。** 如果对手用一个页面占着三十个词，你要的是一个页面，不是三十个。按他们的 URL 分组才能看出这一点。
+2. **别去追你产品不服务的词。** 产品线更宽的竞争对手会为一些你根本没资格排的词拿到排名。上面那个修复行业的对比就是个好例子：全国品牌很大一部分流量来自一般清洁服务，那是另一门生意。
+
+第二点在[诚实地读懂竞争对手的域名概览](/library/competitive-analysis/competitor-traffic-estimates)里有更完整的展开。
+
+## 第一步做什么
+
+对一个竞争对手跑一遍差距分析，两边都排除品牌词，停在头十行。挑出那一行——对手的页面明显比你写的要弱——然后把那个页面写出来。一个产出了一页并发布出去的差距分析，已经跑赢了绝大多数差距分析，那些只产出一张表格。
+
+还没建过差距清单的话，[免费竞争分析工具](/competitor-analysis)会显示最多二十个对手有排名而你没有的词。
+
+然后九十天后再对同一个对手跑一遍。两次之间的变化比任何一次单独的结果都更有信息量。
+
+## 关键词差距分析常见问题
+
+### SEO 里的关键词差距是什么？
+
+对手有排名而你没有的那一组关键词。只有在两边都去掉品牌词之后才有用，否则差异里最大的一块只是你们公司名字不一样。
+
+### 怎么免费做内容差距分析？
+
+发现这一半不花钱：读对手的页面，记下他们覆盖而你没覆盖的内容，再查你自己的 Search Console，看哪些问题你已经拿到展示量。花钱的部分是对手那边的排名词数据，这也是为什么每个工具里的高质量 SEO 数据都在订阅墙后面。OpenSEO 开源，免费开始，付费方案 $10/月，含使用点数。
+
+### 我应该去追竞争对手排名的每个关键词吗？
+
+不。竞争对手的排名词列表包含他们的品牌词、变体，以及由你没有的产品线服务的词。值得动手的清单通常是几十行，不是几千行。
+
+### 如果对手排名几千个词而我几乎一个都没有，怎么做？
+
+把他们的词按排名的页面分组。巨大的关键词数量往往只是少数几个强页面，而少数几个强页面是你能竞争的对象。这个数量本身不是衡量他们领先多少的好指标。

@@ -1,0 +1,126 @@
+---
+title: "哪些交给自动化，哪些留给人：分诊规则"
+description: "定时排名检查不需要人盯着。往检查里加哪些关键词这类决定不是。如何把 SEO 工作拆成定时任务做的、代理做的、留给人做的三层，规则来自一位以搭建这类系统为业的人。"
+---
+
+## 哪些 SEO 任务适合自动化？
+
+输入固定、输出固定、中间不需要判断的任务。其余的要么需要一个有人复核其工作的代理，要么需要一个人。
+
+这听起来显而易见，而大多数 SEO 自动化正是在这里出错，因为人们总想自动化那个有意思的部分。AI 自动化专家 Mason McCumber 把代理比作卡车司机、把你比作调度员，失败模式一句话就能说完：
+
+> The driver's up so high in the truck and it just drove over someone's grass, but it doesn't know it just drove over someone's grass.
+
+他那期节目在 [Unscripted Small Business podcast](https://unscriptedsmallbusiness.com/mason-mccumber-on-ai-agents-agentic-workflows-building-smarter-business-systems-show-notes/) 上。你是调度员。代理开车。你告诉它去哪，也告诉它什么时候压过了别人家的草坪——第二件事不能省，因为代理很难自己注意到。
+
+## 分三层，不是两层
+
+多数建议把工作分成「自动化」和「手工做」。有用的分法是三层。
+
+**定时任务。**输入固定，输出固定，不涉及模型。每周一检查 25 个关键词的排名追踪。自动同步的 Search Console 资源。一次调用即可启动的月度审计。它们不需要代理也不需要人就能运行，是 SEO 里最便宜的东西。唯一的决定是放什么进去，而这个决定只做一次。
+
+**代理。**输入可变，输出结构化，有人读结果。总结这周追踪检查里有什么变动。把审计的 1,180 条发现按成因分桶。根据数据起草报告。代理一分钟做完原来要一个下午的事，人像编辑读草稿那样读结果。
+
+**人。**决定追踪什么、建什么、跟客户说什么、忽略什么。凡是出错的代价高于变慢的代价的事。
+
+Mason 对第一层说得很直白，而且和市面上卖的东西正相反：
+
+> if there's a repeated task that you have to keep doing, it doesn't have to be AI. Everyone's putting AI in everything. AI is not for everything.
+
+前 Ahrefs 的 Patrick Stox 说第二层从哪里开始：
+
+> anything that, you know, is taking too much of your time that you're having to do repeatedly, go just try and you know, build a skill, try and improve it.
+
+他那期节目在[这里](https://unscriptedseo.com/patrick-stox-on-building-in-the-geo-era/)。
+
+下面是真实追踪器上的第一层。25 个关键词，移动端，查前 40 名，每周一次，每月最多 $1.50 的点数。
+
+那是一个定时任务。没有人给它写提示词。它周一直接运行，结果等着被读。代理的活儿在周二：读变化并说出来。人的活儿是两周前选那 25 个词。选词是那个决定；读[排名追踪](/features/rank-tracking)并写三句话是代理的周二。
+
+## 什么不该自动化
+
+两件事，恰好是大多数人最先尝试的两件。
+
+**没有写下来的流程。**经营外链服务的 Bradley Benner 解释为什么企业没准备好时自动化会失败：
+
+> If if they don't have clear processes in their own business, you can't automate it because then you're just automating a sloppy process
+
+他那期节目在[这里](https://unscriptedseo.com/bradley-benner-on-relevance-over-dr/)。如果你没法把步骤写下来交给新员工，你就没法把它们交给代理。代理会自信地做点什么，而你不知道它编了哪一步。
+
+**决定本身。**The Strategy Lane 的 Kate Hendrickson 说人应该坐在哪里：
+
+> AIs can't be like a Waymo. Like we can't just let it drive itself. We still have to be the driver of a lot of that.
+
+![一张引语卡片，写着：AIs can't be like a Waymo. We can't just let it drive itself. We still have to be the driver of a lot of that. 署名为 The Strategy Lane 的 Kate Hendrickson，出自 The Unscripted SEO Interview Podcast。](/library/ai-agent-seo/quote-cant-be-a-waymo.png "Kate Hendrickson on staying the driver")
+
+她那期节目在 [Unscripted Small Business podcast](https://unscriptedsmallbusiness.com/kate-hendrickson-markets-through-conversations/) 上。她和 Mason 用的比喻不同，观点一致。无论你自称司机还是调度员，在做出选择的那一刻，回路上有一个存在的人；跳过这个人的系统会产出又快又错的工作。
+
+关于市场还要知道一件事：很多打着「SEO 代理」旗号卖的东西，其实是套壳里的一个定时任务加一条提示词。这没什么不好，只要你知道自己买的是什么，而且仍然有人去读输出。
+
+## 把三层映射到 OpenSEO
+
+把产品对到三层上，计划就自己写出来了。
+
+| 层       | 在 OpenSEO 里                                                                                              | 谁来动手                       |
+| -------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| 定时任务 | 排名追踪（每天／每周／每月）、已连接的 Search Console 资源                                                | 没有人。它自己跑。                   |
+| 代理     | MCP 工具：读追踪器、读 Search Console、给审计问题分桶、拉竞争对手、起草报告                                 | 助手，有人读结果                     |
+| 人       | 选哪些关键词、哪些页面、哪些竞争对手、建什么、跟客户说什么                                                 | 你                                   |
+
+定时任务层每次检查花点数，应用会在你确认前显示价格。代理层的读取不花钱（Search Console、追踪结果、审计结果），研究功能花点数。人这一层最贵，所以要让它保持小，并给它好的输入。
+
+## 用 OpenSEO MCP 跑起来
+
+连接 [OpenSEO MCP](/docs/mcp)。下面这条提示词一次性搭好定时任务层、定义代理的每周工作；人的工作是回答第 1 步里的问题。
+
+```text
+Using the OpenSEO MCP on project [name]:
+
+1. Ask me three questions and wait: which 20 to 40 keywords to
+   track, which device, and what day of the week I read reports.
+
+2. Call get_rank_tracker. If a tracker exists for my domain, add the
+   keywords to it; otherwise create one: weekly, the device I named,
+   depth 40. Call estimate_rank_tracker_cost first and show me the
+   monthly figure before adding anything.
+
+3. Call run_site_audit if the last audit is older than 30 days, and
+   tell me when it will finish.
+
+4. Write down, as a saved prompt I can paste every week: pull the
+   tracker results, bucket the movement (entered top 3, entered page
+   1, left page 1, unchanged), pull Search Console clicks for the
+   tracked pages this week versus last, and write three sentences.
+
+5. Tell me which of the things you just did will run again without
+   me, which need me to paste the weekly prompt, and which need me to
+   decide something.
+```
+
+第 5 步就是那三层，由代理复述给你听。如果它把某个决定放进了「不需要我」的清单，那就是压过草坪的那一刻。
+
+## 定时任务交给自动化，代理结果有人读，决定留在人手里
+
+追踪器自己跑。审计在需要时跑。代理读它们并写草稿。你选关键词、读草稿、做决定。过去占满一周的工作现在占一个小时，而这一小时一直是值得付钱的部分。[人在回路的内容](/library/ai-agent-seo/human-in-the-loop-content)把同样的分工用到了写作上。
+
+## SEO 自动化常见问题
+
+### 哪些 SEO 任务可以自动化？
+
+输入输出固定、不需要判断的都可以：定时排名检查、Search Console 拉数、固定日子启动的网站审计、数据导出。代理可以加上第二层——从这些数据里做总结和起草——前提是有人读结果。选追踪什么、建什么、跟客户说什么，留在人手里。
+
+### SEO 自动化和 AI SEO 代理有什么区别？
+
+自动化按计划运行同一个任务，不涉及模型，比如每周排名检查。代理用语言模型把可变的输入变成结构化的输出，比如读检查结果并写总结。很多打着代理旗号卖的产品是定时任务加提示词；那有用，但仍然需要有人读。
+
+### SEO 报告可以自动化吗？
+
+数据收集可以：追踪器和 Search Console 的拉数自己运行，读取不花点数。草稿也可以，用代理加一条保存好的提示词。但那句「这对业务意味着什么」的话，发出去之前应该由人来写，至少由人来读。
+
+### OpenSEO 的定时排名追踪要花多少钱？
+
+应用会在任何东西运行前给出估算。作为参考：25 个关键词、移动端、每周查前 40 名，每月最多花 $1.50 点数；100 个关键词最多 $6。托管应用上的排名检查需要 $10/月 的套餐。
+
+### 内容生产应该自动化吗？
+
+不应该端到端自动化。[人在回路的内容](/library/ai-agent-seo/human-in-the-loop-content)那篇策略讲了有效的分工：人写简报，代理起草，人来编辑。把简报或编辑也自动化，产出的内容读起来就像所有其他自动化站点。

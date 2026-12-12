@@ -1,0 +1,108 @@
+---
+title: "外链审计：先按首次出现时间排，再按相关性排"
+description: "一个真实站点最新的三条外链来自一个博彩域名和两个卖链接的，垃圾分数在 45 到 70 之间。下面才是真正算数的那些链接。怎样在一小时内把两者分开，以及为什么相关性胜过所有第三方分数。"
+---
+
+## 外链审计是干什么的？
+
+两件事，而且它们指向不同方向。第一是搞清楚哪些链接真的在替站点做事，好让你去争取更多这样的链接。第二是搞清楚有没有指向站点的什么东西是负债。用这份审计找出值得一读的链接，以及值得修复的目标页。
+
+下面是 seoarcade.com 这个小型 SEO 咨询站在写下本文那天的最新几条外链，按首次出现的日期排序：
+
+![OpenSEO 对 seoarcade.com 的外链表，按首次出现排序：最新的三条外链来自一个卖链接的、一个 PBN 转售商和一个博彩域名，垃圾分数分别是 45、60 和 70，接着是一个营销博客、一期播客回顾和一个相关站点的外链，垃圾分数在 0 到 5 之间](/library/link-building/backlink-profile-newest-links-openseo.png "OpenSEO 里最新的外链")
+
+最新三条来自一个卖链接的、一个「高端 PBN 网络服务」和一个博彩域名，垃圾分数是 45、60 和 70，锚文本是「购买链接」的广告。站里没人要求过它们。下面三条是一个引用了资源指南的营销博客、一个链到服务页的相关站点，以及一期播客回顾。垃圾分数 0 到 5，锚文本描述的是页面本身。
+
+整份审计就是这六行。垃圾自己会找上门，而且会自己宣布自己。真正重要的链接看起来像是有人自己选择要给的。
+
+## 分数不是审计
+
+每个外链工具都给链接来源域名带一个权威数字。OpenSEO 把 DataForSEO 的域名排名和垃圾分数一起展示。它们对排序有用，但它们不是结论。
+
+以建外链为生、并在自己站点上测试什么有效的 Bradley Benner 说自己学到的东西时很直接：
+
+> it's not some stupid third party metric like DA or DR or trust flow or anything else that matters about whether a link is valuable or not. What matters is whether it's relevant.
+
+![一张引用卡片，上面写着：It's not some stupid third party metric like DA or DR or trust flow or anything else that matters about whether a link is valuable or not. What matters is whether it's relevant. 署名 Semantic Mastery 和 Semantic Links 的 Bradley Benner，出自 The Unscripted SEO Interview Podcast。](/library/link-building/quote-whether-its-relevant.png "Bradley Benner 谈相关性高于分数")
+
+他那期讲相关性高于 DR 的节目在 [Unscripted SEO 播客](https://unscriptedseo.com/bradley-benner-on-relevance-over-dr/)。这一点在上面的表里也成立：那个博彩域名的域名排名是 40，比它下面每一条正当外链都高。按排名排，这一页上最糟的那条链接就浮到最上面。
+
+所以审计有两遍。第一遍用分数来排序，第二遍读那些行。
+
+## 第一遍：排序并分组
+
+从档案的一页开始，每个引用域一行。关掉垃圾过滤，这样你能看见自己要排的那些行。然后分四组。
+
+**明显的垃圾。** 垃圾分数高于 30，或者锚文本就是一条广告，或者来源域名的名字跟任何东西都无关。在上面那份档案里，这一组是最新六条里的三条，加上一长串 `/all/2585/6.html` 形状的 URL，挂在用完即弃的域名上。看十行你就会认出这个模式。
+
+**失效的目标。** 上面那个站点的概览报告了 17 条失效外链和 47 个失效页面。打开目标 URL 看是什么问题。恢复缺失的页面，或者在存在相关替代页时重定向过去。这个档案请求返回的是现存活着的链接，所以它不是一份已丢失链接的清单。
+
+**Nofollow 和分发。** 播客目录、聚合站、社交资料页。真实、无害，也不是你建策略的依据。数一数它们，好让它们别在你脑子里把总数撑大。
+
+**其他所有。** 这一组才是你要好好审的。
+
+## 第二遍：读可能重要的链接
+
+对最后这一组里的每一行，问题不是「这个域名有多强」，而是「那个页面上的人有没有理由点进来」。经营一家外链公司的 Jeremy Moser 描述他的团队在看锚文本之前先看什么：链接站是不是一家有真实流量的真实生意，以及那个页面是不是和你在说同一件事。他谈本地生意从外链里得到最多的是什么：
+
+> The typical plays that we see working well for local is definitely more local publication.
+
+他那期节目在[这里](https://unscriptedseo.com/jeremy-moser-it-was-always-just-good-seo/)。从一家镇报纸链到水管工，比从一个 DR 70 的营销博客链到同一个水管工更值钱，而没有任何分数会告诉你这一点。但只要你打开那一行，它会告诉你。
+
+读锚文本和上下文。读链接页讲的是什么。记下你的链接是唯一的出站链接，还是两百个之一。二十行花二十分钟，告诉你比任何综合分数都更多。
+
+## 用 OpenSEO MCP 跑这套流程
+
+接上 [OpenSEO MCP](/docs/mcp)。概览对一个域名大约花 50 点，每 100 行外链的一页大约 30 点，所以一次小站点的完整审计是几百点。[link-prospecting](/docs/skills/link-prospecting)技能把外联那侧打包好了。
+
+```text
+Using the OpenSEO MCP on project [name], audit the backlinks for
+[domain]:
+
+1. Call get_backlinks_overview with scope "domain". Report backlinks,
+   referring domains, rank, spam score, broken backlinks and broken
+   pages.
+
+2. Call get_backlinks_profile with scope "domain", mode
+   one_per_domain, hideSpam false, sorted by firstSeen descending,
+   page 1, 100 rows. Bucket every row for review: suspected junk
+   (spam score over 30 or advert-style anchor text), broken targets,
+   nofollow, or worth reading. Scores are sorting aids, not verdicts.
+
+3. For the "worth reading" bucket, list source domain, source page
+   title, anchor text and target page. Flag any target page that
+   returns an error.
+
+4. Start a new get_backlinks_profile request with scope "domain",
+   mode as_is, page 1, 100 rows, filters maxSpamScore 10 and
+   minDomainRank 20. In this sample, list domains linking to more
+   than one distinct target page. Say that other links may be absent
+   from the sample.
+
+5. Give me two lists: broken target pages to investigate for repair
+   or a relevant redirect, and ten linking pages to read in full.
+```
+
+第三步是最要紧的一步，也是代理替你做不完的那一步。它可以把行列出来。读它们才是审计。
+
+## 审计是一次阅读练习
+
+外链档案是一份别人对你的站点做过的决定清单。分数帮你排这份清单，但不告诉你别人决定了什么、为什么决定。跟这些行待上一小时可以，而且最后会留下两件你这周就能行动的东西：要调查的失效页面，以及一份已经选择链到你的站点短清单，而更多外链通常就从那里来。
+
+## 外链审计常见问题
+
+### 我怎么做外链审计？
+
+从一页外链行开始，每个引用域一行，按首次出现排序，关掉垃圾过滤。把它们分成疑似垃圾、失效目标、nofollow 和值得一读四组。在恢复失效页面或选择相关重定向之前先检查它们。然后读完剩下的行，判断来源页面上的人有没有理由点进来。
+
+### 什么是 toxic 外链？
+
+从一个只为卖链接或托管链接而存在的页面来的链接：卖链接的列表页、PBN 广告、博彩和药房域名，以及带着几百个无关出站链接的页面。它们往往有很高的垃圾分数，锚文本读起来像广告。Google 一般不理它们。
+
+### 域名排名或 DA 是衡量外链的好指标吗？
+
+它是排序工具，不是结论。一个垃圾域名的排名可能比一个相关的小站更高。用分数给列表排序，然后按链接页是否和你讲同一件事、是否由一个真实站点发布来判断每一条链接。
+
+### OpenSEO 会显示失效外链吗？
+
+概览会报告失效外链和失效目标页面。档案行包含失效状态、dofollow 或 nofollow、域名排名、垃圾分数和首次出现日期。这里用的档案请求返回存活着的链接，所以它列不出已丢失的链接。免费外链查询工具不用账号就能看概览和前 15 条链接。

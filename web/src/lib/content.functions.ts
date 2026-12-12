@@ -7,10 +7,23 @@ import {
 } from "@/lib/site-i18n";
 import { blogSource, docsSource } from "@/lib/source";
 
+/**
+ * Locales in which the blog post exists as an actual translation file. With
+ * the "dot" parser a translation keeps the locale in its path
+ * (rank-tracking-changes.zh-cn.md); an untranslated post resolves to the
+ * English file instead.
+ */
+function getBlogTranslatedLocales(slugs: string[]): SiteLocale[] {
+  return SITE_TRANSLATED_LOCALES.filter((locale) =>
+    blogSource.getPage(slugs, locale)?.path.includes(`.${locale}.`),
+  );
+}
+
 export const getBlogPost = createServerFn({ method: "GET" })
-  .inputValidator((slugs: string[]) => slugs)
-  .handler(async ({ data: slugs }) => {
-    const page = blogSource.getPage(slugs);
+  .inputValidator((input: { slugs: string[]; language?: string }) => input)
+  .handler(async ({ data }) => {
+    const language = data.language ?? SITE_DEFAULT_LOCALE;
+    const page = blogSource.getPage(data.slugs, language);
     if (!page) throw notFound();
 
     return {
@@ -20,23 +33,35 @@ export const getBlogPost = createServerFn({ method: "GET" })
       author: page.data.author,
       date: page.data.date,
       url: page.url,
+      slugs: page.slugs,
+      translations: getBlogTranslatedLocales(data.slugs),
     };
   });
 
-export const getBlogPosts = createServerFn({ method: "GET" }).handler(
-  async () => {
-    const pages = blogSource.getPages();
-    return pages
-      .map((page: (typeof pages)[number]) => ({
-        title: page.data.title,
-        description: page.data.description,
-        date: page.data.date,
-        url: page.url,
-        slugs: page.slugs,
-      }))
-      .sort((a, b) => b.date.localeCompare(a.date));
-  },
-);
+export const getBlogPosts = createServerFn({ method: "GET" })
+  .inputValidator((input: { language?: string } | undefined) => input)
+  .handler(async ({ data }) => {
+    const language = data?.language ?? SITE_DEFAULT_LOCALE;
+    const pages = blogSource.getPages(language);
+    return (
+      pages
+        // A localized index only lists posts with an actual translation; an
+        // untranslated entry would render English content behind a localized URL.
+        .filter(
+          (page: (typeof pages)[number]) =>
+            language === SITE_DEFAULT_LOCALE ||
+            page.path.includes(`.${language}.`),
+        )
+        .map((page: (typeof pages)[number]) => ({
+          title: page.data.title,
+          description: page.data.description,
+          date: page.data.date,
+          url: page.url,
+          slugs: page.slugs,
+        }))
+        .sort((a, b) => b.date.localeCompare(a.date))
+    );
+  });
 
 /**
  * Locales in which the page exists as an actual translation file. With the

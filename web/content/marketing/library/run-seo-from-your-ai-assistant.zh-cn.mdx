@@ -1,0 +1,123 @@
+---
+title: "在你的 AI 助手里做 SEO：MCP 工作流"
+description: "接上一个服务器，你已经在用的助手就能在同一段对话里读 Search Console、取关键词数据、查排名、抓爬网站。MCP 是什么、头五个能赚回搭建成本的提示词，以及数据里那一行说明为什么仍然需要人来读输出的记录。"
+---
+
+## MCP 是什么，对 SEO 为什么重要？
+
+MCP，即 Model Context Protocol，是让 AI 助手调用工具的标准。没有它，助手只知道训练时学到的东西和你粘贴进去的内容。有了它，助手可以向服务器提问并拿到数据形式的答案：你的站点上个月靠哪些查询获得排名、某个词的搜索量、某个关键词在某个城市移动端的排位、抓爬发现的无标题页面。
+
+对 SEO 来说，这个差异就是整份工作。大部分工作不是写，而是在五个标签页之间切换、从一个导出再粘贴到另一个，然后才是思考。把数据装进对话里的助手替你完成搬运，把思考留给你。
+
+围绕代理型客户建代理公司的 Dan Kurtz 描述了接上服务器之后他的一天：
+
+> every morning boot the computer up, open up Claude, and it goes using MCP connectors, goes into all of my accounts, scrapes everything. So at a top level I can see everything that needs to be done for clients
+
+![一张引语卡片，写着：Every morning boot the computer up, open up Claude, and it goes using MCP connectors, goes into all of my accounts, scrapes everything. So at a top level I can see everything that needs to be done for clients. 署名为 MissPepper AI 的 Dan Kurtz，出自 The Unscripted SEO Interview Podcast。](/library/ai-agent-seo/quote-morning-boot-claude.png "Dan Kurtz on the morning MCP run")
+
+他那期节目在 [Unscripted SEO podcast](https://unscriptedseo.com/dan-kurtz-bots-as-a-customer-segment-markdown-agentic-flywheel/) 上。Adrian Nikolov 的代理公司同样用这种方式做客户诊断，他谈每次合作的第一个动作：
+
+> That's a completely automated diagnostic that runs through all the MCPs. It crawls the website with screaming frog. pulls all of the relevant keyword data with data for SEO
+
+他那期节目在[这里](https://unscriptedseo.com/adrian-nikolov-organic-growth-engineering/)。Peec AI 负责产品的 Malte Landwehr 谈这对工具本身意味着什么：
+
+> It's more likely that I tell Claude to create a linear ticket or tell me the status of a linear ticket than me actually logging into linear.
+
+他那期节目在[这里](https://unscriptedseo.com/episode-recap-malte-landwehr-of-peec-ai-on-consensus-query-fan-outs-and-ai-content-guardrails/)。数据通过一个服务器读，操作通过另一个写，助手就是中间那个东西。
+
+## 一次性配置
+
+网页版 ChatGPT 或普通桌面聊天，先看 [ChatGPT 配置指南](/docs/chatgpt)。它说明了套餐要求、手动连接步骤，以及什么时候用桌面应用里的 Codex。自定义 MCP 连接提供工具；下面的技能安装步骤适用于支持技能文件的客户端。
+
+[OpenSEO MCP](/docs/mcp) 可连接 Claude Code、Claude Desktop、Codex 和 Cursor。添加一个服务器、登录，助手就获得这些工具：Search Console 读取、关键词指标、SERP 结果、域名与外链数据、排名追踪、网站审计、本地排名网格。Search Console 和审计读取不花点数；触及数据服务商的研究调用花点数，每个工具在运行前都会说明。
+
+然后安装[代理技能](/docs/skills/setup)。技能是一个 `SKILL.md` 文件，告诉助手如何为某项工作使用这些工具，你就不必每次解释工作流。现有[关键词研究](/docs/skills/keyword-research)、[竞争分析](/docs/skills/competitor-analysis)、[网站审计](/docs/skills/seo-audit)、[本地 SEO](/docs/skills/local-seo) 和[外链 prospecting](/docs/skills/link-prospecting) 的技能，还有一个 [SEO 教练](/docs/skills/seo-coach)——不确定需要哪个工作流时，它会替你挑。
+
+从[项目设置](/docs/skills/seo-project-setup)开始。它把你的目标、定位、竞争对手和关键页面存进项目，之后每条提示词都会读它们。
+
+## 头五个提示词
+
+按顺序给的五条提示词，回报大于成本。每条在本库里都是一篇完整策略，这里是短版。
+
+**1. 我已经有哪些排名但没拿到点击？**按查询看 Search Console，最近三个月，第 4 到 20 位，按展示量排序。[排名追踪](/features/rank-tracking)工具就是照这张清单建的，而它不花钱。
+
+**2. 我的哪些页面在互相竞争？**按查询和页面看 Search Console。标记出有多个 URL 的查询，审查这些页面是否服务同一意图、重叠是否伤害表现，然后再改内链或合并。[把关键词聚合成主题中心](/library/keyword-research/cluster-topical-hubs)展开讲了这个。
+
+**3. 排在我前面的站点有什么我没有的？**前三名竞争对手的域名概览和排名关键词，减去你自己的。[关键词差距分析](/library/competitive-analysis/keyword-gap-analysis)。
+
+**4. 什么坏了？**一次网站审计，然后按严重程度排问题。[以修复收尾的技术 SEO 审计清单](/library/site-audit/technical-seo-audit-checklist)。
+
+**5. 我的外链应该来自哪里？**你自己的引用域最多的头部页面，以及每个页面获得外链的原因。[外链检查器](/features/backlink-checker)会列出它们。
+
+五条都不需要人输入一个关键词。五条都需要人来读答案。
+
+## 说明为什么的那一行
+
+下面是第一个提示词通过 MCP 跑在一个真实站点上的结果。Search Console 调用返回了 seoarcade.com 在 28 天内获得排名的查询，头部行符合预期：品牌名、几个客座名字，以及 `seo for home services`——第 17 位、1,545 次展示。
+
+![Claude Code 的一个终端会话，通过 OpenSEO MCP 的 get_search_console_performance 工具查询 seoarcade.com 近 28 天的数据：头部行是品牌名和带点击、展示与排位的真实查询，随后出现一条以 "you are a keyword analysis bot at an adtech company" 开头的 AI 提示词全文作为查询，第 10.2 位、31 次展示](/library/ai-agent-seo/mcp-search-console-query-pull-openseo.png "Search Console through the OpenSEO MCP")
+
+然后是一条第 10.2 位、31 次展示的查询，文本以 "you are a keyword analysis bot at an adtech company. your task is to analyze the provided keyword" 开头，一路写了两千个字符。这不是人。这是另一家公司的 AI 代理，把自己系统提示词粘进了 Google，而 Google 把这个站点记成了它的排名页。
+
+会汇总表格的助手会把这一行也数进去。读表的人会笑一下然后排除它。AI 自动化专家 Mason McCumber 对你手里的工具有个恰切的形容：
+
+> The best way I can describe it is it's a teenager on steroids. Like, it's hopped up on G-Force and it's ready to go. But at the same time, like, it's a teenager at heart.
+
+他那期节目在 [Unscripted Small Business podcast](https://unscriptedsmallbusiness.com/mason-mccumber-on-ai-agents-agentic-workflows-building-smarter-business-systems-show-notes/) 上。数据到达的速度比你亲自取快得多。判断它意味着什么这件事没有变快，仍然归你。[哪些交给自动化，哪些留给人](/library/ai-agent-seo/what-to-automate)讲的就是这条线画在哪。
+
+## 用 OpenSEO MCP 跑起来
+
+把 Search Console 连到项目，把 [OpenSEO MCP](/docs/mcp) 连到你的助手。下面这条提示词就是上面五条中的第一条，附带了那一行数据证明必要的过滤步骤。
+
+```text
+Using the OpenSEO MCP on project [name]:
+
+1. Call get_project_context and tell me what the project already
+   knows: goal, positioning, competitors, key pages. If it is empty,
+   stop and ask me the four questions the seo-project-setup skill
+   asks.
+
+2. Pull Search Console performance for the last 3 months by query,
+   all rows. Exclude queries containing the brand name and any query
+   longer than 80 characters or containing "you are a" or a numeric
+   ID followed by a colon. Tell me how many rows you excluded and
+   show me three of them.
+
+3. Keep queries at average position 4 to 20 with at least 100
+   impressions. Sort by impressions. Show me the top 20 with clicks,
+   impressions and position.
+
+4. Pull the same period by query and page, and for the 20, tell me
+   which URL ranks and whether any query shows two of my URLs.
+
+5. Do not recommend content yet. Tell me which three of the 20 you
+   would want to look at first and why, in one line each.
+```
+
+第 2 步排除掉的行数就是那个信号。在上面那个站点上，它清掉了十几行本来会永远留在「触手可及」清单里的查询——停在第十位，等永远不会来的点击。
+
+## 助手负责取数；决定归你
+
+MCP 把助手从写手变成有权限的分析师。你花钱买的那些工具，大部分价值就兑现在一个你本来就开着的窗口里。它没有把助手变成那种知道两千字符的查询是机器人、知道没点击的第二名上面有个答案框、知道客户老板只读第一句话的人。这些留在你这里，本库的其余部分讲的就是怎么让它们留在这里。
+
+## SEO 用 MCP 常见问题
+
+### SEO 里的 MCP 是什么？
+
+Model Context Protocol，一个让 AI 助手调用外部工具并接收数据的标准。SEO MCP 服务器把 Search Console、关键词、SERP、外链、排名追踪和审计数据送进对话，让助手可以直接取数和分析，而不只是根据你粘贴的内容写作。
+
+### 哪些 AI 助手支持 OpenSEO MCP？
+
+Claude Code、Claude Desktop、Codex 和 Cursor，共用一份服务器配置。文档里有各自的接入方法。代理技能（描述 SEO 工作流的 SKILL.md 文件）随之一并安装。
+
+### 使用 MCP 花点数吗？
+
+Search Console 读取、URL 检查和审计读取不花点数。从数据服务商取数的调用——关键词指标、SERP 结果、域名与外链数据、排名检查——花点数，每个工具在运行前会说明成本。托管应用 $10 套餐含点数；自行部署直接向数据服务商付费。
+
+### AI 代理能自己做 SEO 吗？
+
+取数、过滤、排序、起草可以自己做。它分不出机器人查询和真人查询，判断不了一个排名值不值得要，也不知道业务会照哪个建议行动。这里的工作流在这些判断发生的步骤上保留一个人。
+
+### 接上 MCP 后第一件事跑什么？
+
+项目设置，然后拉一遍 Search Console 第 4 到 20 位、有真实展示量的查询，加上过滤机器人查询和垃圾的规则。它不花钱，产出的是其他所有工作流的起点清单。

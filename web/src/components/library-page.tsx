@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { DocsBody } from "fumadocs-ui/page";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
+import { siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 const KEYWORD_RESEARCH_LIBRARY = {
   name: "Keyword Research",
@@ -18,8 +19,28 @@ type LibrarySpokePageProps = {
   crumb: string;
   path: string;
   library?: LibraryRef;
+  locale?: SiteLocale;
   children: ReactNode;
 };
+
+const LIBRARY_COPY = {
+  en: {
+    root: "Strategy Library",
+    rootHref: "/library",
+    ctaTitle: "Run this strategy in OpenSEO",
+    ctaBody: "Run the MCP prompt in this guide with OpenSEO. OpenSEO is open source, free to try, and does not require a credit card.",
+    ctaStart: "Start with OpenSEO",
+    ctaBack: (name: string) => `Back to ${name}`,
+  },
+  "zh-cn": {
+    root: "策略库",
+    rootHref: "/zh-cn/library",
+    ctaTitle: "在 OpenSEO 里运行这条策略",
+    ctaBody: "用 OpenSEO 运行本指南中的 MCP 提示。OpenSEO 开源、可免费试用，不需要信用卡。",
+    ctaStart: "从 OpenSEO 开始",
+    ctaBack: (name: string) => `返回${name}`,
+  },
+} as const;
 
 export function LibrarySpokePage({
   title,
@@ -27,10 +48,12 @@ export function LibrarySpokePage({
   crumb,
   path,
   library = KEYWORD_RESEARCH_LIBRARY,
+  locale = "en",
   children,
 }: LibrarySpokePageProps) {
+  const copy = LIBRARY_COPY[locale];
   const breadcrumbLd = buildBreadcrumbJsonLd([
-    { name: "Strategy Library", path: "/library" },
+    { name: copy.root, path: copy.rootHref },
     { name: library.name, path: library.path },
     { name: crumb, path },
   ]);
@@ -43,14 +66,14 @@ export function LibrarySpokePage({
           className="text-sm text-[var(--color-brand-muted)]"
         >
           <a
-            href="/library"
+            href={siteHref(copy.rootHref, locale)}
             className="font-medium text-[var(--color-brand-accent)]"
           >
-            Strategy Library
+            {copy.root}
           </a>{" "}
           /{" "}
           <a
-            href={library.path}
+            href={siteHref(library.path, locale)}
             className="font-medium text-[var(--color-brand-accent)]"
           >
             {library.name}
@@ -71,7 +94,7 @@ export function LibrarySpokePage({
         {children}
       </DocsBody>
 
-      <LibrarySpokeCta library={library} />
+      <LibrarySpokeCta library={library} locale={locale} />
 
       <script
         type="application/ld+json"
@@ -82,31 +105,37 @@ export function LibrarySpokePage({
   );
 }
 
-function LibrarySpokeCta({ library }: { library: LibraryRef }) {
+function LibrarySpokeCta({
+  library,
+  locale,
+}: {
+  library: LibraryRef;
+  locale: SiteLocale;
+}) {
+  const copy = LIBRARY_COPY[locale];
   return (
     <section className="mt-14 rounded-xl border border-[var(--color-border-subtle)] bg-white p-6">
       <p className="text-xl font-semibold tracking-tight text-neutral-950">
-        Run this strategy in OpenSEO
+        {copy.ctaTitle}
       </p>
       <p className="mt-2 max-w-2xl text-sm leading-6 text-[var(--color-brand-muted)]">
-        Run the MCP prompt in this guide with OpenSEO. OpenSEO is open source,
-        free to try, and does not require a credit card.
+        {copy.ctaBody}
       </p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <a
           href="https://app.openseo.so/sign-up"
           className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
-          Start with OpenSEO
+          {copy.ctaStart}
           <span className="ml-2" aria-hidden="true">
             &rarr;
           </span>
         </a>
         <a
-          href={library.path}
+          href={siteHref(library.path, locale)}
           className="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-white px-4 text-sm font-medium text-neutral-950 transition-colors hover:border-neutral-950"
         >
-          Back to {library.name}
+          {copy.ctaBack(library.name)}
         </a>
       </div>
     </section>
