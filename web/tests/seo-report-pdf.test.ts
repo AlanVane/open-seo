@@ -63,14 +63,14 @@ it.each([
 
 it("keeps links to the site, its search results and OpenSEO", async () => {
   const { links } = await pdfOf(
-    "[pricing](https://www.example.com/pricing), [a rival](https://rival.example/x), [OpenSEO](https://openseo.so/pricing) and [by reference][own].\n\n[own]: https://example.com/about",
+    "[pricing](https://www.example.com/pricing), [a rival](https://rival.example/x), [OpenSEO](https://seodeck.dev/pricing) and [by reference][own].\n\n[own]: https://example.com/about",
   );
   expect(links).toEqual(
     new Set([
       ...OURS,
       "https://www.example.com/pricing",
       "https://rival.example/x",
-      "https://openseo.so/pricing",
+      "https://seodeck.dev/pricing",
       "https://example.com/about",
     ]),
   );

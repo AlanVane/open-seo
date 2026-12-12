@@ -296,7 +296,7 @@ function cacheStore(): Cache {
 
 function cacheRequest(tool: string, key: string): Request {
   return new Request(
-    `https://openseo.so/api/${tool}/${encodeURIComponent(key)}`,
+    `https://seodeck.dev/api/${tool}/${encodeURIComponent(key)}`,
   );
 }
 

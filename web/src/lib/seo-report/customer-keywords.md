@@ -6,7 +6,7 @@ license: MIT
 
 # Customer keywords
 
-Start from the customer, not the site's pages: who they are and their search intent, what they're trying to get done when they search. Brainstorm what that person types, measure it, check that Google serves those searches to the same person, and group what's left into families, one page each. Needs the OpenSEO MCP server connected (https://openseo.so).
+Start from the customer, not the site's pages: who they are and their search intent, what they're trying to get done when they search. Brainstorm what that person types, measure it, check that Google serves those searches to the same person, and group what's left into families, one page each. Needs the OpenSEO MCP server connected (https://seodeck.dev).
 
 For keywords competitors rank for and the site doesn't, use `keyword-gap` instead.
 

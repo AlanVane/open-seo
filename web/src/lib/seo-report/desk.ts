@@ -53,7 +53,7 @@ export type StoredReport = z.infer<typeof storedReportSchema>;
 export interface Ask {
   site: string;
   email: string;
-  /** Where the form was: openseo.so/seo-report, or a partner's hostname. */
+  /** Where the form was: seodeck.dev/seo-report, or a partner's hostname. */
   source: string;
   /** Hashes of the mailbox and the network, which the daily limits count. */
   mailbox: string;
