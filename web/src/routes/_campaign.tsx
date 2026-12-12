@@ -42,7 +42,7 @@ function CampaignLayout() {
                 it runs on to link to how it's used and how to opt out. Terms
                 are agreed to on the sign-up page. */}
             <a href="/privacy">Privacy</a>
-            <PrivacyChoicesLink />
+            <PrivacyChoicesLink locale="en" />
           </nav>
         </div>
       </footer>

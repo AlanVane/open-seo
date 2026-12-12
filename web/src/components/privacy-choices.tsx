@@ -1,6 +1,8 @@
 import { useLocation } from "@tanstack/react-router";
 import * as React from "react";
 import { trackMetaPageContent } from "@/lib/meta-pixel";
+import { privacyCopy } from "@/lib/site-copy";
+import { localeFromPath, type SiteLocale } from "@/lib/site-i18n";
 import {
   effectivePrivacyChoices,
   hasGlobalPrivacyControl,
@@ -27,6 +29,7 @@ export function PrivacyChoices() {
     "none",
   );
   const { pathname } = useLocation();
+  const copy = privacyCopy[localeFromPath(pathname)];
 
   // Moving between pages. The pixel isn't running yet for the page the visitor
   // landed on, so loadMetaPixel reports that one when it loads.
@@ -115,26 +118,24 @@ export function PrivacyChoices() {
 
   if (view === "partner") {
     return (
-      <Prompt onAnswer={(referrals) => save({ ...choices, referrals })}>
-        You came from a partner&apos;s link. Can we keep a 90-day cookie (Dub)
-        so they get credit if you sign up?
+      <Prompt copy={copy} onAnswer={(referrals) => save({ ...choices, referrals })}>
+        {copy.partnerPrompt}
       </Prompt>
     );
   }
 
   if (view === "ad") {
     return (
-      <Prompt onAnswer={(advertising) => save({ ...choices, advertising })}>
-        You came from one of our ads on Facebook or Instagram. Can Meta measure
-        whether it led to a sign-up, a setup step (adding a website, connecting
-        Search Console or an AI agent) or a subscription?
+      <Prompt copy={copy} onAnswer={(advertising) => save({ ...choices, advertising })}>
+        {copy.adPrompt}
       </Prompt>
     );
   }
 
   return (
-    <Panel className="max-w-md">
+    <Panel className="max-w-md" label={copy.panelLabel}>
       <ChoicesForm
+        copy={copy}
         initial={choices}
         onSave={save}
         onCancel={() => setView("none")}
@@ -144,10 +145,12 @@ export function PrivacyChoices() {
 }
 
 function ChoicesForm({
+  copy,
   initial,
   onSave,
   onCancel,
 }: {
+  copy: typeof privacyCopy.en;
   initial: Choices;
   onSave: (choices: Choices) => void;
   onCancel: () => void;
@@ -169,37 +172,33 @@ function ChoicesForm({
         onSave(draft);
       }}
     >
-      <p className="font-semibold text-neutral-900">Your privacy choices</p>
+      <p className="font-semibold text-neutral-900">{copy.dialogTitle}</p>
       <div className="mt-3 space-y-3">
         <ChoiceRow
-          label="Visit counts"
-          description="No cookies or IDs saved in your browser (Plausible and OpenAnalytics)."
+          label={copy.rows.visitCounts.label}
+          description={copy.rows.visitCounts.description}
           checked={countVisits}
           onChange={setCountVisits}
         />
         <ChoiceRow
-          label="Product analytics"
-          description="Usage analytics and session replays in the app, with all text hidden (PostHog)."
+          label={copy.rows.productAnalytics.label}
+          description={copy.rows.productAnalytics.description}
           checked={draft.analytics}
           onChange={(analytics) => setDraft({ ...draft, analytics })}
         />
         <ChoiceRow
-          label="Partner referrals"
+          label={copy.rows.partnerReferrals.label}
           description={
-            gpc
-              ? "Off because your browser sends Global Privacy Control."
-              : "A 90-day cookie that credits the partner who sent you (Dub)."
+            gpc ? copy.globalPrivacyControl : copy.rows.partnerReferrals.description
           }
           checked={draft.referrals && !gpc}
           disabled={gpc}
           onChange={(referrals) => setDraft({ ...draft, referrals })}
         />
         <ChoiceRow
-          label="Advertising"
+          label={copy.rows.advertising.label}
           description={
-            gpc
-              ? "Off because your browser sends Global Privacy Control."
-              : "Lets Meta measure which of our ads lead to sign-ups, setup steps (adding a website, connecting Search Console or an AI agent) and subscriptions (Meta Pixel)."
+            gpc ? copy.globalPrivacyControl : copy.rows.advertising.description
           }
           checked={draft.advertising && !gpc}
           disabled={gpc}
@@ -207,9 +206,9 @@ function ChoicesForm({
         />
       </div>
       <div className="mt-4 flex justify-end gap-2">
-        <PanelButton onClick={onCancel}>Cancel</PanelButton>
+        <PanelButton onClick={onCancel}>{copy.cancel}</PanelButton>
         <PanelButton type="submit" primary>
-          Save
+          {copy.save}
         </PanelButton>
       </div>
     </form>
@@ -242,11 +241,15 @@ function ChoiceRow(props: {
 
 // Bottom left on wider screens, clear of the page's centre column and the
 // Discord button; full width on phones.
-function Panel(props: { className: string; children: React.ReactNode }) {
+function Panel(props: {
+  className: string;
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div
       role="dialog"
-      aria-label="Privacy choices"
+      aria-label={props.label}
       className={`fixed inset-x-4 bottom-4 z-50 rounded-lg border border-neutral-300 bg-white p-4 text-sm text-neutral-700 shadow-lg sm:right-auto ${props.className}`}
     >
       {props.children}
@@ -255,17 +258,20 @@ function Panel(props: { className: string; children: React.ReactNode }) {
 }
 
 function Prompt(props: {
+  copy: typeof privacyCopy.en;
   children: React.ReactNode;
   onAnswer: (allow: boolean) => void;
 }) {
   return (
-    <Panel className="max-w-sm">
+    <Panel className="max-w-sm" label={props.copy.panelLabel}>
       <p>{props.children}</p>
       <div className="mt-3 flex justify-end gap-2">
         <PanelButton onClick={() => props.onAnswer(false)}>
-          No thanks
+          {props.copy.noThanks}
         </PanelButton>
-        <PanelButton onClick={() => props.onAnswer(true)}>Allow</PanelButton>
+        <PanelButton onClick={() => props.onAnswer(true)}>
+          {props.copy.allow}
+        </PanelButton>
       </div>
     </Panel>
   );
@@ -294,7 +300,7 @@ function PanelButton(props: {
   );
 }
 
-export function PrivacyChoicesLink() {
+export function PrivacyChoicesLink(props: { locale: SiteLocale }) {
   return (
     <button
       type="button"
@@ -303,7 +309,7 @@ export function PrivacyChoicesLink() {
         window.dispatchEvent(new Event(OPEN_PRIVACY_CHOICES_EVENT))
       }
     >
-      Your privacy choices
+      {privacyCopy[props.locale].link}
     </button>
   );
 }
