@@ -279,7 +279,7 @@ describe("an audit the site refused", () => {
     const text = await statusText({});
 
     expect(text).toContain("The site rate limited the crawler");
-    expect(text).toContain("https://openseo.so/docs/crawler");
+    expect(text).toContain("https://seodeck.dev/docs/crawler");
     expect(text).not.toContain("run_site_audit");
   });
 

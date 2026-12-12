@@ -54,7 +54,7 @@ export function ApiKeySettings() {
 
   const mcpUrl =
     typeof window === "undefined"
-      ? "https://app.openseo.so/mcp"
+      ? "https://app.seodeck.dev/mcp"
       : `${window.location.origin}/mcp`;
 
   const apiKeysQuery = useQuery({
@@ -191,7 +191,7 @@ export function ApiKeySettings() {
           {t("settings.apiKeysDescription")}{" "}
           <a
             className="o-ws-link"
-            href="https://openseo.so/docs/mcp"
+            href="https://seodeck.dev/docs/mcp"
             target="_blank"
             rel="noreferrer"
           >

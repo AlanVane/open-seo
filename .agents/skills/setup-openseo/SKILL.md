@@ -21,15 +21,15 @@ If I pasted this into a regular ChatGPT conversation (web or desktop app, not Co
 2. Sign in to OpenSEO and approve the connection.
 3. Start a new chat, select OpenSEO from the **+** menu, and send: "Use OpenSEO to check my connection and list my projects."
 
-The plugin connects only to hosted OpenSEO. If `https://app.openseo.so/mcp` is not on openseo.so (self-hosted), or the plugin isn't available for my account, point me to the custom connection steps in the [ChatGPT setup guide](https://openseo.so/docs/chatgpt#custom-connection) with that server URL. ChatGPT needs a publicly reachable HTTPS URL. If I'm in Codex, continue below.
+The plugin connects only to hosted OpenSEO. If `https://app.seodeck.dev/mcp` is not on seodeck.dev (self-hosted), or the plugin isn't available for my account, point me to the custom connection steps in the [ChatGPT setup guide](https://seodeck.dev/docs/chatgpt#custom-connection) with that server URL. ChatGPT needs a publicly reachable HTTPS URL. If I'm in Codex, continue below.
 
 ## 3. Install the plugin first
 
 The official plugin bundles MCP + SEO skills, with OpenSEO namespacing and shared updates.
 
-- **Codex:** follow the [plugin guide](https://openseo.so/docs/codex-plugin).
-- **Claude Code:** follow the [plugin guide](https://openseo.so/docs/claude-code-plugin).
-- **Claude Cowork, the Claude desktop app, or claude.ai:** you cannot install plugins from this chat, so don't run commands. Tell me to open **Customize** (in Cowork, the **Cowork** tab first) → **Plugins** → **+** or **Add** → **Add marketplace** → **Add from a repository**, enter `https://github.com/every-app/open-seo`, and install **OpenSEO**. Then I start a new task and type `/` to check that OpenSEO skills appear. If I already have a custom OpenSEO connector, have me remove it once the plugin signs in. Plugins need a paid plan, and the plugin connects only to hosted OpenSEO. On Free, skip it: have me add the [OpenSEO connector](https://claude.ai/directory/connectors/openseo) from Claude's directory (or search for OpenSEO under **Customize → Connectors**) and upload the [public skills](https://openseo.so/docs/skills/setup) in **Customize → Skills**. If `https://app.openseo.so/mcp` is not on openseo.so (self-hosted), skip it too: have me add that endpoint under **Customize → Connectors** → **Add custom connector** and upload the public skills the same way. Then continue at step 5.
+- **Codex:** follow the [plugin guide](https://seodeck.dev/docs/codex-plugin).
+- **Claude Code:** follow the [plugin guide](https://seodeck.dev/docs/claude-code-plugin).
+- **Claude Cowork, the Claude desktop app, or claude.ai:** you cannot install plugins from this chat, so don't run commands. Tell me to open **Customize** (in Cowork, the **Cowork** tab first) → **Plugins** → **+** or **Add** → **Add marketplace** → **Add from a repository**, enter `https://github.com/every-app/open-seo`, and install **OpenSEO**. Then I start a new task and type `/` to check that OpenSEO skills appear. If I already have a custom OpenSEO connector, have me remove it once the plugin signs in. Plugins need a paid plan, and the plugin connects only to hosted OpenSEO. On Free, skip it: have me add the [OpenSEO connector](https://claude.ai/directory/connectors/openseo) from Claude's directory (or search for OpenSEO under **Customize → Connectors**) and upload the [public skills](https://seodeck.dev/docs/skills/setup) in **Customize → Skills**. If `https://app.seodeck.dev/mcp` is not on seodeck.dev (self-hosted), skip it too: have me add that endpoint under **Customize → Connectors** → **Add custom connector** and upload the public skills the same way. Then continue at step 5.
 - **Other agents:** verify plugin compatibility in their current documentation.
 - Check the installed client's help before running commands.
 
@@ -37,8 +37,8 @@ The official plugin bundles MCP + SEO skills, with OpenSEO namespacing and share
 
 If the plugin is unsupported:
 
-- Add `https://app.openseo.so/mcp` using the [MCP guide](https://openseo.so/docs/mcp).
-- Install the [public SEO skills](https://openseo.so/docs/skills/setup) for this agent only.
+- Add `https://app.seodeck.dev/mcp` using the [MCP guide](https://seodeck.dev/docs/mcp).
+- Install the [public SEO skills](https://seodeck.dev/docs/skills/setup) for this agent only.
 - Do not copy internal repository skills or duplicate bundled skills.
 - If skills are unsupported, use MCP alone and link to the workflow guides.
 
@@ -46,7 +46,7 @@ For self-hosted OpenSEO, use its endpoint directly; the official plugin targets 
 
 ## 5. Sign in
 
-- **Hosted OpenSEO:** Prefer OAuth and let me approve login in my browser. If this client cannot use OAuth, send me to `https://app.openseo.so/settings` → API keys. Have me enter the key in the client's secret settings or environment, never chat or a repository.
+- **Hosted OpenSEO:** Prefer OAuth and let me approve login in my browser. If this client cannot use OAuth, send me to `https://app.seodeck.dev/settings` → API keys. Have me enter the key in the client's secret settings or environment, never chat or a repository.
 - **Self-hosted OpenSEO:** Follow the deployment's authentication instructions. A local server configured without authentication needs no OAuth or OpenSEO API key. For Cloudflare Access deployments, follow the self-hosting guide to configure Managed OAuth for the MCP client.
 - **Manual setup needed?** Use this agent’s current documentation and give only the steps I need to do myself.
 

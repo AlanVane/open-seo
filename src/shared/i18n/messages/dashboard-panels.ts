@@ -95,7 +95,7 @@ export const en = {
   "dashboard.setup.skills.withoutChats":
     "Paste this prompt into your agent to check your skills setup and pick one to try.",
   "dashboard.setup.skills.prompt":
-    "Check whether I have the OpenSEO skills set up in this agent. If not, walk me through installing them using https://openseo.so/docs/skills/setup. Then recommend the single most useful OpenSEO skill to try first{site} and show me how to run it.",
+    "Check whether I have the OpenSEO skills set up in this agent. If not, walk me through installing them using https://seodeck.dev/docs/skills/setup. Then recommend the single most useful OpenSEO skill to try first{site} and show me how to run it.",
   "dashboard.setup.skills.siteSuffix": " for {domain}",
   "dashboard.setup.skills.browse": "Browse skills",
 } as const;
@@ -189,7 +189,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "dashboard.setup.skills.withoutChats":
     "把这段提示词粘贴给你的 Agent，检查技能配置并选一个试试。",
   "dashboard.setup.skills.prompt":
-    "检查我是否已在这个 Agent 中配置 OpenSEO 技能。如果没有，请按 https://openseo.so/docs/skills/setup 引导我安装。然后推荐一个最值得先试的 OpenSEO 技能{site}，并演示如何运行。",
+    "检查我是否已在这个 Agent 中配置 OpenSEO 技能。如果没有，请按 https://seodeck.dev/docs/skills/setup 引导我安装。然后推荐一个最值得先试的 OpenSEO 技能{site}，并演示如何运行。",
   "dashboard.setup.skills.siteSuffix": "（针对 {domain}）",
   "dashboard.setup.skills.browse": "浏览技能",
 };

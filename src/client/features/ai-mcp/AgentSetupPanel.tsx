@@ -4,7 +4,7 @@ import { CopyButton } from "@/client/components/optic";
 import type { BtnVariant } from "@/client/components/optic/Button";
 import { useT } from "@/client/i18n/I18nProvider";
 
-export const AGENT_SETUP_DOCS_URL = "https://openseo.so/docs/agent-setup";
+export const AGENT_SETUP_DOCS_URL = "https://seodeck.dev/docs/agent-setup";
 
 export function AgentSetupPanel({
   prompt,
