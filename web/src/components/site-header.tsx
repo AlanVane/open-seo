@@ -3,7 +3,14 @@ import { useEffect, useState } from "react";
 import { APP_SIGN_IN_URL } from "@/lib/app-url";
 import { featureGroupsFor } from "@/lib/feature-pages.zh-cn";
 import { chromeCopy } from "@/lib/site-copy";
-import { localeFromPath, siteHref, type SiteLocale } from "@/lib/site-i18n";
+import {
+  LOCALE_NAMES,
+  localeFromPath,
+  localeHref,
+  otherLocale,
+  siteHref,
+  type SiteLocale,
+} from "@/lib/site-i18n";
 
 function GitHubIcon({ size = 18 }: { size?: number }) {
   return (
@@ -69,11 +76,34 @@ function ArrowRightIcon({ size = 22 }: { size?: number }) {
   );
 }
 
+function GlobeIcon({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M3 12h18" />
+      <path d="M12 3a15 15 0 0 1 0 18a15 15 0 0 1 0-18z" />
+    </svg>
+  );
+}
+
 export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { pathname } = useLocation();
   const locale = localeFromPath(pathname);
   const copy = chromeCopy[locale];
+  // Only pages that exist in the other language get a switch, so it never
+  // lands on the English page under a Chinese URL.
+  const switchTo = localeHref(pathname, otherLocale(locale));
 
   // Ordered by how often mobile visitors open them. Skills, Strategy Library
   // and Blog stay reachable from Docs, the footer and the desktop nav.
@@ -131,6 +161,15 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
           </div>
 
           <div className="ml-auto flex items-center justify-end gap-2 sm:gap-3">
+            {switchTo ? (
+              <Link
+                to={switchTo}
+                className="hidden h-9 items-center gap-1.5 px-2 text-sm font-medium text-neutral-600 transition-colors hover:text-neutral-900 md:inline-flex"
+              >
+                <GlobeIcon />
+                {LOCALE_NAMES[otherLocale(locale)]}
+              </Link>
+            ) : null}
             <button
               type="button"
               aria-label={mobileMenuOpen ? copy.closeMenu : copy.openMenu}
@@ -177,6 +216,21 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
                   </span>
                 </a>
               ))}
+              {switchTo ? (
+                <Link
+                  to={switchTo}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-15 items-center justify-between gap-4 border-b border-[#ded9d2] text-[28px] font-medium tracking-[-0.02em] text-neutral-900 transition-colors active:text-neutral-500"
+                >
+                  <span className="flex items-center gap-3">
+                    <GlobeIcon size={26} />
+                    {LOCALE_NAMES[otherLocale(locale)]}
+                  </span>
+                  <span className="text-neutral-400">
+                    <ArrowRightIcon />
+                  </span>
+                </Link>
+              ) : null}
             </nav>
 
             <div className="mt-8 grid gap-3">
