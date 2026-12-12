@@ -21,13 +21,13 @@ import {
   TrustpilotRating,
   TrustpilotReviews,
 } from "@/components/trustpilot";
+import { APP_ORIGIN, APP_SIGN_UP_URL } from "@/lib/app-url";
 import { featurePagesFor } from "@/lib/feature-pages.zh-cn";
 import { siteHref, type SiteLocale } from "@/lib/site-i18n";
 import { getAgentSetupPrompt } from "../../../../src/client/features/ai-mcp/agentSetupPrompt";
 import { landingCopy, type LandingCopy } from "./copy";
 import "./landing-page.css";
 
-export const SIGNUP_URL = "https://app.openseo.so/sign-up";
 export const PRODUCT_HUNT_URL =
   "https://www.producthunt.com/products/openseo?launch=openseo";
 const GITHUB_URL = "https://github.com/every-app/open-seo";
@@ -197,7 +197,7 @@ export function Container({
 }
 
 export function ArrowCta({
-  href = SIGNUP_URL,
+  href = APP_SIGN_UP_URL,
   className = "itc-btn itc-btn-primary",
   children = "Start enjoying SEO",
   size = "md",
@@ -541,7 +541,7 @@ export function SkillsList({
   );
 }
 
-const SETUP_PROMPT = getAgentSetupPrompt("https://app.openseo.so");
+const SETUP_PROMPT = getAgentSetupPrompt(APP_ORIGIN);
 
 export function CopySetupPrompt({
   size = "md",
@@ -682,7 +682,7 @@ export function McpTerminal() {
           {"\n"}
           <span className="t-orange">↳</span>
           <span className="t-dim"> View data in app: </span>
-          <span className="t-bright">app.openseo.so/keywords</span>
+          <span className="t-bright">seo.alanpally.com/keywords</span>
         </code>
       </pre>
     </div>
@@ -1035,7 +1035,7 @@ function beyondData(c: LandingCopy) {
       ],
       link: {
         label: c.beyond.cards.agentReports.linkLabel,
-        href: "https://app.openseo.so/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY",
+        href: "https://seo.alanpally.com/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY",
       },
     },
   ];

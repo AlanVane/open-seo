@@ -5,6 +5,7 @@ import OpenSourceSeoContent, {
   frontmatter as openSourceSeoFrontmatter,
 } from "../../../content/marketing/open-source-seo.md";
 import { buildPageSeo } from "@/lib/seo";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 const GITHUB_URL = "https://github.com/every-app/open-seo";
 
@@ -69,7 +70,7 @@ function OpenSourceSeoPage() {
             View the code on GitHub
           </a>
           <a
-            href="https://app.openseo.so/sign-up"
+            href={APP_SIGN_UP_URL}
             className="inline-flex h-10 items-center justify-center rounded-lg border border-[var(--color-border-subtle)] bg-white px-4 text-sm font-medium text-neutral-950 transition-colors hover:border-neutral-950"
           >
             Try the hosted app
@@ -98,7 +99,7 @@ function OpenSourceSeoCta() {
       </p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <a
-          href="https://app.openseo.so/sign-up"
+          href={APP_SIGN_UP_URL}
           className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           Try OpenSEO

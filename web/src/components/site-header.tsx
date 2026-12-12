@@ -1,5 +1,6 @@
 import { Link, useLocation } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { APP_SIGN_IN_URL } from "@/lib/app-url";
 import { featureGroupsFor } from "@/lib/feature-pages.zh-cn";
 import { chromeCopy } from "@/lib/site-copy";
 import { localeFromPath, siteHref, type SiteLocale } from "@/lib/site-i18n";
@@ -152,7 +153,7 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
               </span>
             </a>
             <a
-              href="https://app.openseo.so/sign-in"
+              href={APP_SIGN_IN_URL}
               className="hidden h-9 items-center gap-2 border-l border-[#ded9d2] pl-5 text-sm font-medium text-neutral-900 transition-colors hover:text-neutral-600 md:inline-flex"
             >
               {copy.signIn} <span aria-hidden="true">↗</span>
@@ -180,14 +181,14 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
 
             <div className="mt-8 grid gap-3">
               <a
-                href="https://app.openseo.so/sign-in"
+                href={APP_SIGN_IN_URL}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex h-13 items-center justify-center rounded-xl bg-neutral-950 px-3 text-base font-medium text-white transition-colors hover:bg-neutral-800"
               >
                 {copy.tryOpenSeo}
               </a>
               <a
-                href="https://app.openseo.so/sign-in"
+                href={APP_SIGN_IN_URL}
                 onClick={() => setMobileMenuOpen(false)}
                 className="flex h-13 items-center justify-center rounded-xl border border-[#ded9d2] bg-white px-3 text-base font-medium text-neutral-800 transition-colors hover:border-neutral-900"
               >

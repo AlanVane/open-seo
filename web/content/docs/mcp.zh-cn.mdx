@@ -12,12 +12,12 @@ OpenSEO MCP 让兼容的 AI 客户端调用 OpenSEO 工具：关键词研究、S
 其他客户端使用托管 MCP 服务器地址：
 
 ```txt
-https://app.openseo.so/mcp
+https://seo.alanpally.com/mcp
 ```
 
 首次连接会跳转到 OpenSEO 登录页。授权完成后，你的 MCP 客户端就能以你批准的项目上下文和账户权限调用 OpenSEO 工具。无界面环境和 CI 请改用 [API 密钥连接](#connect-with-an-api-key)。
 
-最新的设置界面和可复制的端点地址，见 [OpenSEO 的 Agent 设置页](https://app.openseo.so/ai)。
+最新的设置界面和可复制的端点地址，见 [OpenSEO 的 Agent 设置页](https://seo.alanpally.com/ai)。
 
 设置提示词、插件命令和技能更新，见 [Agent 设置](/docs/agent-setup)。
 
@@ -44,7 +44,7 @@ https://app.openseo.so/mcp
 {
   "mcpServers": {
     "openseo": {
-      "url": "https://app.openseo.so/mcp"
+      "url": "https://seo.alanpally.com/mcp"
     }
   }
 }
@@ -56,12 +56,12 @@ https://app.openseo.so/mcp
 
 在无界面环境、CI 或不方便走 OAuth 的客户端里，可以使用 API 密钥。API 密钥与个人绑定：Agent 用你的密钥做的任何操作，都等同于你在创建密钥时所在工作区的身份。
 
-在 [OpenSEO 应用](https://app.openseo.so/settings)中打开 **Settings -> API keys**，创建密钥并在生成后立即复制，它只显示这一次。
+在 [OpenSEO 应用](https://seo.alanpally.com/settings)中打开 **Settings -> API keys**，创建密钥并在生成后立即复制，它只显示这一次。
 
 Claude Code 运行：
 
 ```bash
-claude mcp add --transport http --scope user openseo https://app.openseo.so/mcp --header "Authorization: Bearer oseo_YOUR_KEY"
+claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp --header "Authorization: Bearer oseo_YOUR_KEY"
 ```
 
 Cursor 在 `mcp.json` 的服务器条目里加 `headers`：
@@ -70,7 +70,7 @@ Cursor 在 `mcp.json` 的服务器条目里加 `headers`：
 {
   "mcpServers": {
     "openseo": {
-      "url": "https://app.openseo.so/mcp",
+      "url": "https://seo.alanpally.com/mcp",
       "headers": {
         "Authorization": "Bearer oseo_YOUR_KEY"
       }
@@ -83,14 +83,14 @@ Codex CLI 把密钥放进环境变量再引用：
 
 ```bash
 export OPENSEO_API_KEY=oseo_YOUR_KEY
-codex mcp add openseo --url https://app.openseo.so/mcp --bearer-token-env-var OPENSEO_API_KEY
+codex mcp add openseo --url https://seo.alanpally.com/mcp --bearer-token-env-var OPENSEO_API_KEY
 ```
 
 任何支持自定义 HTTP 头的客户端都可以发送 `Authorization: Bearer oseo_YOUR_KEY` 或 `x-api-key: oseo_YOUR_KEY`。
 
 ## 工作区与撤销授权
 
-OAuth 连接和 API 密钥都绑定在授权或创建时所用的工作区。要在另一个工作区使用 OpenSEO，重新连接并在授权页选择该工作区，或者先在应用里切换过去再创建密钥。要断开某个 Agent，打开 [Settings](https://app.openseo.so/settings)，在 **Connected agents** 下选择 **Disconnect**。要撤销密钥，在 **API keys** 下选择 **Revoke key**。被断开的 Agent 需要重新登录才能继续调用 OpenSEO。
+OAuth 连接和 API 密钥都绑定在授权或创建时所用的工作区。要在另一个工作区使用 OpenSEO，重新连接并在授权页选择该工作区，或者先在应用里切换过去再创建密钥。要断开某个 Agent，打开 [Settings](https://seo.alanpally.com/settings)，在 **Connected agents** 下选择 **Disconnect**。要撤销密钥，在 **API keys** 下选择 **Revoke key**。被断开的 Agent 需要重新登录才能继续调用 OpenSEO。
 
 ## 可用工具
 
@@ -116,7 +116,7 @@ OpenSEO MCP 连接好之后，接着[设置 OpenSEO Agent Skills](/docs/skills/s
 
 ## 故障排查
 
-客户端连不上时，检查服务器地址是否恰好是 `https://app.openseo.so/mcp`。
+客户端连不上时，检查服务器地址是否恰好是 `https://seo.alanpally.com/mcp`。
 
 授权失败时，在客户端里断开 OpenSEO 服务器，重新添加，再走一遍登录流程。
 

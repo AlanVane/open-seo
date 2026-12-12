@@ -35,11 +35,11 @@ OpenSEO 的计费与你的 ChatGPT 订阅相互独立。Codex 访问权限见 [O
 3. 打开 **Plugins**，选 **+**，再选 **Create MCP App**。旧界面的版本找 **Settings → Apps → Advanced settings → Developer mode**，然后 **Create** 或 **Add custom app**。
 4. 填入以下信息：
 
-   | 字段           | 值                           |
-   | -------------- | ---------------------------- |
-   | Name           | `OpenSEO`                    |
-   | Server URL     | `https://app.openseo.so/mcp` |
-   | Authentication | `OAuth`                      |
+   | 字段           | 值                              |
+   | -------------- | ------------------------------- |
+   | Name           | `OpenSEO`                       |
+   | Server URL     | `https://seo.alanpally.com/mcp` |
+   | Authentication | `OAuth`                         |
 
    URL 要完整输入，包括 `https://`。这些设置针对托管版 OpenSEO。自托管实例请用可公网访问、支持 ChatGPT 所需认证方式的 HTTPS 端点；ChatGPT 网页版无法访问 localhost 地址。按[自托管指南](/docs/self-hosting)操作，或者改用本地 Codex 连接。
 
@@ -85,7 +85,7 @@ OpenSEO 插件还包含 SEO 技能，比如 SEO Audit。`@` 菜单显示的是 O
 | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | OpenSEO 插件不可用                               | 取决于你的 ChatGPT 套餐、工作区和地区。工作区套餐让管理员放行。否则添加[自定义连接](#custom-connection)。                                  |
 | 没有 Developer mode 或 Create MCP App 选项       | 检查 **Settings → Security and login** 和 **Settings → Plugins → Developer mode**。工作区套餐询问管理员是否允许自定义连接。                |
-| "Error fetching OAuth configuration: Unsafe URL" | 服务器 URL 完整输入 `https://app.openseo.so/mcp`，不要带空格。缺 `https://` 的 URL 会被拒。                                                |
+| "Error fetching OAuth configuration: Unsafe URL" | 服务器 URL 完整输入 `https://seo.alanpally.com/mcp`，不要带空格。缺 `https://` 的 URL 会被拒。                                             |
 | ChatGPT 要求 client ID 或 secret                 | 保持 OAuth，等它自动发现。有 Advanced OAuth settings 就打开，提供 DCR（动态客户端注册）就用。托管版 OpenSEO 不需要你提供自己的客户端凭据。 |
 | 登录窗口一直不出现                               | 允许登录窗口弹出，然后从 OpenSEO 连接的详情里重新认证。                                                                                    |
 | 登录成功但工具不可用                             | 按提示完成插件安装，开新对话，从工具菜单选 OpenSEO。                                                                                       |

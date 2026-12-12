@@ -1,10 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { toolComponentCopy } from "@/lib/free-tools/copy";
-import { trackTool } from "@/lib/free-tools/analytics";
 import { FIELD_CLASS, FieldLabel } from "@/lib/free-tools/form";
 import type { SiteLocale } from "@/lib/site-i18n";
 
-const TOOL = "serp-simulator";
 const DESKTOP_TITLE_WIDTH = 600;
 const TITLE_FONT = "20px Arial, sans-serif";
 const EXAMPLE_URL = "https://openseo.so/serp-simulator";
@@ -19,7 +17,6 @@ export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
   const [device, setDevice] = useState<"desktop" | "mobile">("desktop");
   const [titleWidth, setTitleWidth] = useState<number | null>(null);
   const canvas = useRef<HTMLCanvasElement | null>(null);
-  const editTracked = useRef(false);
 
   useEffect(() => {
     canvas.current ??= document.createElement("canvas");
@@ -28,13 +25,6 @@ export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
     context.font = TITLE_FONT;
     setTitleWidth(Math.round(context.measureText(title).width));
   }, [title]);
-
-  const trackFirstEdit = () => {
-    if (editTracked.current) return;
-    editTracked.current = true;
-    trackTool("tool_run", TOOL);
-    trackTool("tool_result", TOOL);
-  };
 
   const displayUrl = url.replace(/^https?:\/\//, "").replace(/\/+$/, "");
   const [host, ...segments] = displayUrl.split("/");
@@ -58,7 +48,6 @@ export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
               maxLength={300}
               value={title}
               onChange={(e) => {
-                trackFirstEdit();
                 setTitle(e.target.value);
               }}
               className={`mt-1 ${FIELD_CLASS}`}
@@ -82,7 +71,6 @@ export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
               maxLength={1000}
               value={description}
               onChange={(e) => {
-                trackFirstEdit();
                 setDescription(e.target.value);
               }}
               className={`mt-1 ${FIELD_CLASS} h-auto py-2.5`}
@@ -103,8 +91,7 @@ export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
                 spellCheck={false}
                 value={url}
                 onChange={(e) => {
-                  trackFirstEdit();
-                  setUrl(e.target.value);
+                    setUrl(e.target.value);
                 }}
                 className={`mt-1 ${FIELD_CLASS}`}
               />

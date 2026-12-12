@@ -1,5 +1,7 @@
 // Where a report's links may go, and the links the tool itself makes.
 
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
+
 const OPENSEO = "openseo.so";
 
 /** Whether `host` is `site` or a name under it, so app.example.com counts as example.com. */
@@ -37,7 +39,7 @@ export const reportPath = (token: string) => `/seo-report/r/${token}`;
  * email, or the report itself.
  */
 export function signupUrl(site: string, from: string) {
-  const url = new URL("https://app.openseo.so/sign-up");
+  const url = new URL(APP_SIGN_UP_URL);
   url.searchParams.set("domain", site);
   url.searchParams.set("utm_source", "seo-report");
   url.searchParams.set("utm_medium", "email");

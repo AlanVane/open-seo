@@ -1,5 +1,4 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { PrivacyChoicesLink } from "@/components/privacy-choices";
 import { SocialLinks } from "@/components/social-links";
 import { featureGroupsFor } from "@/lib/feature-pages.zh-cn";
 import { freeToolList } from "@/lib/free-tools/tool-pages";
@@ -139,7 +138,6 @@ export function SiteFooter({ className }: { className?: string }) {
             </a>
             <Link to="/privacy">{copy.privacy}</Link>
             <Link to="/terms-and-conditions">{copy.terms}</Link>
-            <PrivacyChoicesLink locale={locale} />
           </div>
         </div>
       </div>

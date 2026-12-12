@@ -16,7 +16,7 @@ OpenSEO-Audit/1.0
 来自 OpenSEO 托管应用的请求还带 [Web Bot Auth](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/) 签名，这是一种 HTTP 消息签名标准。user agent 可以伪造，签名不能。公钥公布在：
 
 ```
-https://app.openseo.so/.well-known/http-message-signatures-directory
+https://seo.alanpally.com/.well-known/http-message-signatures-directory
 ```
 
 爬虫跑在 Cloudflare Workers 上，没有固定 IP。验证它请用签名，不要用 IP 列表。

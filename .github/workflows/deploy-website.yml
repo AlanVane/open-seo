@@ -1,7 +1,7 @@
 name: Deploy website
 
-# Deploys web/ (the openseo.so marketing site, worker `open-seo-landing`).
-# Maintainer setup: docs/maintainers/production-deployment.md
+# Deploys web/ (the marketing site, worker `open-seo-landing`).
+# Maintainer setup: docs/maintainers/web-deployment-checklist.md
 on:
   push:
     branches: [main]
@@ -24,17 +24,15 @@ concurrency:
 
 jobs:
   deploy:
-    # The public mirror must not deploy. Only main may use the production
-    # environment's credentials.
+    # Only this fork's main may use the production environment's credentials.
     if: >-
-      (github.repository == 'bensenescu/open-seo' ||
-      github.repository == 'every-app/private-open-seo') &&
+      github.repository == 'AlanVane/open-seo' &&
       github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment:
       name: production
-      url: https://openseo.so
+      url: https://${{ vars.WEBSITE_DOMAIN }}
     defaults:
       run:
         working-directory: web
@@ -52,12 +50,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.WEBSITE_TURNSTILE_SITE_KEY }}
+          # The hostname this deployment serves, without the scheme. It also
+          # becomes SITE_URL below, so canonical links and the sitemap name
+          # this deployment instead of the upstream site.
+          WEBSITE_DOMAIN: ${{ vars.WEBSITE_DOMAIN }}
         run: |
           # The site key is inlined by vite build; the worker's runtime secrets
           # (TURNSTILE_SECRET_KEY, DATAFORSEO_API_KEY, ...) are set once with
           # `wrangler secret put` and survive deploys, so they are not needed here.
           failed=0
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_TURNSTILE_SITE_KEY; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID VITE_TURNSTILE_SITE_KEY WEBSITE_DOMAIN; do
             if [[ -z "${!name}" ]]; then
               echo "::error::Missing production secret or variable: $name"
               failed=1
@@ -89,6 +91,7 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           VITE_TURNSTILE_SITE_KEY: ${{ vars.WEBSITE_TURNSTILE_SITE_KEY }}
+          SITE_URL: https://${{ vars.WEBSITE_DOMAIN }}
           # The API application the app uses for review invitations. Without
           # these the site shows no Trustpilot content.
           TRUSTPILOT_API_KEY: ${{ secrets.TRUSTPILOT_API_KEY }}

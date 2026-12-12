@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { APP_ORIGIN } from "@/lib/app-url";
 import { getAgentSetupPrompt } from "../../../src/client/features/ai-mcp/agentSetupPrompt";
 import { ONE_CLICK_INSTALLS } from "../../../src/client/features/ai-mcp/agentInstalls";
 
 const BUTTON_CLASS =
   "inline-flex h-10 items-center gap-2 rounded-md border border-fd-border px-4 text-sm font-medium text-fd-foreground no-underline transition-colors hover:border-fd-foreground";
 
-const SETUP_PROMPT = getAgentSetupPrompt("https://app.openseo.so");
+const SETUP_PROMPT = getAgentSetupPrompt(APP_ORIGIN);
 
 // The app's "Add to ChatGPT" and "Add to Claude" links, with its icons. Each
 // page passes its own button classes so the links match the buttons around them.

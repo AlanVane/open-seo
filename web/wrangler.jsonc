@@ -8,10 +8,12 @@
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "main": "./src/worker.ts",
   "vars": {
-    "FREE_TOOLS_DAILY_BUDGET_USD": "100",
+    "FREE_TOOLS_DAILY_BUDGET_USD": "1",
     // The SEO report tool (docs/maintainers/free-seo-report.md).
     // Other sites whose own forms may submit to it, comma-separated origins.
-    "SEO_REPORT_PARTNER_ORIGINS": "https://sfseo.dev",
+    // Empty: no partner form may spend this deployment's model budget. Add an
+    // origin back only when that partner really should submit here.
+    "SEO_REPORT_PARTNER_ORIGINS": "",
     // The OpenRouter model that writes a report, and its reasoning effort.
     // The model must be one priced in SEO_REPORT_MODEL_PRICES
     // (src/lib/free-tools/spend.ts): a report counts its spend from that.
@@ -39,8 +41,10 @@
     "directory": "./dist/client",
     "html_handling": "drop-trailing-slash",
   },
-  "workers_dev": true,
-  "preview_urls": true,
+  // Both off: a workers.dev or preview URL serves the same site outside the
+  // routes below, so anything protecting those routes misses it.
+  "workers_dev": false,
+  "preview_urls": false,
   "observability": {
     "enabled": true,
     "logs": {
@@ -50,11 +54,7 @@
   },
   "routes": [
     {
-      "pattern": "openseo.so",
-      "custom_domain": true,
-    },
-    {
-      "pattern": "www.openseo.so",
+      "pattern": "seodeck.dev",
       "custom_domain": true,
     },
   ],

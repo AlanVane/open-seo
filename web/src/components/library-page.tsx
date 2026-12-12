@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { DocsBody } from "fumadocs-ui/page";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import { buildBreadcrumbJsonLd } from "@/lib/seo";
 import { siteHref, type SiteLocale } from "@/lib/site-i18n";
 
@@ -123,7 +124,7 @@ function LibrarySpokeCta({
       </p>
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <a
-          href="https://app.openseo.so/sign-up"
+          href={APP_SIGN_UP_URL}
           className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           {copy.ctaStart}

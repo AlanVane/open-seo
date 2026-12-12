@@ -13,6 +13,7 @@ import type {
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
+import { SITE_URL } from "@/lib/seo";
 import type { StoredReport } from "./desk";
 import { mayLink, signupUrl } from "./links";
 import type { Move } from "./plan";
@@ -650,7 +651,7 @@ function document(
         columns: [
           {
             text: "OpenSEO",
-            link: "https://openseo.so/",
+            link: `${SITE_URL}/`,
             fontSize: 15,
             bold: true,
             characterSpacing: -0.6,

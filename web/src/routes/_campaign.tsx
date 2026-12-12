@@ -1,7 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
-import { SIGNUP_URL } from "@/components/landing/landing-page";
-import { PrivacyChoicesLink } from "@/components/privacy-choices";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 /**
  * Layout for paid-traffic landing pages. No site navigation: each page brings
@@ -37,12 +36,9 @@ function CampaignLayout() {
         <div className="itc-container">
           <p style={{ margin: 0 }}>© 2026 Every App, Inc.</p>
           <nav aria-label="Legal">
-            {/* The only links that leave the page besides sign-up. The pixel
-                can load here, and Meta's Business Tools Terms want every page
-                it runs on to link to how it's used and how to opt out. Terms
-                are agreed to on the sign-up page. */}
+            {/* The only links that leave the page besides sign-up. Terms are
+                agreed to on the sign-up page. */}
             <a href="/privacy">Privacy</a>
-            <PrivacyChoicesLink locale="en" />
           </nav>
         </div>
       </footer>
@@ -51,11 +47,9 @@ function CampaignLayout() {
 }
 
 /**
- * Count sign-up clicks as a Plausible goal, which Plausible attributes to the
- * visit's campaign, and carry the ad's UTM tags onto the sign-up link so a
- * completed signup can be tied back to the campaign that sent it. Rewrites the
- * link at click time, so it also covers links that render later, like the free
- * tool's upsell.
+ * Carry the ad's UTM tags onto the sign-up link so a completed signup can be
+ * tied back to the campaign that sent it. Rewrites the link at click time, so
+ * it also covers links that render later, like the free tool's upsell.
  */
 function useTrackSignupClicks() {
   useEffect(() => {
@@ -66,12 +60,9 @@ function useTrackSignupClicks() {
     const onClick = (event: MouseEvent) => {
       if (!(event.target instanceof Element)) return;
       const link = event.target.closest<HTMLAnchorElement>(
-        `a[href^="${SIGNUP_URL}"]`,
+        `a[href^="${APP_SIGN_UP_URL}"]`,
       );
       if (!link) return;
-      // Cookieless, like the rest of the site's visit statistics.
-      const plausible: unknown = Reflect.get(window, "plausible");
-      if (typeof plausible === "function") plausible("Start trial click");
       if (utm.length === 0) return;
       const url = new URL(link.href);
       for (const [key, value] of utm) url.searchParams.set(key, value);

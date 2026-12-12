@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { trackTool } from "@/lib/free-tools/analytics";
 import type { ToolStatus } from "@/lib/free-tools/form";
 
 /**
@@ -15,7 +14,6 @@ export function useToolRun<T>(tool: string, path: string) {
     if (!turnstileToken) return;
     setStatus("loading");
     setErrorMessage("");
-    trackTool("tool_run", tool);
     try {
       const res = await fetch(path, {
         method: "POST",
@@ -32,7 +30,6 @@ export function useToolRun<T>(tool: string, path: string) {
       }
       setResult(data as T);
       setStatus("done");
-      trackTool("tool_result", tool);
     } catch (err) {
       setStatus("error");
       setErrorMessage(

@@ -84,6 +84,6 @@ AI 的回答每次运行都不一样。同一个问题问两次，可能得到�
 
 ## 开始使用
 
-在 [OpenSEO](https://app.openseo.so) 打开一个项目，进入 **Prompt Tracking**。如果该项目还没设置 AI 可见性，点 **Start research**：OpenSEO 会调研你的网站，补全缺失的业务概况和竞争对手供你审核，并起草几个主题和初始提示词。在你点 **Run now** 或设置排期之前，什么都不会被检查。
+在 [OpenSEO](https://seo.alanpally.com) 打开一个项目，进入 **Prompt Tracking**。如果该项目还没设置 AI 可见性，点 **Start research**：OpenSEO 会调研你的网站，补全缺失的业务概况和竞争对手供你审核，并起草几个主题和初始提示词。在你点 **Run now** 或设置排期之前，什么都不会被检查。
 
 [AI 可见性指南](/docs/ai-visibility)讲解了每项设置。如果有东西不符合你的预期，[告诉我们](/support)。

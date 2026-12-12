@@ -7,7 +7,7 @@ import {
   type SiteLocale,
 } from "@/lib/site-i18n";
 
-const DEFAULT_SITE_URL = "https://openseo.so";
+const DEFAULT_SITE_URL = "https://seodeck.dev";
 const DEFAULT_SOCIAL_IMAGE_PATH = "/social-card.jpg";
 const DEFAULT_SOCIAL_IMAGE_ALT = "OpenSEO product preview";
 

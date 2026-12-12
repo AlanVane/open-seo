@@ -5,6 +5,7 @@ import AhrefsPricingContent, {
   frontmatter,
 } from "../../../content/marketing/ahrefs-pricing.mdx";
 import { buildPageSeo, SITE_URL, toCanonicalUrl } from "@/lib/seo";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 const PATH = "/ahrefs-pricing";
 // Every price on this page was verified against ahrefs.com/pricing,
@@ -77,7 +78,7 @@ function AhrefsPricingPage() {
         </p>
         <div className="mt-5">
           <a
-            href="https://app.openseo.so/sign-up"
+            href={APP_SIGN_UP_URL}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             Start free trial

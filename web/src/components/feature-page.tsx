@@ -1,3 +1,4 @@
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import type { FeaturePage } from "@/lib/feature-pages";
 import { buildBreadcrumbJsonLd, SITE_URL, toCanonicalUrl } from "@/lib/seo";
 import type { SiteLocale } from "@/lib/site-i18n";
@@ -24,7 +25,7 @@ export function FeaturePageTemplate({ page, locale = "en" }: FeaturePageProps) {
         </p>
         <div className="mt-5">
           <a
-            href="https://app.openseo.so/sign-up"
+            href={APP_SIGN_UP_URL}
             className="inline-flex h-11 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             {copy.tryCta}
@@ -151,7 +152,7 @@ export function FeaturePageTemplate({ page, locale = "en" }: FeaturePageProps) {
         </p>
         <div className="mt-4">
           <a
-            href="https://app.openseo.so/sign-up"
+            href={APP_SIGN_UP_URL}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             {copy.tryCta}

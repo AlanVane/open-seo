@@ -3,6 +3,7 @@ import { freeToolList } from "@/lib/free-tools/tool-pages";
 import { freeToolsZh, toolsHubZh } from "@/lib/free-tools/tool-pages.zh-cn";
 import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { siteHref } from "@/lib/site-i18n";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 export const Route = createFileRoute("/_marketing/zh-cn/tools")({
   head: () =>
@@ -98,7 +99,7 @@ function ToolsPage() {
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <a
-            href="https://app.openseo.so/sign-up"
+            href={APP_SIGN_UP_URL}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             {toolsHubZh.tryCta}
