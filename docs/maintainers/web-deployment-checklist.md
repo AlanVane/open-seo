@@ -8,24 +8,24 @@ app 继续留在 `https://app.seodeck.dev`。营销站不能使用同一个主�
 
 只填写非敏感值。密钥不要写进本文件，也不要提交到仓库，直接填到 GitHub Environment 或 Cloudflare。
 
-| 项目                       | 填写值                          | 说明                                                                            |
-| -------------------------- | ------------------------------- | ------------------------------------------------------------------------------- |
-| 营销站域名                 | `<MARKETING_DOMAIN>`            | 例如 `www.alanpally.com` 或 `marketing.alanpally.com`，不能是 `app.seodeck.dev` |
-| 营销站完整 URL             | `https://<MARKETING_DOMAIN>`    | 用于 `SITE_URL`、canonical、sitemap                                             |
-| app 域名                   | `https://app.seodeck.dev`       | 已确定，用作登录、注册、MCP、Agent setup 链接                                   |
-| GitHub 仓库                | `AlanVane/open-seo`             | 已确定                                                                          |
-| Cloudflare 账号 ID         | `<CLOUDFLARE_ACCOUNT_ID>`       | Cloudflare dashboard 右侧可复制                                                 |
-| Cloudflare zone            | `<ZONE>`                        | 营销站域名所在的 zone，例如 `alanpally.com`                                     |
-| Cloudflare Access 团队域名 | `<TEAM_DOMAIN>`                 | 例如 `yourteam.cloudflareaccess.com`                                            |
-| 允许访问的邮箱             | `<YOUR_EMAIL>`                  | Cloudflare Access 只允许这个邮箱                                                |
-| Turnstile site key         | `<TURNSTILE_SITE_KEY>`          | 部署构建必须提供真实 site key                                                   |
-| Turnstile secret key       | 不写在这里                      | 填到 Cloudflare Worker secret                                                   |
-| DataForSEO API key         | 不写在这里                      | 需要免费工具可用时填写；格式 `base64("login:password")`                         |
-| OpenRouter API key         | 不写在这里                      | 需要 `/seo-report` 可用时填写                                                   |
-| Loops API key              | 不写在这里                      | 需要邮件订阅或 SEO 报告邮件时填写                                               |
-| Trustpilot API key         | 不写在这里                      | 可选；不填则页面不显示 Trustpilot 内容                                          |
-| 免费工具每日预算           | `<FREE_TOOLS_DAILY_BUDGET_USD>` | 建议私有部署设 `1` 或 `0`，`0` 表示不调用付费接口                               |
-| 是否保留上游分析           | `<YES/NO>`                      | 建议 `NO`，否则访问数据会进入 Every App 的 Plausible/OpenAnalytics              |
+| 项目                       | 填写值                          | 说明                                                               |
+| -------------------------- | ------------------------------- | ------------------------------------------------------------------ |
+| 营销站域名                 | `<MARKETING_DOMAIN>`            | 例如 `seodeck.dev` 或 `www.seodeck.dev`，不能是 `app.seodeck.dev`  |
+| 营销站完整 URL             | `https://<MARKETING_DOMAIN>`    | 用于 `SITE_URL`、canonical、sitemap                                |
+| app 域名                   | `https://app.seodeck.dev`       | 已确定，用作登录、注册、MCP、Agent setup 链接                      |
+| GitHub 仓库                | `AlanVane/open-seo`             | 已确定                                                             |
+| Cloudflare 账号 ID         | `<CLOUDFLARE_ACCOUNT_ID>`       | Cloudflare dashboard 右侧可复制                                    |
+| Cloudflare zone            | `<ZONE>`                        | 营销站域名所在的 zone，例如 `seodeck.dev`                          |
+| Cloudflare Access 团队域名 | `<TEAM_DOMAIN>`                 | 例如 `yourteam.cloudflareaccess.com`                               |
+| 允许访问的邮箱             | `<YOUR_EMAIL>`                  | Cloudflare Access 只允许这个邮箱                                   |
+| Turnstile site key         | `<TURNSTILE_SITE_KEY>`          | 部署构建必须提供真实 site key                                      |
+| Turnstile secret key       | 不写在这里                      | 填到 Cloudflare Worker secret                                      |
+| DataForSEO API key         | 不写在这里                      | 需要免费工具可用时填写；格式 `base64("login:password")`            |
+| OpenRouter API key         | 不写在这里                      | 需要 `/seo-report` 可用时填写                                      |
+| Loops API key              | 不写在这里                      | 需要邮件订阅或 SEO 报告邮件时填写                                  |
+| Trustpilot API key         | 不写在这里                      | 可选；不填则页面不显示 Trustpilot 内容                             |
+| 免费工具每日预算           | `<FREE_TOOLS_DAILY_BUDGET_USD>` | 建议私有部署设 `1` 或 `0`，`0` 表示不调用付费接口                  |
+| 是否保留上游分析           | `<YES/NO>`                      | 建议 `NO`，否则访问数据会进入 Every App 的 Plausible/OpenAnalytics |
 
 填写前确认：
 
@@ -45,7 +45,7 @@ app 继续留在 `https://app.seodeck.dev`。营销站不能使用同一个主�
 | 营销站、文档、博客、隐私政策 | `https://<MARKETING_DOMAIN>`  |
 | Cloudflare Access 保护范围   | `<MARKETING_DOMAIN>` 整个主机 |
 
-不要使用 `app.seodeck.dev` 作为营销站域名。一个主机名不能同时挂到两个 Worker。如果一定要把营销站放到 `app.seodeck.dev`，必须先把 app 迁到 `app.alanpally.com`，这会改变登录和 MCP 地址，现有用户会被登出。
+不要使用 `app.seodeck.dev` 作为营销站域名。一个主机名不能同时挂到两个 Worker。如果一定要把营销站放到 `app.seodeck.dev`，必须先把 app 迁到另一个主机名，这会改变登录和 MCP 地址，现有用户会被登出。
 
 `web/` 构建时还会引用仓库根目录的 `src/` 和 `.agents/` 文件，必须从完整仓库 checkout。不要只把 `web/` 目录上传到 Cloudflare 或其他静态主机，它包含 `/api/*`、Durable Object 和 Workflow，必须作为 Cloudflare Worker 部署。
 
@@ -158,8 +158,8 @@ app 继续留在 `https://app.seodeck.dev`。营销站不能使用同一个主�
 如果保留隐私选择，还要改共享 cookie 的域名：
 
 - `src/shared/privacy-choices.ts:127-132` 只在 host 是 `openseo.so` 或 `*.openseo.so` 时设置 `Domain=openseo.so`
-- 你的营销站在 `www.alanpally.com`、app 在 `app.seodeck.dev` 时，这里不会共享 cookie
-- 如果要让两边的隐私选择互通，把域名判断改成 `alanpally.com` 或改成可配置的 apex domain；如果删除了分析和像素，这一项可以不改
+- 你的营销站在 `seodeck.dev`、app 在 `app.seodeck.dev` 时，这里不会共享 cookie
+- 如果要让两边的隐私选择互通，把域名判断改成 `seodeck.dev` 或改成可配置的 apex domain；如果删除了分析和像素，这一项可以不改
 
 如果保留，访问数据会进入上游的分析账号。私有部署建议删除。
 
@@ -381,7 +381,7 @@ curl -s https://<MARKETING_DOMAIN>/robots.txt
 - 域名不能是 `app.seodeck.dev`。该主机名已经属于 app，Cloudflare 不允许一个 hostname 同时做两个 Worker 的 custom domain。
 - `workers_dev: true` 和 `preview_urls: true` 会绕过 Cloudflare Access，必须在生产配置里关闭。
 - 保留上游分析脚本会把你的访问数据送到 Every App 的 Plausible/OpenAnalytics 账号。私有部署建议删除。
-- `src/shared/privacy-choices.ts:127-132` 把隐私 cookie 的 Domain 固定为 `openseo.so`。营销站和 app 分属 `www.alanpally.com` 与 `app.seodeck.dev` 时，两边的隐私选择不会自动共享；保留分析或像素时需要改这个域名。
+- `src/shared/privacy-choices.ts:127-132` 把隐私 cookie 的 Domain 固定为 `openseo.so`。营销站和 app 分属 `seodeck.dev` 与 `app.seodeck.dev` 时，两边的隐私选择不会自动共享；保留分析或像素时需要改这个域名。
 - 保留上游法务文案意味着页面上的运营主体仍是 Every App, Inc。只自己访问时风险较低，对外公开前必须替换。
 - 免费工具和 SEO 报告会产生真实 provider 费用。`SEO_REPORT_PARTNER_ORIGINS` 默认包含 `https://sfseo.dev`，必须清空或改成你自己的合作方。
 - 保留上游定价页时，页面会显示托管版 10 美元/月和 credits。如果自托管版本不提供这些，需要改写或移除定价页。
