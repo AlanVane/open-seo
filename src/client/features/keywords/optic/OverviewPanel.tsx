@@ -15,6 +15,7 @@ import {
 import { SerpColumn } from "./SerpColumn";
 import { TrendChart, trendRange } from "./TrendChart";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import { normalizeKeyword } from "@/shared/keyword-text";
 
 /**
  * The keyword in focus: its numbers, a year of monthly searches, and who
@@ -35,8 +36,8 @@ export function OverviewPanel({
   const band = difficultyBand(keyword.keywordDifficulty);
   const competition = competitionLabel(keyword.competition);
   const isSeed =
-    keyword.keyword.toLowerCase() ===
-    controller.searchedKeyword.trim().toLowerCase();
+    normalizeKeyword(keyword.keyword) ===
+    normalizeKeyword(controller.searchedKeyword);
   const range = trendRange(keyword.trend, locale);
   const area = controller.locationName
     ? formatLocationLabel(controller.locationName)
