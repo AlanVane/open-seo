@@ -4,7 +4,7 @@ import Content, {
   frontmatter,
 } from "../../../../../content/marketing/library/human-in-the-loop-content.mdx";
 import { LibrarySpokePage } from "@/components/library-page";
-import { buildPageSeo } from "@/lib/seo";
+import { buildPageSeo, pageAlternates } from "@/lib/seo";
 import { AI_AGENT_SEO_LIBRARY } from "@/lib/strategy-libraries";
 
 const PATH = "/library/ai-agent-seo/human-in-the-loop-content";
@@ -58,6 +58,7 @@ export const Route = createFileRoute(
       path: PATH,
       titleSuffix: "OpenSEO Library",
       ogType: "article",
+      alternates: pageAlternates(PATH),
     }),
   component: () => (
     <LibrarySpokePage

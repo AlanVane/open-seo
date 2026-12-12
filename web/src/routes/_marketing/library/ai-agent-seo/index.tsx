@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildBreadcrumbJsonLd, buildPageSeo } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { aiAgentSeoStrategies } from "@/lib/strategy-libraries";
 
 const PATH = "/library/ai-agent-seo";
@@ -65,6 +65,7 @@ export const Route = createFileRoute("/_marketing/library/ai-agent-seo/")({
         "Four strategies for running SEO through an AI assistant: connect the MCP and run the first five prompts, decide what a schedule does and what stays with a person, keep the brief human, and make a good run repeatable with skills, memory and a trace. Each includes a workflow and an OpenSEO MCP prompt.",
       path: PATH,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(PATH),
     }),
   component: AiAgentSeoLibraryPage,
 });

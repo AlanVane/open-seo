@@ -1,0 +1,153 @@
+---
+title: "技能、记忆与痕迹：让好结果可以重复"
+description: "偶然得到一次的完美输出，如果代理再也做不出来就一文不值。三个每天用代理跑 SEO 的人的习惯：把工作流存成技能，给代理一份每次运行都读的记忆，让它把走过的每一步都写下来。加上两个能抓住「自信的错误答案」的检查。"
+---
+
+## 为什么代理每次做得都不一样？
+
+因为你是这么要求的。一个空白提示词的对话框，是使用模型方差最大的方式。同一条指令在两天里粘贴，会产生两条不同的路径和两个不同的输出，而第二次并不比第一次差是因为模型变差了；它不同，是因为没有任何东西告诉它要保持一致。
+
+AI 自动化专家 Mason McCumber 有一句话专门说这件事：
+
+> So repeatability is scalability. And that's the number one thing people are forgetting to realize. They're doing something and they're doing it once.
+
+以及不修的代价：
+
+> If we get the perfect output from like some sort of AI model and we can't repeat that you'll you're just kind of battling that Chasing that one high that you got that one time
+
+![一张引用卡片，上面写着：Repeatability is scalability. And that's the number one thing people are forgetting to realize. They're doing something and they're doing it once. 署名 BuildWithMM 的 Mason McCumber，出自 The Unscripted SEO Interview Podcast。](/library/ai-agent-seo/quote-repeatability-is-scalability.png "Mason McCumber 谈可重复性")
+
+他那期节目在 [Unscripted Small Business 播客](https://unscriptedsmallbusiness.com/mason-mccumber-on-ai-agents-agentic-workflows-building-smarter-business-systems-show-notes/)。三个习惯能修好它，没有一个是巧妙的。
+
+## 1. 把工作流存成技能
+
+技能是一个文件，告诉助手怎么做一件事：取什么、按什么顺序取、检查什么、输出长什么样。OpenSEO 为 MCP 支持的 SEO 任务提供了一整套技能，而它们正是同一条提示词在周一和周四产出同样形态工作的原因：
+
+![终端里列出的 OpenSEO 代理技能：competitive-landscape、competitor-analysis、keyword-clustering、keyword-research、link-prospecting、local-seo、seo-audit、seo-coach 和 seo-project-setup，每一个都是在动手前助手会读取的 SKILL.md 文件](/library/ai-agent-seo/openseo-agent-skills-openseo.png "OpenSEO 代理技能")
+
+Tenspeed 自然增长策略经理 Erika Braeger 为她的团队建这些技能，对它们的用途说得很精确：
+
+> the innovation that I work on for my strategy team is clot skills that take away that pre-work so the strategist has all of that time back to focus on what really matters
+
+她那期节目在[这里](https://unscriptedseo.com/erika-braeger-tenspeed-unscripted-seo/)。技能负责取数和整理，策略师负责思考。而技能每次都用同样的方式做，这才是关键。
+
+前 Ahrefs 员工、现在自己接咨询的 Patrick Stox 谈从哪里开始：
+
+> anything that, you know, is taking too much of your time that you're having to do repeatedly, go just try and you know, build a skill, try and improve it.
+
+他那期节目在[这里](https://unscriptedseo.com/patrick-stox-on-building-in-the-geo-era/)。如果你已经把同一条提示词粘贴过三次，它就是一个技能。把它写下来，起个名字，别再粘贴了。
+
+## 2. 给它一份每次运行都读的记忆
+
+代理会在对话之间忘记东西，在一次很长的对话里也会忘。Mason 的解法是一个纯文本存储，代理开始前先读：
+
+> The way that we do it is we do it with Obsidian. Obsidian is a markdown platform that manages uh all of our files. So we make logs of transcripts. We make logs of every single thing that we're working on and that we're doing.
+
+用 markdown，因为每个模型都读得它，每个编辑器都打得开。记录对话记录、决策、客户说了什么、你上个月决定了什么以及为什么。OpenSEO 里的对应物是项目上下文：业务概览、目标、定位、竞争对手、关键页面，以及一份研究日志，这样助手不会重复购买它已经买过的研究。[项目设置](/docs/skills/seo-project-setup)技能负责一次性填好它，其他每个技能都会读它。
+
+Digistore24 负责自然搜索和 AI 可见度的 Holly Homer 描述记忆使之成为可能的那个循环：
+
+> where the magic happens is when you are building things that have feedback loops. And so you're like, no, that sucked for these s five reasons. You know, go ahead and redo it now.
+
+她那期节目在[这里](https://unscriptedseo.com/holly-homer-on-affiliate-marketing-ai-slop-and-being-replaced-by-your-own-words/)。你只说一次、代理就忘掉的反馈是一次抱怨。写进它每次运行都会读的存储里的反馈，才是一条规则。
+
+## 3. 让它把每一步都写下来
+
+第三个习惯几乎没人做，而 Mason 说清了它为什么重要：
+
+> You have to tell it to leave clear traces of everything it does. Cause AI a lot of times will just go. It just goes and then doesn't leave a good trace on how it got to the perfect destination.
+
+痕迹就是一份日志：调用了哪个工具、传了什么参数、返回了什么、拿它做了什么。每一步花几行字。它给你买来两样东西。输出正确时，痕迹就是你本来该写的那份技能。输出错误时，痕迹是你找到它编造那一步的地方。
+
+为承包商搭建 AI 操作系统的 Bradley Benner 在任何事情执行前就跑同样的纪律：
+
+> I always work in plan mode to begin with, anyways. And so it ends up a a sometimes a very lengthy discussion back and forth before we ever agree to a build plan
+
+他那期节目在[这里](https://unscriptedseo.com/bradley-benner-on-relevance-over-dr/)。先计划、达成一致、再执行，并把计划写下来。痕迹是事后版本的同一个想法。
+
+## 痕迹带来的两个检查
+
+纳什维尔的律师兼会计师 Knight Lancaster 谈为什么自信的答案才危险：
+
+> the old saying, know, often wrong but never in doubt. You get a confident response, but the second you say, hey, I don't think that's right, I mean, you don't have to push that hard.
+
+他那期节目在 [Unscripted Small Business 播客](https://unscriptedsmallbusiness.com/knight-lancaster-navigating-finances-marketing-law-in-tennessee/)。他见过律师提交带编造引用的书状，而他的诊断不在模型上：
+
+> I really think the fundamental issue is it's just a gap in the process.
+
+缺口就是最后那一步检查。两个检查，有了痕迹之后都很便宜。
+
+**来源检查。** 输出里的每个数字都能追溯到日志里的一次工具调用。如果代理说某个词有 1,600 次搜索，痕迹会显示 `get_keyword_metrics` 返回 1,600。如果没有，这个数字来自模型对世界的记忆，而记忆不是数据源。Knight 再说为什么只读前五条事实是不够的：
+
+> when somebody hands you a fact sheet that has 27 facts on them and you look at the first four or five and they look right and the rest of them sound good you know you can kind of go sleep mentally
+
+**领域检查。** 做了三十年程序员和内容营销的 Chris Garrett 划出了边界：
+
+> AI tools are really helpful in domains that you're well versed in, but don't try to use it in a domain that you don't know very well because you don't spot the inaccuracies and the hallucinations.
+
+他那期节目在[这里](https://unscriptedseo.com/chris-garrett-on-the-over-caffeinated-human-brain/)。如果你看不出痕迹里的某一步是错的，这套流程就需要一个能看出来的人，或者它需要保持在你专业能力范围内的小。
+
+Erika 为团队建了一整套技能之后，每次运行仍然以同样的方式收尾：
+
+> I still find even with all of my Clawed skills or Claude usage, I still need to run a thorough QA.
+
+还有一个 Dan Kurtz 踩到、再多的记忆也防不住的实际边界：
+
+> Until you go to bulk update all of your metas and then your hosting provider shuts off that IP range.
+
+他那期节目在[这里](https://unscriptedseo.com/dan-kurtz-bots-as-a-customer-segment-markdown-agentic-flywheel/)。代理可以通过 API 对你的站点做任何事。你的主机商可能对速度有自己的意见。
+
+## 用 OpenSEO MCP 跑这套流程
+
+接上 [OpenSEO MCP](/docs/mcp)，并安装[技能](/docs/skills/setup)。这条提示词把一次性运行变成可重复的运行，同时产出痕迹。
+
+```text
+Using the OpenSEO MCP on project [name]:
+
+1. Call get_project_context. If the goal, positioning, competitors or
+   key pages are missing, run the seo-project-setup skill and ask me
+   for them before doing anything else.
+
+2. Run the [keyword-research | seo-audit | competitor-analysis] skill
+   for [topic or domain]. As you go, keep a log: every tool called,
+   the arguments, the row count that came back, and what you did with
+   it. Print the log at the end.
+
+3. For every number in your summary, cite the log line it came from.
+   Any number without a log line, mark as "not from data".
+
+4. Tell me which two steps you would change if you ran this again,
+   and write the whole run as a SKILL.md I can save, with the steps
+   in order and the checks at the end.
+
+5. Call update_project_context to add one line to the research log:
+   what was run, when, and where the output is.
+```
+
+第三步是把来源检查自动化了。第四步是你本来该有的那份技能。第五步是下一次运行会读到的记忆。
+
+## 这次运行才是资产
+
+一次代理运行的输出是一份文档。技能、记忆和痕迹，是让接下来一百次运行更便宜、让出错的那些能被抓住的东西。三样都存下来，否则你每个星期都在为同一个下午付钱，并且相信一个你无法审计的自信声音。[从你的 AI 助手里跑 SEO](/library/ai-agent-seo/run-seo-from-your-ai-assistant)是第一次运行的起点，这里讲的是它怎么变成第二次。
+
+## 技能与记忆常见问题
+
+### 什么是代理技能？
+
+一个文件，通常是 SKILL.md，告诉 AI 助手怎么做一件事：按什么顺序调用哪些工具、检查什么、输出应该长什么样。OpenSEO 为关键词研究、竞争分析、站点审计、本地 SEO、外链挖掘、报表和项目设置提供技能，所以助手每次都用同样的方式跑每套流程。
+
+### 为什么 ChatGPT 或 Claude 对同一条提示词给出不同答案？
+
+因为空白对话本来就是被设计成有变化的；没有任何东西约束从提示词到答案的路径。把工作流存成技能、给助手一份它每次运行前都会读的记忆、要求它记录每一步，都能降低这种方差。技能尤其如此，它按同样的顺序跑同样的步骤。
+
+### 我怎么给 AI 代理记忆？
+
+一个它开始前会读的纯文本存储：记录决策、对话和规则的 markdown 文件，或者像 OpenSEO 那样结构化的项目上下文，装着目标、定位、竞争对手、关键页面和研究日志。写进那个存储的反馈会变成一条规则；在对话里只说一次的反馈会被忘掉。
+
+### 我怎么知道一份 AI SEO 报告准不准？
+
+让助手记录每一次工具调用，并为每个数字引用对应的日志行。没有工具调用支撑的数字来自模型而不是数据。然后把全文读完，而不是前五行，并且只在你自己能看出它写错了的那个领域里信任它。
+
+### OpenSEO 有项目记忆吗？
+
+有。每个项目持有一份共享上下文：业务概览、当前目标、定位、写作偏好、竞争对手、关键页面和研究日志。MCP 用 get_project_context 读它，用 update_project_context 更新它，seo-project-setup 技能在第一次运行时把它填好。

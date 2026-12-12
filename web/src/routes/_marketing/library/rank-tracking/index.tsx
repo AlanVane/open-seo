@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildBreadcrumbJsonLd, buildPageSeo } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { rankTrackingStrategies } from "@/lib/strategy-libraries";
 
 const PATH = "/library/rank-tracking";
@@ -65,6 +65,7 @@ export const Route = createFileRoute("/_marketing/library/rank-tracking/")({
         "Four rank tracking strategies for people who report SEO upward without an SEO budget: pick the keywords, know where Search Console stops, track local positions properly, and write the report that gets read. Each includes a workflow and an OpenSEO MCP prompt.",
       path: PATH,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(PATH),
     }),
   component: RankTrackingLibraryPage,
 });
@@ -171,9 +172,9 @@ function RankTrackingLibraryPage() {
           (manual, daily, weekly, or monthly). Each check records, per keyword
           and device, the position, the previous position, the URL that ranked,
           and the SERP features on the page. A tracker holds up to 1,000
-          keywords (2,500 on the Pro plan, 5,000 on the Max plan), and a
-          project can hold up to 500 trackers, which is how you track several
-          locations for one business.
+          keywords (2,500 on the Pro plan, 5,000 on the Max plan), and a project
+          can hold up to 500 trackers, which is how you track several locations
+          for one business.
         </p>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-brand-muted)]">
           Creating a tracker and adding keywords cost nothing. Checks cost

@@ -1,0 +1,117 @@
+---
+title: "复制之前，先读懂竞争对手的外链档案"
+description: "一个巨大的外链数字通常意味着少数几个域名反复链接。如何读引用域、垃圾分数和失效链接，找到真正值得追的那个差距。"
+---
+
+## 外链是错误的计数单位
+
+拉一个成熟竞争对手的外链档案，你看到的第一个数字是最大的那个。下面是一份房产修复行业全国品牌的真实档案。
+
+![一份外链档案面板，显示 596,564 条外链、13,980 个引用域、408,922 个引用页面、排名 67、外链垃圾分数 23.0、2,217 条失效外链、529 个失效页面，以及 0.0 的目标垃圾分数](/library/competitive-analysis/competitor-backlink-profile-openseo.png)
+
+596,564 条外链。这是会放进幻灯片的数字，而它单独看几乎没有意义。
+
+它下面那个数字才是要紧的：13,980 个引用域。第一个除以第二个，得到大约每个域名四十三条链接。那 596,564 条链接里，几乎每一条都是某个早已投过票的站点的重复投票。站群页脚、模板导航、加盟目录和 blogroll 组件能生成几十万条链接数量，却不产生任何新的背书。
+
+对这份档案现实的读法不是「他们有 596,564 条链接我得追上」。而是「他们从大约一万四千个不同的网站赢得了链接，我要弄清其中哪些够得着」。
+
+Semantic Mastery 负责外链建设的 Bradley Benner 认为第三方数字值得的分量比这还低：
+
+> And so I totally believe 100% wholeheartedly that third-party metrics are useless. What we should be focusing on is relevance to strengthen those entity associations.
+
+他允许一种正当用法，而这个顺序才是重点：
+
+> If you want to use a third-party metric like DA, DR, Trust Flow, whatever, as kind of a secondary metric after determining that a potential link source is relevant to what it's going to be linking to, then fine.
+
+相关性第一，指标第二。外链档案报告是一份候选清单生成器，不是一张记分板。
+
+## 所有人都在追、却没人能花出去的那个指标
+
+那个面板上另一个头条数字是 rank，一个 0 到 100 的权威分数。它是最常被设为目标的数字，也是和结果关联最弱的那个。
+
+OpenSEO 创始人 Ben Senescu 在创始人群体里反复看到同一个模式：
+
+> A lot of people want to increase their domain rating, entrepreneurs especially, because that's what everyone talks about and what companies are marketing. Like, we'll buy you all these backlinks to increase your domain rating. But is that going to get you any organic traffic?
+
+这个问题对大多数外链战役来说自己就回答了。权威分数是第三方从链接图上算出来的发明。Google 不读它们。它们和排名相关，是因为两者都与「拥有很多好链接」相关，也就是说，不赢得这些链接而只动分数，什么也不会改变。
+
+把这个分数读成粗略的量级，而不是目标。它告诉你对手是在不同重量级还是大致和你同级——在决定要不要在外链上竞争之前，这是个真的有用的信息。
+
+## 没人读的那两个数字，以及里面的机会
+
+看同一块面板的下半部分。外链垃圾分数 23.0。失效外链：2,217 条。失效页面：529 个。
+
+**垃圾分数**描述的是一个站点的链接来自什么样的邻居。对一个在二十年里积累了目录条目和采集站提及的大品牌来说，二十出头的分数很正常。它告诉你的是：那将近一万四千个引用域里有相当一部分不是你想要、也不是你用得上的背书。把它们先滤掉，再把剩下的当成目标清单。
+
+**失效外链和失效页面**才是有意思的那两个。2,217 条活着的链接指向该域名上已经无法解析的 URL，散落在 529 个死页面里。每一个都是一个决定过这个话题值得链接的站点，而它的链接现在哪儿也不通。
+
+这是清单上最容易够到的外链机会，而且它不需要你在产量上压过任何人。你找到那个死页面，找到还有谁链着它，检查你是不是有能真正满足同样用途的内容，然后告诉对方。它之所以有效，是因为你不是在求人情，你是在报告他们站上的一个坏链接，并提供修复方案。
+
+这个检查也值得先跑在自己的域名上。重建过不止一次的站点，常常会发现自己的外链有百分之十几落在 404 上——那是你已经付过款的链接权重，只靠重定向就能收回。
+
+## 在 OpenSEO 里怎么做外链差距
+
+和关键词差距一样，OpenSEO 没有一个现成的「外链差距」报告来 diff 两个域名。你为两边分别拉[外链档案](/features/backlink-checker)，让代理做比较，这样质量筛选由你自己定，而不是继承别人的默认设置。
+
+```text
+Using the OpenSEO MCP, compare the link profiles of
+[mydomain.com] and [competitor.com].
+
+1. Pull the backlinks overview for both. Report backlinks,
+   referring domains, rank, and spam score side by side. Compute
+   links per referring domain for each, and tell me what that
+   ratio suggests about how their links were acquired.
+
+2. Pull their backlink profile grouped one per domain, filtered
+   to dofollow links with a low spam score. This is the
+   shortlist, not the full list.
+
+3. Cross-reference against my referring domains. Return the sites
+   linking to them and not to me, sorted by domain authority, and
+   for each one show which of their pages earned the link.
+
+4. Separately, pull their broken backlinks: live links pointing
+   at URLs on their domain that no longer resolve. For each,
+   show the linking site and the dead target.
+
+5. Run step 4 against my own domain too, and tell me how much of
+   my own earned link equity currently lands on a 404.
+
+For the step 3 list, judge each source on topical relevance to
+my business first. Tell me which ones you would not approach and
+why.
+```
+
+第五步该在任何外联步骤之前跑。收回你已经赢得的链接比赢得新链接便宜，而且通常只是一次重定向，而不是一场战役。
+
+## 第一步做什么
+
+别从对手开始。先对自己的域名跑第五步。然后在对手那边，完全忽略链接总数，读三样东西：引用域、每个域名的链接数、失效外链。
+
+如果他们的每域链接数很高，他们的优势比头条数字薄，他们的真实域名数够得着。如果接近一，他们从很多不同网站赢得了链接，那是一道真正的护城河，可能意味着该在内容深度上竞争，而不是在外链数量上。
+
+想快速看一边的情况，[免费外链查询工具](/backlink-checker)会显示一个域名的引用域和最强的那几条链接。
+
+不管怎样，你会为哪些词建页面来自[关键词差距分析](/library/competitive-analysis/keyword-gap-analysis)，而这个域名是否值得研究来自[找出你真正的竞争对手](/library/competitive-analysis/find-your-real-competitors)。外链档案是最后看的东西，不是第一个。
+
+## 竞争对手外链分析常见问题
+
+### 怎么做竞争对手外链分析？
+
+先拉他们的外链概览拿到头条指标，然后拉按引用域分组的链接级行，这样你看到的是不同的站点而不是重复的链接。筛出相关、垃圾分低、dofollow 的来源，再拿这份清单和你自己的引用域对比。剩下的才是够得着的差距。
+
+### 什么样的垃圾分数算好？
+
+没有通用阈值，而且这个分数是第三方估算，不是 Google 信号。相对地读：一个年头久的大域名在二十出头很正常，而一个同样分数的年轻站点，则积累了它多半没赢得的链接。用它筛候选名单，不要用它评判一个站点。
+
+### 我应该去拿竞争对手的每一条外链吗？
+
+不。任何竞争对手的引用域里都有很大一部分是目录、采集站和内容分发，它们不带价值，而且也不会接受你。够得着的那部分通常最多几百个域名，而相关的部分更少。
+
+### 为什么我的竞争对手有几十万条外链？
+
+几乎总是因为少数站点各自链接了很多次——通过页脚、侧边栏、模板或加盟网络。把外链数除以引用域数。比值远大于一，说明那个头条数字是重复，不是背书。
+
+### 竞争对手的失效外链值得追吗？
+
+它们属于最好的那批机会，因为链接站点已经证明了自己愿意链这个话题，而它现在的链接是坏的。当你确实有比那个死页面更好的替代品时，这套做法有效；如果你只是想换个链接，就无效。

@@ -64,7 +64,7 @@ const SITE_TRANSLATED_HREFS = new Set([
   "/tools",
 ]);
 
-const SITE_TRANSLATED_HREF_TREES = ["/docs", "/features"];
+const SITE_TRANSLATED_HREF_TREES = ["/docs", "/features", "/blogs", "/library"];
 
 /** Localized URL of an internal marketing or docs link. */
 export function siteHref(href: string, locale: SiteLocale): string {

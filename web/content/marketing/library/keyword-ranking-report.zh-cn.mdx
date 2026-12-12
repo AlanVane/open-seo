@@ -1,0 +1,137 @@
+---
+title: "你的 CEO 会看的关键词排名报告"
+description: "一张排名表不是报告。先给出生意在盯的那个数字，把变化分成四类，解释造成它的三行，然后说下一步。一页，每周一页。"
+---
+
+## 关键词排名报告该展示什么？
+
+先给生意已经在关心的那个数字，再把排名当作它的解释。多数排名报告把这个顺序做反了。它们开头是一张关键词和位置的表，有时还带绿箭头红箭头，把「这里面有没有要紧的东西」交给读者自己想。读者通常是不做 SEO 的、有十分钟时间、需要决定要不要继续为这件事付钱的人。一张表帮不了他做决定。
+
+曾在 Homes.com 负责搜索、现在与 Fiat Growth 合作的 Grant Simmons，在聊到一个广受欢迎的 Search Console 工具时划出了这条线：
+
+> it's still not reporting. It's insights.
+
+![一张引用卡片，上面写着：It's still not reporting. It's insights. 署名 Fiat Growth 的 Grant Simmons（原 Homes.com），出自 The Unscripted SEO Interview Podcast。](/library/rank-tracking/quote-not-reporting-insights.png "Grant Simmons 谈报表与洞察的区别")
+
+洞察是工具给你的东西。报告是你给一个必须靠它做决定的人的东西。他关于度量的完整对话在 [Unscripted SEO 播客](https://unscriptedseo.com/grant-simmons-on-entity-seo-llms-and-the-future-of-search-visibility/)。下面的结构就是照着后者建的。
+
+## 结构
+
+### 1. 一个数字，以及它做了什么
+
+开头写生意在跟的那个指标，限定在追踪器覆盖的页面上，和上一期比。如果手里有 Search Console 就用它的点击；如果接了分析工具，就用那些页面上的线索或收入。一句话：「我们跟踪的十二个服务页，这个月自然点击是 1,240 次，上个月是 980 次。」这句话就是报告，后面全是支撑。
+
+![OpenSEO 对 seoarcade.com 的 Search Console 报告，最近 28 天与上一期对比：点击、展示量、点击率和平均位置及其变化，然后是按页面的点击、展示量、点击率和位置](/library/rank-tracking/search-console-clicks-by-page-openseo.png "OpenSEO 里按页面的 Search Console 点击")
+
+不要用所有被跟踪关键词的平均位置开头。那是互不相干东西的均值，你加一个关键词它就变，而 SEO 之外没人知道 11.4 算好还是不好。
+
+### 2. 变化分成四类
+
+接下来是排名，但用计数而不是行来呈现。本期被跟踪的关键词里：
+
+- 有多少进了前三
+- 有多少上了首页
+- 有多少掉出了首页
+- 有多少没有动
+
+把这些计数旁边的对比周期标清楚。OpenSEO MCP 目前把排名与一个七日基线比较，历史数据稀疏时回退到最早可用的快照。在月度报告里，把它呈现为「最近一周的排名变化」，并和月度点击总量放在一起。它不是一份逐月的排名对比。
+
+### 3. 解释那个数字的三行
+
+然后是表格，砍到三行：涨得最多的、掉得最多的，以及位置没变但点击变了的那一行。展示关键词、位置、上一次的位置、排名 URL，以及页面上有什么。
+
+第三行是让这份报表赢得可信度的那一行。当一个词稳在第 4 位却掉了一半点击，原因几乎总是 Google 在它上方放了东西：AI 概览、本地组合、视频模块。会记录 SERP 功能的追踪器会把它显示在一列里，而一份点出它的报告就把「点击掉了，不知道为什么」变成「点击掉了，因为 Google 加了一个答案框，这是我们要做的」。
+
+### 4. 品牌词和非品牌词分开
+
+在得出任何结论之前，把被跟踪的清单和点击拆成品牌与非品牌。品牌词会随着公司做各种营销而上升，一份把它们算成 SEO 成绩的报告，会在第一个尖锐的问题上露馅。Humanize Collective 创始人 Charlie Birch 谈这个数字该是什么：
+
+> the result that you ultimately want is not search volume, it's conversion and retention
+
+非品牌那一行才是 SEO 能认领的。单独报它，哪怕它更小。尤其在它更小的时候。预期查询行的总和会小于页面总量：Search Console 出于隐私会隐去一部分查询，所以每个页面上都有一些点击属于你永远看不到的查询。把这件事写在脚注里，而不是让读者自己发现这个缺口。[暗查询问题](/blogs/dark-queries)讲了那部分有多大以及怎么绕着它读。她那期节目在[这里](https://unscriptedseo.com/charlie-birch-on-where-brand-strategy-meets-seo-what-every-founder-needs-to-know/)。
+
+### 5. AI 回答，连着限定条件一起
+
+如果你在报告里呈现 AI 助手里的可见度，说明这个数字是什么。Soarion Digital 创始人 Brittany Trafis 谈监测它的那些工具：
+
+> It is a monitoring tool. It is directional. do not think this data is Google Search Console level data. It is nowhere close
+
+把这一行放进去，标明它是方向性的，不要让它和点击数并排放着、好像是一类事实。她那期谈把 AI 搜索当成独立渠道的节目在[播客里](https://unscriptedseo.com/brittany-trafis-ai-search-is-not-seo-2-0-unscripted-seo-podcast/)。
+
+### 6. 我们做了什么，接下来做什么
+
+两份短清单。本期交付的工作，和下期计划的工作，每一项都挂在第 3 节的一行或第 2 节的一类上。这一节是让预算续上的地方，因为它把数字和某人做过的决定连了起来。
+
+## 该排除什么
+
+完整的关键词表放进附件，不放进正文。谁想看都能打开；把它摆在读者面前，只会消耗掉你第 1 节需要的注意力。
+
+同比对比现在需要加一个警示标签。2024 到 2026 年间 Google 的结果页变化足够大，一个查询去年和今年的点击往往不是同一类数字，因为它们来自的页面形状不同。按周期对比，点名 SERP 上期间发生了什么变化，并抵抗那张让一切看起来连续的图表。
+
+还要排除任何你用一句话解释不了的分数。一个「可见度指数」会引来关于它怎么算的对话，而不是关于该做什么的对话。
+
+## 用 OpenSEO MCP 跑这套流程
+
+把 Search Console 接到项目上，把 [OpenSEO MCP](/docs/mcp)接到你的助手上。读追踪器和读 Search Console 都不消耗点数，所以追踪器跑过之后，这份报表本身是免费产出的。
+
+```text
+Using the OpenSEO MCP on project [name], write this month's ranking
+report for [company].
+
+1. Call get_rank_tracker to list trackers, then read the relevant
+   ones with trackerId. Pull every tracked keyword with position,
+   previous position, and ranking URL. Label this section "Latest
+   weekly ranking movement": the comparison uses a seven-day
+   baseline, with an earliest-available fallback for sparse history.
+   Do not present it as monthly movement or assume a full week of
+   history when that is not established.
+
+2. Pull Search Console performance for the last 28 days and the 28
+   days before, by page, filtered to the URLs from step 1. Give me
+   total clicks for both periods. That is the first sentence.
+
+3. Bucket the keywords: entered top 3, entered page 1, left page 1,
+   unchanged. Four counts.
+
+4. Show me three rows: the largest position gain, the largest loss,
+   and the keyword where position moved by 2 or less but Search
+   Console clicks on its URL changed by more than 30%. Include SERP
+   features for that third row.
+
+5. Pull Search Console query data for the same two 28-day periods,
+   filtered to the same URLs from step 1. Split reported queries into
+   brand (containing "[brand]") and non-brand. Report non-brand clicks
+   separately. Note that query totals can omit anonymized queries
+   and differ from page totals.
+
+6. Do not compute an average position across keywords. Do not
+   invent a score. Put the full table in a separate block at the end.
+```
+
+第四步是唯一需要判断的步骤，而提示词给了它一条规则而不是让它自由发挥。把阈值按你的站点调，但要把规则写下来，这样报表逐月才一致。
+
+## 一份报告是一个要求决定的请求
+
+每一份排名报告都是在要求读者做点什么：继续投这笔钱、批准那个修复、接受某个词丢了。把它写得让这个请求在第一句话里就看得见，并由第四节支撑，这样底下的追踪器就是你整套工具里最有用、而不是最被忽略的那个东西。如果你还没建追踪器，[该跟踪哪些关键词](/library/rank-tracking/which-keywords-to-track)是起点。
+
+## 排名报告常见问题
+
+### SEO 排名报告该包含什么？
+
+被跟踪页面的生意指标与上一期的对比，排名变化拆成四个计数（进了前三、上了首页、掉出首页、没有动），解释这批变化的三行并注明 SERP 功能，品牌与非品牌的拆分，以及一份已完成和计划中的工作短清单。完整的关键词表放进附件。
+
+### 我该多久发一次排名报告？
+
+多数生意是每月一次；如果有发布或迁移在做，就每周一次。追踪器可以每天检查；报表不该，因为逐周的排名噪音是真实的，报它只会训练读者忽略这份报表。
+
+### 排名报告该展示平均位置吗？
+
+不要跨所有关键词展示。那是互不相干查询的均值，清单一变就变，而且对不做 SEO 的读者没有意义。对要紧的那几行按关键词报位置，其余的报变化计数。
+
+### 我怎么向客户或经理解释一次排名下滑？
+
+说出关键词、上一次和这一次的位置、URL，以及结果页上现在有什么，然后说你要怎么处理。如果位置没变而点击下滑，把拿走点击的那个 SERP 功能展示出来。有原因有计划的下滑是一份正常的报表，两者都缺的下滑才是问题。
+
+### OpenSEO 能生成排名报告吗？
+
+它提供零件：带上一次位置和 SERP 功能的被跟踪位置、不消耗点数的按页面和按查询的 Search Console 点击，以及一个 MCP，让助手能用上面那条提示词把报告组装起来。它刻意不产出一个综合分数。

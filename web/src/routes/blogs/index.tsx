@@ -3,6 +3,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { PostDate } from "@/components/post-date";
 import { getBlogPosts } from "@/lib/content.functions";
 import { buildPageSeo } from "@/lib/seo";
+import { blogAlternates } from "@/lib/blog-i18n";
 
 const blogIndexDescription = "SEO articles and guides from OpenSEO.";
 
@@ -12,6 +13,7 @@ export const Route = createFileRoute("/blogs/")({
       title: "OpenSEO Blog",
       description: blogIndexDescription,
       path: "/blogs",
+      alternates: blogAlternates(undefined),
     }),
   component: BlogIndex,
   loader: async () => await getBlogPosts(),

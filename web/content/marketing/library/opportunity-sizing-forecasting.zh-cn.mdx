@@ -1,0 +1,99 @@
+---
+title: "投入一个季度之前，先把机会算清楚"
+description: "SEO 预测把一个关键词组换算成一个站得住脚的流量和收入区间，让你能用企业唯二当作精确数字的两个指标来论证这笔投入。"
+---
+
+## 什么是 SEO 预测？
+
+SEO 预测在你动手为一个关键词组做内容之前，先估算它能带回多少流量和多少收入。输出的不是一个数字，而是一个区间——因为每个输入项都是估算值，装作不是，正是预测一接触现实就失去可信度的原因。
+
+算法并不长。把一个关键词组的搜索量合并起来，套上你预期能拿到的位置对应的点击率曲线，套上你的转化率，再套上一次转化的价值。结果以三种情景呈现，而不是一个数字。保守情景假设排到第八位、用你转化最差的那个月；激进情景假设排到第三位、用你最好的表现；中间情景由你平常的转化率和预期能达到的位置推出来。
+
+## 投入之前怎么给一个关键词组定量
+
+定量做在关键词组上，不是单个关键词上。单个词告诉不了你你会做出来的页面长什么样，因为一个页面会为几十种词形排名。[先做聚类](/library/keyword-research/cluster-topical-hubs)给你一个值得预测的单位。
+
+对每个关键词组，收集四项输入：
+
+1. 组内所有关键词的月搜索量合计。
+2. 你需要击败的那些词的难度，它决定了爬升要花多久。
+3. 你现实中的位置上限，从已经在排名的页面和你能稳定产出的内容来判断。
+4. 转化价值，取自你自己的分析数据，而不是行业平均值。
+
+难度值得比通常更高的权重。一个每月 5000 次搜索、却挡在一堵成熟域名墙后面的关键词组，比不上一个每月 400 次搜索、没人认真回答过的关键词组——因为后者这个季度你就能拿到，前者你永远拿不到。这场比较正是定量的全部意义。
+
+## 为什么搜索量不是该放在最前面的数字
+
+按搜索量排序，选出来的是竞争对手已经花了几年防守的词，同时也排除了真正能转化的词。这个模式在不同细分市场反复出现：一个市场里搜索量最高的关键词通常是信息类的，而带真实购买意图的词比它低一个数量级。
+
+![OpenSEO 关键词研究示例：纳什维尔的皮划艇租赁主题，同时显示搜索量、关键词难度、CPC、竞争度和意图](/library/keyword-research/keyword-difficulty-volume-openseo.png)
+
+OpenSEO 把搜索量和难度分开，因为它们回答的是不同的问题。在上面那次运行里，10 次搜索的词难度是 28，而 6600 次搜索的词难度是 15。两个数字单独都确立不了价值。用预期排名、点击率、转化率和转化价值来比较商业可行性，而不是把搜索量或难度当成机会评分。
+
+Paul Baterina 做过一项测试，说明有纪律的定量能换来什么。他在做长尾品类页面时，没有凭直觉就上线，而是搭了一个像样的对照组：
+
+> We're four weeks in, we're seeing a 25% lift on the test group versus the control group. The control group is actually down 5%. So that's already a signal that I could roll this out to all the long tail pages, which we have about 40,000 of those.
+
+四周和一次受控测试，把一个关于 40000 个页面的猜测变成了底下压着证据的决定。预测就是为这个存在的。它不是关于流量的承诺，而是找出这个赌注值不值得下注到那个规模的办法。
+
+## 用企业已经信任的数字来汇报
+
+流量是 SEO 伸手去抓的数字，也是高管打折的数字，因为它不出现在任何一张要他们负责的报表上。Ernesto Ortiz 把这个问题放在测量层面而不是战术层面：
+
+> You've used it as a proxy for so long. You've got to have better metrics, and you need to have a clear way to evaluate business results.
+
+如果手上只有会话数，就用会话数预测，然后再换算。以「预计每月 900 次会话」收尾的关键词组预测，只会换来一句耸肩。同一份预测走进 2% 的转化率和 400 美元的客单价，最后落在的数字能凭本事被批准或否掉——两种结果你都想要。
+
+同一套算法在你已经拥有的页面上可以反过来用。取你现在的位置，套上第三位的点击率曲线，差额就是你现有排名留在桌上的流量。这个数字常常比任何新内容能带来的还大，而且拿到它更便宜。[Search Console 发现](/library/keyword-research/gsc-programmatic-discovery)就是找这些页面的。
+
+## 用 OpenSEO 来做
+
+接上 [OpenSEO MCP](/docs/mcp)，让定量跑在实时的难度和搜索量数据上，而不是一份过期的导出文件。
+
+```text
+Using the OpenSEO MCP, research keywords for "[my topic]" and cluster
+the results by intent.
+
+1. Size each cluster
+For every cluster, report combined monthly volume, median keyword
+difficulty, and the domains currently holding the top 3. Flag any
+cluster where the top 3 are all sites I cannot realistically outrank.
+
+2. Forecast a range
+For the 5 most winnable clusters, model traffic at position 3,
+position 5 and position 8 using a standard CTR curve. Show me
+conservative, moderate and aggressive scenarios.
+
+3. Convert to money
+Apply a [2]% conversion rate and a [$400] conversion value to each
+scenario. Rank the clusters by moderate-scenario revenue per unit of
+difficulty, not by volume.
+
+Output as a document I can review.
+```
+
+按每单位难度对应的收入来排序，是那个会改变计划的步骤。它经常把一个按搜索量排第八的关键词组提升到按价值排第一，而这正是整个策略库反复在讲的道理。
+
+## 先做什么
+
+拿你本来准备写的那个关键词组，对着它跑一遍那三种情景。然后再挑一个你因为搜索量低而搁置的关键词组，同样跑一遍。如果低搜索量的那个在每单位难度的收入上赢了，你就找到了内容日历本该有的顺序。
+
+在预测一个你还没拿到的位置之前，先去 Google Search Console 查一下你目前的平均排名。用[免费竞争对手关键词工具](/competitor-keyword-finder)看看另一个站点哪些关键词和页面已经在起作用。
+
+## SEO 预测常见问题
+
+### SEO 预测有多准？
+
+方向上有用，精确上是错的——这正是输出应该是区间的原因。搜索量是估算，点击率曲线是横跨差异极大的 SERP 的平均值，而排名时间表取决于同样在努力的竞争对手。预测是用来相互比较机会的，不是用来承诺一个数字的。
+
+### 什么样的 SEO 投资回报算好？
+
+这取决于转化价值和回本周期，而不是某个基准。有用的算法是内容与外链的成本，对比 12 个月里的预测收入，再看这是否超过同样预算投在付费渠道上的回报。SEO 通常在第一个月输掉这场比较，到第九个月赢回来，所以时间线和倍数一样重要。
+
+### SEO 哪些 KPI 重要？
+
+线索和收入是企业当作精确值看待的两个数字。其他一切，包括排名、会话数和展示数，都是诊断性的：用来解释那两个精确数字为什么动很有用，单独拿来当目标就不行。
+
+### 怎么计算关键词的潜在流量？
+
+关键词组的搜索量合计乘以你预期位置的点击率，得到估算会话数。再乘以转化率和转化价值得到收入。跑三遍、三个位置，最后拿到的是一个区间，而不是一个谁都不该信的单一数字。

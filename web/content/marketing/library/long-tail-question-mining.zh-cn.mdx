@@ -1,0 +1,48 @@
+---
+title: "你的竞争对手看不到的查询"
+description: "长尾关键词是小站点赢的地方。它们是什么、不买套装工具怎么找，以及怎么挖 Google 免费交给你的问句查询。"
+---
+
+## 什么是长尾关键词？
+
+长尾关键词是更长、更具体的搜索查询，通常三个词以上，单个搜索量更少，合起来却占 Google 流量的大头。"keyword research" 是核心大词；"how to do keyword research for a local restaurant" 是长尾。它们换来的是更低的搜索量、低得多的竞争，和更清楚的意图。
+
+## 长尾 vs 短尾：为什么尾部更能转化
+
+短尾查询是一群受众；长尾查询是一个带着问题的人。搜 "crm" 的人在逛。搜 "crm for solo real estate agents under $20" 的人在买。尾部用搜索量换意图，而转化靠的是意图。
+
+## 长尾关键词示例
+
+- **大词：**running shoes → **长尾：**best running shoes for flat feet and plantar fasciitis
+- **大词：**keyword research → **长尾：**how to do keyword research without a paid tool
+- **大词：**email marketing → **长尾：**email marketing laws for cold outreach in canada
+
+## 怎么找长尾关键词（3 个免费方法）
+
+1. **挖 People Also Ask + 自动补全扇出。**输入你的大词，收下每一条 PAA 问题，再把每个问题重新搜一遍，继续收。挖两层就有 30–50 个真实的用户问题。
+2. **拉你自己的 Search Console 查询。**你的 GSC 数据是一台没有工具能比的长尾生成器。过滤[有展示但没点击的查询](/blogs/dark-queries)：那是你已经排到一半的长尾。批量处理这份数据的完整策略在[用 Search Console 做程序化挖掘](/library/keyword-research/gsc-programmatic-discovery)。
+3. **在 OpenSEO 里扩展种子词。**把你的[种子清单](/library/keyword-research/seed-from-conversation)喂给[关键词研究](/features/keyword-research)，留下具体、问句形式、意图清楚的结果，搜索量不论。"0 搜索量"的查询是被测量过，不是死了。
+
+![OpenSEO 关键词研究结果，种子词 "running shoes for flat feet"，返回 "best running shoes for flat feet men" 等长尾变体，带搜索量、难度和意图列](/library/keyword-research/long-tail-keyword-filter-openseo.png)
+
+用 [OpenSEO MCP](/docs/mcp) 运行这个工作流：
+
+```text
+Using the OpenSEO MCP: research keywords for the seed "[your topic]",
+then return only queries with 4+ words or question form (how/what/why).
+Group them by intent and suggest one page per group.
+```
+
+## 长尾关键词 FAQ
+
+### SEO 里的长尾关键词是什么？
+
+具体的多个词组成的查询，单个搜索量更低，但合计流量更高、意图比大词更清楚。对新站点来说这是最快的排名路径，因为竞争都集中在大词上。
+
+### 怎么在内容里使用长尾关键词？
+
+一个页面一个意图。自然的情况下，把长尾查询原样做成 H2（或 H1），第一段就回答它，深度在下面再挣。别把二十条长尾撒在一个页面上；先[把相关的长尾聚成组](/library/keyword-research/cluster-topical-hubs)，再按[意图](/library/keyword-research/search-intent-mapping)拆分。
+
+### 有免费的长尾关键词生成器吗？
+
+Google 免费给你两个：自动补全和 People Also Ask。你的 Search Console 是第三个，也是最好的一个；它是你站点真实的长尾。OpenSEO 连上你的 Search Console，把找到的词扩展成完整的关键词列表。可以免费开始，付费方案 $10/月起。

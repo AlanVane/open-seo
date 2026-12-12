@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildBreadcrumbJsonLd, buildPageSeo } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { competitiveAnalysisStrategies } from "@/lib/strategy-libraries";
 
 const PATH = "/library/competitive-analysis";
@@ -62,6 +62,7 @@ export const Route = createFileRoute(
         "Four competitive research strategies for finding who really ranks against you, measuring the gap honestly, and deciding what is worth taking. Each includes a workflow and an OpenSEO MCP prompt.",
       path: PATH,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(PATH),
     }),
   component: CompetitiveAnalysisLibraryPage,
 });

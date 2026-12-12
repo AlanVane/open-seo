@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildBreadcrumbJsonLd, buildPageSeo } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { keywordResearchStrategies } from "@/lib/strategy-libraries";
 
 const PATH = "/library/keyword-research";
@@ -55,6 +55,7 @@ export const Route = createFileRoute("/_marketing/library/keyword-research/")({
         "Eight demand-discovery strategies drawn from interviews with working SEOs, each with a workflow and an OpenSEO MCP prompt for its data-backed steps.",
       path: PATH,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(PATH),
     }),
   component: KeywordResearchLibraryPage,
 });
@@ -175,9 +176,9 @@ function KeywordResearchLibraryPage() {
           </a>{" "}
           lets a compatible AI assistant query both sources while it works
           through the workflow. Quality SEO data is why the big suites run
-          $100/month and up; OpenSEO's paid plan starts at $10/month and includes
-          $10 of usage, with top-ups available if you need more. You can start
-          for free.
+          $100/month and up; OpenSEO's paid plan starts at $10/month and
+          includes $10 of usage, with top-ups available if you need more. You
+          can start for free.
         </p>
       </section>
 

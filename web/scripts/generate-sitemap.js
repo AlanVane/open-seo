@@ -240,7 +240,7 @@ function main() {
   }
 
   const contentEntries = [
-    ...getContentEntries(BLOG_CONTENT_DIR, "/blogs"),
+    ...getContentEntries(BLOG_CONTENT_DIR, "/blogs", DOCS_TRANSLATED_LOCALES),
     ...getContentEntries(DOCS_CONTENT_DIR, "/docs", DOCS_TRANSLATED_LOCALES),
   ];
   for (const entry of contentEntries) {

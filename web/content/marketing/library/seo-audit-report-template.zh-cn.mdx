@@ -1,0 +1,135 @@
+---
+title: "写一份客户真的会照做的 SEO 审计报告"
+description: "大多数审计报告被读一次就归档了。一种把每条发现都连到页面、成本和业务数字上的结构，外加该排除什么，以及为什么摘要要放在最前面。"
+---
+
+## 一份 SEO 审计报告该包含什么？
+
+六件事，按这个顺序：你检查了什么、现在哪里坏了、代价是什么、你建议做什么、谁来做、以及你怎么知道它起作用了。典型审计报告里的其他一切都是证据，而证据属于附录。
+
+大多数审计报告失败，不是因为它们错。它们通常是对的，只是没法用。一份 40 页、列出 33 类问题共 1,180 条发现的文档，是对一次抓取的忠实描述，却没给付钱的人任何做决定的办法。
+
+Grant Simmons 在 Homes.com 被 CoStar 收购之前负责搜索业务，现在和 Fiat Growth 合作，他把这件事说成整个生意里还没解决的问题：
+
+> I think the biggest challenge that most agencies have and most individual consultants have is reporting.
+
+他对缺的是什么说得很具体：
+
+> I still think it's a primary agency issue where there's no consistency in tying efforts, outcomes back to KPIs for the business.
+
+这就是检验你自己报告的标准：指着里面任意一行，问如果这一行被修好，哪个业务数字会动。如果大多数行你答不上来，那你写的是一份抓取摘要。Grant 关于实体 SEO 和度量的完整对话在 [Unscripted SEO 播客](https://unscriptedseo.com/grant-simmons-on-entity-seo-llms-and-the-future-of-search-visibility/)。
+
+## 结构
+
+### 1. 范围，两句话
+
+抓了什么、多少个页面、什么日期、排除掉了什么。然后是最多审计省略掉的那一句：抓取是否成功。如果站点的机器人防护拦住了部分抓取，这要写在第一段而不是脚注，因为它限定了后面每一个数字。
+
+### 2. 严重层级，写上负责人姓名
+
+只放那些会让页面无法被访问、渲染或理解的问题。在健康站点上这是一份短清单，有时是空的。每一行给出 URL、具体细节和修复方法。这一节不要概括。客户应该能原样转发给开发者而不需要改一个字。
+
+![unscriptedseo.com 的 OpenSEO 站点审计报告，按严重、警告和提示分层，显示一个严重问题类型涉及 35 个页面，九个警告类型以 279 个页面缺 meta description 居首，以及五个提示类型，列表上方有导出控件](/library/site-audit/audit-report-by-severity-openseo.png)
+
+### 3. 警告，按成因分组而不是按 URL
+
+这一节决定报告会不会被真的用起来。279 个页面缺 meta description 是一行、一个负责人、一次模板改动。写成 279 行，它就成了一份没人会打开第二次的文档。
+
+给每一组写出成因。「文章模板没有输出 meta description」是开发者能行动的一句话。「279 个页面缺 meta description」是一个客户只能拿来难受的数字。
+
+### 4. 代价，换成客户自己的单位
+
+把每一组换算成读者已经在跟踪的单位：电商用受影响页面的收入，线索生成用表单提交数，出版方用会话数。这个数字从 Search Console 或分析工具里取，不要从审计里取，因为审计不知道哪些页面重要。
+
+Grant 不隐藏不确定性，而是给它标上数值：
+
+> most of my tools, I add in a confidence score, because the math is just math and reasoning is just reasoning.
+
+一个标明置信度的估算，在会上被质疑时能站住。一个以事实面目呈现的估算，撑不过第一个问「你怎么算的」的人。
+
+### 5. 建议，按每小时工作修复的页面数排序
+
+按回报排序，也就是说严重程度是输入而不是排序键。一次模板改动修好 279 个页面，排在四条失效链接前面，即使失效链接的严重程度更高。严重程度是问题的属性，回报是修复的属性。
+
+### 6. 度量计划
+
+两三个具体的数字，加上你会在哪一天读它们、你预期哪一天出现变化：已收录页面数、受影响 URL 集合的点击数、Search Console 里的抓取错误。在开始之前先写下什么情况算「没起作用」。
+
+## 该排除什么
+
+提示层级不属于报告正文。二十六个过长标题和 82 处标题层级跳级都是真实存在的，把它们摆在决策者面前，会花掉你需要留给那四件要紧事的注意力。把它们导出，附上文件，用一行提及。
+
+综合分数也是一样。任何输出一个百分制数字的工具，都会制造一场关于那个数字的对话：客户问为什么是 62 而不是 80，你解释权重，然后没人再讨论失效链接。OpenSEO 根本不算站点健康分。它存的唯一分数是 Lighthouse 自己那套性能、SEO、无障碍和最佳实践分数，针对抽样页面，那些值得按其本来面目报告——十个页面的页面级测量——而不是提升成一个头条数字。
+
+Torque Partnership 的 Chris Green 在讨论机器人流量污染分析数据的语境下，说明为什么报告卫生不是表面功夫：
+
+> it pollutes all of my other data, which then ruins decision making, which then eventually potentially ruins my budget and my remit.
+
+审计报告里的一个错数字走的是同一条路。它被复制进幻灯片，幻灯片定下预算，而预算活得比所有人对那个数字来源的记忆都久。Chris 那期节目在[这里](https://unscriptedseo.com/chris-green-do-googles-patents-still-hold-up-in-an-agentic-web/)。
+
+## 用 OpenSEO MCP 跑这套流程
+
+上面那个结构就是一条提示词。因为 `get_audit_issues` 在每条问题上都返回 `how_to_fix` 字符串，代理可以原样写出第二节，而不是转述它只记得一半的修复建议。
+
+```text
+Using the OpenSEO MCP on project [name], write me an SEO audit
+report for [client] from the most recent site audit.
+
+Structure it exactly like this:
+
+1. SCOPE: pages crawled, date, and whether any pages came back with
+   fetchClass other than "ok". If any did, say so in the first
+   paragraph and state how many findings are therefore unverified.
+
+2. CRITICAL: every issue at severity "critical". URL, the detail
+   from the issue row, and the how_to_fix text unedited. No
+   summarising.
+
+3. WARNINGS BY CAUSE: pull severity "warning", group by issueType,
+   and for each group write one sentence naming the likely cause
+   (template, migration, editorial). Sort groups by page count.
+
+4. COST: for the top three groups, list the affected URLs and tell
+   me which of them appear in Search Console with clicks or
+   impressions. Flag any group where none of the pages get traffic.
+
+5. PROPOSAL: order the groups by pages fixed per unit of effort,
+   not by severity. Say which team owns each one.
+
+6. MEASUREMENT: three numbers to re-check in 30 days.
+
+Put the informational tier in an appendix as counts only. Do not
+invent a score.
+```
+
+第四步是把抓取变成报告的关键。审计知道哪些页面坏了；Search Console 知道哪些坏掉的页面本来会有人访问。[用 Search Console 做程序化发现](/library/keyword-research/gsc-programmatic-discovery)讲了怎么拉这一边。
+
+## 审计报告是关于工作的提案
+
+审计报告有一个容易失去的职责：让某个人批准一批工作。它是一份针对一组任务的销售文档，它在这些任务被排进日程时才算成功。
+
+这重新定义了它里面每一个编辑选择。1,180 行的导出是诚实的，它说服不了任何人。四条有负责人、有成本、有复检日期的修复可以。把导出留下、附上，然后写那四条。
+
+当建议的修复是删除而不是修补时，报告需要另一种形状，因为你在请求许可移除那些有人花钱做出来的页面。[索引膨胀](/library/site-audit/index-bloat)讲了怎么用证据把这件事讲成。
+
+## SEO 审计报告常见问题
+
+### SEO 审计报告里应该有什么？
+
+范围和抓取可靠性、带上负责人和确切修复方法的严重问题、按底层成因而不是按 URL 分组的警告、每一组在客户自己的指标上值多少的估算、排好优先级的建议，以及一份带日期的简短度量计划。原始发现放进附录。
+
+### SEO 审计报告应该多长？
+
+正文应该短到能在一次会议里读完，实际就是四到八页。长度放在附录里。正文过长说明发现没有被分诊，而分诊正是客户付钱买的东西。
+
+### SEO 审计报告里应该有分数吗？
+
+不要综合分数。一个百分制数字会引来关于权重的争论，并把对话挤到「哪些修复该排期」之外。按严重程度报告数量，那是可核对的，让建议去承载判断。Lighthouse 的分类分数可以放进去，只要你说明它覆盖了多少页面。
+
+### 怎么向客户呈现 SEO 审计发现？
+
+从你要的决定开始，不是从你收集的证据开始。先给建议和成本，把严重问题留成一份可直接转发的清单，其他一切按成因分组，完整导出放在链接后面。哪些数字是估算，说清楚。
+
+### 有免费的 SEO 审计报告模板吗？
+
+这一页的结构就是模板，而且它比一份排好版的文档更有用，因为它告诉你每一节放什么、放什么不放。OpenSEO 可以用上面那条提示词从真实抓取里生成每一节；它开源、免费开始，付费方案 $10/月起，适合更大的抓取。
