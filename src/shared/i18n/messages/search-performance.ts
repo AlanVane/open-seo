@@ -16,6 +16,11 @@ export const en = {
   "sp.noDataTitle": "No Search Console data for {period}",
   "sp.noDataFiltered": "Nothing matches the filters you chose in these dates.",
   "sp.noDataNew": "A new site can take a few days to show up.",
+  "sp.noDataAiTitle": "No AI search data for {period}",
+  "sp.noDataAiFiltered":
+    "Nothing matches the filters you chose in AI search results for these dates.",
+  "sp.noDataAiNew":
+    "Google hasn't reported clicks or impressions from Google AI search features for this property in these dates. Data starts May 18, 2026.",
   "sp.clearFilters": "Clear filters",
   "sp.widen": "Show the last 3 months",
   "sp.metric.clicks": "Clicks",
@@ -91,6 +96,11 @@ export const en = {
   "sp.scope.queryIs": "Query is",
   "sp.scope.queryContains": "Query contains",
   "sp.scope.dateRange": "Date range",
+  "sp.scope.searchScope": "Search scope",
+  "sp.scope.overall": "All search",
+  "sp.scope.generativeAi": "AI search",
+  "sp.scope.aiTooltip":
+    "Results from Google AI Overviews & AI Mode, without a query or position",
   "sp.scope.editFilters": "Edit filters",
   "sp.scope.filter": "Filter",
   "sp.scope.updating": "Updating the report",
@@ -98,6 +108,7 @@ export const en = {
   "sp.range.28d": "28 days",
   "sp.range.3m": "3 months",
   "sp.filter.web": "Web",
+  "sp.filter.multimodal": "Multimodal",
   "sp.filter.discover": "Discover",
   "sp.filter.news": "Google News",
   "sp.filter.desktop": "Desktop",
@@ -123,6 +134,8 @@ export const en = {
   "sp.filter.queryPlaceholder": "A word or a whole query",
   "sp.filter.matchNote":
     "Contains ignores case and matches anywhere, including a subfolder. Exactly compares the full URL or query, including case.",
+  "sp.filter.matchNoteUrl":
+    "Contains ignores case and matches anywhere, including a subfolder. Exactly compares the full URL, including case.",
   "sp.filter.clearAll": "Clear all",
   "sp.filter.apply": "Apply filters",
   "sp.filter.clicks": "{count} clicks",
@@ -213,6 +226,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.noDataTitle": "{period} 没有 Search Console 数据",
   "sp.noDataFiltered": "这些日期内没有符合所选筛选的数据。",
   "sp.noDataNew": "新网站可能需要几天才会出现数据。",
+  "sp.noDataAiTitle": "{period} 没有 AI 搜索数据",
+  "sp.noDataAiFiltered": "这些日期内 AI 搜索结果中没有符合筛选条件的数据。",
+  "sp.noDataAiNew":
+    "Google 尚未在这些日期内报告该资源来自 Google AI 搜索功能的点击或展示。数据从 2026 年 5 月 18 日开始。",
   "sp.clearFilters": "清除筛选",
   "sp.widen": "显示最近 3 个月",
   "sp.metric.clicks": "点击",
@@ -285,6 +302,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.scope.queryIs": "查询等于",
   "sp.scope.queryContains": "查询包含",
   "sp.scope.dateRange": "日期范围",
+  "sp.scope.searchScope": "搜索范围",
+  "sp.scope.overall": "所有搜索",
+  "sp.scope.generativeAi": "AI 搜索",
+  "sp.scope.aiTooltip":
+    "来自 Google AI 概览和 AI 模式的结果，不含查询和排名",
   "sp.scope.editFilters": "编辑筛选",
   "sp.scope.filter": "筛选",
   "sp.scope.updating": "正在更新报告",
@@ -292,6 +314,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.range.28d": "28 天",
   "sp.range.3m": "3 个月",
   "sp.filter.web": "网页",
+  "sp.filter.multimodal": "多模态",
   "sp.filter.discover": "Discover",
   "sp.filter.news": "Google 新闻",
   "sp.filter.desktop": "桌面端",
@@ -317,6 +340,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.filter.queryPlaceholder": "一个词或完整查询",
   "sp.filter.matchNote":
     "“包含”不区分大小写，可匹配任意位置，包括子目录。“完全匹配”会比较完整 URL 或查询，并区分大小写。",
+  "sp.filter.matchNoteUrl":
+    "“包含”不区分大小写，可匹配任意位置，包括子目录。“完全匹配”会比较完整 URL，并区分大小写。",
   "sp.filter.clearAll": "全部清除",
   "sp.filter.apply": "应用筛选",
   "sp.filter.clicks": "{count} 次点击",

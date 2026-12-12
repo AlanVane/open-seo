@@ -16,8 +16,12 @@ import { googleConnectionOptions } from "@/client/features/integrations/googlePr
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { exportSearchPerformanceTable } from "@/serverFunctions/searchPerformance";
 import {
+  effectiveSearchScope,
   SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE,
   SEARCH_PERFORMANCE_TABS,
+  searchSupportsDevice,
+  searchSupportsPosition,
+  searchSupportsQueries,
   type SearchPerformanceSearch,
   type SearchPerformanceTab,
 } from "@/types/schemas/search-performance";
@@ -45,13 +49,15 @@ import { useT } from "@/client/i18n/I18nProvider";
 
 function buildFilterInput(search: SearchPerformanceSearch): FilterInput {
   const type = search.type ?? "web";
-  const isWeb = type === "web";
+  const scope = effectiveSearchScope(type, search.scope);
+  const hasQueries = searchSupportsQueries(type, scope);
   // Google rejects a device filter on Discover, so ignore one left in the URL.
-  const device = type === "discover" ? undefined : search.device;
-  // Only web queries are split, and never under a query filter.
-  const brand = isWeb && !search.queryText ? search.brand : undefined;
+  const device = searchSupportsDevice(type) ? search.device : undefined;
+  // Only overall web queries are split, and never under a query filter.
+  const brand = hasQueries && !search.queryText ? search.brand : undefined;
   return {
     searchType: type,
+    searchScope: scope,
     dateRange: search.range ?? "last_28_days",
     ...(device ? { device } : {}),
     ...(search.country ? { country: search.country } : {}),
@@ -64,7 +70,7 @@ function buildFilterInput(search: SearchPerformanceSearch): FilterInput {
           },
         }
       : {}),
-    ...(search.queryText && isWeb
+    ...(search.queryText && hasQueries
       ? {
           queryFilter: {
             operator: search.queryMatch ?? "contains",
@@ -75,10 +81,12 @@ function buildFilterInput(search: SearchPerformanceSearch): FilterInput {
   };
 }
 
-/** "acme.com" for "sc-domain:acme.com" or "https://www.acme.com/". */
+/** "acme.com" for "sc-domain:acme.com" or "https://www.acme.com/", or a
+ *  formatted platform label such as "YouTube · @handle". */
 function propertyLabel(property: string) {
   return property
     .replace(/^sc-domain:/, "")
+    .replace(/^sc-creator-profile:/, "")
     .replace(/^https?:\/\//, "")
     .replace(/\/$/, "");
 }
@@ -86,8 +94,8 @@ function propertyLabel(property: string) {
 /**
  * GSC Insights in the Optic finish: the four numbers against the previous
  * period and their daily chart, what moved, then where to act (Opportunities)
- * and the full Queries and Pages tables. The date range and filters stick in
- * a glass bar above it all; a row opens its own numbers in a drawer.
+ * and the full Queries and Pages tables. The date range, scope and filters
+ * stick in a glass bar above it all; a row opens its own numbers in a drawer.
  */
 export function SearchPerformancePage({
   projectId,
@@ -100,18 +108,23 @@ export function SearchPerformancePage({
 }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const isWeb = (search.type ?? "web") === "web";
-  const tab: SearchPerformanceTab = isWeb
+  const type = search.type ?? "web";
+  const scope = effectiveSearchScope(type, search.scope);
+  const hasQueries = searchSupportsQueries(type, scope);
+  const showPosition = searchSupportsPosition(type, scope);
+  const isGenerativeAi = scope === "generativeAi";
+  const tab: SearchPerformanceTab = hasQueries
     ? (search.tab ?? "striking")
     : "pages";
   const page = search.page ?? 1;
   const pageSize = search.size ?? SEARCH_PERFORMANCE_DEFAULT_PAGE_SIZE;
-  const { type, range, device, country, brand } = search;
+  const { range, device, country, brand } = search;
   const { pageText, pageMatch, queryText, queryMatch } = search;
   const filterInput = useMemo(
     () =>
       buildFilterInput({
         type,
+        scope,
         range,
         device,
         country,
@@ -123,6 +136,7 @@ export function SearchPerformancePage({
       }),
     [
       type,
+      scope,
       range,
       device,
       country,
@@ -144,6 +158,13 @@ export function SearchPerformancePage({
   useEffect(() => {
     setPicked(new Set());
   }, [filterInput]);
+
+  // Views without queries can't load a query detail drawer.
+  useEffect(() => {
+    if (!hasQueries && detail?.dimension === "query") {
+      setDetail(null);
+    }
+  }, [hasQueries, detail]);
 
   usePageShortcuts({
     f: () =>
@@ -177,7 +198,7 @@ export function SearchPerformancePage({
   // Warm the Queries tab (first page) as soon as the report connects so the
   // tab opens instantly. Free first-party GSC data.
   useEffect(() => {
-    if (!connected || !isWeb) return;
+    if (!connected || !hasQueries) return;
     void queryClient.prefetchQuery(
       tableQueryOptions(
         projectId,
@@ -187,7 +208,7 @@ export function SearchPerformancePage({
         filterInput,
       ),
     );
-  }, [connected, isWeb, projectId, filterInput, queryClient]);
+  }, [connected, hasQueries, projectId, filterInput, queryClient]);
 
   // Not connected shows as soon as either check says so, without waiting
   // for the report to fail its way there.
@@ -206,13 +227,14 @@ export function SearchPerformancePage({
       const data = await exportSearchPerformanceTable({
         data: { projectId, dimension, ...filterInput },
       });
-      await exportDimension(
+      await exportDimension({
         dimension,
-        data.rows,
-        connected.range,
+        rows: data.rows,
+        range: connected.range,
         format,
-        isWeb,
-      );
+        showPosition,
+        isGenerativeAi,
+      });
     } catch (error) {
       toast.error(getStandardErrorMessage(error, t("sp.exportFailed")));
     } finally {
@@ -223,8 +245,9 @@ export function SearchPerformancePage({
   const clearFilters = () =>
     onSearchChange({
       page: undefined,
-      tab: isWeb ? search.tab : undefined,
+      tab: hasQueries ? search.tab : undefined,
       type: undefined,
+      scope: undefined,
       pageText: undefined,
       pageMatch: undefined,
       queryText: undefined,
@@ -238,6 +261,7 @@ export function SearchPerformancePage({
     connected && connectionQuery.data?.property
       ? connectionQuery.data.property
       : null;
+  const propertyTitle = connectionQuery.data?.propertyDetail ?? property;
   const opportunities = connected?.strikingDistance ?? [];
 
   return (
@@ -253,7 +277,9 @@ export function SearchPerformancePage({
                   className="o-btn o-btn-quiet o-sm sp-property"
                   to="/p/$projectId/settings/integrations"
                   params={{ projectId }}
-                  title={t("sp.propertyChange", { property })}
+                  title={t("sp.propertyChange", {
+                    property: propertyTitle ?? property,
+                  })}
                 >
                   <GoogleGlyph className="sp-glyph" />
                   <span className="sp-property-name">
@@ -289,7 +315,7 @@ export function SearchPerformancePage({
         {notConnected ? (
           <ConnectSearchConsole projectId={projectId} />
         ) : reportQuery.isPending ? (
-          <LoadingPanels isWeb={isWeb} />
+          <LoadingPanels showPosition={showPosition} />
         ) : !connected ? (
           <ReportError
             error={reportQuery.error}
@@ -315,7 +341,18 @@ export function SearchPerformancePage({
                   connected.range.endDate,
                 )}
                 filtered={filtered}
+                isGenerativeAi={isGenerativeAi}
                 onClearFilters={clearFilters}
+                onShowAll={
+                  isGenerativeAi
+                    ? () =>
+                        onSearchChange({
+                          scope: undefined,
+                          tab: undefined,
+                          page: undefined,
+                        })
+                    : undefined
+                }
                 onWiden={
                   search.range === "last_3_months"
                     ? undefined
@@ -334,19 +371,20 @@ export function SearchPerformancePage({
                   data-stale={stale ? "" : undefined}
                 >
                   <Performance
-                    // A search type without position drops that metric.
-                    key={isWeb ? "web" : "pages"}
+                    // A view without position drops that metric.
+                    key={showPosition ? "pos" : "no-pos"}
                     totals={connected.totals}
                     prevTotals={connected.prevTotals}
                     trend={connected.trend}
                     prevTrend={connected.prevTrend}
-                    showPosition={isWeb}
+                    showPosition={showPosition}
                   />
                 </section>
                 <WhatMoved
                   projectId={projectId}
                   filterInput={filterInput}
-                  isWeb={isWeb}
+                  hasQueries={hasQueries}
+                  showPosition={showPosition}
                   comparedWith={formatPeriod(
                     connected.range.prevStartDate,
                     connected.range.prevEndDate,
@@ -357,7 +395,8 @@ export function SearchPerformancePage({
                 <Results
                   report={connected}
                   stale={stale}
-                  isWeb={isWeb}
+                  hasQueries={hasQueries}
+                  showPosition={showPosition}
                   tab={tab}
                   onTab={(next) => {
                     const valid = SEARCH_PERFORMANCE_TABS.find(
@@ -390,7 +429,8 @@ export function SearchPerformancePage({
         projectId={projectId}
         selection={detail}
         filterInput={filterInput}
-        isWeb={isWeb}
+        hasQueries={hasQueries}
+        showPosition={showPosition}
         periodLabel={`Last ${RANGE_LABELS[search.range ?? "last_28_days"]}`}
         onClose={() => setDetail(null)}
       />

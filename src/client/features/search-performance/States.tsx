@@ -13,7 +13,11 @@ const ROWS = [58, 44, 66, 38, 52, 62, 46, 56];
  * The first load: every panel keeps its shape, and one line says what is
  * being fetched.
  */
-export function LoadingPanels({ isWeb }: { isWeb: boolean }) {
+export function LoadingPanels({
+  showPosition,
+}: {
+  showPosition: boolean;
+}) {
   const t = useT();
   return (
     <>
@@ -22,8 +26,12 @@ export function LoadingPanels({ isWeb }: { isWeb: boolean }) {
         aria-busy
         aria-label={t("sp.loadingPerformance")}
       >
-        <div className="sp-tiles" aria-hidden>
-          {(isWeb ? [0, 1, 2, 3] : [0, 1, 2]).map((index) => (
+        <div
+          className="sp-tiles"
+          aria-hidden
+          style={cssVars({ "--n": showPosition ? "4" : "3" })}
+        >
+          {(showPosition ? [0, 1, 2, 3] : [0, 1, 2]).map((index) => (
             <div key={index} className="sp-tile sp-tile-ghost">
               <span className="o-ghost" style={{ width: 84, height: 6 }} />
               <span className="o-ghost" style={{ width: 72, height: 16 }} />
@@ -171,13 +179,18 @@ export function ReportError({
 export function NoData({
   period,
   filtered,
+  isGenerativeAi = false,
   onClearFilters,
+  onShowAll,
   onWiden,
 }: {
   /** "Nov 1 – Nov 28" */
   period: string;
   filtered: boolean;
+  isGenerativeAi?: boolean;
   onClearFilters: () => void;
+  /** Set when viewing generative AI scope so the user can return to all search. */
+  onShowAll?: () => void;
   /** Set when a longer range is available. */
   onWiden?: () => void;
 }) {
@@ -188,8 +201,20 @@ export function NoData({
         <span className="o-ic">
           <MagnifyingGlassMinusIcon aria-hidden />
         </span>
-        <h3>{t("sp.noDataTitle", { period })}</h3>
-        <p>{filtered ? t("sp.noDataFiltered") : t("sp.noDataNew")}</p>
+        <h3>
+          {isGenerativeAi
+            ? t("sp.noDataAiTitle", { period })
+            : t("sp.noDataTitle", { period })}
+        </h3>
+        <p>
+          {isGenerativeAi
+            ? filtered
+              ? t("sp.noDataAiFiltered")
+              : t("sp.noDataAiNew")
+            : filtered
+              ? t("sp.noDataFiltered")
+              : t("sp.noDataNew")}
+        </p>
         <div className="o-actions">
           {filtered ? (
             <button
@@ -200,11 +225,20 @@ export function NoData({
               {t("sp.clearFilters")}
             </button>
           ) : null}
+          {!filtered && onShowAll ? (
+            <button
+              type="button"
+              className="o-btn o-btn-secondary o-sm"
+              onClick={onShowAll}
+            >
+              Show all search
+            </button>
+          ) : null}
           {onWiden ? (
             <button
               type="button"
               className={
-                filtered
+                filtered || onShowAll
                   ? "o-btn o-btn-quiet o-sm"
                   : "o-btn o-btn-secondary o-sm"
               }

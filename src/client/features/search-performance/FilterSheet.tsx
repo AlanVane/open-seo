@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
+import { InfoIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
 import { Seg } from "@/client/components/optic";
 import {
   Select,
@@ -9,13 +9,24 @@ import {
   SelectValue,
 } from "@/client/components/ui/select";
 import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/client/components/ui/tooltip";
+import {
   GSC_BRANDED_CLASSIFICATIONS,
   type GscBrandedClassification,
 } from "@/shared/gsc";
 import {
+  effectiveSearchScope,
   GSC_DEVICES,
+  SEARCH_PERFORMANCE_SCOPES,
   SEARCH_PERFORMANCE_TYPES,
+  searchSupportsDevice,
+  searchSupportsQueries,
+  searchTypeSupportsGenerativeAi,
   type SearchPerformanceDevice,
+  type SearchPerformanceScope,
   type SearchPerformanceSearch,
   type SearchPerformanceType,
 } from "@/types/schemas/search-performance";
@@ -26,6 +37,7 @@ import type { MessageKey } from "@/shared/i18n/messages";
 
 export const TYPE_LABELS: Record<SearchPerformanceType, MessageKey> = {
   web: "sp.filter.web",
+  webMultimodal: "sp.filter.multimodal",
   discover: "sp.filter.discover",
   googleNews: "sp.filter.news",
 };
@@ -34,6 +46,37 @@ export const DEVICE_LABELS: Record<SearchPerformanceDevice, MessageKey> = {
   MOBILE: "sp.filter.mobile",
   TABLET: "sp.filter.tablet",
 };
+
+export const SCOPE_LABELS: Record<SearchPerformanceScope, MessageKey> = {
+  overall: "sp.scope.overall",
+  generativeAi: "sp.scope.generativeAi",
+};
+
+export function AiSearchLabel() {
+  const t = useT();
+  return (
+    <span className="sp-ai-label">
+      <span>{t(SCOPE_LABELS.generativeAi)}</span>
+      <Tooltip>
+        <TooltipTrigger
+          delay={150}
+          render={
+            <span
+              className="sp-ai-info"
+              onClick={(event) => event.stopPropagation()}
+            />
+          }
+        >
+          <InfoIcon aria-hidden />
+        </TooltipTrigger>
+        <TooltipContent align="start" alignOffset={-10}>
+          {t("sp.scope.aiTooltip")}
+        </TooltipContent>
+      </Tooltip>
+    </span>
+  );
+}
+
 export const BRAND_LABELS: Record<GscBrandedClassification, MessageKey> = {
   BRANDED: "sp.filter.branded",
   NON_BRANDED: "sp.filter.nonBranded",
@@ -44,6 +87,7 @@ type Match = "contains" | "equals";
 /** What the sheet edits. The report only changes when it is applied. */
 export type FilterDraft = {
   type: SearchPerformanceType;
+  scope: SearchPerformanceScope;
   device: SearchPerformanceDevice | "all";
   country: string;
   brand: GscBrandedClassification | "all";
@@ -54,8 +98,10 @@ export type FilterDraft = {
 };
 
 export function draftFromSearch(search: SearchPerformanceSearch): FilterDraft {
+  const type = search.type ?? "web";
   return {
-    type: search.type ?? "web",
+    type,
+    scope: effectiveSearchScope(type, search.scope),
     device: search.device ?? "all",
     country: search.country ?? "",
     brand: search.brand ?? "all",
@@ -67,30 +113,37 @@ export function draftFromSearch(search: SearchPerformanceSearch): FilterDraft {
 }
 
 /**
- * The URL update for a draft. Discover and Google News have no queries (so no
- * query filter or brand split), Google rejects a device filter on Discover,
- * and it can't combine the brand split with a query filter.
+ * The URL update for a draft. Only overall Web search has queries (and brand
+ * splits), Google rejects a device filter on Discover, Google News has no
+ * generative AI scope, and Google can't combine the brand split with a query
+ * filter.
  */
 export function searchFromDraft(
   draft: FilterDraft,
   previous: SearchPerformanceSearch,
 ): Partial<SearchPerformanceSearch> {
-  const isWeb = draft.type === "web";
+  const scope = effectiveSearchScope(draft.type, draft.scope);
+  const hasQueries = searchSupportsQueries(draft.type, scope);
   const pageText = draft.pageText.trim();
-  const queryText = isWeb ? draft.queryText.trim() : "";
-  const typeChanged = draft.type !== (previous.type ?? "web");
+  const queryText = hasQueries ? draft.queryText.trim() : "";
+  const prevType = previous.type ?? "web";
+  const prevScope = effectiveSearchScope(prevType, previous.scope);
+  const viewChanged = draft.type !== prevType || scope !== prevScope;
   return {
     page: undefined,
-    // Another search type has other tabs.
-    ...(typeChanged ? { tab: undefined } : {}),
-    type: isWeb ? undefined : draft.type,
+    // Changing type or scope can change which tabs exist.
+    ...(viewChanged ? { tab: undefined } : {}),
+    type: draft.type === "web" ? undefined : draft.type,
+    scope: scope === "overall" ? undefined : scope,
     device:
-      draft.type === "discover" || draft.device === "all"
+      !searchSupportsDevice(draft.type) || draft.device === "all"
         ? undefined
         : draft.device,
     country: draft.country || undefined,
     brand:
-      isWeb && !queryText && draft.brand !== "all" ? draft.brand : undefined,
+      hasQueries && !queryText && draft.brand !== "all"
+        ? draft.brand
+        : undefined,
     pageText: pageText || undefined,
     pageMatch: pageText && draft.pageMatch === "equals" ? "equals" : undefined,
     queryText: queryText || undefined,
@@ -126,7 +179,9 @@ export function FilterSheet({
 }) {
   const t = useT();
   const id = useId();
-  const isWeb = draft.type === "web";
+  const supportsAi = searchTypeSupportsGenerativeAi(draft.type);
+  const scope = effectiveSearchScope(draft.type, draft.scope);
+  const hasQueries = searchSupportsQueries(draft.type, scope);
   const hasQuery = draft.queryText.trim() !== "";
   const countryItems = [
     { value: "", label: t("sp.filter.allCountries") },
@@ -141,6 +196,7 @@ export function FilterSheet({
   ];
   const hasAny =
     draft.type !== "web" ||
+    scope !== "overall" ||
     draft.device !== "all" ||
     draft.country !== "" ||
     draft.brand !== "all" ||
@@ -173,7 +229,33 @@ export function FilterSheet({
             }))}
           />
         </div>
-        {draft.type === "discover" ? null : (
+        <div className="sp-frow">
+          <span className="sp-flabel">Scope</span>
+          <div className="sp-fcontrol">
+            <Seg
+              block
+              label="Scope"
+              value={scope}
+              onChange={(nextScope) => onChange({ scope: nextScope })}
+              options={SEARCH_PERFORMANCE_SCOPES.map((option) => ({
+                value: option,
+                label:
+                  option === "generativeAi" ? (
+                    <AiSearchLabel />
+                  ) : (
+                    SCOPE_LABELS[option]
+                  ),
+                disabled: option === "generativeAi" && !supportsAi,
+              }))}
+            />
+            {!supportsAi ? (
+              <p className="sp-fhint">
+                Google doesn&rsquo;t report AI search data for Google News.
+              </p>
+            ) : null}
+          </div>
+        </div>
+        {searchSupportsDevice(draft.type) ? (
           <div className="sp-frow">
             <span className="sp-flabel">{t("sp.scope.device")}</span>
             <Seg
@@ -190,7 +272,7 @@ export function FilterSheet({
               ]}
             />
           </div>
-        )}
+        ) : null}
         <div className="sp-frow">
           <span className="sp-flabel" id={`${id}-country`}>
             {t("sp.scope.country")}
@@ -224,7 +306,7 @@ export function FilterSheet({
             </SelectContent>
           </Select>
         </div>
-        {isWeb && (brandAvailable || draft.brand !== "all") ? (
+        {hasQueries && (brandAvailable || draft.brand !== "all") ? (
           <div className="sp-frow">
             <span className="sp-flabel">{t("sp.scope.queries")}</span>
             <div className="sp-fcontrol">
@@ -275,7 +357,7 @@ export function FilterSheet({
             </span>
           </div>
         </div>
-        {isWeb ? (
+        {hasQueries ? (
           <div className="sp-frow">
             <span className="sp-flabel">{t("sp.filter.query")}</span>
             <div className="sp-text-filter">
@@ -303,7 +385,13 @@ export function FilterSheet({
             </div>
           </div>
         ) : null}
-        <p className="sp-fhint sp-fnote">{t("sp.filter.matchNote")}</p>
+        <p className="sp-fhint sp-fnote">
+          {t(
+            hasQueries
+              ? "sp.filter.matchNote"
+              : "sp.filter.matchNoteUrl",
+          )}
+        </p>
       </div>
       <div className="o-filter-foot">
         <button
