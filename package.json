@@ -122,6 +122,7 @@
     "http-message-sig": "0.3.0",
     "jose": "^6.2.19",
     "leaflet": "^1.9.4",
+    "modern-screenshot": "^4.7.0",
     "papaparse": "^5.7.1",
     "postgres": "^3.4.10",
     "posthog-js": "^1.456.2",

@@ -150,6 +150,9 @@ importers:
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
+      modern-screenshot:
+        specifier: ^4.7.0
+        version: 4.7.0
       papaparse:
         specifier: ^5.7.1
         version: 5.7.1
@@ -5594,6 +5597,9 @@ packages:
 
   mkdirp-classic@0.5.3:
     resolution: {integrity: sha512-gKLcREMhtuZRwRAfqP3RFW+TK4JqApVBtOIftVgjuABpAtpxhPGaDcfvbhNvD0B8iD1oUr/txX35NjcaY6Ns/A==}
+
+  modern-screenshot@4.7.0:
+    resolution: {integrity: sha512-9YxN+ddPSMMlhylOv25VHzXrl9u67QRxoh7+SEewGtgUw7t6hHTrjptSDJUSne9oG4Xk/h2cwG15nIt4Hc9ujg==}
 
   modern-tar@0.7.7:
     resolution: {integrity: sha512-t9VmxaqrmANnEOBhpSDI6HD192Ge48k8vmWqQQL7hSFEqHEYwZbbsu49+aKLWZeRvFs3j1pMhXOqqF4kPlvjkQ==}
@@ -12143,6 +12149,8 @@ snapshots:
 
   mkdirp-classic@0.5.3:
     optional: true
+
+  modern-screenshot@4.7.0: {}
 
   modern-tar@0.7.7: {}
 
