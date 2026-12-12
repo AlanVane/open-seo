@@ -10,6 +10,7 @@ data, or sensitive paths.
 
 ## Open
 
+- [ ] `2026-12-07T20:28:44Z` — `claude` — When main takes a PR's migration number and the PR regenerates its migration under the next number, the PR preview deploy fails with "table `<name>` already exists": the stage's D1 already ran the old file, which D1 tracks by name. The only fix is destroying the stage (`pnpm destroy:preview --stage pr-<n> --yes`) and re-running the check. Make the preview workflow recreate the stage's D1 when a migration it applied is no longer in `drizzle/sqlite`, or say so in `docs/maintainers/preview-deployments.md`.
 - [ ] `2026-10-19T19:28:32Z` — `codex` — `pnpm cf-typegen` regenerates thousands of unrelated runtime types and changes `Env` inheritance, breaking existing Workflow fixtures and ambient bindings. Split binding generation from runtime updates so a new binding can be generated without an unrelated type migration; meanwhile declare new bindings in `src/env.d.ts`.
 
 - [ ] `2026-12-12T00:00:00Z` — `claude` — `pnpm install` in `web/` fails on pnpm 12.x with `ERR_PNPM_TRUST_DOWNGRADE` (the lockfile is pnpm 10 format), and the error names no workaround; the working invocation is `npx -y pnpm@10.30.1 install --frozen-lockfile`. pnpm 12's `verifyDepsBeforeRun` also runs that failing install before `pnpm build` and wipes `node_modules/.bin`, so `pnpm build` later dies with `vite: command not found` (exit 127). Pin the workspace pnpm version with a `packageManager` field, or document the pinned version in the local-development docs.
