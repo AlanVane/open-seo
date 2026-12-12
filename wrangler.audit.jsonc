@@ -12,6 +12,12 @@
   // Match the main worker's runtime exactly.
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // A 10,000-page audit spends about one subrequest per page, plus link and
+  // Lighthouse checks, over the 10,000 per-instance Workflow default. 1,000,000
+  // covers the crawl; Cloudflare allows up to 10,000,000.
+  "limits": {
+    "subrequests": 1000000,
+  },
   "observability": {
     "enabled": true,
     "traces": {
