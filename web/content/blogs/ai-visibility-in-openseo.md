@@ -84,6 +84,6 @@ Then ask:
 
 ## Get started
 
-Open a project in [OpenSEO](https://app.openseo.so) and go to **Prompt Tracking**. If AI visibility isn't set up for the project yet, click **Start research**: OpenSEO researches your website, fills in any missing business overview and competitors for you to review, and drafts a few topics with starter prompts. Nothing gets checked until you click **Run now** or start a schedule.
+Open a project in [OpenSEO](https://seo.alanpally.com) and go to **Prompt Tracking**. If AI visibility isn't set up for the project yet, click **Start research**: OpenSEO researches your website, fills in any missing business overview and competitors for you to review, and drafts a few topics with starter prompts. Nothing gets checked until you click **Run now** or start a schedule.
 
 The [AI Visibility guide](/docs/ai-visibility) walks through every setting. If something doesn't work the way you expect, [tell us](/support).

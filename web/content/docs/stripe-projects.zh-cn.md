@@ -19,16 +19,16 @@ stripe projects add openseo/api
 
 ## 连接你的 agent
 
-把密钥用在托管 MCP 服务器 `https://app.openseo.so/mcp` 上。Claude Code：
+把密钥用在托管 MCP 服务器 `https://seo.alanpally.com/mcp` 上。Claude Code：
 
 ```bash
-claude mcp add --transport http openseo https://app.openseo.so/mcp --header "Authorization: Bearer $OPENSEO_API_KEY"
+claude mcp add --transport http openseo https://seo.alanpally.com/mcp --header "Authorization: Bearer $OPENSEO_API_KEY"
 ```
 
 Codex CLI：
 
 ```bash
-codex mcp add openseo --url https://app.openseo.so/mcp --bearer-token-env-var OPENSEO_API_KEY
+codex mcp add openseo --url https://seo.alanpally.com/mcp --bearer-token-env-var OPENSEO_API_KEY
 ```
 
 其他客户端见[使用 API 密钥连接](/docs/mcp#connect-with-an-api-key)。
@@ -43,7 +43,7 @@ stripe projects open openseo
 
 ## 额度和套餐
 
-新账户的免费额度和任何 OpenSEO 注册一样。套餐和额度充值由 OpenSEO 在[计费页面](https://app.openseo.so/billing)收取，不经过 Stripe Projects。见[定价](/pricing)。
+新账户的免费额度和任何 OpenSEO 注册一样。套餐和额度充值由 OpenSEO 在[计费页面](https://seo.alanpally.com/billing)收取，不经过 Stripe Projects。见[定价](/pricing)。
 
 ## 轮换或移除密钥
 

@@ -1,4 +1,5 @@
 import { CodeBlock, Pre } from "fumadocs-ui/components/codeblock";
+import { APP_ORIGIN } from "@/lib/app-url";
 import {
   agentUpdatePrompt,
   getAgentSetupPrompt,
@@ -6,9 +7,7 @@ import {
 
 export function AgentPrompt({ kind }: { kind: "setup" | "update" }) {
   const prompt =
-    kind === "setup"
-      ? getAgentSetupPrompt("https://app.openseo.so")
-      : agentUpdatePrompt;
+    kind === "setup" ? getAgentSetupPrompt(APP_ORIGIN) : agentUpdatePrompt;
 
   return (
     <CodeBlock

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { siteAuditStrategies } from "@/lib/strategy-libraries";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 const PATH = "/library/site-audit";
 
@@ -274,7 +275,7 @@ function SiteAuditLibraryPage() {
           </p>
         </div>
         <a
-          href="https://app.openseo.so/sign-up"
+          href={APP_SIGN_UP_URL}
           className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           Start with OpenSEO

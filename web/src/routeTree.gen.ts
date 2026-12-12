@@ -45,9 +45,7 @@ import { Route as ApiBacklinkCheckRouteImport } from './routes/api/backlink-chec
 import { Route as ApiCompetitorAnalysisRouteImport } from './routes/api/competitor-analysis'
 import { Route as ApiCompetitorKeywordFinderRouteImport } from './routes/api/competitor-keyword-finder'
 import { Route as ApiDomainAgeCheckerRouteImport } from './routes/api/domain-age-checker'
-import { Route as ApiEventRouteImport } from './routes/api/event'
 import { Route as ApiKeywordGeneratorRouteImport } from './routes/api/keyword-generator'
-import { Route as ApiPrivacyRegionRouteImport } from './routes/api/privacy-region'
 import { Route as ApiSeoReportRouteImport } from './routes/api/seo-report'
 import { Route as ApiSpamScoreCheckerRouteImport } from './routes/api/spam-score-checker'
 import { Route as ApiSubscribeRouteImport } from './routes/api/subscribe'
@@ -373,19 +371,9 @@ const ApiDomainAgeCheckerRoute = ApiDomainAgeCheckerRouteImport.update({
   path: '/api/domain-age-checker',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiEventRoute = ApiEventRouteImport.update({
-  id: '/api/event',
-  path: '/api/event',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiKeywordGeneratorRoute = ApiKeywordGeneratorRouteImport.update({
   id: '/api/keyword-generator',
   path: '/api/keyword-generator',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPrivacyRegionRoute = ApiPrivacyRegionRouteImport.update({
-  id: '/api/privacy-region',
-  path: '/api/privacy-region',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSeoReportRoute = ApiSeoReportRouteImport.update({
@@ -452,16 +440,6 @@ const GuidesIndexRoute = GuidesIndexRouteImport.update({
 const GuidesSplatRoute = GuidesSplatRouteImport.update({
   id: '/guides/$',
   path: '/guides/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JsMetaDotjsRoute = JsMetaDotjsRouteImport.update({
-  id: '/js/meta.js',
-  path: '/js/meta.js',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const JsScriptDotjsRoute = JsScriptDotjsRouteImport.update({
-  id: '/js/script.js',
-  path: '/js/script.js',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ZhCnBlogsRoute = ZhCnBlogsRouteImport.update({
@@ -1203,9 +1181,7 @@ export interface FileRoutesByFullPath {
   '/api/competitor-analysis': typeof ApiCompetitorAnalysisRoute
   '/api/competitor-keyword-finder': typeof ApiCompetitorKeywordFinderRoute
   '/api/domain-age-checker': typeof ApiDomainAgeCheckerRoute
-  '/api/event': typeof ApiEventRoute
   '/api/keyword-generator': typeof ApiKeywordGeneratorRoute
-  '/api/privacy-region': typeof ApiPrivacyRegionRoute
   '/api/seo-report': typeof ApiSeoReportRoute
   '/api/spam-score-checker': typeof ApiSpamScoreCheckerRoute
   '/api/subscribe': typeof ApiSubscribeRoute
@@ -1216,8 +1192,6 @@ export interface FileRoutesByFullPath {
   '/docs/codex': typeof DocsCodexRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/guides/$': typeof GuidesSplatRoute
-  '/js/meta.js': typeof JsMetaDotjsRoute
-  '/js/script.js': typeof JsScriptDotjsRoute
   '/zh-cn/blogs': typeof ZhCnBlogsRouteWithChildren
   '/blogs/': typeof BlogsIndexRoute
   '/docs/': typeof DocsIndexRoute
@@ -1374,9 +1348,7 @@ export interface FileRoutesByTo {
   '/api/competitor-analysis': typeof ApiCompetitorAnalysisRoute
   '/api/competitor-keyword-finder': typeof ApiCompetitorKeywordFinderRoute
   '/api/domain-age-checker': typeof ApiDomainAgeCheckerRoute
-  '/api/event': typeof ApiEventRoute
   '/api/keyword-generator': typeof ApiKeywordGeneratorRoute
-  '/api/privacy-region': typeof ApiPrivacyRegionRoute
   '/api/seo-report': typeof ApiSeoReportRoute
   '/api/spam-score-checker': typeof ApiSpamScoreCheckerRoute
   '/api/subscribe': typeof ApiSubscribeRoute
@@ -1387,8 +1359,6 @@ export interface FileRoutesByTo {
   '/docs/codex': typeof DocsCodexRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/guides/$': typeof GuidesSplatRoute
-  '/js/meta.js': typeof JsMetaDotjsRoute
-  '/js/script.js': typeof JsScriptDotjsRoute
   '/blogs': typeof BlogsIndexRoute
   '/docs': typeof DocsIndexRoute
   '/guides': typeof GuidesIndexRoute
@@ -1547,9 +1517,7 @@ export interface FileRoutesById {
   '/api/competitor-analysis': typeof ApiCompetitorAnalysisRoute
   '/api/competitor-keyword-finder': typeof ApiCompetitorKeywordFinderRoute
   '/api/domain-age-checker': typeof ApiDomainAgeCheckerRoute
-  '/api/event': typeof ApiEventRoute
   '/api/keyword-generator': typeof ApiKeywordGeneratorRoute
-  '/api/privacy-region': typeof ApiPrivacyRegionRoute
   '/api/seo-report': typeof ApiSeoReportRoute
   '/api/spam-score-checker': typeof ApiSpamScoreCheckerRoute
   '/api/subscribe': typeof ApiSubscribeRoute
@@ -1560,8 +1528,6 @@ export interface FileRoutesById {
   '/docs/codex': typeof DocsCodexRoute
   '/docs/llms.txt': typeof DocsLlmsDottxtRoute
   '/guides/$': typeof GuidesSplatRoute
-  '/js/meta.js': typeof JsMetaDotjsRoute
-  '/js/script.js': typeof JsScriptDotjsRoute
   '/zh-cn/blogs': typeof ZhCnBlogsRouteWithChildren
   '/_marketing/': typeof MarketingIndexRoute
   '/blogs/': typeof BlogsIndexRoute
@@ -1722,9 +1688,7 @@ export interface FileRouteTypes {
     | '/api/competitor-analysis'
     | '/api/competitor-keyword-finder'
     | '/api/domain-age-checker'
-    | '/api/event'
     | '/api/keyword-generator'
-    | '/api/privacy-region'
     | '/api/seo-report'
     | '/api/spam-score-checker'
     | '/api/subscribe'
@@ -1735,8 +1699,6 @@ export interface FileRouteTypes {
     | '/docs/codex'
     | '/docs/llms.txt'
     | '/guides/$'
-    | '/js/meta.js'
-    | '/js/script.js'
     | '/zh-cn/blogs'
     | '/blogs/'
     | '/docs/'
@@ -1893,9 +1855,7 @@ export interface FileRouteTypes {
     | '/api/competitor-analysis'
     | '/api/competitor-keyword-finder'
     | '/api/domain-age-checker'
-    | '/api/event'
     | '/api/keyword-generator'
-    | '/api/privacy-region'
     | '/api/seo-report'
     | '/api/spam-score-checker'
     | '/api/subscribe'
@@ -1906,8 +1866,6 @@ export interface FileRouteTypes {
     | '/docs/codex'
     | '/docs/llms.txt'
     | '/guides/$'
-    | '/js/meta.js'
-    | '/js/script.js'
     | '/blogs'
     | '/docs'
     | '/guides'
@@ -2065,9 +2023,7 @@ export interface FileRouteTypes {
     | '/api/competitor-analysis'
     | '/api/competitor-keyword-finder'
     | '/api/domain-age-checker'
-    | '/api/event'
     | '/api/keyword-generator'
-    | '/api/privacy-region'
     | '/api/seo-report'
     | '/api/spam-score-checker'
     | '/api/subscribe'
@@ -2078,8 +2034,6 @@ export interface FileRouteTypes {
     | '/docs/codex'
     | '/docs/llms.txt'
     | '/guides/$'
-    | '/js/meta.js'
-    | '/js/script.js'
     | '/zh-cn/blogs'
     | '/_marketing/'
     | '/blogs/'
@@ -2213,9 +2167,7 @@ export interface RootRouteChildren {
   ApiCompetitorAnalysisRoute: typeof ApiCompetitorAnalysisRoute
   ApiCompetitorKeywordFinderRoute: typeof ApiCompetitorKeywordFinderRoute
   ApiDomainAgeCheckerRoute: typeof ApiDomainAgeCheckerRoute
-  ApiEventRoute: typeof ApiEventRoute
   ApiKeywordGeneratorRoute: typeof ApiKeywordGeneratorRoute
-  ApiPrivacyRegionRoute: typeof ApiPrivacyRegionRoute
   ApiSeoReportRoute: typeof ApiSeoReportRoute
   ApiSpamScoreCheckerRoute: typeof ApiSpamScoreCheckerRoute
   ApiSubscribeRoute: typeof ApiSubscribeRoute
@@ -2225,8 +2177,6 @@ export interface RootRouteChildren {
   DocsCodexRoute: typeof DocsCodexRoute
   DocsLlmsDottxtRoute: typeof DocsLlmsDottxtRoute
   GuidesSplatRoute: typeof GuidesSplatRoute
-  JsMetaDotjsRoute: typeof JsMetaDotjsRoute
-  JsScriptDotjsRoute: typeof JsScriptDotjsRoute
   ZhCnBlogsRoute: typeof ZhCnBlogsRouteWithChildren
   DocsIndexRoute: typeof DocsIndexRoute
   GuidesIndexRoute: typeof GuidesIndexRoute
@@ -2488,25 +2438,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiDomainAgeCheckerRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/event': {
-      id: '/api/event'
-      path: '/api/event'
-      fullPath: '/api/event'
-      preLoaderRoute: typeof ApiEventRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/keyword-generator': {
       id: '/api/keyword-generator'
       path: '/api/keyword-generator'
       fullPath: '/api/keyword-generator'
       preLoaderRoute: typeof ApiKeywordGeneratorRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/privacy-region': {
-      id: '/api/privacy-region'
-      path: '/api/privacy-region'
-      fullPath: '/api/privacy-region'
-      preLoaderRoute: typeof ApiPrivacyRegionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/seo-report': {
@@ -2598,20 +2534,6 @@ declare module '@tanstack/react-router' {
       path: '/guides/$'
       fullPath: '/guides/$'
       preLoaderRoute: typeof GuidesSplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/js/meta.js': {
-      id: '/js/meta.js'
-      path: '/js/meta.js'
-      fullPath: '/js/meta.js'
-      preLoaderRoute: typeof JsMetaDotjsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/js/script.js': {
-      id: '/js/script.js'
-      path: '/js/script.js'
-      fullPath: '/js/script.js'
-      preLoaderRoute: typeof JsScriptDotjsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/zh-cn/blogs': {
@@ -3853,9 +3775,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiCompetitorAnalysisRoute: ApiCompetitorAnalysisRoute,
   ApiCompetitorKeywordFinderRoute: ApiCompetitorKeywordFinderRoute,
   ApiDomainAgeCheckerRoute: ApiDomainAgeCheckerRoute,
-  ApiEventRoute: ApiEventRoute,
   ApiKeywordGeneratorRoute: ApiKeywordGeneratorRoute,
-  ApiPrivacyRegionRoute: ApiPrivacyRegionRoute,
   ApiSeoReportRoute: ApiSeoReportRoute,
   ApiSpamScoreCheckerRoute: ApiSpamScoreCheckerRoute,
   ApiSubscribeRoute: ApiSubscribeRoute,
@@ -3865,8 +3785,6 @@ const rootRouteChildren: RootRouteChildren = {
   DocsCodexRoute: DocsCodexRoute,
   DocsLlmsDottxtRoute: DocsLlmsDottxtRoute,
   GuidesSplatRoute: GuidesSplatRoute,
-  JsMetaDotjsRoute: JsMetaDotjsRoute,
-  JsScriptDotjsRoute: JsScriptDotjsRoute,
   ZhCnBlogsRoute: ZhCnBlogsRouteWithChildren,
   DocsIndexRoute: DocsIndexRoute,
   GuidesIndexRoute: GuidesIndexRoute,

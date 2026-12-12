@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { aiAgentSeoStrategiesZhCn } from "@/lib/strategy-libraries.zh-cn";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 const PATH = "/zh-cn/library/ai-agent-seo";
 
@@ -278,7 +279,7 @@ function AiAgentSeoLibraryPage() {
           </p>
         </div>
         <a
-          href="https://app.openseo.so/sign-up"
+          href={APP_SIGN_UP_URL}
           className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           从 OpenSEO 开始

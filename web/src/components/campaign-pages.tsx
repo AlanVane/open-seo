@@ -15,7 +15,6 @@ import {
   IconReport,
   McpTerminal,
   OpenSourceSection,
-  SIGNUP_URL,
   SkillsList,
   TESTIMONIALS,
   type Testimonial,
@@ -23,15 +22,15 @@ import {
 } from "@/components/landing/landing-page";
 import { AddToAgentLinks } from "@/components/add-to-agent-links";
 import { MoneyBackGuarantee } from "@/components/money-back-guarantee";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import { DEFAULT_COUNTRY_CODE } from "@/lib/free-tools/countries";
 import { FIELD_CLASS, SubmitButton, ToolForm } from "@/lib/free-tools/form";
-import { trackTool } from "@/lib/free-tools/analytics";
 import type { RankedKeywordRow } from "@/lib/free-tools/labs";
 import { formatCount } from "@/lib/free-tools/metric-grid";
 import { useToolRun } from "@/lib/free-tools/use-tool-run";
 
 const EXAMPLE_REPORT_URL =
-  "https://app.openseo.so/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY";
+  "https://seo.alanpally.com/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY";
 
 // ─── Shared pieces ───────────────────────────────────────────────────
 
@@ -41,7 +40,7 @@ function CampaignNav() {
       <nav className="itc-campaign-nav mx-auto flex min-h-14 max-w-5xl items-center justify-between gap-3 rounded-full border border-[var(--color-border-subtle)] bg-white/90 py-2 pl-5 pr-2 shadow-sm shadow-neutral-900/5">
         <span className="text-sm font-semibold">OpenSEO</span>
         <a
-          href={SIGNUP_URL}
+          href={APP_SIGN_UP_URL}
           className="inline-flex h-9 items-center rounded-full bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           Start free trial
@@ -437,8 +436,7 @@ function KeywordRow({ row }: { row: RankedKeywordRow }) {
 function GateCta({ label, domain }: { label: string; domain: string }) {
   return (
     <a
-      href={`${SIGNUP_URL}?${new URLSearchParams({ domain }).toString()}`}
-      onClick={() => trackTool("tool_cta_click", CLIENT_CHECK_TOOL)}
+      href={`${APP_SIGN_UP_URL}?${new URLSearchParams({ domain }).toString()}`}
       className="inline-flex min-h-11 w-full items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800 sm:w-auto"
     >
       {label}

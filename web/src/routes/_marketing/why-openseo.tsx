@@ -5,6 +5,7 @@ import WhyOpenSeoContent, {
   frontmatter,
 } from "../../../content/marketing/why-openseo.mdx";
 import { buildPageSeo } from "@/lib/seo";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 export const Route = createFileRoute("/_marketing/why-openseo")({
   head: () =>
@@ -34,7 +35,7 @@ function WhyOpenSeoPage() {
 
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <a
-          href="https://app.openseo.so/sign-up"
+          href={APP_SIGN_UP_URL}
           className="inline-flex h-11 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           Get started

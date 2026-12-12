@@ -6,6 +6,7 @@ import AboutContent, {
 } from "../../../content/marketing/about.mdx";
 import { buildPageSeo } from "@/lib/seo";
 import { SocialLinks } from "@/components/social-links";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 export const Route = createFileRoute("/_marketing/about")({
   head: () =>
@@ -60,7 +61,7 @@ function AboutPage() {
       </section>
 
       <a
-        href="https://app.openseo.so/sign-up"
+        href={APP_SIGN_UP_URL}
         className="mt-8 inline-flex h-11 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
       >
         Try OpenSEO

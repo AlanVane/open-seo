@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import { pricingCopy } from "@/components/pricing/copy";
 import {
   hasTrustpilotReviews,
   TrustpilotRating,
   TrustpilotReviews,
 } from "@/components/trustpilot";
-import { MetaEvent, trackMetaEvent } from "@/lib/meta-pixel";
 import { siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 /* ------------------------------------------------------------------ *
@@ -93,15 +93,13 @@ type Plan = {
   featured?: boolean;
 };
 
-const SIGN_UP_URL = "https://app.openseo.so/sign-up";
-
 /**
  * Sign-up that goes straight to this plan on the app's subscribe page. Base
  * monthly is the free trial, so it stays a plain sign-up.
  */
 function signUpHref(plan: CheckoutPlan, yearly: boolean) {
-  if (plan === "base" && !yearly) return SIGN_UP_URL;
-  const url = new URL(SIGN_UP_URL);
+  if (plan === "base" && !yearly) return APP_SIGN_UP_URL;
+  const url = new URL(APP_SIGN_UP_URL);
   url.searchParams.set(
     "redirect",
     `/subscribe?upgrade=true&plan=${plan}${yearly ? "&billing=yearly" : ""}`,
@@ -564,15 +562,6 @@ function PlanCard({
       </p>
       <a
         href={signUpHref(plan.id, yearly)}
-        onClick={() =>
-          trackMetaEvent(MetaEvent.AddToCart, {
-            content_ids: [plan.id],
-            content_name: plan.name,
-            content_type: "product",
-            currency: "USD",
-            value: price,
-          })
-        }
         className={`mt-6 inline-flex items-center justify-center rounded-lg px-5 py-2.5 text-sm font-medium transition-colors ${
           plan.featured
             ? "bg-neutral-950 text-white hover:bg-neutral-800"

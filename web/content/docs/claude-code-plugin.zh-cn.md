@@ -29,7 +29,7 @@ OpenSEO 插件把 OpenSEO MCP 和全部十二个 SEO Agent Skills 打成一次�
 
 安装摘要出现 `Run /reload-plugins to activate.` 就运行那条命令。
 
-Claude Code 会在 `https://app.openseo.so/mcp` 连接 OpenSEO MCP，并启用十二个技能：
+Claude Code 会在 `https://seo.alanpally.com/mcp` 连接 OpenSEO MCP，并启用十二个技能：
 
 - SEO Project Setup
 - SEO Coach
@@ -49,7 +49,7 @@ Claude Code 会在 `https://app.openseo.so/mcp` 连接 OpenSEO MCP，并启用�
 只要 OpenSEO 的工具、不要技能时用这个。user 作用域让 OpenSEO 在所有项目可用；local 作用域只对当前仓库。
 
 ```bash
-claude mcp add --transport http --scope user openseo https://app.openseo.so/mcp
+claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp
 ```
 
 添加后提示时批准 OpenSEO 登录。想用 API 密钥代替登录，见[使用 API 密钥连接](/docs/mcp#connect-with-an-api-key)。
@@ -98,7 +98,7 @@ Claude 能列出你的项目，但 `/` 下没有 OpenSEO 技能，说明你装�
 
 1. 打开 Customize -> Connectors。
 2. 点 Add（或 +），选 Add custom connector。
-3. 粘贴 `https://app.openseo.so/mcp`。自托管实例用你实例地址加 `/mcp`。
+3. 粘贴 `https://seo.alanpally.com/mcp`。自托管实例用你实例地址加 `/mcp`。
 4. 提示时批准 OpenSEO 登录。
 
 Claude Desktop 自定义 connector 在 Free、Pro、Max、Team、Enterprise 套餐都可用。Free 套餐支持一个自定义 connector。不装插件就要技能，在 **Customize → Skills** 下[上传](/docs/skills/setup#claude)。

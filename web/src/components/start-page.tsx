@@ -7,19 +7,20 @@
 
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { GABE_TESTIMONIAL } from "@/components/campaign-pages";
-import { SIGNUP_URL, TESTIMONIALS } from "@/components/landing/landing-page";
+import { TESTIMONIALS } from "@/components/landing/landing-page";
 import { MoneyBackGuarantee } from "@/components/money-back-guarantee";
 import {
   hasTrustpilotReviews,
   TrustpilotRating,
   TrustpilotReviews,
 } from "@/components/trustpilot";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import type { StartAngle } from "@/lib/start-angles";
 
 // The app's sign-up page reads `method`: Google goes straight to Google's
 // account picker, and email opens the email form.
-const GOOGLE_SIGNUP_URL = `${SIGNUP_URL}?method=google`;
-const EMAIL_SIGNUP_URL = `${SIGNUP_URL}?method=email`;
+const GOOGLE_SIGNUP_URL = `${APP_SIGN_UP_URL}?method=google`;
+const EMAIL_SIGNUP_URL = `${APP_SIGN_UP_URL}?method=email`;
 
 type Headline = { lead: string; underlined: string; sub: string };
 

@@ -1,12 +1,10 @@
 import type { ReactNode } from "react";
-import { trackTool } from "@/lib/free-tools/analytics";
+import { APP_SIGN_UP_URL } from "@/lib/app-url";
 import { toolFrameCopy } from "@/lib/free-tools/copy";
 import { type FreeTool, freeTools } from "@/lib/free-tools/tool-pages";
 import { freeToolsZh } from "@/lib/free-tools/tool-pages.zh-cn";
 import { buildBreadcrumbJsonLd, SITE_URL, toCanonicalUrl } from "@/lib/seo";
 import { siteHref, type SiteLocale } from "@/lib/site-i18n";
-
-const SIGNUP_URL = "https://app.openseo.so/sign-up";
 
 type ToolHighlight = { title: string; description: string };
 
@@ -103,8 +101,7 @@ export function ToolFrame({
         </p>
         <div className="mt-4 flex flex-wrap items-center gap-4">
           <a
-            href={SIGNUP_URL}
-            onClick={() => trackTool("tool_cta_click", tool.slug)}
+            href={APP_SIGN_UP_URL}
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             {t.tryOpenSeo}

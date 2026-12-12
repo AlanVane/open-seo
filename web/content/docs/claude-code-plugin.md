@@ -29,7 +29,7 @@ Run these two commands in Claude Code:
 
 If the install summary says `Run /reload-plugins to activate.`, run that command.
 
-Claude Code connects OpenSEO MCP at `https://app.openseo.so/mcp` and enables twelve skills:
+Claude Code connects OpenSEO MCP at `https://seo.alanpally.com/mcp` and enables twelve skills:
 
 - SEO Project Setup
 - SEO Coach
@@ -49,7 +49,7 @@ Claude Code connects OpenSEO MCP at `https://app.openseo.so/mcp` and enables twe
 Use this if you want OpenSEO's tools without the skills. Use user scope to make OpenSEO available across projects. Use local scope for the current repository.
 
 ```bash
-claude mcp add --transport http --scope user openseo https://app.openseo.so/mcp
+claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp
 ```
 
 After adding the server, approve the OpenSEO login when prompted. To use an API key instead of signing in, see [Connect with an API key](/docs/mcp#connect-with-an-api-key).
@@ -98,7 +98,7 @@ Use a custom connector to connect a self-hosted instance, or if the OpenSEO conn
 
 1. Open Customize -> Connectors.
 2. Click Add (or +), then choose Add custom connector.
-3. Paste `https://app.openseo.so/mcp`. For a self-hosted instance, use your instance's address followed by `/mcp`.
+3. Paste `https://seo.alanpally.com/mcp`. For a self-hosted instance, use your instance's address followed by `/mcp`.
 4. Approve the OpenSEO login when prompted.
 
 Claude Desktop custom connectors are available on Free, Pro, Max, Team, and Enterprise plans. Free plans support one custom connector. To add the skills without the plugin, [upload them](/docs/skills/setup#claude) under **Customize → Skills**.

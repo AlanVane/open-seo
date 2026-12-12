@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { toolComponentCopy } from "@/lib/free-tools/copy";
-import { trackTool } from "@/lib/free-tools/analytics";
 import {
   FIELD_CLASS,
   FieldLabel,
@@ -84,12 +83,10 @@ export function SeoReportTool({
     turnstileToken: string,
   ) => {
     setStatus("loading");
-    trackTool("tool_run", TOOL);
     const result = await sendRequest({ ...input, turnstileToken }).catch(
       () => SeoReportRefusal.InvalidRequest,
     );
     setAnswer(result);
-    if (isAccepted(result)) trackTool("tool_result", TOOL);
     setStatus(isAccepted(result) ? "done" : "error");
   };
 

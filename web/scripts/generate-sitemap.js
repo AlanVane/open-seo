@@ -18,7 +18,7 @@ const MARKETING_ZH_ROUTES_DIR = join(
   "../src/routes/_marketing/zh-cn",
 );
 
-const DEFAULT_SITE_URL = "https://openseo.so";
+const DEFAULT_SITE_URL = "https://seodeck.dev";
 const SITE_URL = (process.env.SITE_URL ?? DEFAULT_SITE_URL).replace(/\/+$/, "");
 
 // Docs languages; English is the source language at unprefixed /docs URLs,
