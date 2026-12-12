@@ -7,11 +7,6 @@ const PATH = "/library/rank-tracking";
 
 const faqs = [
   {
-    question: "What is rank tracking?",
-    answer:
-      "Checking where a website appears in Google's results for a chosen set of keywords, from a chosen location and device, on a schedule, and recording the position each time so you can see movement. It answers a narrower question than Search Console, which reports an average position across every searcher, and a more precise one.",
-  },
-  {
     question: "How many keywords should I track?",
     answer:
       "Twenty to fifty for most sites. Take them from Search Console, where you can see which queries already show your site at positions 4 to 20 with real impressions, tie each one to a page that produces leads or revenue, and add one or two brand terms as a control. A tracker with 500 rows is a report nobody reads.",
@@ -61,9 +56,9 @@ const breadcrumbLd = buildBreadcrumbJsonLd([
 export const Route = createFileRoute("/_marketing/library/rank-tracking/")({
   head: () =>
     buildPageSeo({
-      title: "Rank Tracking: The Strategy Library",
+      title: "Rank Tracking for SEO: Four Strategies That Work",
       description:
-        "Four rank tracking strategies for people who report SEO upward without an SEO budget: pick the keywords, know where Search Console stops, track local positions properly, and write the report that gets read. Each includes a workflow and an OpenSEO MCP prompt.",
+        "How to do rank tracking for SEO without wasting budget: which keywords to track, where Search Console stops, local positions, and a report people read.",
       path: PATH,
       titleSuffix: "OpenSEO",
       alternates: pageAlternates(PATH),
@@ -99,6 +94,29 @@ function RankTrackingLibraryPage() {
           prompt.
         </p>
       </header>
+
+      <section className="mt-12">
+        <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
+          What is rank tracking?
+        </h2>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-700">
+          Rank tracking means checking where a website appears in Google&rsquo;s
+          results for a chosen set of keywords, from a chosen location and
+          device, on a schedule, and recording the position each time so you can
+          see movement. Search Console reports an average position across every
+          searcher; a rank tracker answers a narrower question more precisely.
+        </p>
+        <p className="mt-3 max-w-3xl text-sm leading-6 text-neutral-700">
+          Looking for a rank tracker demo? The{" "}
+          <a
+            href="/features/rank-tracking"
+            className="font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
+          >
+            rank tracking feature page
+          </a>{" "}
+          shows the tracker itself. This page is about what to put in it.
+        </p>
+      </section>
 
       <section className="mt-12">
         <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
@@ -193,14 +211,7 @@ function RankTrackingLibraryPage() {
           strategies here lean on, use no credits on either.
         </p>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-[var(--color-brand-muted)]">
-          You can run all of it from the{" "}
-          <a
-            href="/features/rank-tracking"
-            className="font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
-          >
-            rank tracking
-          </a>{" "}
-          page, or through the{" "}
+          You can run all of it in the app, or through the{" "}
           <a
             href="/docs/mcp"
             className="font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
@@ -283,7 +294,7 @@ function RankTrackingLibraryPage() {
       <section className="mt-12 flex flex-col items-start justify-between gap-4 rounded-xl border border-[var(--color-border-subtle)] bg-white p-6 sm:flex-row sm:items-center md:p-8">
         <div>
           <h2 className="text-2xl font-semibold tracking-tight text-neutral-950">
-            Track rankings with your own agent
+            Rank tracking over MCP
           </h2>
           <p className="mt-2 max-w-xl text-sm leading-6 text-[var(--color-brand-muted)]">
             Each strategy ends with a copy-paste MCP prompt. OpenSEO is open

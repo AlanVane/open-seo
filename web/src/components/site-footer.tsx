@@ -50,6 +50,7 @@ export function SiteFooter({ className }: { className?: string }) {
               <Link to={siteHref("/google-search-console-mcp", locale)}>
                 Google Search Console MCP
               </Link>
+              <Link to="/keyword-research-mcp">Keyword Research MCP</Link>
             </div>
           </div>
 
@@ -70,6 +71,9 @@ export function SiteFooter({ className }: { className?: string }) {
               </Link>
               <Link to={siteHref("/ahrefs-pricing", locale)}>
                 {copy.compareLinks.ahrefsPricing}
+              </Link>
+              <Link to={siteHref("/ahrefs-free-trial", locale)}>
+                {copy.compareLinks.ahrefsFreeTrial}
               </Link>
             </div>
           </div>

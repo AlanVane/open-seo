@@ -40,6 +40,7 @@ Working with OpenSEO:
 
 - [Features](https://seodeck.dev/features): Keyword research, domain overview, backlinks, rank tracking, site audit, saved keywords, and AI visibility.
 - [MCP tools](https://seodeck.dev/docs/mcp-tools): What the agent can do through MCP, including local SEO, reports, and project context.
+- [Keyword Research MCP](https://seodeck.dev/keyword-research-mcp): The keyword tools an agent can call, an example prompt with its result, setup for Claude and Codex, and what each lookup costs in credits.
 - [Google Search Console MCP](https://seodeck.dev/google-search-console-mcp): Read-only Search Console performance and URL inspection that use no credits. Hosted OpenSEO needs no Google Cloud project.
 - [AI visibility](https://seodeck.dev/docs/ai-visibility): Prompt Research, Prompt Explorer, and Prompt Tracking. Tracking covers ChatGPT, Gemini, Google AI Overviews, Claude, and Perplexity.
 - [Rank tracking](https://seodeck.dev/docs/rank-tracking): Trackers, schedules, the most a check can cost, and why a keyword marked "Not checked" hasn't lost its ranking.

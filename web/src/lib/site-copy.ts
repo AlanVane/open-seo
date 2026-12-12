@@ -49,6 +49,7 @@ const en = {
     semrushPricing: "Semrush pricing",
     ahrefsAlternative: "Ahrefs alternative",
     ahrefsPricing: "Ahrefs pricing",
+    ahrefsFreeTrial: "Ahrefs free trial",
   },
   library: "Strategy Library",
   openSource: "Open Source",
@@ -115,6 +116,7 @@ const zhCn: typeof en = {
     semrushPricing: "Semrush 价格",
     ahrefsAlternative: "Ahrefs 替代方案",
     ahrefsPricing: "Ahrefs 价格",
+    ahrefsFreeTrial: "Ahrefs 免费试用",
   },
   library: "策略库",
   openSource: "开源",
@@ -197,4 +199,3 @@ export const notFoundCopy: Record<SiteLocale, typeof notFoundEn> = {
   en: notFoundEn,
   "zh-cn": notFoundZhCn,
 };
-
