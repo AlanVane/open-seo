@@ -1,11 +1,7 @@
 import type { ReactNode } from "react";
 import { useT } from "@/client/i18n/I18nProvider";
 import { Panel } from "@/client/components/optic";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/client/components/ui/tooltip";
+import { BrandLockup } from "@/client/features/auth/AuthPage";
 
 export function OnboardingCard({
   step,
@@ -22,31 +18,29 @@ export function OnboardingCard({
 }) {
   const t = useT();
   return (
-    <div className="w-full max-w-xl py-8">
-      <div className="o-ob-brand">
-        <img src="/transparent-logo.png" alt="" />
-        OpenSEO
-      </div>
+    <div className="o-ob-stack">
+      <BrandLockup />
       <Panel as="main" className="o-ob-card">
+        {/* Each step is named under its bar, so how far there is to go is
+            readable without hovering. Phones show the count instead. */}
         <nav className="o-ob-steps" aria-label={t("onboarding.stepsAria")}>
           {steps.map((label, index) => (
-            <Tooltip key={label}>
-              <TooltipTrigger
-                render={<button type="button" />}
-                aria-label={t("onboarding.stepLabel", {
-                  number: index + 1,
-                  label,
-                })}
-                aria-current={index === step - 1 ? "step" : undefined}
-                disabled={disabled}
-                onClick={() => onStepChange(index)}
-              >
-                <span />
-              </TooltipTrigger>
-              <TooltipContent>{label}</TooltipContent>
-            </Tooltip>
+            <button
+              key={label}
+              type="button"
+              aria-current={index === step - 1 ? "step" : undefined}
+              data-done={index < step - 1 ? "" : undefined}
+              disabled={disabled}
+              onClick={() => onStepChange(index)}
+            >
+              <span className="o-ob-bar" />
+              <span className="o-ob-step-label">{label}</span>
+            </button>
           ))}
         </nav>
+        <p className="o-ob-count" aria-hidden>
+          Step {step} of {steps.length}
+        </p>
         {children}
       </Panel>
     </div>

@@ -2,6 +2,8 @@ import type {
   KeywordsFilterValues,
   PagesFilterValues,
 } from "@/client/features/domain/types";
+import { formatAmount, type Money } from "@/client/lib/money";
+import { CURRENCY_SYMBOLS } from "@/shared/currency";
 import type { RangeFilterDef, TextFilter } from "./DomainFilters";
 
 /* The filters each table offers, in sheet order. */
@@ -29,7 +31,10 @@ export const KEYWORD_TEXT_FILTERS: TextFilter<KeywordsFilterValues>[] = [
 ];
 
 // Traffic, then Volume: the order the filter tests count Min and Max fields in.
-export const KEYWORD_RANGE_FILTERS: RangeFilterDef<KeywordsFilterValues>[] = [
+// CPC bounds are in the user's currency.
+export const keywordRangeFilters = (
+  money: Money,
+): RangeFilterDef<KeywordsFilterValues>[] => [
   {
     title: "domain.filter.traffic",
     chip: "domain.filter.traffic",
@@ -86,12 +91,27 @@ export const KEYWORD_RANGE_FILTERS: RangeFilterDef<KeywordsFilterValues>[] = [
     chip: "domain.filter.cpcChip",
     min: "minCpc",
     max: "maxCpc",
-    unit: "$",
-    format: (n) => `$${n}`,
+    unit: CURRENCY_SYMBOLS[money.currency],
+    format: (n) => formatAmount(n, money),
     presets: [
-      { label: "domain.filter.preset.under1", min: "", max: "0.99" },
-      { label: "domain.filter.preset.1to5", min: "1", max: "5" },
-      { label: "domain.filter.preset.5plus", min: "5", max: "" },
+      {
+        label: "domain.filter.preset.under1",
+        params: { symbol: CURRENCY_SYMBOLS[money.currency] },
+        min: "",
+        max: "0.99",
+      },
+      {
+        label: "domain.filter.preset.1to5",
+        params: { symbol: CURRENCY_SYMBOLS[money.currency] },
+        min: "1",
+        max: "5",
+      },
+      {
+        label: "domain.filter.preset.5plus",
+        params: { symbol: CURRENCY_SYMBOLS[money.currency] },
+        min: "5",
+        max: "",
+      },
     ],
   },
 ];

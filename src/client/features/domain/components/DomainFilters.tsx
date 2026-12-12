@@ -34,7 +34,13 @@ export type RangeFilterDef<T extends FilterValues> = {
   max: Key<T>;
   format: (value: number) => string;
   unit?: string;
-  presets: { label: MessageKey; min: string; max: string }[];
+  presets: {
+    label: MessageKey;
+    /** Filled into the label, e.g. the currency symbol. */
+    params?: Record<string, string | number>;
+    min: string;
+    max: string;
+  }[];
 };
 
 type Props<T extends FilterValues> = {
@@ -393,7 +399,7 @@ function RangeFields<T extends FilterValues>({
                 on ? onChange("", "") : onChange(preset.min, preset.max)
               }
             >
-              {t(preset.label)}
+              {t(preset.label, preset.params)}
             </button>
           );
         })}

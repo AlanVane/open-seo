@@ -109,18 +109,19 @@ export function StatusLine({
       <span className="av-status" role="status">
         <span>{t("aiVis.collecting")}</span>
         {run.trigger === "manual" ? (
-          <>
-            <Sep />
-            <span className="av-status-dim">
-              {t("aiVis.readyIn", {
-                duration: aiLiveRunDuration(left),
-              })}
-            </span>
-          </>
+          <span className="av-status-dim av-then">
+            {t("aiVis.readyIn", {
+              duration: aiLiveRunDuration(left),
+            })}
+          </span>
         ) : null}
       </span>
     );
   }
+  // A schedule whose time has passed is about to run; don't word it as future.
+  const runDue =
+    tracker?.nextCheckAt != null &&
+    Date.parse(tracker.nextCheckAt) < Date.now();
   return (
     <span className="av-status">
       <span
@@ -136,41 +137,26 @@ export function StatusLine({
           : t("aiVis.notScheduled")}
       </span>
       {tracker?.enabled ? (
-        <>
-          <Sep />
-          <span className="av-status-dim">
-            {t("aiVis.nextRun", { date: aiDate(tracker.nextCheckAt) })}
-          </span>
-        </>
+        <span className="av-status-dim av-then">
+          {runDue
+            ? "Run due"
+            : t("aiVis.nextRun", { date: aiDate(tracker.nextCheckAt) })}
+        </span>
       ) : null}
       {run ? (
-        <>
-          <Sep />
-          <span className="av-status-dim">
-            {t("aiVis.updated", {
-              date: aiDate(run.completedAt ?? run.createdAt),
-            })}
-          </span>
-        </>
+        <span className="av-status-dim av-then">
+          {t("aiVis.updated", {
+            date: aiDate(run.completedAt ?? run.createdAt),
+          })}
+        </span>
       ) : null}
       {run?.status === "failed" || run?.status === "partial" ? (
-        <>
-          <Sep />
-          <span className="av-status-warn">
-            {run.status === "failed"
-              ? t("aiVis.lastRunFailed")
-              : t("aiVis.answersFailed", { count: run.failed })}
-          </span>
-        </>
+        <span className="av-status-warn av-then">
+          {run.status === "failed"
+            ? t("aiVis.lastRunFailed")
+            : t("aiVis.answersFailed", { count: run.failed })}
+        </span>
       ) : null}
-    </span>
-  );
-}
-
-function Sep() {
-  return (
-    <span className="av-sep" aria-hidden>
-      ·
     </span>
   );
 }

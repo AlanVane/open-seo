@@ -4,7 +4,12 @@ import {
   ArrowClockwiseIcon,
   TrendUpIcon,
 } from "@phosphor-icons/react";
-import { Panel, Spinner } from "@/client/components/optic";
+import {
+  Panel,
+  SectionMessage,
+  Spinner,
+  StartSteps,
+} from "@/client/components/optic";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
 import { Notice } from "./cells";
@@ -54,46 +59,17 @@ export function CreditsSkipNotice({ count }: { count: number }) {
   );
 }
 
-const SKELETON_WIDTHS = [46, 38, 54];
-
-export function ListSkeleton() {
-  return (
-    <div className="o-tbl o-skeleton rt-list-skeleton" aria-busy>
-      {SKELETON_WIDTHS.map((width, index) => (
-        <div key={index} className="o-row">
-          <span className="o-cell rt-domain">
-            <span className="o-ghost" style={{ width: 16, height: 16 }} />
-            <span className="o-ghost" style={{ width: `${width}%` }} />
-          </span>
-          <span className="o-cell">
-            <span className="o-ghost" style={{ width: 96 }} />
-          </span>
-          <span className="o-cell">
-            <span
-              className="o-ghost"
-              style={{ width: 28, marginLeft: "auto" }}
-            />
-          </span>
-          <span className="o-cell">
-            <span className="o-ghost" style={{ width: 72 }} />
-          </span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 /** First visit: the action, then what rank tracking does in three steps. */
 export function StartPanel({ onAddDomain }: { onAddDomain: () => void }) {
   const t = useT();
   return (
-    <Panel className="rt-start" labelledBy="rt-start-title">
-      <div className="o-msg">
-        <span className="o-ic">
-          <TrendUpIcon aria-hidden />
-        </span>
-        <h3 id="rt-start-title">{t("rank.startTitle")}</h3>
-        <div className="o-actions">
+    <Panel labelledBy="rt-start-title">
+      <SectionMessage
+        size="page"
+        icon={TrendUpIcon}
+        title={t("rank.startTitle")}
+        titleId="rt-start-title"
+        actions={
           <button
             type="button"
             className="o-btn o-btn-primary"
@@ -102,25 +78,24 @@ export function StartPanel({ onAddDomain }: { onAddDomain: () => void }) {
             <PlusIcon aria-hidden />
             {t("rank.addDomain")}
           </button>
-        </div>
-      </div>
-      <ol className="rt-steps">
-        <li>
-          <span className="rt-step-n">1</span>
-          <b>{t("rank.start.step1.title")}</b>
-          <span>{t("rank.start.step1.body")}</span>
-        </li>
-        <li>
-          <span className="rt-step-n">2</span>
-          <b>{t("rank.start.step2.title")}</b>
-          <span>{t("rank.start.step2.body")}</span>
-        </li>
-        <li>
-          <span className="rt-step-n">3</span>
-          <b>{t("rank.start.step3.title")}</b>
-          <span>{t("rank.start.step3.body")}</span>
-        </li>
-      </ol>
+        }
+      />
+      <StartSteps
+        steps={[
+          {
+            title: t("rank.start.step1.title"),
+            body: t("rank.start.step1.body"),
+          },
+          {
+            title: t("rank.start.step2.title"),
+            body: t("rank.start.step2.body"),
+          },
+          {
+            title: t("rank.start.step3.title"),
+            body: t("rank.start.step3.body"),
+          },
+        ]}
+      />
     </Panel>
   );
 }

@@ -94,11 +94,18 @@ export function Overview({
       ? parseDbTimestamp(audit.completedAt).getTime() -
         parseDbTimestamp(audit.startedAt).getTime()
       : null;
+  const pathPrefix = audit.config.pathPrefix;
   const excludePaths = audit.config.excludePaths ?? [];
+  const orphanSkipped = Boolean(pathPrefix) || excludePaths.length > 0;
   const facts: ReactNode[] = [
     <span key="url" className="o-ov-url" title={audit.startUrl}>
       {audit.startUrl}
     </span>,
+    pathPrefix ? (
+      <span key="scope">
+        Subfolder <code>{pathPrefix}/</code>
+      </span>
+    ) : null,
     t("audit.overview.pageLimit", { count: fmtInt(audit.config.maxPages) }),
     took != null && took > 0
       ? t("audit.overview.took", { duration: fmtDuration(took) })
@@ -126,6 +133,7 @@ export function Overview({
         })}
       </span>
     ) : null,
+    orphanSkipped ? "Orphan pages weren't checked" : null,
   ].filter(Boolean);
 
   return (

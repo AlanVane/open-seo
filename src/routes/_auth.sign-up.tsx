@@ -257,7 +257,9 @@ function SignUpPage() {
           ? t("auth.createAdminHelper")
           : invited
             ? t("auth.invitedHelper")
-            : undefined
+            : isHostedMode
+              ? "Keyword research, rank tracking, site audits and AI visibility, all in one tool."
+              : undefined
       }
       footer={
         standalone ? (

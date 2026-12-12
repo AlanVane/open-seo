@@ -9,6 +9,8 @@ import {
 } from "@/client/features/keywords/keywordSearchParams";
 import { keywordsSearchSchema } from "@/types/schemas/keywords";
 import { pageHeadKey } from "@/client/lib/pageHead";
+import { currencyQueryOptions } from "@/client/features/settings/currencyQueries";
+import { queryClient } from "@/client/tanstack-db/queryClient";
 
 export const Route = createFileRoute("/_app/p/$projectId/keywords")({
   head: () => pageHeadKey("pageTitle.keywordResearch"),
@@ -26,6 +28,8 @@ export const Route = createFileRoute("/_app/p/$projectId/keywords")({
       replace: true,
     });
   },
+  // CPC shows in the user's currency (see useMoney).
+  loader: () => queryClient.ensureQueryData(currencyQueryOptions()),
   component: KeywordResearchPageRoute,
 });
 

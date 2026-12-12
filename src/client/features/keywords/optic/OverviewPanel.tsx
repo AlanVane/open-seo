@@ -8,13 +8,15 @@ import {
   difficultyBand,
   fmtDecimal,
   fmtInt,
-  fmtMoney,
   intentColor,
   INTENT_LABEL_KEYS,
 } from "@/client/components/optic";
 import { SerpColumn } from "./SerpColumn";
 import { TrendChart, trendRange } from "./TrendChart";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import { normalizeKeyword } from "@/shared/keyword-text";
+import { formatUsd } from "@/client/lib/money";
+import { useMoney } from "@/client/lib/useMoney";
 
 /**
  * The keyword in focus: its numbers, a year of monthly searches, and who
@@ -32,11 +34,12 @@ export function OverviewPanel({
 }) {
   const t = useT();
   const { locale } = useI18n();
+  const money = useMoney();
   const band = difficultyBand(keyword.keywordDifficulty);
   const competition = competitionLabel(keyword.competition);
   const isSeed =
-    keyword.keyword.toLowerCase() ===
-    controller.searchedKeyword.trim().toLowerCase();
+    normalizeKeyword(keyword.keyword) ===
+    normalizeKeyword(controller.searchedKeyword);
   const range = trendRange(keyword.trend, locale);
   const area = controller.locationName
     ? formatLocationLabel(controller.locationName)
@@ -121,7 +124,7 @@ export function OverviewPanel({
             </Metric>
             <Metric label={t("keywords.overview.cpc")}>
               <span className={keyword.cpc == null ? "o-v o-nil" : "o-v"}>
-                {fmtMoney(keyword.cpc)}
+                {formatUsd(keyword.cpc, money)}
               </span>
             </Metric>
             <Metric label={t("keywords.overview.competition")}>

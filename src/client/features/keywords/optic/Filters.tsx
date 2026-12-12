@@ -22,6 +22,8 @@ import {
 } from "@/client/components/optic";
 import { rangeText } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
+import { formatAmount, type Money } from "@/client/lib/money";
+import { useMoney } from "@/client/lib/useMoney";
 
 export function useFilterValues(controller: KeywordResearchControllerState) {
   return useStore(controller.filtersForm.store, (state) => state.values);
@@ -51,6 +53,7 @@ function groupSummary(
   group: FilterGroup,
   values: KeywordFilterValues,
   t: ReturnType<typeof useT>,
+  money: Money,
 ): [string, string] {
   switch (group) {
     case "include":
@@ -70,7 +73,7 @@ function groupSummary(
     case "cpc":
       return [
         t("keywords.filters.cpc"),
-        rangeText(values.minCpc, values.maxCpc, (n) => `$${n}`),
+        rangeText(values.minCpc, values.maxCpc, (n) => formatAmount(n, money)),
       ];
     case "intent": {
       const intents = parseIntentFilter(values.intents);
@@ -92,6 +95,7 @@ export function bestFilterToRemove(
   rows: KeywordResearchRow[],
   values: KeywordFilterValues,
   t: ReturnType<typeof useT>,
+  money: Money,
 ): { group: FilterGroup; label: string; gain: number } | null {
   let best: { group: FilterGroup; label: string; gain: number } | null = null;
   for (const group of activeGroups(values)) {
@@ -101,12 +105,13 @@ export function bestFilterToRemove(
     };
     const gain = applyKeywordFiltersAndSort({
       rows,
+      money,
       filters: without,
       sortField: "searchVolume",
       sortDir: "desc",
     }).length;
     if (gain > 0 && (!best || gain > best.gain)) {
-      const [name, value] = groupSummary(group, values, t);
+      const [name, value] = groupSummary(group, values, t, money);
       best = { group, label: `${name} ${value}`, gain };
     }
   }
@@ -121,6 +126,7 @@ export function FilterControls({
 }) {
   const t = useT();
   const values = useFilterValues(controller);
+  const money = useMoney();
   const [open, setOpen] = useState(false);
   // The sheet edits a draft. The table only changes when the sheet closes, so
   // rows don't jump around under it while you adjust.
@@ -144,7 +150,7 @@ export function FilterControls({
   return (
     <div className="o-filters">
       {groups.map((group) => {
-        const [name, value] = groupSummary(group, values, t);
+        const [name, value] = groupSummary(group, values, t, money);
         return (
           <FilterChip
             key={group}

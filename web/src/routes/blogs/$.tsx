@@ -19,6 +19,7 @@ export const Route = createFileRoute("/blogs/$")({
           url?: string;
           slugs?: string[];
           translations?: string[];
+          ogImage?: string;
         }
       | undefined;
     const title = data?.title ?? "OpenSEO Blog";
@@ -32,6 +33,7 @@ export const Route = createFileRoute("/blogs/$")({
       alternates: data?.slugs?.[0]
         ? blogAlternates(data.slugs[0], data.translations ?? [])
         : undefined,
+      imagePath: data?.ogImage,
     });
   },
   component: BlogPost,

@@ -1,8 +1,12 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { pageHeadKey } from "@/client/lib/pageHead";
+import { currencyQueryOptions } from "@/client/features/settings/currencyQueries";
+import { queryClient } from "@/client/tanstack-db/queryClient";
 
 export const Route = createFileRoute("/_app/p/$projectId/rank-tracking")({
   head: () => pageHeadKey("pageTitle.rankTracking"),
+  // CPC shows in the user's currency (see useMoney).
+  loader: () => queryClient.ensureQueryData(currencyQueryOptions()),
   component: RankTrackingLayout,
 });
 
