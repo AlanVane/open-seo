@@ -1,22 +1,28 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { HomeLayout } from "fumadocs-ui/layouts/home";
 import { baseOptions } from "@/lib/layout.shared";
+import { notFoundCopy } from "@/lib/site-copy";
+import { localeFromPath, siteHref } from "@/lib/site-i18n";
 
 export function NotFound() {
+  const { pathname } = useLocation();
+  const locale = localeFromPath(pathname);
+  const copy = notFoundCopy[locale];
+
   return (
-    <HomeLayout {...baseOptions()} className="text-center py-32 justify-center">
+    <HomeLayout
+      {...baseOptions(locale)}
+      className="text-center py-32 justify-center"
+    >
       <div className="flex flex-col items-center gap-4">
         <h1 className="text-6xl font-bold text-fd-muted-foreground">404</h1>
-        <h2 className="text-2xl font-semibold">Page Not Found</h2>
-        <p className="text-fd-muted-foreground max-w-md">
-          The page you are looking for might have been removed, had its name
-          changed, or is temporarily unavailable.
-        </p>
+        <h2 className="text-2xl font-semibold">{copy.title}</h2>
+        <p className="text-fd-muted-foreground max-w-md">{copy.body}</p>
         <Link
-          to="/"
+          to={siteHref("/", locale)}
           className="mt-4 px-4 py-2 rounded-lg bg-fd-primary text-fd-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity"
         >
-          Back to Home
+          {copy.backHome}
         </Link>
       </div>
     </HomeLayout>

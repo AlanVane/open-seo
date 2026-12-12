@@ -139,7 +139,7 @@ export function SiteFooter({ className }: { className?: string }) {
             </a>
             <Link to="/privacy">{copy.privacy}</Link>
             <Link to="/terms-and-conditions">{copy.terms}</Link>
-            <PrivacyChoicesLink />
+            <PrivacyChoicesLink locale={locale} />
           </div>
         </div>
       </div>

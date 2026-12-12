@@ -1,5 +1,5 @@
 import type { BaseLayoutProps } from "fumadocs-ui/layouts/shared";
-import type { SiteLocale } from "@/lib/site-i18n";
+import { siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 const COPY = {
   en: {
@@ -31,8 +31,9 @@ export function baseOptions(
 ): BaseLayoutProps {
   const copy = COPY[locale];
   // Docs links stay inside the current locale's tree; untranslated pages fall
-  // back to English content under the same URL. Blog has no translation yet.
+  // back to English content under the same URL.
   const docsPrefix = locale === "zh-cn" ? "/zh-cn/docs" : "/docs";
+  const blogUrl = siteHref("/blogs", locale);
 
   return {
     nav: {
@@ -44,12 +45,12 @@ export function baseOptions(
     links: [
       {
         text: copy.resources,
-        url: "/blogs",
+        url: blogUrl,
         items: [
           {
             text: copy.blog,
             description: copy.blogDescription,
-            url: "/blogs",
+            url: blogUrl,
           },
           {
             text: copy.mcp,
