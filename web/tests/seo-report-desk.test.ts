@@ -258,7 +258,7 @@ describe("a run", () => {
     expect(rest).toEqual({
       domain: "site.example",
       signupUrl:
-        "https://seo.alanpally.com/sign-up?domain=site.example&utm_source=seo-report&utm_medium=email&utm_content=openseo.so%2Fseo-report",
+        "https://app.seodeck.dev/sign-up?domain=site.example&utm_source=seo-report&utm_medium=email&utm_content=openseo.so%2Fseo-report",
       source: "openseo.so/seo-report",
     });
     const token =

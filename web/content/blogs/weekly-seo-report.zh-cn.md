@@ -78,7 +78,7 @@ Before scheduling, run it once now and show me the result.
 如果你用 Claude Code，也可以在终端里添加同一个服务器：
 
 ```bash
-claude mcp add --transport http --scope user openseo https://seo.alanpally.com/mcp
+claude mcp add --transport http --scope user openseo https://app.seodeck.dev/mcp
 ```
 
 ---

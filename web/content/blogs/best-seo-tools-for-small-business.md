@@ -142,4 +142,4 @@ OpenSEO plus your free Google Business Profile. OpenSEO's map rank grids show wh
 
 ## Try OpenSEO
 
-[Start with OpenSEO](https://seo.alanpally.com) for $10 a month, with $10 of usage included, or try it first on $0.50 of free credits. Prefer free tools only? We also run [free SEO tools](/tools) with no account needed.
+[Start with OpenSEO](https://app.seodeck.dev) for $10 a month, with $10 of usage included, or try it first on $0.50 of free credits. Prefer free tools only? We also run [free SEO tools](/tools) with no account needed.

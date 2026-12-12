@@ -142,4 +142,4 @@ OpenSEO 加免费的 Google Business Profile。OpenSEO 的地图排名网格显�
 
 ## 试用 OpenSEO
 
-[从 OpenSEO 开始](https://seo.alanpally.com)，每月 10 美元，含 10 美元用量；或者先用 0.50 美元免费额度试一试。只想用免费工具？我们还提供[免费 SEO 工具](/tools)，不需要注册账户。
+[从 OpenSEO 开始](https://app.seodeck.dev)，每月 10 美元，含 10 美元用量；或者先用 0.50 美元免费额度试一试。只想用免费工具？我们还提供[免费 SEO 工具](/tools)，不需要注册账户。

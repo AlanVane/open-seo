@@ -12,7 +12,7 @@ import { report } from "./seo-report-support";
 /** The links we put in every report: the wordmark and the account button. */
 const OURS = [
   "https://seodeck.dev/",
-  "https://seo.alanpally.com/sign-up?domain=example.com&utm_source=seo-report&utm_medium=email&utm_content=report-pdf",
+  "https://app.seodeck.dev/sign-up?domain=example.com&utm_source=seo-report&utm_medium=email&utm_content=report-pdf",
 ];
 
 /** The PDF of a report with this Markdown: every address it links to, and whether it holds an image. */

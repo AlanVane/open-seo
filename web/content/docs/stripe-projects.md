@@ -19,16 +19,16 @@ Run `stripe projects env` to see the exact variable names in your project. Addin
 
 ## Connect your agent
 
-Use the key with the hosted MCP server, `https://seo.alanpally.com/mcp`. For Claude Code:
+Use the key with the hosted MCP server, `https://app.seodeck.dev/mcp`. For Claude Code:
 
 ```bash
-claude mcp add --transport http openseo https://seo.alanpally.com/mcp --header "Authorization: Bearer $OPENSEO_API_KEY"
+claude mcp add --transport http openseo https://app.seodeck.dev/mcp --header "Authorization: Bearer $OPENSEO_API_KEY"
 ```
 
 For Codex CLI:
 
 ```bash
-codex mcp add openseo --url https://seo.alanpally.com/mcp --bearer-token-env-var OPENSEO_API_KEY
+codex mcp add openseo --url https://app.seodeck.dev/mcp --bearer-token-env-var OPENSEO_API_KEY
 ```
 
 Other clients are covered in [Connect with an API key](/docs/mcp#connect-with-an-api-key).
@@ -43,7 +43,7 @@ This opens a page that shows which account you are signing in to. Click **Contin
 
 ## Credits and plans
 
-New accounts start with the same free credits as any OpenSEO sign-up. Plans and credit top-ups are billed by OpenSEO on the [billing page](https://seo.alanpally.com/billing), not through Stripe Projects. See [pricing](/pricing).
+New accounts start with the same free credits as any OpenSEO sign-up. Plans and credit top-ups are billed by OpenSEO on the [billing page](https://app.seodeck.dev/billing), not through Stripe Projects. See [pricing](/pricing).
 
 ## Rotate or remove the key
 

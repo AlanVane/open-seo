@@ -30,7 +30,7 @@ import { formatCount } from "@/lib/free-tools/metric-grid";
 import { useToolRun } from "@/lib/free-tools/use-tool-run";
 
 const EXAMPLE_REPORT_URL =
-  "https://seo.alanpally.com/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY";
+  "https://app.seodeck.dev/s/QEZZWxoLl4TpzhKxeiNRGuM_Hj15eUzY";
 
 // ─── Shared pieces ───────────────────────────────────────────────────
 

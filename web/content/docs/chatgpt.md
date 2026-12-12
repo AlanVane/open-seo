@@ -38,7 +38,7 @@ Use a custom connection if the plugin isn't available for your account, or to co
    | Field          | Value                           |
    | -------------- | ------------------------------- |
    | Name           | `OpenSEO`                       |
-   | Server URL     | `https://seo.alanpally.com/mcp` |
+   | Server URL     | `https://app.seodeck.dev/mcp` |
    | Authentication | `OAuth`                         |
 
    Type the full URL, including `https://`. These settings apply to hosted OpenSEO. For a self-hosted instance, use a publicly reachable HTTPS endpoint with authentication supported by ChatGPT; localhost URLs cannot work from ChatGPT web. Follow the [self-hosting guide](/docs/self-hosting) or use a local Codex connection instead.
@@ -85,7 +85,7 @@ The OpenSEO plugin also includes SEO skills, such as SEO Audit. The `@` menu sho
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The OpenSEO plugin isn't available                      | Availability depends on your ChatGPT plan, workspace, and region. On a workspace plan, ask your admin to allow it. Otherwise, add a [custom connection](#custom-connection).                                 |
 | No Developer mode or Create MCP App option              | Check **Settings → Security and login** and **Settings → Plugins → Developer mode**. On a workspace plan, ask your admin whether custom connections are allowed.                                             |
-| "Error fetching OAuth configuration: Unsafe URL"        | Enter the server URL in full as `https://seo.alanpally.com/mcp`, with no spaces. A URL without `https://` is rejected.                                                                                       |
+| "Error fetching OAuth configuration: Unsafe URL"        | Enter the server URL in full as `https://app.seodeck.dev/mcp`, with no spaces. A URL without `https://` is rejected.                                                                                       |
 | ChatGPT asks for a client ID or secret                  | Keep OAuth selected and wait for discovery. Open Advanced OAuth settings and use Dynamic Client Registration (DCR) if offered. You should not need to supply your own client credentials for hosted OpenSEO. |
 | The login window never appears                          | Allow the sign-in window to open, then retry authentication from the OpenSEO connection's details.                                                                                                           |
 | Login succeeds but tools are unavailable                | Finish installing the plugin if prompted, start a new chat, and select OpenSEO from the tools menu.                                                                                                          |
