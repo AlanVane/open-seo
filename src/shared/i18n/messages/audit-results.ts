@@ -18,7 +18,7 @@ export const en = {
   "audit.overview.lighthouseAverage":
     "Lighthouse scores average {count} checks",
   "audit.overview.failed": "({count} failed)",
-  "audit.overview.skipped": "Skipped {paths}, so orphan pages weren't checked",
+  "audit.overview.skipped": "Skipped {paths}",
   "audit.issues.none": "No issues found",
   "audit.issues.typeOne": "{count} issue type",
   "audit.issues.typeMany": "{count} issue types",
@@ -135,7 +135,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "audit.overview.jsRendered": "已渲染 JavaScript",
   "audit.overview.lighthouseAverage": "Lighthouse 平均分数，共 {count} 项检查",
   "audit.overview.failed": "（{count} 项失败）",
-  "audit.overview.skipped": "已跳过 {paths}，因此未检查孤岛页面",
+  "audit.overview.skipped": "已跳过 {paths}",
   "audit.issues.none": "没有发现问题",
   "audit.issues.typeOne": "{count} 种问题",
   "audit.issues.typeMany": "{count} 种问题",

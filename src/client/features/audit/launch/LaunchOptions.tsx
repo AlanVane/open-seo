@@ -1,12 +1,19 @@
 import { useId, useState, type ReactNode } from "react";
+import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Link } from "@tanstack/react-router";
 import { useStore } from "@tanstack/react-form";
-import { CaretDownIcon, SlidersHorizontalIcon } from "@phosphor-icons/react";
+import {
+  CaretDownIcon,
+  FolderOpenIcon,
+  GlobeIcon,
+  SlidersHorizontalIcon,
+} from "@phosphor-icons/react";
 import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@/client/components/ui/popover";
+import { SelectContent, SelectItem } from "@/client/components/ui/select";
 import { fmtInt, Switch } from "@/client/components/optic";
 import {
   clampMaxPagesInput,
@@ -24,6 +31,12 @@ import {
 } from "@/shared/audit-limits";
 import { renderingEstimateText } from "@/shared/audit-rendering";
 import { splitExcludePathsInput } from "@/shared/audit-exclude-paths";
+import { AUDIT_CRAWL_SCOPES, type AuditCrawlScope } from "@/shared/audit-scope";
+import { RESEARCH_SCOPE_EXAMPLES } from "@/shared/researchScope";
+import {
+  SCOPE_DESCRIPTIONS,
+  SCOPE_LABELS,
+} from "@/client/i18n/scopeLabels";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
 import { useT } from "@/client/i18n/I18nProvider";
 import { getClientLocale } from "@/client/i18n/getClientT";
@@ -31,7 +44,66 @@ import { getClientLocale } from "@/client/i18n/getClientT";
 type Controller = ReturnType<typeof useLaunchController>;
 type LaunchForm = Controller["launchForm"];
 
+const AUDIT_SCOPE_ICONS: Record<AuditCrawlScope, typeof GlobeIcon> = {
+  domain: GlobeIcon,
+  subfolder: FolderOpenIcon,
+};
+
 const PAGE_PRESETS = [10, 50, 100, 500, 1000, 5000];
+
+/** What part of the site an audit crawls, matching Domain Overview's scope menu. */
+export function AuditScopePicker({ controller }: { controller: Controller }) {
+  const t = useT();
+  const { launchForm, setScope } = controller;
+  const value = useStore(launchForm.store, (state) => state.values.scope);
+  const Icon = AUDIT_SCOPE_ICONS[value];
+  const scopeItems = AUDIT_CRAWL_SCOPES.map((scope) => ({
+    value: scope,
+    label: t(SCOPE_LABELS[scope]),
+  }));
+
+  return (
+    <SelectPrimitive.Root
+      items={scopeItems}
+      value={value}
+      onValueChange={(scope) => {
+        if (scope != null) setScope(scope);
+      }}
+    >
+      <SelectPrimitive.Trigger
+        className="o-btn o-btn-quiet o-audit-scope"
+        aria-label={t("audit.launch.scopeAria", {
+          label: t(SCOPE_LABELS[value]),
+        })}
+        title={t(SCOPE_DESCRIPTIONS[value])}
+      >
+        <Icon aria-hidden />
+        {t(SCOPE_LABELS[value])}
+        <CaretDownIcon aria-hidden />
+      </SelectPrimitive.Trigger>
+      <SelectContent
+        align="end"
+        alignItemWithTrigger={false}
+        sideOffset={10}
+        className="o-area-audit-pop o-audit-scope-menu"
+      >
+        {AUDIT_CRAWL_SCOPES.map((scope) => {
+          const ItemIcon = AUDIT_SCOPE_ICONS[scope];
+          return (
+            <SelectItem key={scope} value={scope}>
+              <ItemIcon aria-hidden />
+              <span className="o-audit-scope-text">
+                <b>{t(SCOPE_LABELS[scope])}</b>
+                <small>{t(SCOPE_DESCRIPTIONS[scope])}</small>
+                <code>{RESEARCH_SCOPE_EXAMPLES[scope]}</code>
+              </span>
+            </SelectItem>
+          );
+        })}
+      </SelectContent>
+    </SelectPrimitive.Root>
+  );
+}
 
 export function PagesPicker({ controller }: { controller: Controller }) {
   const t = useT();

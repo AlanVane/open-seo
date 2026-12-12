@@ -31,19 +31,40 @@ import {
   findExcludingPath,
   splitExcludePathsInput,
 } from "@/shared/audit-exclude-paths";
+import {
+  AUDIT_SCOPE_SUBFOLDER_PATH_ERROR,
+  defaultAuditCrawlScope,
+  extractAuditPathPrefix,
+  type AuditCrawlScope,
+} from "@/shared/audit-scope";
+
+function getUrlError(
+  value: LaunchFormValues,
+  validate: { url: boolean; scope: boolean },
+  t: ReturnType<typeof useT>,
+) {
+  if (!value.url.trim()) {
+    return validate.url ? t("audit.launch.urlRequired") : null;
+  }
+  if (
+    validate.scope &&
+    value.scope === "subfolder" &&
+    !extractAuditPathPrefix(value.url)
+  ) {
+    return AUDIT_SCOPE_SUBFOLDER_PATH_ERROR;
+  }
+  return null;
+}
 
 function getLaunchValidationErrors(
   value: LaunchFormValues,
   // Untouched fields stay quiet until the form is submitted.
-  validate: { url: boolean; excludePaths: boolean },
+  validate: { url: boolean; scope: boolean; excludePaths: boolean },
   t: ReturnType<typeof useT>,
 ) {
   return createFormValidationErrors({
     fields: {
-      url:
-        !value.url.trim() && validate.url
-          ? t("audit.launch.urlRequired")
-          : null,
+      url: getUrlError(value, validate, t),
       excludePathsInput: validate.excludePaths
         ? getExcludePathsError(value, t)
         : null,
@@ -100,15 +121,21 @@ export function useLaunchController({
   const [largeCrawlPages, setLargeCrawlPages] = useState<number | null>(null);
   const [outOfCredits, setOutOfCredits] = useState(false);
   const largeCrawlConfirmed = useRef(false);
+  const userPickedScope = useRef(false);
 
   const launchForm = useForm({
-    defaultValues: { ...DEFAULT_LAUNCH_FORM_VALUES, url: initialUrl },
+    defaultValues: {
+      ...DEFAULT_LAUNCH_FORM_VALUES,
+      url: initialUrl,
+      scope: defaultAuditCrawlScope(initialUrl),
+    },
     validators: {
       onChange: ({ formApi, value }) =>
         getLaunchValidationErrors(
           value,
           {
             url: shouldValidateFieldOnChange(formApi, "url"),
+            scope: formApi.state.submissionAttempts > 0,
             excludePaths: shouldValidateFieldOnChange(
               formApi,
               "excludePathsInput",
@@ -117,7 +144,11 @@ export function useLaunchController({
           t,
         ),
       onSubmit: ({ value }) =>
-        getLaunchValidationErrors(value, { url: true, excludePaths: true }, t),
+        getLaunchValidationErrors(
+          value,
+          { url: true, scope: true, excludePaths: true },
+          t,
+        ),
     },
     onSubmit: async ({ formApi, value }) => {
       const effectiveMaxPages = commitMaxPagesInput(
@@ -136,6 +167,7 @@ export function useLaunchController({
         const result = await startMutation.mutateAsync({
           projectId,
           startUrl: value.url,
+          scope: value.scope,
           maxPages: effectiveMaxPages,
           lighthouseStrategy: value.runLighthouse ? "auto" : "none",
           renderJavaScript: value.renderJavaScript,
@@ -172,6 +204,32 @@ export function useLaunchController({
     canRenderJavaScript: capabilitiesQuery.data?.canRenderJavaScript,
     maxPagesLimit,
     renderJavaScript,
+    syncScopeForUrl: (nextUrl: string) => {
+      // An explicit pick sticks even when it stops fitting the input (e.g.
+      // Subfolder after the path is deleted) — submit validation explains
+      // instead of the select silently changing under the user.
+      if (userPickedScope.current) return;
+      const nextScope = defaultAuditCrawlScope(nextUrl);
+      if (nextScope !== launchForm.getFieldValue("scope")) {
+        launchForm.setFieldValue("scope", nextScope);
+      }
+    },
+    setScope: (nextScope: AuditCrawlScope) => {
+      userPickedScope.current = true;
+      launchForm.setFieldValue("scope", nextScope);
+      if (launchForm.state.errorMap.onSubmit) {
+        launchForm.setErrorMap({ onSubmit: undefined });
+      }
+      // Changing scope can resolve a submit-time subfolder error on `url`
+      // without editing `url` itself; clear the stale submit error so the
+      // change validator's current result takes effect immediately.
+      if (launchForm.getFieldMeta("url")?.errorMap.onSubmit) {
+        launchForm.setFieldMeta("url", (prev) => ({
+          ...prev,
+          errorMap: { ...prev.errorMap, onSubmit: undefined },
+        }));
+      }
+    },
     commitMaxPagesInput: () => commitMaxPagesInput(launchForm, maxPagesLimit),
     deleteAudit: (auditId: string) => deleteMutation.mutate(auditId),
     largeCrawlPages,
@@ -203,6 +261,7 @@ function useLaunchMutations({
     mutationFn: (data: {
       projectId: string;
       startUrl: string;
+      scope: AuditCrawlScope;
       maxPages: number;
       lighthouseStrategy: "auto" | "none";
       renderJavaScript: boolean;

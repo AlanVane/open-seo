@@ -1,4 +1,5 @@
 export const en = {
+  "audit.launch.scopeAria": "Crawl scope: {label}",
   "audit.launch.title": "Site Audit",
   "audit.launch.description":
     "Crawl a site for broken pages, weak titles and pages search engines can't index, then fix the worst first.",
@@ -93,6 +94,7 @@ export const en = {
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
+  "audit.launch.scopeAria": "抓取范围：{label}",
   "audit.launch.title": "站点审计",
   "audit.launch.description":
     "抓取网站，找出失效页面、薄弱的标题和搜索引擎无法索引的页面，然后优先修复最严重的问题。",
