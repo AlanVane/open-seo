@@ -13,6 +13,7 @@ import type { KeywordRow } from "@/client/features/domain/types";
 import { keywordsToTable } from "@/client/features/domain/utils";
 import { exportRows } from "@/client/lib/exportRows";
 import { useT } from "@/client/i18n/I18nProvider";
+import { useMoney } from "@/client/lib/useMoney";
 
 /** The selection bar for Top keywords: save, export or copy what's selected. */
 export function KeywordsDock({
@@ -34,6 +35,7 @@ export function KeywordsDock({
   const t = useT();
   const queryClient = useQueryClient();
   const saveMutation = useSaveKeywordsMutation({ projectId, queryClient });
+  const money = useMoney();
   const rows = [...selected.values()];
   const count = rows.length;
 
@@ -83,7 +85,7 @@ export function KeywordsDock({
           void exportRows({
             format,
             feature: "domain_overview",
-            ...keywordsToTable(rows),
+            ...keywordsToTable(rows, money),
             filename: `${target.replaceAll("/", "-")}-selected-keywords`,
             scope: "selection",
           })
