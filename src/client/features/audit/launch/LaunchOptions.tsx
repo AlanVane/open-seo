@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the audit launch form keeps scope, pages, rendering and exclusions in one sheet */
 import { useId, useState, type ReactNode } from "react";
 import { Select as SelectPrimitive } from "@base-ui/react/select";
 import { Link } from "@tanstack/react-router";
@@ -33,10 +34,7 @@ import { renderingEstimateText } from "@/shared/audit-rendering";
 import { splitExcludePathsInput } from "@/shared/audit-exclude-paths";
 import { AUDIT_CRAWL_SCOPES, type AuditCrawlScope } from "@/shared/audit-scope";
 import { RESEARCH_SCOPE_EXAMPLES } from "@/shared/researchScope";
-import {
-  SCOPE_DESCRIPTIONS,
-  SCOPE_LABELS,
-} from "@/client/i18n/scopeLabels";
+import { SCOPE_DESCRIPTIONS, SCOPE_LABELS } from "@/client/i18n/scopeLabels";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
 import { useT } from "@/client/i18n/I18nProvider";
 import { getClientLocale } from "@/client/i18n/getClientT";

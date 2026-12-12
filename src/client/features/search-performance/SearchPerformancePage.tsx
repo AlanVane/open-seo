@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- the Search Console page keeps its head, filters, export and panels on one query and filter state */
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {

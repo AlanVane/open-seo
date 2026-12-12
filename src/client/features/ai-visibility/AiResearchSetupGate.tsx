@@ -184,7 +184,9 @@ export function AiResearchSetupGate({
             <p>{intro?.body ?? t("aiVis.setupBody")}</p>
             {getErrorCode(start.error) === "INSUFFICIENT_CREDITS" ? (
               <div className="mt-4">
-                <InsufficientCreditsError title={t("aiVis.setupCreditsTitle")} />
+                <InsufficientCreditsError
+                  title={t("aiVis.setupCreditsTitle")}
+                />
               </div>
             ) : failed ? (
               <div className="o-error-strip av-error mt-4" role="alert">

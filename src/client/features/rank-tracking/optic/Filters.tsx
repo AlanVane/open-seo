@@ -333,7 +333,6 @@ function FilterPanel({
           min={values.minCpc}
           max={values.maxCpc}
           onChange={(min, max) => onChange({ minCpc: min, maxCpc: max })}
-
         />
       </div>
       <div className="o-filter-foot">

@@ -131,7 +131,6 @@ export function DashboardPage({
 
   return (
     <DashboardFrame
-
       tab={tab}
       onTabChange={onTabChange}
       actions={

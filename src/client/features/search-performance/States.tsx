@@ -13,11 +13,7 @@ const ROWS = [58, 44, 66, 38, 52, 62, 46, 56];
  * The first load: every panel keeps its shape, and one line says what is
  * being fetched.
  */
-export function LoadingPanels({
-  showPosition,
-}: {
-  showPosition: boolean;
-}) {
+export function LoadingPanels({ showPosition }: { showPosition: boolean }) {
   const t = useT();
   return (
     <>

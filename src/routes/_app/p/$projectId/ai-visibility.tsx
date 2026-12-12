@@ -33,10 +33,7 @@ function AiVisibilityLayout() {
   const t = useT();
   // The setup screens keep the title of the page they stand in for.
   const gateHead = research ? (
-    <PageHead
-      title={t("aiRes.title")}
-      description={t("aiRes.description")}
-    />
+    <PageHead title={t("aiRes.title")} description={t("aiRes.description")} />
   ) : (
     <PageHead title={t("aiVis.title")} description={t("aiVis.description")} />
   );

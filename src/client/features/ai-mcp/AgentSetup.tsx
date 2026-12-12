@@ -3,10 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowRightIcon, CheckIcon } from "@phosphor-icons/react";
 import { AgentList } from "./AgentList";
 import { ONE_CLICK_INSTALLS } from "./agentInstalls";
-import {
-  AgentSetupPanel,
-  AGENT_SETUP_DOCS_URL,
-} from "./AgentSetupPanel";
+import { AgentSetupPanel, AGENT_SETUP_DOCS_URL } from "./AgentSetupPanel";
 import { getAgentSetupPrompt } from "./agentSetupPrompt";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { WizardFooter } from "@/client/features/onboarding/WizardFooter";

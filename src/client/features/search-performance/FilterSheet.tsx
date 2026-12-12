@@ -386,11 +386,7 @@ export function FilterSheet({
           </div>
         ) : null}
         <p className="sp-fhint sp-fnote">
-          {t(
-            hasQueries
-              ? "sp.filter.matchNote"
-              : "sp.filter.matchNoteUrl",
-          )}
+          {t(hasQueries ? "sp.filter.matchNote" : "sp.filter.matchNoteUrl")}
         </p>
       </div>
       <div className="o-filter-foot">

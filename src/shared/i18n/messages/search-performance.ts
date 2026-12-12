@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Search Console strings: page, filters, AI search and tables live together */
 export const en = {
   "sp.title": "GSC Insights",
   "sp.description":
@@ -305,8 +306,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.scope.searchScope": "搜索范围",
   "sp.scope.overall": "所有搜索",
   "sp.scope.generativeAi": "AI 搜索",
-  "sp.scope.aiTooltip":
-    "来自 Google AI 概览和 AI 模式的结果，不含查询和排名",
+  "sp.scope.aiTooltip": "来自 Google AI 概览和 AI 模式的结果，不含查询和排名",
   "sp.scope.editFilters": "编辑筛选",
   "sp.scope.filter": "筛选",
   "sp.scope.updating": "正在更新报告",
