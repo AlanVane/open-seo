@@ -5,7 +5,7 @@ import type { SiteLocale } from "@/lib/site-i18n";
 
 const DESKTOP_TITLE_WIDTH = 600;
 const TITLE_FONT = "20px Arial, sans-serif";
-const EXAMPLE_URL = "https://openseo.so/serp-simulator";
+const EXAMPLE_URL = "https://seodeck.dev/serp-simulator";
 
 export function SerpSimulatorTool({ locale = "en" }: { locale?: SiteLocale }) {
   const t = toolComponentCopy[locale].serpSimulator;

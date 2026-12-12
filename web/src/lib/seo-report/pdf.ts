@@ -33,7 +33,7 @@ import type { Move } from "./plan";
 // - No images at all. Nothing here draws one, and the PDF library is allowed
 //   to fetch nothing.
 // - A link stays a link only when it goes to the report's own site, a site
-//   named on a results page the report checked, or openseo.so. Any other
+//   named on a results page the report checked, or seodeck.dev. Any other
 //   link becomes its own words.
 // - PDF readers turn a written-out address into a link by themselves. So an
 //   address that isn't one of those links loses its "https://" and "www.",

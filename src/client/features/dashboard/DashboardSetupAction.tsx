@@ -105,7 +105,7 @@ export function DashboardSetupAction({
             variant="primary"
             value={getAgentSetupPrompt(
               typeof window === "undefined"
-                ? "https://app.openseo.so"
+                ? "https://app.seodeck.dev"
                 : window.location.origin,
             )}
             label={t("onboarding.agent.copyPrompt")}

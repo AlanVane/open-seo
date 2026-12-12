@@ -120,7 +120,7 @@ export function Notices({
         {t("audit.notice.rateBefore")}{" "}
         <a
           className="o-link"
-          href="https://openseo.so/docs/crawler"
+          href="https://seodeck.dev/docs/crawler"
           target="_blank"
           rel="noreferrer"
         >

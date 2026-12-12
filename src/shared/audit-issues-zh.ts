@@ -13,7 +13,7 @@ export const AUDIT_ISSUE_ZH: Record<string, AuditIssueZh> = {
     explanation:
       "网站返回了机器人验证或拒绝访问（例如 Cloudflare 验证或 403），而不是页面本身。我们如实报告，不会假装页面已损坏；但这也意味着此页面无法审计，搜索引擎等其他爬虫可能遇到类似阻力。",
     howToFix:
-      '如果你拥有此网站，请在 WAF/机器人防护设置中把 "OpenSEO-Audit" 用户代理加入允许列表（Cloudflare：创建 WAF 自定义规则，当用户代理包含 "OpenSEO-Audit" 时跳过机器人防护；某些免费方案可能需要放宽机器人防护）。然后重新运行审计。Shopify 请改用爬虫访问设置（在线商店 → 偏好设置 → 爬虫访问），并把签名粘贴到 OpenSEO 的设置 → 爬虫访问中。了解如何允许和验证爬虫：https://openseo.so/docs/crawler',
+      '如果你拥有此网站，请在 WAF/机器人防护设置中把 "OpenSEO-Audit" 用户代理加入允许列表（Cloudflare：创建 WAF 自定义规则，当用户代理包含 "OpenSEO-Audit" 时跳过机器人防护；某些免费方案可能需要放宽机器人防护）。然后重新运行审计。Shopify 请改用爬虫访问设置（在线商店 → 偏好设置 → 爬虫访问），并把签名粘贴到 OpenSEO 的设置 → 爬虫访问中。了解如何允许和验证爬虫：https://seodeck.dev/docs/crawler',
   },
   "javascript-rendering-suspected": {
     title: "内容可能需要 JavaScript",
@@ -27,14 +27,14 @@ export const AUDIT_ISSUE_ZH: Record<string, AuditIssueZh> = {
     explanation:
       "服务器返回 429 Too Many Requests，因此无法审计此页面。爬虫按服务器的 Retry-After 暂停，并再次尝试一次，然后继续。",
     howToFix:
-      '提高爬虫的速率限制，或在限流规则中把 "OpenSEO-Audit" 用户代理加入允许列表（Cloudflare：添加匹配该用户代理的限流规则例外）。然后重新运行审计。如果限制较严格，减少页面数量也有帮助。Shopify 上如果本次审计没有渲染 JavaScript，请开启“渲染 JavaScript”后重新运行。了解如何允许和验证爬虫：https://openseo.so/docs/crawler',
+      '提高爬虫的速率限制，或在限流规则中把 "OpenSEO-Audit" 用户代理加入允许列表（Cloudflare：添加匹配该用户代理的限流规则例外）。然后重新运行审计。如果限制较严格，减少页面数量也有帮助。Shopify 上如果本次审计没有渲染 JavaScript，请开启“渲染 JavaScript”后重新运行。了解如何允许和验证爬虫：https://seodeck.dev/docs/crawler',
   },
   "crawl-rate-limited": {
     title: "抓取提前停止：触发限流",
     explanation:
       "网站连续多个页面返回 429 Too Many Requests，或让爬虫等待过久，因此我们停止请求页面。此报告不完整；未抓取的 URL 不会被记录为失效或限流。",
     howToFix:
-      "等网站限流重置后重新运行审计，或请网站所有者允许 OpenSEO-Audit 爬虫（https://openseo.so/docs/crawler）。Shopify 上如果本次审计没有渲染 JavaScript，请开启“渲染 JavaScript”后重新运行。",
+      "等网站限流重置后重新运行审计，或请网站所有者允许 OpenSEO-Audit 爬虫（https://seodeck.dev/docs/crawler）。Shopify 上如果本次审计没有渲染 JavaScript，请开启“渲染 JavaScript”后重新运行。",
   },
   "crawl-time-limit": {
     title: "抓取提前停止：时间上限",
@@ -54,7 +54,7 @@ export const AUDIT_ISSUE_ZH: Record<string, AuditIssueZh> = {
     explanation:
       "审计在访问发现的全部 URL 之前达到了页面数量上限，因此此报告只覆盖网站的一部分。部分抓取不会检查孤岛页面。",
     howToFix:
-      '增加页面数量上限后重新运行审计。如果已经是最大值，可为 "OpenSEO-Audit" 用户代理添加 robots.txt 规则，禁止不需要审计的部分（例如标签归档或筛选列表），让上限留给更重要的页面：https://openseo.so/docs/crawler',
+      '增加页面数量上限后重新运行审计。如果已经是最大值，可为 "OpenSEO-Audit" 用户代理添加 robots.txt 规则，禁止不需要审计的部分（例如标签归档或筛选列表），让上限留给更重要的页面：https://seodeck.dev/docs/crawler',
   },
   "server-error": {
     title: "服务器错误 (5xx)",

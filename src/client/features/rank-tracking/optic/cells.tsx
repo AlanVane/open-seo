@@ -253,4 +253,4 @@ export function ExternalTextLink({
 }
 
 export const WHAT_CHANGED_URL =
-  "https://openseo.so/blogs/state-of-rank-tracking-november-2026";
+  "https://seodeck.dev/blogs/state-of-rank-tracking-november-2026";

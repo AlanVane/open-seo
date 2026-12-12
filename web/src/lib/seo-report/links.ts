@@ -2,7 +2,7 @@
 
 import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
-const OPENSEO = "openseo.so";
+const OPENSEO = "seodeck.dev";
 
 /** Whether `host` is `site` or a name under it, so app.example.com counts as example.com. */
 export const within = (host: string, site: string) =>
@@ -10,7 +10,7 @@ export const within = (host: string, site: string) =>
 
 /**
  * Whether a report about `site` may link to `address`: its own site, a site
- * named on a results page it checked (`hosts`), or openseo.so.
+ * named on a results page it checked (`hosts`), or seodeck.dev.
  */
 export function mayLink(
   address: string | undefined,

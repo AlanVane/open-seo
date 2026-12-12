@@ -13,7 +13,7 @@ export function OutdatedSkillsNote() {
       <span>{t("reports.outdatedBody")}</span>
       <a
         className="o-btn o-btn-quiet o-sm"
-        href="https://openseo.so/docs/agent-setup#update-your-skills"
+        href="https://seodeck.dev/docs/agent-setup#update-your-skills"
         target="_blank"
         rel="noreferrer"
       >

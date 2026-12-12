@@ -24,7 +24,7 @@ import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAp
 import { useT } from "@/client/i18n/I18nProvider";
 
 const GSC_SETUP_GUIDE_URL =
-  "https://openseo.so/blogs/google-search-console-setup";
+  "https://seodeck.dev/blogs/google-search-console-setup";
 
 export type GooglePickerSelection = { accountId: string; propertyId: string };
 type Property = {

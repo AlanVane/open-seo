@@ -107,7 +107,7 @@ Use the report shape from `get_report_format`: the verdict, "What to do", the mo
    - **Why**: the evidence that these pages link to things like this.
 3. **Outreach drafts**: the message text for each angle, under an `h3` naming it. One line above them: personalize the first sentence for each page before sending.
 4. **Prospects**: one table: Prospect page | Site | Angle | Contact path | Priority. The first batch to send are the `pick` rows. A direct competitor or a likely paid placement says so in its Priority cell.
-5. **How this report was made**: opens with the skill link line from the report format, pointing at `https://openseo.so/docs/skills/link-prospecting` ("OpenSEO Link Prospecting skill"), then which tools returned prospects, which came from the web or the browser, and which source found each contact detail. Contact paths not found go under Not established.
+5. **How this report was made**: opens with the skill link line from the report format, pointing at `https://seodeck.dev/docs/skills/link-prospecting` ("OpenSEO Link Prospecting skill"), then which tools returned prospects, which came from the web or the browser, and which source found each contact detail. Contact paths not found go under Not established.
 
 ## Guardrails
 

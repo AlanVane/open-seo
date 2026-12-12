@@ -23,9 +23,9 @@ import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
-const DOCS_URL = "https://openseo.so/docs/agent-setup";
+const DOCS_URL = "https://seodeck.dev/docs/agent-setup";
 
-const COACH_DOCS_URL = "https://openseo.so/docs/skills/seo-coach";
+const COACH_DOCS_URL = "https://seodeck.dev/docs/skills/seo-coach";
 const SKILLS: [string, MessageKey][] = [
   ["seo-coach", "agentSetup.skill.seoCoach"],
   ["seo-project-setup", "agentSetup.skill.seoProjectSetup"],
@@ -232,7 +232,7 @@ function SkillsList() {
         {SKILLS.map(([name, blurb]) => (
           <li key={name}>
             <a
-              href={`https://openseo.so/docs/skills/${name}`}
+              href={`https://seodeck.dev/docs/skills/${name}`}
               target="_blank"
               rel="noreferrer"
             >

@@ -43,7 +43,7 @@ export function GscPropertySetupHelp({
           {t("int.openSearchConsole")}
         </a>
         <a
-          href="https://openseo.so/blogs/google-search-console-setup"
+          href="https://seodeck.dev/blogs/google-search-console-setup"
           target="_blank"
           rel="noopener noreferrer"
           className="o-ws-link"
