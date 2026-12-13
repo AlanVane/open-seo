@@ -26,8 +26,10 @@ import { applyEdits, modify, parse } from "jsonc-parser";
 const ROOT = process.cwd();
 const AUDIT_CONFIG = "wrangler.selfhost-audit.jsonc";
 const APP_CONFIG = "wrangler.selfhost.jsonc";
-const GENERATED_FREE_CONFIG =
-  ".wrangler.selfhost-audit.no-limits.generated.jsonc";
+const GENERATED_FREE_CONFIG = {
+  [AUDIT_CONFIG]: ".wrangler.selfhost-audit.no-limits.generated.jsonc",
+  [APP_CONFIG]: ".wrangler.selfhost.no-limits.generated.jsonc",
+};
 const PROBE_NAME = "open-seo-selfhost-plan-check";
 const PAID_LIMITS = { cpu_ms: 300_000, subrequests: 1_000_000 };
 const probeOnly = process.argv.includes("--probe-only");
@@ -121,27 +123,25 @@ function removeGenerated(file) {
   }
 }
 
-function deployAudit(paid) {
+function deployConfig(config, paid) {
   if (paid) {
-    return wrangler(["deploy", "-c", AUDIT_CONFIG, "--keep-vars"], {
+    return wrangler(["deploy", "-c", config, "--keep-vars"], {
       inherit: true,
     }).status;
   }
 
-  const source = readFileSync(path.join(ROOT, AUDIT_CONFIG), "utf8");
+  const generated = GENERATED_FREE_CONFIG[config];
+  const source = readFileSync(path.join(ROOT, config), "utf8");
   const edits = modify(source, ["limits"], undefined, {
     formattingOptions: { insertSpaces: true, tabSize: 2 },
   });
-  writeFileSync(
-    path.join(ROOT, GENERATED_FREE_CONFIG),
-    applyEdits(source, edits),
-  );
+  writeFileSync(path.join(ROOT, generated), applyEdits(source, edits));
   try {
-    return wrangler(["deploy", "-c", GENERATED_FREE_CONFIG, "--keep-vars"], {
+    return wrangler(["deploy", "-c", generated, "--keep-vars"], {
       inherit: true,
     }).status;
   } finally {
-    removeGenerated(path.join(ROOT, GENERATED_FREE_CONFIG));
+    removeGenerated(path.join(ROOT, generated));
   }
 }
 
@@ -152,7 +152,7 @@ if (probeOnly) {
 }
 if (paid) {
   console.log(
-    "Workers Paid detected: audit Workflow gets 300s CPU and 1,000,000 subrequests.",
+    "Workers Paid detected: Workflows get 300s CPU and 1,000,000 subrequests.",
   );
 } else {
   console.log(
@@ -160,10 +160,8 @@ if (paid) {
   );
 }
 
-const auditStatus = deployAudit(paid);
+const auditStatus = deployConfig(AUDIT_CONFIG, paid);
 if (auditStatus !== 0) process.exit(auditStatus ?? 1);
 
-const appStatus = wrangler(["deploy", "-c", APP_CONFIG, "--keep-vars"], {
-  inherit: true,
-}).status;
+const appStatus = deployConfig(APP_CONFIG, paid);
 process.exit(appStatus ?? 1);

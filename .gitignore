@@ -7,6 +7,7 @@ dist/
 .wrangler
 # Written by scripts/selfhost-wrangler-deploy.mjs for a Workers Free account
 .wrangler.selfhost-audit.no-limits.generated.jsonc
+.wrangler.selfhost.no-limits.generated.jsonc
 /tmp
 
 .output/

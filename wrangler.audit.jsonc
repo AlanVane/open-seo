@@ -16,6 +16,7 @@
   // Lighthouse checks, over the 10,000 per-instance Workflow default. 1,000,000
   // covers the crawl; Cloudflare allows up to 10,000,000.
   "limits": {
+    "cpu_ms": 300000,
     "subrequests": 1000000,
   },
   "observability": {
