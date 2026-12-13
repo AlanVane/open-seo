@@ -16,6 +16,14 @@
   ],
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // The app worker runs the rank, AI-visibility and local-rank Workflows; like
+  // the audit worker, they get the Paid-plan ceilings. The deploy script
+  // removes this block on Workers Free, which refuses it:
+  // scripts/selfhost-wrangler-deploy.mjs.
+  "limits": {
+    "cpu_ms": 300000,
+    "subrequests": 1000000,
+  },
   "assets": {
     "directory": "dist/client",
   },
