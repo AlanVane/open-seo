@@ -312,7 +312,7 @@ export function ReportDetailPage({
           <div className="o-error-strip" role="alert">
             <WarningIcon aria-hidden />
             <span>
-              Couldn't refresh this report.{" "}
+              {t("reports.refreshReportError")}{" "}
               {getStandardErrorMessage(reportQuery.error, t("common.error"))}
             </span>
             <RetryButton

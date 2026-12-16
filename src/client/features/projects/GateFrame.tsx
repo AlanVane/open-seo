@@ -1,5 +1,6 @@
 import { createContext, useContext, type ReactNode } from "react";
 import { PageFrame, Panel, SectionMessage } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 
 const GateHeadContext = createContext<ReactNode>(null);
 
@@ -22,11 +23,12 @@ export function GateFrame({ children }: { children: ReactNode }) {
 }
 
 export function GateLoading() {
+  const t = useT();
   return (
     <GateFrame>
       <Panel>
         <span className="o-sr" role="status">
-          Loading project setup
+          {t("projects.loadingSetup")}
         </span>
         <SectionMessage
           size="page"

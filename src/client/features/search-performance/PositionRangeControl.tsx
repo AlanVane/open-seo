@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { CaretDownIcon, XIcon } from "@phosphor-icons/react";
+import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import {
   Popover,
   PopoverContent,
@@ -46,18 +48,29 @@ export function formatPositionBand(range: OpportunityPositionRange): string {
   return `${OPPORTUNITY_DEFAULT_MIN_POSITION}–${OPPORTUNITY_DEFAULT_MAX_POSITION}`;
 }
 
+type Translate = (
+  key: MessageKey,
+  params?: Record<string, string | number>,
+) => string;
+
 /** Prose phrasing for "Queries where your best page ranks <...>." */
 export function formatPositionBandProse(
   range: OpportunityPositionRange,
+  t: Translate,
 ): string {
   const { minPosition: min, maxPosition: max } =
     resolveOpportunityPositionRange(range);
   if (min !== undefined && max !== undefined) {
-    return min === max ? `at ${min}` : `${min} to ${max}`;
+    return min === max
+      ? t("sp.positions.at", { position: min })
+      : t("sp.positions.to", { min, max });
   }
-  if (min !== undefined) return `${min} or higher`;
-  if (max !== undefined) return `≤ ${max}`;
-  return `${OPPORTUNITY_DEFAULT_MIN_POSITION} to ${OPPORTUNITY_DEFAULT_MAX_POSITION}`;
+  if (min !== undefined) return t("sp.positions.orHigher", { min });
+  if (max !== undefined) return t("sp.positions.atMost", { max });
+  return t("sp.positions.to", {
+    min: OPPORTUNITY_DEFAULT_MIN_POSITION,
+    max: OPPORTUNITY_DEFAULT_MAX_POSITION,
+  });
 }
 
 function draftFromRange(range: OpportunityPositionRange): Draft {
@@ -68,9 +81,14 @@ function draftFromRange(range: OpportunityPositionRange): Draft {
   };
 }
 
+type ValidationErrorKey =
+  "sp.positions.startAtOne" | "sp.positions.minExceedsMax";
+
 function parseDraftBound(
   raw: string,
-): { ok: true; value: number | undefined } | { ok: false; error: string } {
+):
+  | { ok: true; value: number | undefined }
+  | { ok: false; errorKey: ValidationErrorKey } {
   const trimmed = raw.trim();
   if (trimmed === "") return { ok: true, value: undefined };
   // Accept dot or decimal-comma input (e.g. "4,5") without silently stripping
@@ -80,7 +98,7 @@ function parseDraftBound(
     : "";
   const parsed = normalized ? Number(normalized) : Number.NaN;
   if (!Number.isFinite(parsed) || parsed < 1) {
-    return { ok: false, error: "Positions start at 1." };
+    return { ok: false, errorKey: "sp.positions.startAtOne" };
   }
   return { ok: true, value: parsed };
 }
@@ -88,13 +106,14 @@ function parseDraftBound(
 function parseDraft(
   draft: Draft,
 ):
-  { ok: true; range: OpportunityPositionRange } | { ok: false; error: string } {
+  | { ok: true; range: OpportunityPositionRange }
+  | { ok: false; errorKey: ValidationErrorKey } {
   const lo = parseDraftBound(draft.min);
   if (!lo.ok) return lo;
   const hi = parseDraftBound(draft.max);
   if (!hi.ok) return hi;
   if (lo.value !== undefined && hi.value !== undefined && lo.value > hi.value) {
-    return { ok: false, error: "Min can't exceed max." };
+    return { ok: false, errorKey: "sp.positions.minExceedsMax" };
   }
   return {
     ok: true,
@@ -124,6 +143,7 @@ export function PositionRangeControl({
   range: OpportunityPositionRange;
   onChange: (next: OpportunityPositionRange) => void;
 }) {
+  const t = useT();
   const resolved = resolveOpportunityPositionRange(range);
   const isDefault = isDefaultOpportunityPositionRange(resolved);
   const label = formatPositionBand(resolved);
@@ -131,7 +151,7 @@ export function PositionRangeControl({
   const [draft, setDraft] = useState<Draft>(() => draftFromRange(resolved));
 
   const parsed = parseDraft(draft);
-  const validationError = parsed.ok ? null : parsed.error;
+  const validationError = parsed.ok ? null : t(parsed.errorKey);
   const isDefaultDraft =
     parsed.ok && isDefaultOpportunityPositionRange(parsed.range);
 
@@ -159,11 +179,11 @@ export function PositionRangeControl({
             <button
               type="button"
               className="o-btn o-btn-quiet o-sm sp-pos-btn"
-              aria-label={`Position range: ${label}`}
+              aria-label={t("sp.positions.aria", { range: label })}
             />
           }
         >
-          <span className="sp-pos-k">Position</span>
+          <span className="sp-pos-k">{t("sp.col.position")}</span>
           <span className="o-tnum">{label}</span>
           <CaretDownIcon className="sp-pos-caret" aria-hidden />
         </PopoverTrigger>
@@ -173,18 +193,18 @@ export function PositionRangeControl({
             render={
               <button
                 type="button"
-                title="Edit position range"
-                aria-label={`Position range: ${label}`}
+                title={t("sp.positions.editTitle")}
+                aria-label={t("sp.positions.aria", { range: label })}
               />
             }
           >
-            <span className="o-k">Position</span>
+            <span className="o-k">{t("sp.col.position")}</span>
             <span className="o-tnum">{label}</span>
           </PopoverTrigger>
           <button
             type="button"
             className="o-x"
-            aria-label="Reset position range to 5–20"
+            aria-label={t("sp.positions.resetAria")}
             onClick={() => {
               setOpen(false);
               onChange(DEFAULT_RANGE);
@@ -208,8 +228,8 @@ export function PositionRangeControl({
           }}
         >
           <div className="o-pop-h">
-            <b>Position</b>
-            <span>Applies when you close</span>
+            <b>{t("sp.col.position")}</b>
+            <span>{t("sp.filter.applies")}</span>
           </div>
           <div className="sp-pos-body">
             <div className="o-range-inputs">
@@ -217,8 +237,8 @@ export function PositionRangeControl({
                 <input
                   inputMode="decimal"
                   value={draft.min}
-                  placeholder="Min"
-                  aria-label="Minimum position"
+                  placeholder={t("common.min")}
+                  aria-label={t("sp.positions.minAria")}
                   aria-invalid={Boolean(validationError) || undefined}
                   onChange={(event) =>
                     setDraft((current) => ({
@@ -233,8 +253,8 @@ export function PositionRangeControl({
                 <input
                   inputMode="decimal"
                   value={draft.max}
-                  placeholder="Max"
-                  aria-label="Maximum position"
+                  placeholder={t("common.max")}
+                  aria-label={t("sp.positions.maxAria")}
                   aria-invalid={Boolean(validationError) || undefined}
                   onChange={(event) =>
                     setDraft((current) => ({
@@ -278,14 +298,14 @@ export function PositionRangeControl({
               disabled={isDefaultDraft}
               onClick={() => setDraft(DEFAULT_DRAFT)}
             >
-              Reset
+              {t("sp.positions.reset")}
             </button>
             <button
               type="submit"
               className="o-btn o-btn-primary o-sm"
               disabled={Boolean(validationError)}
             >
-              Apply
+              {t("sp.positions.apply")}
             </button>
           </div>
         </form>

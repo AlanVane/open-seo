@@ -10,7 +10,7 @@ import {
   formatLocationLabel,
   localizedLocationName,
 } from "@/shared/keyword-locations";
-import { getClientLocale } from "@/client/i18n/getClientT";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 import { normalizeKeyword } from "@/shared/keyword-text";
 import { parseKeywordInput } from "@/client/features/keywords/state/keywordControllerActions";
 import { researchKeywords } from "@/serverFunctions/keywords";
@@ -273,7 +273,10 @@ export function useKeywordResearchData(
   const rows = hasSearched ? (researchQuery.data?.rows ?? []) : [];
   const researchError =
     hasSearched && researchQuery.isError
-      ? getStandardErrorMessage(researchQuery.error, "Research failed.")
+      ? getStandardErrorMessage(
+          researchQuery.error,
+          getClientT()("keywords.researchFailed"),
+        )
       : null;
 
   return {

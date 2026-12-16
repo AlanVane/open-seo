@@ -4,9 +4,9 @@ import { Link } from "@tanstack/react-router";
 import { CreditCardIcon, LockIcon, WarningIcon } from "@phosphor-icons/react";
 import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getScheduledLocalChecksPaused } from "@/serverFunctions/local-seo";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
-import { plural } from "./LocalParts";
 
 function LocalNotice({
   tone = "warn",
@@ -45,6 +45,7 @@ export function ScheduledLocalChecksPausedNotice({
 }: {
   hasScheduledCheck: boolean;
 }) {
+  const t = useT();
   const affected = useHostedPlanGate() === "paid" && hasScheduledCheck;
   const { data: paused } = useQuery({
     queryKey: ["scheduledLocalChecksPaused"],
@@ -56,10 +57,9 @@ export function ScheduledLocalChecksPausedNotice({
     <LocalNotice
       tone="warn"
       icon={WarningIcon}
-      title="Scheduled checks are paused"
+      title={t("rank.notice.pausedTitle")}
     >
-      while our maps data provider recovers from an outage. They catch up on
-      their own once it's back.
+      {t("lsSchedule.notice.pausedBody")}
     </LocalNotice>
   );
 }
@@ -71,15 +71,16 @@ export function LocalTrackerSkipNotice({
   reason: string | null;
   onManageKeywords: (() => void) | null;
 }) {
+  const t = useT();
   if (reason === "insufficient_credits") {
     return (
       <LocalNotice
         tone="bad"
         icon={CreditCardIcon}
-        title="The last scheduled check was skipped."
+        title={t("lsSchedule.skip.title")}
         action={<GetCreditsButton />}
       >
-        There weren't enough credits for it.
+        {t("lsSchedule.skip.creditsBodyOne")}
       </LocalNotice>
     );
   }
@@ -88,18 +89,18 @@ export function LocalTrackerSkipNotice({
       <LocalNotice
         tone="warn"
         icon={LockIcon}
-        title="The last scheduled check was skipped."
+        title={t("lsSchedule.skip.title")}
         action={
           <Link
             className="o-btn o-btn-secondary o-sm"
             to={SUBSCRIBE_ROUTE}
             search={{ upgrade: true }}
           >
-            Upgrade plan
+            {t("rank.upgrade")}
           </Link>
         }
       >
-        Scheduled checks need a paid plan.
+        {t("rank.planSkipBody")}
       </LocalNotice>
     );
   }
@@ -108,7 +109,7 @@ export function LocalTrackerSkipNotice({
       <LocalNotice
         tone="warn"
         icon={WarningIcon}
-        title="The last scheduled check was skipped."
+        title={t("lsSchedule.skip.title")}
         action={
           onManageKeywords ? (
             <button
@@ -116,12 +117,12 @@ export function LocalTrackerSkipNotice({
               className="o-btn o-btn-secondary o-sm"
               onClick={onManageKeywords}
             >
-              Add keywords
+              {t("ls.keywords.addTitle")}
             </button>
           ) : null
         }
       >
-        Add keywords to start checking rankings.
+        {t("lsSchedule.skip.noKeywordsBody")}
       </LocalNotice>
     );
   }
@@ -135,34 +136,49 @@ export function LocalListSkipNotices({
   creditSkips: number;
   planSkips: number;
 }) {
+  const t = useT();
   return (
     <>
       {creditSkips > 0 ? (
         <LocalNotice
           tone="bad"
           icon={CreditCardIcon}
-          title={`${plural(creditSkips, "scheduled check")} ${creditSkips === 1 ? "was" : "were"} skipped.`}
+          title={t(
+            creditSkips === 1
+              ? "lsSchedule.listSkip.titleOne"
+              : "lsSchedule.listSkip.titleMany",
+            { count: creditSkips.toLocaleString() },
+          )}
           action={<GetCreditsButton />}
         >
-          There weren't enough credits for {creditSkips === 1 ? "it" : "them"}.
+          {t(
+            creditSkips === 1
+              ? "lsSchedule.skip.creditsBodyOne"
+              : "lsSchedule.skip.creditsBodyMany",
+          )}
         </LocalNotice>
       ) : null}
       {planSkips > 0 ? (
         <LocalNotice
           tone="warn"
           icon={LockIcon}
-          title={`${plural(planSkips, "scheduled check")} ${planSkips === 1 ? "was" : "were"} skipped.`}
+          title={t(
+            planSkips === 1
+              ? "lsSchedule.listSkip.titleOne"
+              : "lsSchedule.listSkip.titleMany",
+            { count: planSkips.toLocaleString() },
+          )}
           action={
             <Link
               className="o-btn o-btn-secondary o-sm"
               to={SUBSCRIBE_ROUTE}
               search={{ upgrade: true }}
             >
-              Upgrade plan
+              {t("rank.upgrade")}
             </Link>
           }
         >
-          Scheduled checks need a paid plan.
+          {t("rank.planSkipBody")}
         </LocalNotice>
       ) : null}
     </>

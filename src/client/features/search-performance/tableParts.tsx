@@ -71,7 +71,7 @@ export function OpenPager({
       >
         <CaretLeftIcon aria-hidden />
       </button>
-      <span className="o-pg">Page {fmtInt(page)}</span>
+      <span className="o-pg">{t("sp.pageNumber", { page: fmtInt(page) })}</span>
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm o-icon-btn"
@@ -186,17 +186,16 @@ export function LoadingTable({
   tab: SearchPerformanceTab;
   showPosition: boolean;
 }) {
+  const t = useT();
   if (tab === "striking")
     return (
       <>
         <p className="sp-tab-note" role="status">
-          <span className="o-sr">
-            Loading opportunities from Search Console
-          </span>
+          <span className="o-sr">{t("sp.loadingOpportunities")}</span>
           <span className="o-ghost" style={{ width: 320, marginBlock: 4 }} />
         </p>
         <DataGrid
-          label="Opportunities"
+          label={t("sp.opportunities.label")}
           columns={opportunityColumns()}
           rows={[]}
           getRowId={(row) => row.query}
@@ -209,10 +208,12 @@ export function LoadingTable({
   return (
     <>
       <p className="o-sr" role="status">
-        Loading {tab} from Search Console
+        {t("sp.loadingNoun", {
+          noun: t(tab === "queries" ? "sp.noun.queries" : "sp.noun.pages"),
+        })}
       </p>
       <DataGrid
-        label={tab === "queries" ? "Queries" : "Pages"}
+        label={tab === "queries" ? t("sp.tab.queries") : t("sp.tab.pages")}
         columns={dimensionColumns(dimension, showPosition)}
         rows={[]}
         getRowId={(row) => row.key}

@@ -63,6 +63,8 @@ export const en = {
   "aiVis.ofExpected": "of {count}",
   "aiVis.visibilityOverTime": "Visibility over time",
   "aiVis.trendUnavailable": "The trend isn't available right now.",
+  "aiVis.trendOneRun":
+    "One run in this period. The line starts with the next run.",
   "aiVis.firstPoints": "The first points appear when this run finishes.",
   "aiVis.noFinishedRuns": "No finished runs in the last {days} days.",
   "aiVis.byAiModel": "By AI model",
@@ -211,6 +213,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiVis.ofExpected": "共 {count} 个",
   "aiVis.visibilityOverTime": "可见度趋势",
   "aiVis.trendUnavailable": "趋势暂时不可用。",
+  "aiVis.trendOneRun": "此周期内只有一次运行。折线将从下一次运行开始。",
   "aiVis.firstPoints": "本次运行完成后会显示第一批数据点。",
   "aiVis.noFinishedRuns": "最近 {days} 天没有已完成的运行。",
   "aiVis.byAiModel": "按 AI 模型",

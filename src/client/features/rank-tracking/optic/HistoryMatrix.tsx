@@ -142,30 +142,31 @@ export function HistoryMatrix({
           <b className="rt-mx" data-bucket="top3">
             2
           </b>{" "}
-          Top 3
+          {t("rank.chart.bucket.top3")}
         </span>
         <span>
           <b className="rt-mx" data-bucket="top10">
             7
           </b>{" "}
-          4–10
+          {t("rank.chart.bucket.top4to10")}
         </span>
         <span>
           <b className="rt-mx" data-bucket="top20">
             14
           </b>{" "}
-          11–20
+          {t("rank.chart.bucket.top11to20")}
         </span>
         {depth > 20 ? (
           <span>
             <b className="rt-mx" data-bucket="beyond">
               34
             </b>{" "}
-            Below 20
+            {t("rank.chart.bucket.below20")}
           </span>
         ) : null}
         <span>
-          <b className="rt-mx rt-mx-nil">–</b> Not in top {depth}
+          <b className="rt-mx rt-mx-nil">–</b>{" "}
+          {t("rank.cells.notInTop", { depth })}
         </span>
         <span>
           <ProhibitIcon aria-hidden /> {t("rank.matrix.notCheckedTitle")}

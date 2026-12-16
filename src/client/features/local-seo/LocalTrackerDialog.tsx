@@ -131,7 +131,7 @@ function TrackerSettings({
           {({ keywords, points, schedule }) =>
             keywords
               ? schedule !== "manual"
-                ? scheduledEstimateNote(schedule, keywords * points)
+                ? scheduledEstimateNote(schedule, keywords * points, t)
                 : t("ls.checkNote", {
                     keywords,
                     points,

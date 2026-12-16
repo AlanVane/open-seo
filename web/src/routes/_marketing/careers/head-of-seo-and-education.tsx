@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { headOfSeoAndEducation as role } from "@/lib/careers";
-import { buildPageSeo } from "@/lib/seo";
+import { buildPageSeo, pageAlternates } from "@/lib/seo";
 
 const applicationEmail = "apply@openseo.so";
 const applyHref = `mailto:${applicationEmail}?subject=${encodeURIComponent(role.title)}`;
@@ -37,6 +37,7 @@ export const Route = createFileRoute(
       description: role.summary,
       path: role.path,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(role.path),
     }),
   component: HeadOfSeoAndEducationPage,
 });

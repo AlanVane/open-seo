@@ -129,6 +129,7 @@ export function RefetchErrorStrip({
   retrying: boolean;
   onRetry: () => void;
 }) {
+  const t = useT();
   return (
     <div className="o-error-strip" role="alert">
       <WarningIcon aria-hidden />
@@ -140,7 +141,7 @@ export function RefetchErrorStrip({
         onClick={onRetry}
       >
         {retrying ? <Spinner size="xs" /> : null}
-        Try again
+        {t("rank.tryAgain")}
       </button>
     </div>
   );

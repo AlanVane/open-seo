@@ -62,7 +62,7 @@ export function ProjectWebsiteSetup({ projectId }: { projectId: string }) {
             required
             // Spaces alone pass `required`; the browser stops those too.
             pattern=".*\S.*"
-            title="Enter your website, like example.com"
+            title={t("projects.websiteEnterTitle")}
           />
         </Field>
         {getErrorCode(start.error) === "INSUFFICIENT_CREDITS" ? (

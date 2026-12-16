@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { buildPageSeo, pageAlternates } from "@/lib/seo";
 import {
   aiAgentSeoStrategiesZhCn,
+  aiVisibilityStrategiesZhCn,
   competitiveAnalysisStrategiesZhCn,
   keywordResearchStrategiesZhCn,
   linkBuildingStrategiesZhCn,
@@ -11,13 +12,14 @@ import {
 
 const PATH = "/zh-cn/library";
 const description =
-  "按主题浏览可操作的 SEO 策略：找到搜索需求、摸清竞争对手、审计站点、追踪排名、建设外链、通过 AI 助手跑 SEO、给意图分层，以及规划页面。";
+  "按主题浏览可操作的 SEO 策略：找到搜索需求、摸清竞争对手、审计站点、追踪排名、建设外链、让 AI 推荐你、通过 AI 助手跑 SEO、给意图分层，以及规划页面。";
 const featuredStrategies = [
   ...keywordResearchStrategiesZhCn.slice(0, 2),
   ...competitiveAnalysisStrategiesZhCn.slice(0, 1),
   ...siteAuditStrategiesZhCn.slice(0, 1),
   ...rankTrackingStrategiesZhCn.slice(0, 1),
   ...linkBuildingStrategiesZhCn.slice(0, 1),
+  ...aiVisibilityStrategiesZhCn.slice(0, 1),
   ...aiAgentSeoStrategiesZhCn.slice(0, 1),
 ];
 
@@ -126,6 +128,22 @@ function StrategyLibraryIndexPage() {
             </p>
             <p className="mt-5 text-sm font-medium text-neutral-950">
               查看全部 {linkBuildingStrategiesZhCn.length} 条策略{" "}
+              <span aria-hidden="true">&rarr;</span>
+            </p>
+          </a>
+          <a
+            href="/zh-cn/library/ai-visibility"
+            className="block rounded-lg border border-[var(--color-border-subtle)] bg-white p-6 transition-colors hover:border-neutral-900"
+          >
+            <h3 className="text-2xl font-semibold tracking-tight text-neutral-950">
+              AI 可见度
+            </h3>
+            <p className="mt-3 max-w-xl text-sm leading-6 text-[var(--color-brand-muted)]">
+              当买家问 ChatGPT、Claude、Gemini 和 Google 的 AI
+              该选什么时，让你的品牌被点名、被引用、被推荐。
+            </p>
+            <p className="mt-5 text-sm font-medium text-neutral-950">
+              查看全部 {aiVisibilityStrategiesZhCn.length} 条策略{" "}
               <span aria-hidden="true">&rarr;</span>
             </p>
           </a>

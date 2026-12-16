@@ -45,7 +45,7 @@ API 密钥和 agent 连接是私人的。每个团队成员连接自己的 agent
 
 账单页面对管理员和成员显示「Only the organization owner can change the plan or buy credits.」
 
-要改一个人能打开的项目，或把他提为管理员，在他的行菜单里选 **Edit access**。改动立即生效，包括他的 agent 和打开中的对话。
+要改一个人能打开的项目，或把他提为管理员，在他的行菜单里选 **Edit access**。改动立即生效，包括他们的 agent 下次调用工具时。
 
 ## 移除团队成员或转让所有权
 

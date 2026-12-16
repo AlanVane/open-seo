@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { ResultPreview, type GridSort } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { BacklinksLayout } from "./optic/BacklinksLayout";
 import { ResultsPanel } from "./optic/ResultsPanel";
 import { hostOf } from "./optic/cells";
@@ -269,13 +270,14 @@ function BacklinksPreview({
   scope: BacklinksSearchState["scope"];
   rows: BacklinksTabRows;
 }) {
+  const t = useT();
   // Page and folder summaries have no chart below their metrics.
   const limit = scope === "exact_url" || scope === "subfolder" ? 3 : 7;
   if (tab === "domains")
     return (
       <ResultPreview
-        label="Referring domain"
-        metric="Backlinks"
+        label={t("bl.referringDomain")}
+        metric={t("bl.backlinks")}
         rows={rows.referringDomains
           .slice(0, limit)
           .map((row) => ({ name: row.domain, value: row.backlinks }))}
@@ -284,8 +286,8 @@ function BacklinksPreview({
   if (tab === "pages")
     return (
       <ResultPreview
-        label="Page"
-        metric="Backlinks"
+        label={t("bl.page")}
+        metric={t("bl.backlinks")}
         rows={rows.topPages
           .slice(0, limit)
           .map((row) => ({ name: row.page, value: row.backlinks }))}
@@ -293,8 +295,8 @@ function BacklinksPreview({
     );
   return (
     <ResultPreview
-      label="Linking page"
-      metric="Link authority"
+      label={t("bl.linkingPage")}
+      metric={t("bl.linkAuthority")}
       rows={rows.backlinks.slice(0, limit).map((row) => ({
         name: row.urlFrom ?? row.domainFrom,
         value: row.rank,

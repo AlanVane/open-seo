@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { toast } from "sonner";
+import { getClientT } from "@/client/i18n/getClientT";
 import type { CsvValue } from "@/client/lib/csv";
 import { exportRows } from "@/client/lib/exportRows";
 import { fromUsd, type Money } from "@/client/lib/money";
@@ -126,7 +127,14 @@ export function useSaveAndExportActions(params: SaveExportActionParams) {
             source_feature: "keyword_research",
             keyword_count: count,
           });
-          toast.success(`Saved ${count} keywords`);
+          toast.success(
+            getClientT()(
+              count === 1
+                ? "keywords.savedToast.one"
+                : "keywords.savedToast.many",
+              { count },
+            ),
+          );
           setShowSaveDialog(false);
         },
       },

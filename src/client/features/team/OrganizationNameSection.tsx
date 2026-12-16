@@ -7,13 +7,10 @@ import { Btn } from "@/client/components/optic";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Row, Section } from "@/client/features/settings/optic/layout";
 import { organizationContextQueryOptions } from "@/client/features/team/organizationQueries";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getFieldError } from "@/client/lib/forms";
 import { authClient } from "@/lib/auth-client";
 import { hasOrgPermission } from "@/lib/org-permissions";
-
-const nameSchema = z.object({
-  name: z.string().trim().min(1, "Enter an organization name."),
-});
 
 /** The active organization's name, for owners and admins to change. */
 export function OrganizationNameSection() {
@@ -38,8 +35,12 @@ function NameForm({
   organizationId: string;
   name: string;
 }) {
+  const t = useT();
   const queryClient = useQueryClient();
   const nameId = useId();
+  const nameSchema = z.object({
+    name: z.string().trim().min(1, t("settings.organizationNameRequired")),
+  });
 
   const renameMutation = useMutation({
     mutationFn: async (newName: string) => {
@@ -49,7 +50,7 @@ function NameForm({
       });
       if (result.error) {
         throw new Error(
-          result.error.message || "Failed to rename the organization",
+          result.error.message || t("settings.organizationRenameFailed"),
         );
       }
     },
@@ -57,7 +58,7 @@ function NameForm({
       await queryClient.invalidateQueries({
         queryKey: organizationContextQueryOptions().queryKey,
       });
-      toast.success("Organization renamed");
+      toast.success(t("settings.organizationRenamed"));
     },
   });
 
@@ -78,7 +79,7 @@ function NameForm({
     <form.AppForm>
       <form.Form>
         <Section
-          title="Organization"
+          title={t("settings.organization")}
           footer={
             <form.Subscribe
               selector={(state) => [state.isDefaultValue, state.isSubmitting]}
@@ -90,7 +91,7 @@ function NameForm({
                   disabled={isDefaultValue}
                   pending={isSubmitting}
                 >
-                  Save changes
+                  {t("settings.saveChanges")}
                 </Btn>
               )}
             </form.Subscribe>
@@ -102,7 +103,7 @@ function NameForm({
               return (
                 <Row
                   field
-                  label="Name"
+                  label={t("settings.name")}
                   htmlFor={nameId}
                   error={error}
                   hintId={`${nameId}-hint`}

@@ -201,9 +201,7 @@ export function TrackingOverview({
             <>
               <VisibilityChart points={points} />
               {points.length === 1 ? (
-                <p className="av-chart-one">
-                  One run in this period. The line starts with the next run.
-                </p>
+                <p className="av-chart-one">{t("aiVis.trendOneRun")}</p>
               ) : null}
             </>
           ) : (

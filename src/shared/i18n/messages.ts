@@ -169,6 +169,20 @@ import {
   en as settingsExtraEn,
   zhCN as settingsExtraZh,
 } from "./messages/settings-extra";
+import { en as analyticsEn, zhCN as analyticsZh } from "./messages/analytics";
+import {
+  en as auditScheduleEn,
+  zhCN as auditScheduleZh,
+} from "./messages/audit-schedule";
+import {
+  en as localSeoScheduleEn,
+  zhCN as localSeoScheduleZh,
+} from "./messages/local-seo-schedule";
+import {
+  en as sharedUiExtraEn,
+  zhCN as sharedUiExtraZh,
+} from "./messages/shared-ui-extra";
+import { en as wrappedEn, zhCN as wrappedZh } from "./messages/wrapped";
 
 /**
  * English is the source catalog: every key lives here, and every other locale
@@ -234,6 +248,11 @@ export const en = {
   ...aiVisibilityEn,
   ...aiVisibilityTrackingEn,
   ...aiVisibilityResearchEn,
+  ...analyticsEn,
+  ...auditScheduleEn,
+  ...localSeoScheduleEn,
+  ...sharedUiExtraEn,
+  ...wrappedEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -298,6 +317,11 @@ const zhCN: Record<MessageKey, string> = {
   ...aiVisibilityZh,
   ...aiVisibilityTrackingZh,
   ...aiVisibilityResearchZh,
+  ...analyticsZh,
+  ...auditScheduleZh,
+  ...localSeoScheduleZh,
+  ...sharedUiExtraZh,
+  ...wrappedZh,
 };
 
 export const messages: Record<Locale, Record<MessageKey, string>> = {

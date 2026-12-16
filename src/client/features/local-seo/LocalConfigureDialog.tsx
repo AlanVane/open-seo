@@ -23,7 +23,8 @@ import {
 } from "@/client/features/rank-tracking/scheduleTime";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
-import { useI18n } from "@/client/i18n/I18nProvider";
+import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { updateLocalSettings } from "@/serverFunctions/local-seo";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
@@ -33,19 +34,14 @@ import {
 } from "@/shared/local-seo";
 import { scheduledChecksPerMonth } from "@/shared/rank-tracking";
 import { FieldBlock } from "./LocalFields";
-import { formatLocalCost, plural } from "./LocalParts";
+import { formatLocalCost } from "./LocalParts";
 
-const SCHEDULES: { value: LocalScheduleInterval; label: string }[] = [
-  { value: "daily", label: "Daily" },
-  { value: "weekly", label: "Weekly" },
-  { value: "monthly", label: "Monthly" },
-  { value: "manual", label: "Manual" },
+const SCHEDULES: { value: LocalScheduleInterval; labelKey: MessageKey }[] = [
+  { value: "daily", labelKey: "rank.form.schedule.daily" },
+  { value: "weekly", labelKey: "rank.form.schedule.weekly" },
+  { value: "monthly", labelKey: "rank.form.schedule.monthly" },
+  { value: "manual", labelKey: "rank.schedule.manual" },
 ];
-
-const WEEKDAY_ITEMS = WEEKDAYS.map((day, index) => ({
-  value: index,
-  label: day,
-}));
 
 export function LocalScheduleField({
   schedule,
@@ -64,19 +60,27 @@ export function LocalScheduleField({
 }) {
   const id = useId();
   const { t, locale } = useI18n();
+  const weekdayItems = WEEKDAYS.map((_, index) => ({
+    value: index,
+    label: new Date(2024, 0, 7 + index).toLocaleDateString(
+      locale === "zh-CN" ? "zh-CN" : "en-US",
+      { weekday: "long" },
+    ),
+  }));
   return (
-    <FieldBlock label="Schedule">
+    <FieldBlock label={t("rank.form.schedule")}>
       <Seg
         block
-        label="Schedule"
+        label={t("rank.form.schedule")}
         value={schedule}
         onChange={onSchedule}
-        options={SCHEDULES}
+        options={SCHEDULES.map(({ value, labelKey }) => ({
+          value,
+          label: t(labelKey),
+        }))}
       />
       {schedule === "manual" ? (
-        <p className="o-ls-hint">
-          Rankings are only checked when you press Check rankings.
-        </p>
+        <p className="o-ls-hint">{t("lsSchedule.manualHint")}</p>
       ) : (
         <>
           <p className="o-ls-hint">
@@ -89,7 +93,7 @@ export function LocalScheduleField({
                   className="o-ls-link"
                   onClick={onShowTime}
                 >
-                  Change time
+                  {t("rank.form.changeTime")}
                 </button>
               </>
             )}
@@ -98,20 +102,20 @@ export function LocalScheduleField({
             <div className="o-ls-time">
               {schedule === "weekly" ? (
                 <Select
-                  items={WEEKDAY_ITEMS}
+                  items={weekdayItems}
                   value={time.weekday}
                   onValueChange={(weekday) => {
                     if (weekday !== null) onTime({ ...time, weekday });
                   }}
                 >
                   <SelectTrigger
-                    aria-label="Day of the week"
+                    aria-label={t("rank.form.dayOfWeek")}
                     className="o-ls-select"
                   >
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {WEEKDAY_ITEMS.map((item) => (
+                    {weekdayItems.map((item) => (
                       <SelectItem key={item.value} value={item.value}>
                         {item.label}
                       </SelectItem>
@@ -123,7 +127,7 @@ export function LocalScheduleField({
                 <input
                   id={`${id}-time`}
                   type="time"
-                  aria-label="Time of day"
+                  aria-label={t("rank.form.timeOfDay")}
                   value={`${String(time.hour).padStart(2, "0")}:${String(time.minute).padStart(2, "0")}`}
                   onChange={(event) => {
                     const [hour, minute] = event.target.value
@@ -144,17 +148,32 @@ export function LocalScheduleField({
   );
 }
 
+const estimateKeys = {
+  daily: "lsSchedule.estimate.daily",
+  weekly: "lsSchedule.estimate.weekly",
+  monthly: "lsSchedule.estimate.monthly",
+} as const;
+
 /** Per-check and monthly estimate text for dialog footers when scheduled. */
 export function scheduledEstimateNote(
   schedule: Exclude<LocalScheduleInterval, "manual">,
   searches: number,
+  t: (key: MessageKey, params?: Record<string, string | number>) => string,
 ) {
   const estimate = estimateLocalScheduledCheckCost(searches);
   const perCheckUsd = isHostedClientAuthMode()
     ? estimate.costUsd
     : estimate.rawUsd;
   const checksPerMonth = scheduledChecksPerMonth(schedule);
-  return `Each ${schedule} check: ${plural(searches, "search", "searches")} (up to ${formatLocalCost(perCheckUsd)} · ~${formatLocalCost(perCheckUsd * checksPerMonth)}/mo).`;
+  const searchesText = t(
+    searches === 1 ? "lsSchedule.searchOne" : "lsSchedule.searchMany",
+    { count: searches.toLocaleString() },
+  );
+  return t(estimateKeys[schedule], {
+    searches: searchesText,
+    perCheck: formatLocalCost(perCheckUsd),
+    monthly: formatLocalCost(perCheckUsd * checksPerMonth),
+  });
 }
 
 export function LocalConfigureDialog({
@@ -175,6 +194,7 @@ export function LocalConfigureDialog({
   points: number;
   onClose: () => void;
 }) {
+  const t = useT();
   const planStatus = useHostedPlanGate();
   const queryClient = useQueryClient();
   const [schedule, setSchedule] = useState<LocalScheduleInterval>(
@@ -212,7 +232,7 @@ export function LocalConfigureDialog({
         queryKey: ["localSeo", projectId],
       });
       onClose();
-      toast.success("Changes saved");
+      toast.success(t("lsSchedule.changesSaved"));
     },
   });
 
@@ -227,7 +247,7 @@ export function LocalConfigureDialog({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Tracker settings"
+      title={t("rank.form.settingsTitle")}
       description={tracker.title}
       onClose={onClose}
       busy={save.isPending}
@@ -239,7 +259,7 @@ export function LocalConfigureDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="button"
@@ -248,7 +268,7 @@ export function LocalConfigureDialog({
             onClick={() => save.mutate()}
           >
             {save.isPending ? <Spinner size="xs" /> : null}
-            Save changes
+            {t("rank.form.saveChanges")}
           </button>
         </>
       }
@@ -268,42 +288,53 @@ export function LocalConfigureDialog({
         {schedule !== "manual" && searches > 0 ? (
           <dl className="o-ls-sum">
             <div>
-              <dt>Searches</dt>
+              <dt>{t("ls.searches")}</dt>
               <dd className="o-tnum">
-                {keywordCount} {keywordCount === 1 ? "keyword" : "keywords"} ×{" "}
-                {points} points = <b>{searches.toLocaleString()}</b>
+                {keywordCount}{" "}
+                {t(
+                  keywordCount === 1
+                    ? "lsSchedule.keywordOne"
+                    : "lsSchedule.keywordMany",
+                )}{" "}
+                × {t("ls.points", { points })} ={" "}
+                <b>{searches.toLocaleString()}</b>
               </dd>
             </div>
             <div>
-              <dt>Per check</dt>
+              <dt>{t("lsSchedule.perCheck")}</dt>
               <dd className="o-tnum">
-                up to <b>{formatLocalCost(perCheckUsd)}</b>
+                {t("lsSchedule.upTo")} <b>{formatLocalCost(perCheckUsd)}</b>
               </dd>
             </div>
             <div>
-              <dt>Est. monthly</dt>
+              <dt>{t("lsSchedule.estMonthly")}</dt>
               <dd className="o-tnum">
-                up to <b>{formatLocalCost(perCheckUsd * checksPerMonth)}</b> (
-                {plural(checksPerMonth, "check")})
+                {t("lsSchedule.upTo")}{" "}
+                <b>{formatLocalCost(perCheckUsd * checksPerMonth)}</b> (
+                {t(
+                  checksPerMonth === 1
+                    ? "lsSchedule.checkOne"
+                    : "lsSchedule.checkMany",
+                  { count: checksPerMonth.toLocaleString() },
+                )}
+                )
               </dd>
             </div>
           </dl>
         ) : schedule !== "manual" ? (
-          <p className="o-ls-hint">
-            Scheduled checks start once you add keywords.
-          </p>
+          <p className="o-ls-hint">{t("lsSchedule.noKeywords")}</p>
         ) : null}
         {schedule !== "manual" && planStatus === "free" ? (
           <p className="o-notice o-ls-strip">
             <LockIcon aria-hidden />
             <span>
-              Scheduled checks need a paid plan.{" "}
+              {t("rank.planSkipBody")}{" "}
               <Link
                 className="o-ls-link"
                 to={SUBSCRIBE_ROUTE}
                 search={{ upgrade: true }}
               >
-                Upgrade plan
+                {t("rank.upgrade")}
               </Link>
             </span>
           </p>
@@ -313,10 +344,7 @@ export function LocalConfigureDialog({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            {getStandardErrorMessage(
-              save.error,
-              "Could not save these settings.",
-            )}
+            {getStandardErrorMessage(save.error, t("lsSchedule.saveError"))}
           </span>
         </p>
       ) : null}

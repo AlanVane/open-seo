@@ -8,11 +8,14 @@ import {
 import { ArrowClockwiseIcon, WarningIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
 import { Btn, ConfirmAction, Panel } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
   ANALYTICS_PROVIDER_LABELS,
+  AnalyticsProvider,
   type ApiKeyAnalyticsProvider,
 } from "@/shared/analytics";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /** What an API-key provider's connection query returns. */
 type ApiKeyConnection = {
@@ -42,6 +45,13 @@ const analyticsDependentKeys = (projectId: string) => [
   ["dashboardActivation", projectId],
   ["dashboardAnalyticsReport", projectId],
 ];
+
+const SITE_NOUN_KEYS: Record<AnalyticsProvider, MessageKey> = {
+  [AnalyticsProvider.GoogleAnalytics]: "analytics.siteNoun.property",
+  [AnalyticsProvider.PostHog]: "analytics.siteNoun.project",
+  [AnalyticsProvider.Umami]: "analytics.siteNoun.website",
+  [AnalyticsProvider.Plausible]: "analytics.siteNoun.site",
+};
 
 /**
  * Connects one project to a site of an API-key analytics provider: set it
@@ -79,7 +89,9 @@ export function ApiKeyConnectionCard({
   /** A button beside the setup form's own, such as going back to the provider choice. */
   secondaryAction?: ReactNode;
 }) {
-  const { name, siteNoun } = ANALYTICS_PROVIDER_LABELS[provider];
+  const t = useT();
+  const { name } = ANALYTICS_PROVIDER_LABELS[provider];
+  const siteNoun = t(SITE_NOUN_KEYS[provider]);
   const queryClient = useQueryClient();
   const options = connectionOptions(projectId);
   const connectionQuery = useQuery(options);
@@ -100,7 +112,7 @@ export function ApiKeyConnectionCard({
     meta: { errorToast: false },
     mutationFn: () => disconnect(projectId),
     onSuccess: () => {
-      toast.success(`${name} disconnected from this project`);
+      toast.success(t("analytics.keyDisconnectedToast", { provider: name }));
       setConfirmingDisconnect(false);
       afterChange();
     },
@@ -115,7 +127,7 @@ export function ApiKeyConnectionCard({
       {connectionQuery.isPending ? (
         <div
           role="status"
-          aria-label="Loading connection"
+          aria-label={t("int.loadingConnection")}
           className="o-ws-gcard-wait"
         >
           <span className="o-ghost" style={{ width: "62%" }} />
@@ -126,7 +138,7 @@ export function ApiKeyConnectionCard({
           <span className="o-ws-note-text">
             {getStandardErrorMessage(
               connectionQuery.error,
-              "Couldn't check this project's connection.",
+              t("int.checkConnectionError"),
             )}
           </span>
           <span className="o-ws-note-action">
@@ -137,30 +149,34 @@ export function ApiKeyConnectionCard({
               pending={connectionQuery.isFetching}
               onClick={() => void connectionQuery.refetch()}
             >
-              Retry
+              {t("common.retry")}
             </Btn>
           </span>
         </div>
       ) : !connection?.ready ? (
         connection?.keyOnGateway ? (
           <SetupWarning
-            title={`${name} isn't set up on your Every App gateway.`}
+            title={t("analytics.gatewaySetupTitle", { provider: name })}
           >
-            An owner or admin adds a {name} API key with{" "}
-            <code>pnpm everyapp secret set {gatewaySettings.join(" ")}</code>.
+            {t("analytics.gatewaySetupBefore", { provider: name })}{" "}
+            <code>pnpm everyapp secret set {gatewaySettings.join(" ")}</code>
+            {t("analytics.gatewaySetupAfter", { provider: name })}
           </SetupWarning>
         ) : (
-          <SetupWarning title="BETTER_AUTH_SECRET not set.">
-            Set BETTER_AUTH_SECRET to a random string of at least 32 characters
-            on this OpenSEO deployment. It encrypts saved {name} API keys.
+          <SetupWarning title={t("analytics.betterAuthSecretTitle")}>
+            {t("analytics.betterAuthSecretBody", { provider: name })}
           </SetupWarning>
         )
       ) : !canManage ? (
         <>
           {connected ? <ConnectedSummary connection={connection} /> : null}
           <p className="o-ws-gcard-hint">
-            Ask an organization owner or admin to{" "}
-            {connected ? "change" : "connect"} {name} for this project.
+            {t(
+              connected
+                ? "analytics.askAdminChange"
+                : "analytics.askAdminConnect",
+              { provider: name },
+            )}
           </p>
         </>
       ) : showSetup ? (
@@ -168,7 +184,7 @@ export function ApiKeyConnectionCard({
           projectId={projectId}
           keyOnGateway={connection.keyOnGateway}
           onConnected={() => {
-            toast.success(`${name} connected`);
+            toast.success(t("int.connectedToast", { provider: name }));
             afterChange();
             onDone?.();
           }}
@@ -181,7 +197,7 @@ export function ApiKeyConnectionCard({
                   onDone?.();
                 }}
               >
-                Cancel
+                {t("common.cancel")}
               </Btn>
             ) : (
               secondaryAction
@@ -201,12 +217,15 @@ export function ApiKeyConnectionCard({
                 setConfirmingDisconnect(true);
               }}
             >
-              Disconnect {siteNoun}
+              {t("analytics.siteAction.disconnect", { site: siteNoun })}
             </Btn>
             <Btn size="sm" onClick={() => setEditing(true)}>
-              {connection.keyOnGateway
-                ? `Change ${siteNoun}`
-                : `Change ${siteNoun} or key`}
+              {t(
+                connection.keyOnGateway
+                  ? "analytics.siteAction.change"
+                  : "analytics.siteAction.changeOrKey",
+                { site: siteNoun },
+              )}
             </Btn>
           </div>
         </>
@@ -220,8 +239,8 @@ export function ApiKeyConnectionCard({
   );
   const confirm = confirmingDisconnect ? (
     <ConfirmAction
-      title={`Disconnect ${name}?`}
-      confirmLabel="Disconnect"
+      title={t("int.disconnectTitle", { provider: name })}
+      confirmLabel={t("int.disconnect")}
       pending={disconnectMutation.isPending}
       onClose={() => setConfirmingDisconnect(false)}
       onConfirm={() => disconnectMutation.mutate()}
@@ -233,7 +252,7 @@ export function ApiKeyConnectionCard({
         ) : null
       }
     >
-      OpenSEO stops reading {name} for this project.
+      {t("analytics.disconnectNotice", { provider: name })}
     </ConfirmAction>
   ) : null;
 
@@ -253,7 +272,7 @@ export function ApiKeyConnectionCard({
         </h2>
         {connectionQuery.isSuccess && connected ? (
           <span className="o-ws-status" data-tone="ok">
-            Connected
+            {t("int.connected")}
           </span>
         ) : null}
       </header>
@@ -264,13 +283,16 @@ export function ApiKeyConnectionCard({
 }
 
 function ConnectedSummary({ connection }: { connection: ApiKeyConnection }) {
+  const t = useT();
   return (
     <div className="o-ws-gcard-prop">
       <p className="o-ws-gcard-prop-name">{connection.siteName}</p>
       <p className="o-ws-gcard-prop-meta">
         <span>{connection.host}</span>
         {connection.apiKeyHint ? (
-          <span>Key ending {connection.apiKeyHint}</span>
+          <span>
+            {t("analytics.keyEnding", { hint: connection.apiKeyHint })}
+          </span>
         ) : null}
       </p>
     </div>

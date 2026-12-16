@@ -65,6 +65,11 @@ export async function exportTableToSheets(args: {
     });
     setState({ isOpen: true, rowCount: rows.length });
   } catch (error) {
-    toast.error(getStandardErrorMessage(error, "Could not copy to clipboard"));
+    toast.error(
+      getStandardErrorMessage(
+        error,
+        getClientT()("sharedExtra.copyToClipboardError"),
+      ),
+    );
   }
 }

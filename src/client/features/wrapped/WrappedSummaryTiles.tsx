@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { fmtCompact, fmtInt } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { Spark } from "@/client/features/wrapped/wrappedCharts";
 import {
   activityTotal,
@@ -13,20 +14,21 @@ import {
 // The summary slide's bento: up to four tiles, each a number with its change
 // and its trend.
 export function SummaryTiles({ deck }: { deck: WrappedDeckData }) {
+  const t = useT();
   const { search, rankings } = deck;
   const tiles: ReactNode[] = [];
   if (search) {
     tiles.push(
       <Tile
         key="clicks"
-        label="Clicks"
+        label={t("sp.metric.clicks")}
         value={fmtCompact(search.clicks)}
         change={describeChange(search.clicks, search.prevClicks)}
         spark={fullWeeks(search.weeklyClicks, deck.period)}
       />,
       <Tile
         key="impressions"
-        label="Impressions"
+        label={t("sp.metric.impressions")}
         value={fmtCompact(search.impressions)}
         change={describeChange(search.impressions, search.prevImpressions)}
         spark={fullWeeks(search.weeklyImpressions, deck.period)}
@@ -37,14 +39,14 @@ export function SummaryTiles({ deck }: { deck: WrappedDeckData }) {
     tiles.push(
       <Tile
         key="top10"
-        label="In the top 10"
+        label={t("wrapped.inTop10")}
         value={fmtInt(rankings.top10Now)}
         change={describeChange(rankings.top10Now, rankings.top10Before)}
         spark={top10Series(rankings)}
       />,
       <Tile
         key="climbed"
-        label="Keywords ranking higher"
+        label={t("wrapped.keywordsRankingHigher")}
         value={fmtInt(rankings.improved)}
       >
         <span className="wr-ratio" aria-hidden>
@@ -58,7 +60,9 @@ export function SummaryTiles({ deck }: { deck: WrappedDeckData }) {
             style={{ flexGrow: rankings.compared - rankings.improved }}
           />
         </span>
-        <small>of {fmtInt(rankings.compared)} tracked</small>
+        <small>
+          {t("wrapped.ofTracked", { count: fmtInt(rankings.compared) })}
+        </small>
       </Tile>,
     );
   }
@@ -67,7 +71,7 @@ export function SummaryTiles({ deck }: { deck: WrappedDeckData }) {
     tiles.push(
       <Tile
         key="activity"
-        label="Actions in OpenSEO"
+        label={t("wrapped.actionsInOpenSEO")}
         value={fmtInt(activityTotal(activity))}
         spark={weeklyActivity(activity, deck.period)}
       />,

@@ -7,6 +7,8 @@ description: "按计划跟踪你的网站在 Google 上对重点关键词的排�
 
 ## 设置跟踪器
 
+不确定跟踪哪些关键词，或该跟踪多少个？先看[排名跟踪策略](/library/rank-tracking)。
+
 1. 在项目侧栏的 My Site 下打开 **Rank Tracking**。
 2. 点 **Add Domain**。
 3. 填写表单：

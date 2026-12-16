@@ -87,6 +87,8 @@ export const en = {
   "auth.couldNotConfirmRetry":
     "We couldn't confirm this email. Request a new email and try again.",
   "auth.loading": "Loading",
+  "auth.turnstileLoadError":
+    "The security check couldn’t load. Allow challenges.cloudflare.com in your browser or ad blocker, then reload the page.",
   "auth.resetPassword": "Reset password",
   "auth.passwordUpdated": "Password updated",
   "auth.passwordUpdatedHelper":
@@ -288,6 +290,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "auth.accountNotFound": "找不到此账户，请重新创建。",
   "auth.couldNotConfirmRetry": "无法确认此邮箱，请重新发送邮件后重试。",
   "auth.loading": "加载中",
+  "auth.turnstileLoadError":
+    "安全检查无法加载。请在浏览器或广告拦截器中允许 challenges.cloudflare.com，然后刷新页面。",
   "auth.resetPassword": "重置密码",
   "auth.passwordUpdated": "密码已更新",
   "auth.passwordUpdatedHelper": "密码已更新，请使用新密码登录。",

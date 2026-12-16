@@ -1,6 +1,7 @@
 export const en = {
   "onboarding.stepsAria": "Onboarding steps",
   "onboarding.stepLabel": "Step {number}: {label}",
+  "onboarding.stepOf": "Step {step} of {total}",
   "onboarding.step.website": "Website",
   "onboarding.step.gsc": "Google Search Console",
   "onboarding.step.preferences": "Preferences",
@@ -72,6 +73,7 @@ export const en = {
 export const zhCN: Record<keyof typeof en, string> = {
   "onboarding.stepsAria": "引导步骤",
   "onboarding.stepLabel": "第 {number} 步：{label}",
+  "onboarding.stepOf": "第 {step} 步，共 {total} 步",
   "onboarding.step.website": "网站",
   "onboarding.step.gsc": "Google Search Console",
   "onboarding.step.preferences": "偏好设置",

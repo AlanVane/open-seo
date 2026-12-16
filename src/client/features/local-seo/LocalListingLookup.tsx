@@ -13,6 +13,7 @@ import { useAppForm } from "@/client/components/form/useAppForm";
 import { GlassDialog, Spinner } from "@/client/components/optic";
 import { usePrewarmSerpLocations } from "@/client/components/usePrewarmSerpLocations";
 import { useProjectMarket } from "@/client/features/projects/useProjectMarket";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { lookupLocalBusiness } from "@/serverFunctions/local-seo";
 import {
@@ -33,6 +34,7 @@ export function ListingLookup({
   onClose: () => void;
   onSelect: (listing: Listing) => void;
 }) {
+  const t = useT();
   const market = useProjectMarket(projectId);
   const countryCode = market ? getIsoCountryCode(market.locationCode) : "us";
   // The city search only covers the project's country, so say which one.
@@ -57,8 +59,8 @@ export function ListingLookup({
     validationLogic: revalidateLogic(),
     validators: {
       onDynamic: z.object({
-        query: z.string().trim().min(2, "Enter the business name.").max(200),
-        locationName: z.string().min(1, "Pick the city the business is in."),
+        query: z.string().trim().min(2, t("ls.nameRequired")).max(200),
+        locationName: z.string().min(1, t("ls.cityRequired")),
       }),
     },
     onSubmit: async ({ value }) => {
@@ -72,8 +74,8 @@ export function ListingLookup({
       <GlassDialog
         className="o-area-local-seo"
         size="wide"
-        title="Which listing is yours?"
-        description={`${listings.length} Google Maps listings match.`}
+        title={t("ls.listingTitle")}
+        description={t("ls.matches", { count: listings.length })}
         onClose={onClose}
         actions={
           <>
@@ -83,14 +85,14 @@ export function ListingLookup({
               onClick={() => lookup.reset()}
             >
               <ArrowLeftIcon aria-hidden />
-              Search again
+              {t("ls.searchAgain")}
             </button>
             <button
               type="button"
               className="o-btn o-btn-primary"
               onClick={() => onSelect(listings[selected])}
             >
-              Use this listing
+              {t("ls.useListing")}
             </button>
           </>
         }
@@ -118,17 +120,13 @@ export function ListingLookup({
   return (
     <GlassDialog
       className="o-area-local-seo"
-      title="Add a business"
+      title={t("ls.addTitle")}
       onClose={onClose}
-      note={
-        lookup.isPending
-          ? "Searching Google Maps. This usually takes a few seconds."
-          : undefined
-      }
+      note={lookup.isPending ? t("ls.searching") : undefined}
       actions={
         <>
           <button type="button" className="o-btn o-btn-quiet" onClick={onClose}>
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
@@ -137,7 +135,7 @@ export function ListingLookup({
             disabled={lookup.isPending}
           >
             {lookup.isPending ? <Spinner size="xs" /> : null}
-            Find listing
+            {t("ls.findListing")}
           </button>
         </>
       }
@@ -149,7 +147,7 @@ export function ListingLookup({
               const error = field.state.meta.errors[0]?.message;
               return (
                 <FieldBlock
-                  label="Business name"
+                  label={t("ls.businessName")}
                   htmlFor="local-business-name"
                   error={error}
                 >
@@ -162,7 +160,7 @@ export function ListingLookup({
                       id="local-business-name"
                       autoFocus
                       autoComplete="off"
-                      placeholder="e.g. Joe's Pizza"
+                      placeholder={t("ls.businessPlaceholder")}
                       value={field.state.value}
                       aria-invalid={Boolean(error)}
                       onBlur={field.handleBlur}
@@ -184,13 +182,15 @@ export function ListingLookup({
                 description={
                   countryLabel ? (
                     <>
-                      Cities in {countryLabel}, this project's country.{" "}
+                      {t("lsSchedule.citiesInCountry", {
+                        country: countryLabel,
+                      })}{" "}
                       <Link
                         to="/p/$projectId/settings"
                         params={{ projectId }}
                         className="o-ls-link"
                       >
-                        Change
+                        {t("lsSchedule.change")}
                       </Link>
                     </>
                   ) : undefined
@@ -205,21 +205,15 @@ export function ListingLookup({
         <p className="o-error-strip o-ls-strip" role="alert">
           <WarningIcon aria-hidden />
           <span>
-            <b>Couldn't look up this business.</b>{" "}
-            {getStandardErrorMessage(
-              lookup.error,
-              "Please try again in a moment.",
-            )}
+            <b>{t("ls.lookupErrorTitle")}</b>{" "}
+            {getStandardErrorMessage(lookup.error, t("ls.lookupErrorBody"))}
           </span>
         </p>
       ) : null}
       {lookup.isSuccess && lookup.data.length === 0 ? (
         <p className="o-notice o-ls-strip">
           <MagnifyingGlassMinusIcon aria-hidden />
-          <span>
-            No Google Maps listing found. Check that the name matches the
-            listing and the city is right.
-          </span>
+          <span>{t("ls.noListing")}</span>
         </p>
       ) : null}
     </GlassDialog>

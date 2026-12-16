@@ -153,7 +153,10 @@ export function CheckDialog({
         <div>
           <dt>{t("ls.searches")}</dt>
           <dd className="o-tnum">
-            {estimate.keywords} keywords × {estimate.points} points ={" "}
+            {t("lsSchedule.searchesFormula", {
+              keywords: estimate.keywords,
+              points: estimate.points,
+            })}{" "}
             <b>{estimate.searches.toLocaleString()}</b>
           </dd>
         </div>
