@@ -230,11 +230,11 @@ export function FilterSheet({
           />
         </div>
         <div className="sp-frow">
-          <span className="sp-flabel">Scope</span>
+          <span className="sp-flabel">{t("sp.scope.label")}</span>
           <div className="sp-fcontrol">
             <Seg
               block
-              label="Scope"
+              label={t("sp.scope.label")}
               value={scope}
               onChange={(nextScope) => onChange({ scope: nextScope })}
               options={SEARCH_PERFORMANCE_SCOPES.map((option) => ({
@@ -249,9 +249,7 @@ export function FilterSheet({
               }))}
             />
             {!supportsAi ? (
-              <p className="sp-fhint">
-                Google doesn&rsquo;t report AI search data for Google News.
-              </p>
+              <p className="sp-fhint">{t("sp.scope.aiUnsupportedNews")}</p>
             ) : null}
           </div>
         </div>

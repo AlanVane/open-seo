@@ -26,6 +26,7 @@ import {
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
 import { NotFound } from "@/client/components/NotFound";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getSeoWrapped } from "@/serverFunctions/wrapped";
 
 function seoWrappedQueryOptions(projectId: string) {
@@ -41,6 +42,7 @@ function seoWrappedQueryOptions(projectId: string) {
 }
 
 export function WrappedPage({ projectId }: { projectId: string }) {
+  const t = useT();
   const deckQuery = useQuery(seoWrappedQueryOptions(projectId));
   const deck = deckQuery.data;
   if (getErrorCode(deckQuery.error) === "NOT_FOUND") return <NotFound />;
@@ -50,7 +52,7 @@ export function WrappedPage({ projectId }: { projectId: string }) {
       <PageFrame
         head={
           <PageHead
-            title="SEO Wrapped"
+            title={t("wrapped.title")}
             actions={
               deck && buildSlides(deck).length > 0 ? (
                 <HowItsCounted deck={deck} />
@@ -70,21 +72,18 @@ export function WrappedPage({ projectId }: { projectId: string }) {
             <SectionMessage
               icon={WarningIcon}
               tone="bad"
-              title="SEO Wrapped didn’t load"
+              title={t("wrapped.loadError")}
               actions={
                 <Btn
                   size="sm"
                   pending={deckQuery.isFetching}
                   onClick={() => void deckQuery.refetch()}
                 >
-                  Try again
+                  {t("wrapped.tryAgain")}
                 </Btn>
               }
             >
-              {getStandardErrorMessage(
-                deckQuery.error,
-                "Something went wrong.",
-              )}
+              {getStandardErrorMessage(deckQuery.error, t("common.error"))}
             </SectionMessage>
           </Panel>
         ) : (
@@ -102,6 +101,7 @@ function WrappedContent({
   projectId: string;
   deck: WrappedDeckData | null;
 }) {
+  const t = useT();
   // No deck until the project has a Search Console property. Connecting here
   // keeps a visitor from a shared slide on this page: the months of history
   // Search Console holds make a whole deck at once.
@@ -114,18 +114,18 @@ function WrappedContent({
       <Panel>
         <SectionMessage
           icon={GiftIcon}
-          title="Nothing to wrap yet"
+          title={t("wrapped.emptyTitle")}
           actions={
             <Link
               className="o-btn o-btn-secondary o-sm"
               to="/p/$projectId/rank-tracking"
               params={{ projectId }}
             >
-              Track rankings
+              {t("wrapped.trackRankings")}
             </Link>
           }
         >
-          Search Console has no clicks for this site yet.
+          {t("wrapped.emptyBody")}
         </SectionMessage>
       </Panel>
     );
@@ -139,18 +139,21 @@ function WrappedContent({
 
 // The dates the deck compares, out of the way of the slides.
 function HowItsCounted({ deck }: { deck: WrappedDeckData }) {
+  const t = useT();
   return (
     <Popover>
       <PopoverTrigger
         render={<button type="button" className="o-btn o-btn-quiet o-sm" />}
       >
         <InfoIcon aria-hidden />
-        How it’s counted
+        {t("wrapped.howCounted")}
       </PopoverTrigger>
       <PopoverContent align="end" className="wr-rule w-80">
         <p>
-          {periodLabel(deck.period)}, compared with {baselineLabel(deck.period)}
-          .
+          {t("wrapped.comparedWith", {
+            period: periodLabel(deck.period),
+            baseline: baselineLabel(deck.period),
+          })}
         </p>
       </PopoverContent>
     </Popover>

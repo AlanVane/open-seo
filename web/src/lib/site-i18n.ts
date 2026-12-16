@@ -76,6 +76,8 @@ const SITE_TRANSLATED_HREFS = new Set([
   "/openseo-vs-dataforseo",
   ...Object.values(FREE_TOOL_PATHS),
   "/tools",
+  "/careers",
+  "/careers/head-of-seo-and-education",
   "/library",
 ]);
 
@@ -83,12 +85,12 @@ const SITE_TRANSLATED_HREF_TREES = [
   "/docs",
   "/features",
   "/blogs",
-  // The AI Visibility library ships in English only, so it is not a tree.
   "/library/keyword-research",
   "/library/competitive-analysis",
   "/library/site-audit",
   "/library/rank-tracking",
   "/library/link-building",
+  "/library/ai-visibility",
   "/library/ai-agent-seo",
 ];
 

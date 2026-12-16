@@ -21,6 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
+import { useT } from "@/client/i18n/I18nProvider";
 import { ShareSteps } from "@/client/features/wrapped/ShareSteps";
 import { WrappedSlide } from "@/client/features/wrapped/WrappedSlide";
 import {
@@ -65,6 +66,7 @@ export function WrappedDeck({
   /** Focused when the popup opens, so the arrow keys work at once. */
   deckRef?: Ref<HTMLDivElement>;
 }) {
+  const t = useT();
   const [index, setIndex] = useState(0);
   const slideRef = useRef<HTMLDivElement>(null);
   const images = useRef(new Map<number, Promise<Blob>>());
@@ -131,7 +133,10 @@ export function WrappedDeck({
             <button
               key={slide}
               type="button"
-              aria-label={`Slide ${slideIndex + 1} of ${slides.length}`}
+              aria-label={t("wrapped.slideOf", {
+                current: slideIndex + 1,
+                total: slides.length,
+              })}
               aria-current={slideIndex === index ? "step" : undefined}
               data-done={slideIndex < index || undefined}
               onClick={() => setIndex(slideIndex)}
@@ -142,7 +147,7 @@ export function WrappedDeck({
           <button
             type="button"
             className={cn(btnClass("quiet", "sm"), "o-icon-btn")}
-            aria-label="Close"
+            aria-label={t("common.close")}
             onClick={onClose}
           >
             <XIcon aria-hidden />
@@ -161,14 +166,14 @@ export function WrappedDeck({
         <button
           type="button"
           className="wr-hit wr-hit-prev"
-          aria-label="Previous slide"
+          aria-label={t("wrapped.previousSlide")}
           disabled={index === 0}
           onClick={() => go(-1)}
         />
         <button
           type="button"
           className="wr-hit wr-hit-next"
-          aria-label="Next slide"
+          aria-label={t("wrapped.nextSlide")}
           disabled={index === last}
           onClick={() => go(1)}
         />
@@ -179,7 +184,7 @@ export function WrappedDeck({
           <button
             type="button"
             className={cn(btnClass("quiet", "lg"), "o-icon-btn")}
-            aria-label="Previous slide"
+            aria-label={t("wrapped.previousSlide")}
             disabled={index === 0}
             onClick={() => go(-1)}
           >
@@ -190,13 +195,13 @@ export function WrappedDeck({
           </span>
           {index === last && onFinish ? (
             <Btn size="lg" variant="quiet" onClick={onFinish}>
-              Done
+              {t("wrapped.done")}
             </Btn>
           ) : (
             <button
               type="button"
               className={cn(btnClass("quiet", "lg"), "o-icon-btn")}
-              aria-label="Next slide"
+              aria-label={t("wrapped.nextSlide")}
               disabled={index === last}
               onClick={() => go(1)}
             >
@@ -233,7 +238,7 @@ export function WrappedDeck({
                 ),
               () => {
                 setPost((open) => (open === attempt ? null : open));
-                toast.error("The slide didn’t share. Try again.");
+                toast.error(t("wrapped.shareError"));
               },
             );
           }}
@@ -253,18 +258,18 @@ export function WrappedDeck({
 }
 
 const SOCIAL_ITEMS = [
-  { target: ShareTarget.X, label: "Share on X", icon: XLogoIcon },
+  { target: ShareTarget.X, labelKey: "wrapped.shareOnX", icon: XLogoIcon },
   {
     target: ShareTarget.LinkedIn,
-    label: "Share on LinkedIn",
+    labelKey: "wrapped.shareOnLinkedIn",
     icon: LinkedinLogoIcon,
   },
 ] as const;
 const FILE_ITEMS = [
-  { target: ShareTarget.Copy, label: "Copy image", icon: CopyIcon },
+  { target: ShareTarget.Copy, labelKey: "wrapped.copyImage", icon: CopyIcon },
   {
     target: ShareTarget.Download,
-    label: "Download PNG",
+    labelKey: "wrapped.downloadPng",
     icon: DownloadSimpleIcon,
   },
 ] as const;
@@ -280,6 +285,7 @@ function ShareMenu({
   ) => Promise<string | null>;
   onPost: (target: SocialTarget) => void;
 }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [systemShare] = useState(canShareFiles);
 
@@ -289,7 +295,7 @@ function ShareMenu({
       .then((message) => {
         if (message) toast.success(message);
       })
-      .catch(() => toast.error("The slide didn’t share. Try again."))
+      .catch(() => toast.error(t("wrapped.shareError")))
       .finally(() => setPending(false));
   }
 
@@ -306,7 +312,7 @@ function ShareMenu({
         }
       >
         {pending ? <Spinner size="xs" /> : <ShareNetworkIcon aria-hidden />}
-        Share
+        {t("share.share")}
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
@@ -314,25 +320,25 @@ function ShareMenu({
         className="wr-menu w-52 p-1.5"
       >
         <DropdownMenuGroup>
-          {SOCIAL_ITEMS.map(({ target, label, icon: Icon }) => (
+          {SOCIAL_ITEMS.map(({ target, labelKey, icon: Icon }) => (
             <DropdownMenuItem key={target} onClick={() => onPost(target)}>
               <Icon aria-hidden />
-              {label}
+              {t(labelKey)}
             </DropdownMenuItem>
           ))}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
-          {FILE_ITEMS.map(({ target, label, icon: Icon }) => (
+          {FILE_ITEMS.map(({ target, labelKey, icon: Icon }) => (
             <DropdownMenuItem key={target} onClick={() => run(target)}>
               <Icon aria-hidden />
-              {label}
+              {t(labelKey)}
             </DropdownMenuItem>
           ))}
           {systemShare ? (
             <DropdownMenuItem onClick={() => run(ShareTarget.System)}>
               <ExportIcon aria-hidden />
-              More options…
+              {t("wrapped.moreOptions")}
             </DropdownMenuItem>
           ) : null}
         </DropdownMenuGroup>

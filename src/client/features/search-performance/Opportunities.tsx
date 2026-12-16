@@ -184,7 +184,7 @@ export function Opportunities({
       {error}
       <p className="sp-tab-note">
         {t("sp.opportunities.noteRange", {
-          range: formatPositionBandProse(positionRange),
+          range: formatPositionBandProse(positionRange, t),
         })}
       </p>
       <DataGrid

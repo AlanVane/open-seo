@@ -9,6 +9,7 @@ import {
   getErrorCode,
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
+import { getClientT } from "@/client/i18n/getClientT";
 import { getSerpAnalysis } from "@/serverFunctions/keywords";
 
 const SERP_PAGE_SIZE = 10;
@@ -139,7 +140,10 @@ export function useKeywordSerpAnalysis({
     serpKeyword ?? serpQuery.data?.requestedKeyword ?? null;
   const serpLoading = !!serpKeyword && serpQuery.isLoading;
   const serpError = serpQuery.isError
-    ? getStandardErrorMessage(serpQuery.error, "Failed to load SERP data.")
+    ? getStandardErrorMessage(
+        serpQuery.error,
+        getClientT()("keywords.serpLoadError"),
+      )
     : null;
 
   // A deeper fetch is available until the loaded snapshot is the deep one.

@@ -2,6 +2,7 @@ import { toast } from "sonner";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { AuditResultsData } from "@/client/features/audit/results/types";
+import { getClientT } from "@/client/i18n/getClientT";
 import { startAudit } from "@/serverFunctions/audit";
 
 /**
@@ -38,11 +39,12 @@ export function useRerunAudit({
           params: { projectId },
           search: { auditId: result.auditId, tab: "issues" },
         });
-      if (result.alreadyRunning)
-        toast.info("A scheduled audit is running.", {
-          action: { label: "View audit", onClick: open },
+      if (result.alreadyRunning) {
+        const t = getClientT();
+        toast.info(t("audit.launch.scheduledRunning"), {
+          action: { label: t("audit.launch.viewAudit"), onClick: open },
         });
-      else open();
+      } else open();
     },
   });
 }

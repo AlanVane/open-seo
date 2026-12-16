@@ -1,5 +1,6 @@
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
 import { Spinner } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { GetCreditsButton } from "./InsufficientCreditsError";
 
 // A top-up can happen in another tab. Keep an explicit way back without
@@ -8,13 +9,15 @@ export function PaidSearchActions({
   outOfCredits,
   onRetry,
   retrying,
-  label = "Try again",
+  label,
 }: {
   outOfCredits: boolean;
   onRetry?: () => void;
   retrying?: boolean;
   label?: string;
 }) {
+  const t = useT();
+  const actionLabel = label ?? t("sharedExtra.tryAgain");
   return (
     <>
       {outOfCredits ? <GetCreditsButton /> : null}
@@ -30,7 +33,7 @@ export function PaidSearchActions({
           ) : (
             <ArrowClockwiseIcon aria-hidden />
           )}
-          {label}
+          {actionLabel}
         </button>
       ) : null}
     </>

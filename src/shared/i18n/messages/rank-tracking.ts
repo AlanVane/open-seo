@@ -48,6 +48,7 @@ export const en = {
   "rank.country": "Country",
   "rank.clear": "Clear",
   "rank.tryAgain": "Try again",
+  "rank.metricsUpdated": "Metrics updated for {count} keywords",
   "rank.creditsSkipTitle": "{count} scheduled {noun} skipped",
   "rank.creditsSkipBodyBudget":
     "because your monthly auto-reload budget is spent.",
@@ -143,6 +144,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.country": "国家",
   "rank.clear": "清除",
   "rank.tryAgain": "重试",
+  "rank.metricsUpdated": "已更新 {count} 个关键词的指标",
   "rank.creditsSkipTitle": "{count} 次计划检查被跳过",
   "rank.creditsSkipBodyBudget": "因为本月的自动充值预算已用完。",
   "rank.creditsSkipBodyCredits": "因为额度已用完。",

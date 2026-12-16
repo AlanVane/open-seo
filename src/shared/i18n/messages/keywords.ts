@@ -91,6 +91,10 @@ export const en = {
   "keywords.save.body": "They go to Saved keywords in this project.",
   "keywords.save.localNote":
     "Saved keywords show national numbers. The local volume for {location} isn't saved.",
+  "keywords.savedToast.one": "Saved {count} keyword",
+  "keywords.savedToast.many": "Saved {count} keywords",
+  "keywords.researchFailed": "Research failed.",
+  "keywords.serpLoadError": "Failed to load SERP data.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -179,4 +183,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "keywords.save.body": "它们会保存到这个项目的“已保存关键词”。",
   "keywords.save.localNote":
     "已保存关键词显示全国数据，{location} 的本地搜索量不会被保存。",
+  "keywords.savedToast.one": "已保存 {count} 个关键词",
+  "keywords.savedToast.many": "已保存 {count} 个关键词",
+  "keywords.researchFailed": "研究失败。",
+  "keywords.serpLoadError": "加载 SERP 数据失败。",
 };

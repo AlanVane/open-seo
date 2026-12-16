@@ -103,7 +103,7 @@ export function Overview({
     </span>,
     pathPrefix ? (
       <span key="scope">
-        Subfolder <code>{pathPrefix}/</code>
+        {t("audit.overview.subfolder")} <code>{pathPrefix}/</code>
       </span>
     ) : null,
     t("audit.overview.pageLimit", { count: fmtInt(audit.config.maxPages) }),

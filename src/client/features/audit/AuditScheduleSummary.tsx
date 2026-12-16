@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { CalendarBlankIcon, WarningIcon } from "@phosphor-icons/react";
 import { fmtInt } from "@/client/components/optic";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
+import { useI18n } from "@/client/i18n/I18nProvider";
 import {
   AuditSkipReason as Skip,
   AuditTrigger,
@@ -13,15 +14,11 @@ import type { useLaunchController } from "./launch/useLaunchController";
 import { ConfigureAuditSchedule } from "./AuditScheduleDialog";
 
 const settingsFailures = {
-  [Skip.RendererUnavailable]:
-    "The last audit couldn't start because JavaScript rendering is unavailable.",
-  [Skip.ProviderUnavailable]:
-    "The last audit couldn't start because Lighthouse needs a DataForSEO connection.",
-  [Skip.InvalidSettings]:
-    "We skipped the last audit. Check the URL and crawl settings.",
-  [Skip.StartFailed]:
-    "We couldn't start the last scheduled audit. Use Start audit to run one now.",
-};
+  [Skip.RendererUnavailable]: "auditSchedule.skipRenderer",
+  [Skip.ProviderUnavailable]: "auditSchedule.skipProvider",
+  [Skip.InvalidSettings]: "auditSchedule.skipSettings",
+  [Skip.StartFailed]: "auditSchedule.skipStart",
+} as const;
 
 export function AuditScheduleSummary({
   projectId,
@@ -30,13 +27,14 @@ export function AuditScheduleSummary({
   projectId: string;
   controller: ReturnType<typeof useLaunchController>;
 }) {
+  const { t, locale } = useI18n();
   const { scheduleQuery, historyQuery } = controller;
   const data = scheduleQuery.data;
   if (!data)
     return (
       <div className="o-audit-schedule">
         {scheduleQuery.isError ? (
-          "Couldn't load the schedule."
+          t("auditSchedule.loadError")
         ) : (
           <span className="o-ghost" style={{ width: 200, height: 12 }} />
         )}
@@ -58,8 +56,8 @@ export function AuditScheduleSummary({
   if (running?.trigger === AuditTrigger.Scheduled || (overdue && running)) {
     message =
       running.trigger === AuditTrigger.Scheduled
-        ? "A scheduled audit is running."
-        : "Another audit is running. We'll try again when it finishes.";
+        ? t("audit.launch.scheduledRunning")
+        : t("auditSchedule.otherRunning");
     action = (
       <Link
         className="o-ws-link"
@@ -67,49 +65,44 @@ export function AuditScheduleSummary({
         params={{ projectId }}
         search={{ auditId: running.id, tab: "issues" }}
       >
-        View audit
+        {t("audit.launch.viewAudit")}
       </Link>
     );
   } else if (enabled && tier === "free") {
-    message = "Your schedule is saved. Automatic audits start on a paid plan.";
+    message = t("auditSchedule.savedPaid");
     action = (
       <Link
         className="o-ws-link"
         to={SUBSCRIBE_ROUTE}
         search={{ upgrade: true }}
       >
-        Upgrade plan
+        {t("rank.upgrade")}
       </Link>
     );
   } else if (enabled && paused) {
-    message =
-      "Scheduled audits are paused. We'll catch up when scheduling resumes.";
+    message = t("auditSchedule.paused");
   } else if (
     enabled &&
     remaining !== null &&
     remaining < estimateAuditReservation(schedule).units
   ) {
-    message =
-      "There's no room for the next audit. Lower the page limit or ask an admin to delete old audits.";
+    message = t("auditSchedule.noRoom");
     action = (
       <a className="o-ws-link" href="#audits-title">
-        Review audits
+        {t("auditSchedule.reviewAudits")}
       </a>
     );
   } else if (overdue) {
-    message = "This audit is waiting to start. We'll try again automatically.";
+    message = t("auditSchedule.waiting");
   } else if (reason === Skip.InsufficientCredits) {
-    message =
-      "We skipped the last scheduled audit because there weren't enough credits.";
+    message = t("auditSchedule.skippedCredits");
     action = <GetCreditsButton />;
   } else if (reason === Skip.CapacityReached) {
-    message =
-      "We skipped the last scheduled audit because your workspace was full.";
+    message = t("auditSchedule.skippedCapacity");
   } else if (reason === Skip.PlanRequired) {
-    message =
-      "We skipped the last scheduled audit because the workspace was on the free plan.";
+    message = t("auditSchedule.skippedFree");
   } else if (reason) {
-    message = settingsFailures[reason];
+    message = t(settingsFailures[reason]);
     if (reason !== Skip.StartFailed)
       action = <ConfigureAuditSchedule projectId={projectId} review />;
   }
@@ -121,29 +114,39 @@ export function AuditScheduleSummary({
         {enabled ? (
           <>
             <b>
-              {schedule.scheduleInterval === "weekly" ? "Weekly" : "Monthly"}
+              {t(
+                schedule.scheduleInterval === "weekly"
+                  ? "rank.form.schedule.weekly"
+                  : "rank.form.schedule.monthly",
+              )}
             </b>
             {next && !overdue && !paused && tier !== "free" ? (
               <span>
-                Next audit{" "}
-                {new Date(next).toLocaleString(undefined, {
-                  weekday: "short",
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                  timeZoneName: "short",
+                {t("auditSchedule.nextAudit", {
+                  date: new Date(next).toLocaleString(
+                    locale === "zh-CN" ? "zh-CN" : undefined,
+                    {
+                      weekday: "short",
+                      month: "short",
+                      day: "numeric",
+                      hour: "numeric",
+                      minute: "2-digit",
+                      timeZoneName: "short",
+                    },
+                  ),
                 })}
               </span>
             ) : null}
           </>
         ) : (
-          <span>Audits run only when you start one.</span>
+          <span>{t("auditSchedule.manualOnly")}</span>
         )}
         {remaining !== null && capacity ? (
           <span className="o-audit-space">
-            {fmtInt(remaining)} of {fmtInt(capacity.limit)} audit units
-            available
+            {t("auditSchedule.auditUnitsAvailable", {
+              remaining: fmtInt(remaining),
+              limit: fmtInt(capacity.limit),
+            })}
           </span>
         ) : null}
       </div>

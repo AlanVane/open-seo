@@ -5,11 +5,13 @@ import { TimeZoneCombobox } from "@/client/components/TimeZoneCombobox";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import type { ApiKeySetupProps } from "@/client/features/analytics/ApiKeyConnectionCard";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
   AnalyticsSetupProblem,
   PLAUSIBLE_CLOUD_HOST,
 } from "@/shared/analytics";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { connectPlausible } from "@/serverFunctions/plausible";
 
 // Plausible setup in one step: Plausible's Stats API names a site by its
@@ -21,13 +23,16 @@ enum Location {
   SelfHosted = "self_hosted",
 }
 
-const LOCATIONS = [
-  { value: Location.Cloud, label: "Plausible Cloud" },
-  { value: Location.SelfHosted, label: "Community Edition" },
+const LOCATIONS: { value: Location; labelKey: MessageKey }[] = [
+  { value: Location.Cloud, labelKey: "analytics.plausibleCloud" },
+  {
+    value: Location.SelfHosted,
+    labelKey: "analytics.plausibleCommunityEdition",
+  },
 ];
 
 // Behind an Every App gateway the gateway holds the key, so none is entered.
-const setupSchema = (keyOnGateway: boolean) =>
+const setupSchema = (keyOnGateway: boolean, t: ReturnType<typeof useT>) =>
   z
     .object({
       location: z.enum(Location),
@@ -37,36 +42,34 @@ const setupSchema = (keyOnGateway: boolean) =>
         : z
             .string()
             .trim()
-            .regex(/^[\x21-\x7e]{10,500}$/, "Paste a Plausible Stats API key."),
+            .regex(/^[\x21-\x7e]{10,500}$/, t("analytics.plausibleKeyInvalid")),
       siteDomain: z
         .string()
         .trim()
         .regex(
           /^[-./_:\p{L}\d]{1,253}$/u,
-          "Enter the site's domain as Plausible shows it, such as example.com.",
+          t("analytics.plausibleDomainInvalid"),
         ),
       timeZone: z.string().min(1),
     })
     .refine(
       (value) =>
         value.location !== Location.SelfHosted || value.host.length > 0,
-      { path: ["host"], message: "Enter your Plausible address." },
+      {
+        path: ["host"],
+        message: t("analytics.plausibleAddressRequired"),
+      },
     );
 
-const PROBLEM_COPY: Record<AnalyticsSetupProblem, string> = {
-  [AnalyticsSetupProblem.HostRejected]:
-    "OpenSEO can't reach that address. Use your instance's public https address.",
+const PROBLEM_COPY: Record<AnalyticsSetupProblem, MessageKey> = {
+  [AnalyticsSetupProblem.HostRejected]: "analytics.problem.hostRejected",
   [AnalyticsSetupProblem.SelfHostedUnavailable]:
-    "This OpenSEO install can connect Plausible Cloud only.",
+    "analytics.problem.selfHostedUnavailable",
   // Plausible answers the same way for a wrong key and a site it can't read.
-  [AnalyticsSetupProblem.KeyRejected]:
-    "Plausible rejected this key for that site. Check the domain matches the site in Plausible and the key is a Stats API key.",
-  [AnalyticsSetupProblem.PlanRequired]:
-    "This Plausible plan doesn't include the Stats API. On Plausible Cloud it's part of the Business plan.",
-  [AnalyticsSetupProblem.SiteNotFound]:
-    "Plausible has no site with that domain.",
-  [AnalyticsSetupProblem.Unreachable]:
-    "Couldn't reach Plausible. Check the address and try again.",
+  [AnalyticsSetupProblem.KeyRejected]: "analytics.plausible.keyRejected",
+  [AnalyticsSetupProblem.PlanRequired]: "analytics.plausible.planRequired",
+  [AnalyticsSetupProblem.SiteNotFound]: "analytics.plausible.siteNotFound",
+  [AnalyticsSetupProblem.Unreachable]: "analytics.problem.unreachable",
 };
 
 export function PlausibleSetupForm({
@@ -75,6 +78,7 @@ export function PlausibleSetupForm({
   secondaryAction,
   onConnected,
 }: ApiKeySetupProps) {
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const defaultValues: {
     location: Location;
@@ -92,7 +96,7 @@ export function PlausibleSetupForm({
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: setupSchema(keyOnGateway) },
+    validators: { onDynamic: setupSchema(keyOnGateway, t) },
     onSubmit: async ({ value }) => {
       setFormError(null);
       const result = await connectPlausible({
@@ -115,7 +119,9 @@ export function PlausibleSetupForm({
         onConnected();
         return;
       }
-      const message = PROBLEM_COPY[result.problem];
+      const message = t(PROBLEM_COPY[result.problem], {
+        provider: "Plausible",
+      });
       if (result.problem === AnalyticsSetupProblem.HostRejected)
         form.setErrorMap({ onSubmit: { fields: { host: message } } });
       else setFormError(message);
@@ -127,7 +133,13 @@ export function PlausibleSetupForm({
       <form.Form className="o-an-form">
         <form.AppField name="location">
           {(field) => (
-            <field.SelectField label="Plausible instance" items={LOCATIONS} />
+            <field.SelectField
+              label={t("analytics.plausibleInstance")}
+              items={LOCATIONS.map((location) => ({
+                value: location.value,
+                label: t(location.labelKey),
+              }))}
+            />
           )}
         </form.AppField>
         <form.Subscribe selector={(state) => state.values.location}>
@@ -136,8 +148,8 @@ export function PlausibleSetupForm({
               <form.AppField name="host">
                 {(field) => (
                   <field.TextField
-                    label="Plausible address"
-                    placeholder="https://plausible.example.com"
+                    label={t("analytics.plausibleAddress")}
+                    placeholder={t("analytics.plausibleAddressPlaceholder")}
                     inputMode="url"
                     autoComplete="off"
                   />
@@ -150,10 +162,10 @@ export function PlausibleSetupForm({
           <form.AppField name="apiKey">
             {(field) => (
               <field.TextField
-                label="Stats API key"
+                label={t("analytics.plausibleApiKey")}
                 type="password"
                 autoComplete="off"
-                description="Create one in Plausible under Account settings, API keys."
+                description={t("analytics.plausibleApiKeyHelp")}
               />
             )}
           </form.AppField>
@@ -161,10 +173,10 @@ export function PlausibleSetupForm({
         <form.AppField name="siteDomain">
           {(field) => (
             <field.TextField
-              label="Site domain"
-              placeholder="example.com"
+              label={t("analytics.siteDomain")}
+              placeholder={t("analytics.exampleDomainPlaceholder")}
               autoComplete="off"
-              description="As it appears in your Plausible site list."
+              description={t("analytics.siteDomainHelp")}
             />
           )}
         </form.AppField>
@@ -172,7 +184,7 @@ export function PlausibleSetupForm({
           {(field) => (
             <Field>
               <FieldLabel htmlFor="plausible-time-zone">
-                Site time zone
+                {t("analytics.siteTimeZone")}
               </FieldLabel>
               <TimeZoneCombobox
                 id="plausible-time-zone"
@@ -189,7 +201,7 @@ export function PlausibleSetupForm({
         ) : null}
         <div className="o-an-form-actions">
           {secondaryAction}
-          <form.SubmitButton>Connect</form.SubmitButton>
+          <form.SubmitButton>{t("int.connect")}</form.SubmitButton>
         </div>
       </form.Form>
     </form.AppForm>

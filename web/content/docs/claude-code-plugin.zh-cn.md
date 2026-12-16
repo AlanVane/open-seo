@@ -31,18 +31,18 @@ OpenSEO 插件把 OpenSEO MCP 和全部十二个 SEO Agent Skills 打成一次�
 
 Claude Code 会在 `https://app.seodeck.dev/mcp` 连接 OpenSEO MCP，并启用十二个技能：
 
-- SEO Project Setup
-- SEO Coach
-- SEO Audit
-- AI Visibility Audit
-- AI Prompt Research
-- Keyword Research
-- Keyword Clustering
-- Competitive Landscape
-- Competitor Analysis
-- Local SEO
-- Link Prospecting
-- SEO Report
+- [SEO Project Setup](/docs/skills/seo-project-setup)
+- [SEO Coach](/docs/skills/seo-coach)
+- [SEO Audit](/docs/skills/seo-audit)
+- [AI Visibility Audit](/docs/skills/ai-visibility-audit)
+- [AI Prompt Research](/docs/skills/ai-prompt-research)
+- [Keyword Research](/docs/skills/keyword-research)
+- [Keyword Clustering](/docs/skills/keyword-clustering)
+- [Competitive Landscape](/docs/skills/competitive-landscape)
+- [Competitor Analysis](/docs/skills/competitor-analysis)
+- [Local SEO](/docs/skills/local-seo)
+- [Link Prospecting](/docs/skills/link-prospecting)
+- [SEO Report](/docs/skills/seo-report)
 
 ### Claude Code 里只装 MCP
 

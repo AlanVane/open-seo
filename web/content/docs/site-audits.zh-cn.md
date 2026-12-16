@@ -7,6 +7,8 @@ description: "爬取网站排查 SEO 问题，读取结果，处理被拦截或�
 
 ## 启动审计
 
+刚接触？[SEO 审计工具](/features/site-audit)页面展示了完成后的审计是什么样。
+
 1. 在项目侧栏的 My Site 下打开 **Site Audit**。
 2. 输入起始 URL。裸域名如 `example.com` 也可以。
 3. 设置 **Max pages**。默认是 50。

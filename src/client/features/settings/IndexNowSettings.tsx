@@ -163,7 +163,7 @@ export function IndexNowSettings({ projectId }: { projectId: string }) {
   if (!setupQuery.data)
     return (
       <Section id="indexnow" title="IndexNow" description={description}>
-        <div role="status" aria-label="Loading IndexNow">
+        <div role="status" aria-label={t("settings.loadingIndexNow")}>
           <Row
             label={
               <span className="o-ws-ghost-line">

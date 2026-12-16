@@ -4,8 +4,10 @@ import { z } from "zod";
 import { SafeExternalLink } from "@/client/components/SafeExternalLink";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { Btn } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { PosthogCloudHost, AnalyticsSetupProblem } from "@/shared/analytics";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { connectPosthog, listPosthogProjects } from "@/serverFunctions/posthog";
 
 // PostHog setup in two steps: the region or address and a personal API key,
@@ -14,16 +16,16 @@ import { connectPosthog, listPosthogProjects } from "@/serverFunctions/posthog";
 const SELF_HOSTED = "self_hosted";
 type Region = PosthogCloudHost | typeof SELF_HOSTED;
 
-const REGIONS: { value: Region; label: string }[] = [
-  { value: PosthogCloudHost.Us, label: "US Cloud" },
-  { value: PosthogCloudHost.Eu, label: "EU Cloud" },
-  { value: SELF_HOSTED, label: "Self-hosted" },
+const REGIONS: { value: Region; labelKey: MessageKey }[] = [
+  { value: PosthogCloudHost.Us, labelKey: "analytics.region.us" },
+  { value: PosthogCloudHost.Eu, labelKey: "analytics.region.eu" },
+  { value: SELF_HOSTED, labelKey: "analytics.selfHosted" },
 ];
 
 const API_KEY_PATTERN = /^phx_[A-Za-z0-9]{10,200}$/;
 
 // Behind an Every App gateway the gateway holds the key, so none is entered.
-const credentialsSchema = (keyOnGateway: boolean) =>
+const credentialsSchema = (keyOnGateway: boolean, t: ReturnType<typeof useT>) =>
   z
     .object({
       region: z.enum([PosthogCloudHost.Us, PosthogCloudHost.Eu, SELF_HOSTED]),
@@ -33,28 +35,21 @@ const credentialsSchema = (keyOnGateway: boolean) =>
         : z
             .string()
             .trim()
-            .regex(
-              API_KEY_PATTERN,
-              "Use a personal API key. It starts with phx_.",
-            ),
+            .regex(API_KEY_PATTERN, t("analytics.posthogKeyInvalid")),
     })
     .refine((value) => value.region !== SELF_HOSTED || value.host.length > 0, {
       path: ["host"],
-      message: "Enter your PostHog address.",
+      message: t("analytics.posthogAddressRequired"),
     });
 
-const PROBLEM_COPY: Record<AnalyticsSetupProblem, string> = {
-  [AnalyticsSetupProblem.HostRejected]:
-    "OpenSEO can't reach that address. Use your instance's public https address.",
+const PROBLEM_COPY: Record<AnalyticsSetupProblem, MessageKey> = {
+  [AnalyticsSetupProblem.HostRejected]: "analytics.problem.hostRejected",
   [AnalyticsSetupProblem.SelfHostedUnavailable]:
-    "This OpenSEO install can connect PostHog Cloud only.",
-  [AnalyticsSetupProblem.KeyRejected]:
-    "PostHog rejected this key. Check that it can read projects and run queries.",
-  [AnalyticsSetupProblem.PlanRequired]:
-    "This PostHog plan doesn't include API access.",
-  [AnalyticsSetupProblem.SiteNotFound]: "This key can't see that project.",
-  [AnalyticsSetupProblem.Unreachable]:
-    "Couldn't reach PostHog. Check the address and try again.",
+    "analytics.problem.selfHostedUnavailable",
+  [AnalyticsSetupProblem.KeyRejected]: "analytics.posthog.keyRejected",
+  [AnalyticsSetupProblem.PlanRequired]: "analytics.problem.planRequired",
+  [AnalyticsSetupProblem.SiteNotFound]: "analytics.posthog.siteNotFound",
+  [AnalyticsSetupProblem.Unreachable]: "analytics.problem.unreachable",
 };
 
 type Credentials = { host: string; apiKey: string | null };
@@ -77,6 +72,7 @@ export function CredentialsForm({
   onFound: (lookup: Lookup) => void;
   secondaryAction?: ReactNode;
 }) {
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const defaultValues: { region: Region; host: string; apiKey: string } = {
     region: PosthogCloudHost.Us,
@@ -86,7 +82,7 @@ export function CredentialsForm({
   const form = useAppForm({
     defaultValues,
     validationLogic: revalidateLogic(),
-    validators: { onDynamic: credentialsSchema(keyOnGateway) },
+    validators: { onDynamic: credentialsSchema(keyOnGateway, t) },
     onSubmit: async ({ value }) => {
       setFormError(null);
       const credentials = {
@@ -108,7 +104,9 @@ export function CredentialsForm({
         });
         return;
       }
-      const message = PROBLEM_COPY[result.problem];
+      const message = t(PROBLEM_COPY[result.problem], {
+        provider: "PostHog",
+      });
       if (result.problem === AnalyticsSetupProblem.HostRejected)
         form.setErrorMap({ onSubmit: { fields: { host: message } } });
       else if (result.problem === AnalyticsSetupProblem.KeyRejected)
@@ -123,12 +121,14 @@ export function CredentialsForm({
         <form.AppField name="region">
           {(field) => (
             <field.SelectField
-              label="PostHog region"
-              items={
-                keyOnGateway
-                  ? REGIONS.filter((region) => region.value !== SELF_HOSTED)
-                  : REGIONS
-              }
+              label={t("analytics.posthogRegion")}
+              items={(keyOnGateway
+                ? REGIONS.filter((region) => region.value !== SELF_HOSTED)
+                : REGIONS
+              ).map((region) => ({
+                value: region.value,
+                label: t(region.labelKey),
+              }))}
             />
           )}
         </form.AppField>
@@ -139,8 +139,8 @@ export function CredentialsForm({
                 <form.AppField name="host">
                   {(field) => (
                     <field.TextField
-                      label="PostHog address"
-                      placeholder="https://posthog.example.com"
+                      label={t("analytics.posthogAddress")}
+                      placeholder={t("analytics.posthogAddressPlaceholder")}
                       inputMode="url"
                       autoComplete="off"
                     />
@@ -151,17 +151,17 @@ export function CredentialsForm({
                 <form.AppField name="apiKey">
                   {(field) => (
                     <field.TextField
-                      label="Personal API key"
+                      label={t("analytics.personalApiKey")}
                       type="password"
                       autoComplete="off"
-                      placeholder="phx_…"
+                      placeholder={t("analytics.posthogKeyPlaceholder")}
                       description={
                         <>
-                          Give it read access to projects and queries.{" "}
+                          {t("analytics.posthogKeyHelp")}{" "}
                           {region === SELF_HOSTED ? null : (
                             <SafeExternalLink
                               url={`${region}/settings/user-api-keys`}
-                              label="Create one in PostHog"
+                              label={t("analytics.posthogKeyCreate")}
                               className="o-ws-ext"
                             />
                           )}
@@ -181,7 +181,7 @@ export function CredentialsForm({
         ) : null}
         <div className="o-an-form-actions">
           {secondaryAction}
-          <form.SubmitButton>Find projects</form.SubmitButton>
+          <form.SubmitButton>{t("analytics.findProjects")}</form.SubmitButton>
         </div>
       </form.Form>
     </form.AppForm>
@@ -199,6 +199,7 @@ export function ProjectPicker({
   onBack: () => void;
   onConnected: () => void;
 }) {
+  const t = useT();
   const [formError, setFormError] = useState<string | null>(null);
   const items = lookup.projects.map((project) => ({
     value: String(project.id),
@@ -221,18 +222,17 @@ export function ProjectPicker({
       });
       if (!result) return;
       if (result.ok) onConnected();
-      else setFormError(PROBLEM_COPY[result.problem]);
+      else
+        setFormError(t(PROBLEM_COPY[result.problem], { provider: "PostHog" }));
     },
   });
 
   if (items.length === 0) {
     return (
       <>
-        <p className="o-ws-gcard-desc">
-          This key can&rsquo;t see any PostHog projects.
-        </p>
+        <p className="o-ws-gcard-desc">{t("analytics.posthogNoProjects")}</p>
         <div className="o-an-form-actions">
-          <Btn onClick={onBack}>Back</Btn>
+          <Btn onClick={onBack}>{t("common.back")}</Btn>
         </div>
       </>
     );
@@ -242,7 +242,10 @@ export function ProjectPicker({
       <form.Form className="o-an-form">
         <form.AppField name="posthogProjectId">
           {(field) => (
-            <field.SelectField label="PostHog project" items={items} />
+            <field.SelectField
+              label={t("analytics.posthogProject")}
+              items={items}
+            />
           )}
         </form.AppField>
         {formError ? (
@@ -252,9 +255,9 @@ export function ProjectPicker({
         ) : null}
         <div className="o-an-form-actions">
           <Btn variant="quiet" onClick={onBack}>
-            Back
+            {t("common.back")}
           </Btn>
-          <form.SubmitButton>Connect</form.SubmitButton>
+          <form.SubmitButton>{t("int.connect")}</form.SubmitButton>
         </div>
       </form.Form>
     </form.AppForm>

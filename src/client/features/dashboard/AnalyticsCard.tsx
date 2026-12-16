@@ -4,6 +4,7 @@ import { PlugsIcon, WarningIcon } from "@phosphor-icons/react";
 import { percentChange } from "@/client/components/MetricsTable";
 import { btnClass, SectionMessage } from "@/client/components/optic";
 import { ANALYTICS_PROVIDERS } from "@/client/features/analytics/analyticsProviders";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   formatCount,
   formatCtr,
@@ -12,6 +13,7 @@ import {
   DashboardMetricFormat,
   type AnalyticsProvider,
 } from "@/shared/analytics";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { getAnalyticsDashboardReport } from "@/serverFunctions/analytics";
 import { AnalyticsConnectCard } from "./AnalyticsConnectCard";
 import {
@@ -30,19 +32,31 @@ const FORMATTERS: Record<DashboardMetricFormat, (value: number) => string> = {
   [DashboardMetricFormat.Percent]: formatCtr,
 };
 
-const VS = "vs the previous 28 days";
+const METRIC_LABEL_KEYS: Record<string, MessageKey> = {
+  Sessions: "dashboard.ga4.sessions",
+  "Active users": "dashboard.ga4.activeUsers",
+  "Engagement rate": "dashboard.ga4.engagementRate",
+  "Key events": "dashboard.ga4.keyEvents",
+  Visitors: "analytics.metric.visitors",
+  Pageviews: "analytics.metric.pageviews",
+  "Bounce rate": "analytics.metric.bounceRate",
+  Visits: "analytics.metric.visits",
+};
 
 /** A count's change in percent; a rate's in points. */
-function metricChange(metric: {
-  format: DashboardMetricFormat;
-  current: number | null;
-  previous: number | null;
-}) {
+function metricChange(
+  metric: {
+    format: DashboardMetricFormat;
+    current: number | null;
+    previous: number | null;
+  },
+  t: ReturnType<typeof useT>,
+) {
   if (metric.format === DashboardMetricFormat.Count)
     return (
       <Delta
         change={percentChange(metric.current, metric.previous)}
-        label={VS}
+        label={t("dashboard.ga4.vs")}
       />
     );
   return (
@@ -52,8 +66,8 @@ function metricChange(metric: {
           ? Math.round((metric.current - metric.previous) * 1000) / 10
           : null
       }
-      unit=" pts"
-      label={VS}
+      unit={t("analytics.deltaPointsUnit")}
+      label={t("dashboard.ga4.vs")}
     />
   );
 }
@@ -66,12 +80,17 @@ export function AnalyticsCard({
   projectId: string;
   provider: AnalyticsProvider | null;
 }) {
+  const t = useT();
   const reportQuery = useQuery({
     queryKey: ["dashboardAnalyticsReport", projectId, provider],
     queryFn: () => getAnalyticsDashboardReport({ data: { projectId } }),
     enabled: provider !== null,
   });
   const report = reportQuery.data;
+  const metricLabel = (label: string) => {
+    const key = METRIC_LABEL_KEYS[label];
+    return key ? t(key) : label;
+  };
 
   // No provider yet: the connect card asks which one and runs its setup.
   if (!provider) return <AnalyticsConnectCard projectId={projectId} />;
@@ -87,14 +106,14 @@ export function AnalyticsCard({
   return (
     <DashPanel
       id="traffic"
-      title="Organic traffic"
+      title={t("dashboard.ga4.title")}
       icon={<Logo className="size-4" />}
-      meta={<MetaParts parts={[name, "last 28 days"]} />}
-      action={<PanelLink {...manage}>Manage</PanelLink>}
+      meta={<MetaParts parts={[name, t("dashboard.ga4.last28")]} />}
+      action={<PanelLink {...manage}>{t("dashboard.ga4.manage")}</PanelLink>}
     >
       {reportQuery.isError ? (
         <PanelError
-          title={`Couldn't load ${name} data`}
+          title={t("analytics.loadProviderDataError", { provider: name })}
           error={reportQuery.error}
           icon={WarningIcon}
           retrying={reportQuery.isFetching}
@@ -118,10 +137,10 @@ export function AnalyticsCard({
         <SectionMessage
           icon={PlugsIcon}
           tone="warn"
-          title={`${name} stopped accepting this project's connection`}
+          title={t("analytics.connectionRejectedTitle", { provider: name })}
           actions={
             <Link {...manage} className={btnClass("secondary", "sm")}>
-              Reconnect in settings
+              {t("analytics.reconnectInSettings")}
             </Link>
           }
         />
@@ -130,7 +149,7 @@ export function AnalyticsCard({
         // period would otherwise draw a flat line in an empty box.
         <div className="o-dash-body">
           <div className="o-dash-chart-empty o-dash-fill">
-            No organic search traffic recorded in the last 28 days yet.
+            {t("dashboard.ga4.noTraffic")}
           </div>
         </div>
       ) : (
@@ -139,14 +158,14 @@ export function AnalyticsCard({
             {report.metrics.map((metric) => (
               <Stat
                 key={metric.label}
-                label={metric.label}
+                label={metricLabel(metric.label)}
                 value={
                   metric.current === null
                     ? "–"
                     : FORMATTERS[metric.format](metric.current)
                 }
               >
-                {metricChange(metric)}
+                {metricChange(metric, t)}
               </Stat>
             ))}
           </dl>
@@ -154,13 +173,15 @@ export function AnalyticsCard({
             series={[
               {
                 key: "value",
-                label: report.trendLabel,
+                label: metricLabel(report.trendLabel),
                 color: "var(--o-dash-c1)",
                 format: formatCount,
               },
             ]}
             data={report.trend}
-            label={`Daily organic ${report.trendLabel.toLowerCase()}`}
+            label={t("analytics.dailyChartLabel", {
+              metric: metricLabel(report.trendLabel).toLowerCase(),
+            })}
           />
         </div>
       )}

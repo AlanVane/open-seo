@@ -118,7 +118,7 @@ export function SuggestionStep({
       captureClientEvent("rank_tracking:keyword_suggestions_save", {
         outcome: "success",
       });
-      toast.success(`Added ${result.added} keywords for tracking`);
+      toast.success(t("rank.suggest.added", { count: result.added }));
       onDone(configId);
     },
   });

@@ -6,6 +6,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/client/components/ui/combobox";
+import { useT } from "@/client/i18n/I18nProvider";
 
 // The list leaves out UTC, which sites are often set to.
 const TIME_ZONES = ["UTC", ...Intl.supportedValuesOf("timeZone")];
@@ -26,6 +27,7 @@ export function TimeZoneCombobox({
   value: string;
   onChange: (timeZone: string) => void;
 }) {
+  const t = useT();
   return (
     <Combobox
       items={TIME_ZONES}
@@ -39,10 +41,10 @@ export function TimeZoneCombobox({
       <ComboboxInput
         id={id}
         className="w-full"
-        placeholder="Search time zones"
+        placeholder={t("analytics.searchTimeZones")}
       />
       <ComboboxContent>
-        <ComboboxEmpty>No time zones match.</ComboboxEmpty>
+        <ComboboxEmpty>{t("analytics.noTimeZonesMatch")}</ComboboxEmpty>
         <ComboboxList>
           {(timeZone: string) => (
             <ComboboxItem key={timeZone} value={timeZone}>

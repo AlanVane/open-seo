@@ -1,5 +1,5 @@
 ---
-title: "OpenSEO Agent Skills"
+title: "SEO Agent Skills for Claude and Codex"
 description: "把 OpenSEO Agent Skills 加到 Claude Code、Codex 或其他 AI agent，让它用实时 OpenSEO 数据运行可复用的 SEO 工作流。"
 ---
 

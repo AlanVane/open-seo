@@ -1,5 +1,6 @@
 import { domToBlob } from "modern-screenshot";
 import { downloadBlob } from "@/client/lib/download";
+import { getClientT } from "@/client/i18n/getClientT";
 
 // 1080 × 1350 (4:5), the size LinkedIn and X show uncropped in the feed.
 const EXPORT_WIDTH = 1080;
@@ -69,19 +70,20 @@ export async function shareSlide(
   png: Promise<Blob>,
   { filename, caption }: { filename: string; caption: string },
 ): Promise<string | null> {
+  const t = getClientT();
   switch (target) {
     case ShareTarget.Download:
       downloadBlob(await png, filename);
-      return "Slide downloaded";
+      return t("wrapped.slideDownloaded");
     case ShareTarget.Copy:
       return (await copyForPost(png, filename))
-        ? "Slide copied"
-        : "Copying images isn’t supported here, so the slide downloaded";
+        ? t("wrapped.slideCopied")
+        : t("wrapped.copyUnsupported");
     case ShareTarget.System: {
       const file = new File([await png], filename, { type: "image/png" });
       try {
         await navigator.share({ files: [file], text: caption });
-        return "Slide shared";
+        return t("wrapped.slideShared");
       } catch (error) {
         if (error instanceof DOMException && error.name === "AbortError")
           return null;

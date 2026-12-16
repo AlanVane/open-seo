@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useT } from "@/client/i18n/I18nProvider";
 import { fmtCompact, RangeFilter } from "@/client/components/optic";
 import { cpcRangeFormat, fromUsd, type Money } from "@/client/lib/money";
 import type { KeywordResearchRow } from "@/types/keywords";
@@ -37,6 +38,7 @@ export function KeywordMetricFilters({
   values: MetricValues;
   onChange: (patch: Partial<MetricValues>) => void;
 }) {
+  const t = useT();
   // Editing a draft changes the selection, not the underlying distributions.
   const data = useMemo(
     () => ({
@@ -52,21 +54,21 @@ export function KeywordMetricFilters({
   return (
     <>
       <RangeFilter
-        title="Search volume"
+        title={t("sharedExtra.searchVolume")}
         stops={VOLUME_STOPS}
         openEnded
         data={data.volume}
         {...volume}
         format={fmtCompact}
         presets={[
-          { label: "Under 1K", min: "", max: "999" },
-          { label: "100+", min: "100", max: "" },
-          { label: "1K+", min: "1000", max: "" },
-          { label: "10K+", min: "10000", max: "" },
+          { label: t("sharedExtra.preset.under1k"), min: "", max: "999" },
+          { label: t("sharedExtra.preset.100plus"), min: "100", max: "" },
+          { label: t("sharedExtra.preset.1kplus"), min: "1000", max: "" },
+          { label: t("sharedExtra.preset.10kplus"), min: "10000", max: "" },
         ]}
       />
       <RangeFilter
-        title="Keyword difficulty"
+        title={t("sharedExtra.keywordDifficulty")}
         stops={KD_STOPS}
         data={data.difficulty}
         min={values.minKd}
@@ -74,14 +76,18 @@ export function KeywordMetricFilters({
         onChange={(minKd, maxKd) => onChange({ minKd, maxKd })}
         format={String}
         presets={[
-          { label: "Easy", min: "", max: "29" },
-          { label: "Medium", min: "30", max: "49" },
-          { label: "Hard", min: "50", max: "69" },
-          { label: "Very hard", min: "70", max: "" },
+          { label: t("sharedExtra.difficulty.easy"), min: "", max: "29" },
+          { label: t("sharedExtra.difficulty.medium"), min: "30", max: "49" },
+          { label: t("sharedExtra.difficulty.hard"), min: "50", max: "69" },
+          {
+            label: t("sharedExtra.difficulty.veryHard"),
+            min: "70",
+            max: "",
+          },
         ]}
       />
       <RangeFilter
-        title="Cost per click"
+        title={t("sharedExtra.costPerClick")}
         {...cpcRangeFormat(money)}
         stops={CPC_STOPS}
         openEnded

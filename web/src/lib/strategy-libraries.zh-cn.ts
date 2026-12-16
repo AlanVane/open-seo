@@ -178,6 +178,20 @@ export const aiAgentSeoStrategiesZhCn: StrategyLibraryItem[] = [
   },
 ];
 
+export const AI_VISIBILITY_LIBRARY_ZH_CN = {
+  name: "AI 可见度",
+  path: "/zh-cn/library/ai-visibility",
+};
+
+export const aiVisibilityStrategiesZhCn: StrategyLibraryItem[] = [
+  {
+    title: "AEO 实战手册：如何让 AI 推荐你",
+    description:
+      "从买家问 AI 的问题开始，到每周复查，七个步骤，贯穿 Bitwarden 的 72 条真实答案。再加上 AI 选择竞争对手的五个原因，以及每个原因对应的修法。",
+    href: "/zh-cn/library/ai-visibility/aeo-playbook",
+  },
+];
+
 export const LINK_BUILDING_LIBRARY_ZH_CN = {
   name: "外链建设",
   path: "/zh-cn/library/link-building",

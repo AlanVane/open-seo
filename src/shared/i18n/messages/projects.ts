@@ -10,6 +10,7 @@ export const en = {
   "projects.created": "Project created",
   "projects.nameRequired": "Project name is required",
   "projects.invalidDomain": "Enter a valid domain, like acme.com.",
+  "projects.websiteEnterTitle": "Enter your website, like example.com",
   "projects.conflictDefault":
     'A project named "Default" with no domain already exists. Pick a different name or add a domain.',
   "projects.name": "Name",
@@ -46,6 +47,7 @@ export const en = {
   "projects.loadError": "We couldn't load your projects.",
   "projects.refreshError": "We couldn't refresh your projects.",
   "projects.loading": "Loading projects",
+  "projects.loadingSetup": "Loading project setup",
   "projects.noMatchFor": "No projects match “{query}”",
   "projects.noActiveTitle": "No active projects",
   "projects.noActiveBody": "Create one to start tracking a site.",
@@ -77,6 +79,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "projects.created": "项目已创建",
   "projects.nameRequired": "请输入项目名称",
   "projects.invalidDomain": "请输入有效域名，例如 acme.com。",
+  "projects.websiteEnterTitle": "请输入你的网站，例如 example.com",
   "projects.conflictDefault":
     "已经存在一个名为“Default”且没有域名的项目。请换一个名称或添加域名。",
   "projects.name": "名称",
@@ -109,6 +112,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "projects.loadError": "无法加载你的项目。",
   "projects.refreshError": "无法刷新你的项目。",
   "projects.loading": "正在加载项目",
+  "projects.loadingSetup": "正在加载项目设置",
   "projects.noMatchFor": "没有匹配“{query}”的项目",
   "projects.noActiveTitle": "没有活跃项目",
   "projects.noActiveBody": "创建一个项目以开始跟踪网站。",

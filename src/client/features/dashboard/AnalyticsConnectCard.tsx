@@ -6,6 +6,7 @@ import { Btn } from "@/client/components/optic";
 import { AnalyticsProviderCard } from "@/client/features/analytics/AnalyticsProviderCard";
 import { ANALYTICS_PROVIDERS } from "@/client/features/analytics/analyticsProviders";
 import { googlePickerPending } from "@/client/features/integrations/useGooglePickerResume";
+import { useT } from "@/client/i18n/I18nProvider";
 import { captureClientEvent } from "@/client/lib/posthog";
 import {
   ANALYTICS_PROVIDER_ORDER,
@@ -16,6 +17,7 @@ import { DashPanel } from "./parts";
 
 /** Asks which analytics the site uses, then runs that provider's setup. */
 export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
+  const t = useT();
   const queryClient = useQueryClient();
   // Back from Google's consent screen, the person already chose GA4: open
   // its property picker instead of asking again.
@@ -27,9 +29,8 @@ export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
   const dismissMutation = useMutation({
     mutationFn: () => dismissDashboardAnalyticsCard({ data: { projectId } }),
     onSuccess: () => {
-      toast.success("Use another analytics provider?", {
-        description:
-          "Connect its MCP server to your AI agent to work with your analytics data.",
+      toast.success(t("dashboard.ga4.dismissToast"), {
+        description: t("dashboard.ga4.dismissToastBody"),
         duration: 10000,
       });
       void queryClient.invalidateQueries({
@@ -52,12 +53,12 @@ export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
   return (
     <DashPanel
       id="traffic"
-      title="Organic traffic"
+      title={t("dashboard.ga4.title")}
       icon={<ChartLineIcon className="size-4" aria-hidden />}
     >
       <div className="o-msg o-dash-fill">
-        <h3>Which analytics do you use?</h3>
-        <p>Bring your organic traffic and conversions into your dashboard.</p>
+        <h3>{t("analytics.chooseProviderTitle")}</h3>
+        <p>{t("dashboard.ga4.connectBody")}</p>
         <div className="o-actions">
           {ANALYTICS_PROVIDER_ORDER.map((provider) => {
             const { name, Logo } = ANALYTICS_PROVIDERS[provider];
@@ -86,7 +87,7 @@ export function AnalyticsConnectCard({ projectId }: { projectId: string }) {
               dismissMutation.mutate();
             }}
           >
-            Dismiss
+            {t("common.dismiss")}
           </Btn>
         </div>
       </div>

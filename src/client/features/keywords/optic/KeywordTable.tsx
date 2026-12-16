@@ -31,21 +31,24 @@ const SORT_LABEL: Record<SortField, MessageKey> = {
 };
 
 export function KeywordHeaderSkeleton() {
+  const t = useT();
   return (
     <div className="o-thead">
       <span className="o-cell o-cb">
         <span className="o-ghost" style={{ width: 16, height: 16 }} />
       </span>
-      <span className="o-th o-static">{SORT_LABEL.keyword}</span>
-      <span className="o-th o-static o-num">{SORT_LABEL.searchVolume}</span>
+      <span className="o-th o-static">{t(SORT_LABEL.keyword)}</span>
+      <span className="o-th o-static o-num">{t(SORT_LABEL.searchVolume)}</span>
       <span className="o-th o-static o-num">
-        {SORT_LABEL.keywordDifficulty}
+        {t(SORT_LABEL.keywordDifficulty)}
       </span>
-      <span className="o-th o-static o-num o-c-cpc">{SORT_LABEL.cpc}</span>
+      <span className="o-th o-static o-num o-c-cpc">{t(SORT_LABEL.cpc)}</span>
       <span className="o-th o-static o-num o-c-comp">
-        {SORT_LABEL.competition}
+        {t(SORT_LABEL.competition)}
       </span>
-      <span className="o-th o-static o-c-intent">Intent</span>
+      <span className="o-th o-static o-c-intent">
+        {t("keywords.table.intent")}
+      </span>
       <span className="o-c-act" />
     </div>
   );

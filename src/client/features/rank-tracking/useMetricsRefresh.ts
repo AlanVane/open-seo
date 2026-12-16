@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { getClientT } from "@/client/i18n/getClientT";
 import { refreshTrackingKeywordMetrics } from "@/serverFunctions/rank-tracking";
 
 export function useMetricsRefresh(projectId: string, configId: string) {
@@ -13,7 +14,9 @@ export function useMetricsRefresh(projectId: string, configId: string) {
       void queryClient.invalidateQueries({
         queryKey: ["rankTrackingResults", projectId, configId],
       });
-      toast.success(`Metrics updated for ${result.updated} keywords`);
+      toast.success(
+        getClientT()("rank.metricsUpdated", { count: result.updated }),
+      );
     },
   });
   return { refresh: mutation.mutate, isRefreshing: mutation.isPending };

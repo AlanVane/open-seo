@@ -78,7 +78,9 @@ export function useExportSearchPerformance({
         isGenerativeAi,
       });
     } catch (error) {
-      toast.error(getStandardErrorMessage(error, "Export failed"));
+      toast.error(
+        getStandardErrorMessage(error, getClientT()("sp.exportFailed")),
+      );
     } finally {
       setExporting(false);
     }
@@ -191,7 +193,12 @@ export function useSaveQueriesAsKeywords(
         queryKey: ["savedKeywords", projectId],
       });
       toast.success(
-        `Saved ${keywords.length} ${keywords.length === 1 ? "keyword" : "keywords"}`,
+        getClientT()(
+          keywords.length === 1
+            ? "keywords.savedToast.one"
+            : "keywords.savedToast.many",
+          { count: keywords.length },
+        ),
       );
       onSaved?.();
     },

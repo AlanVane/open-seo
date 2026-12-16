@@ -1,17 +1,27 @@
 ---
-title: "Keyword Research Agent Skill"
-description: "用 Claude Code、Codex 或其他 AI agent，从实时 SEO 数据里找出关键词机会。"
+title: "Keyword Research Skill for Claude and Codex"
+description: "Claude Code、Codex 和其他 AI agent 的关键词研究技能。从实时 SEO 数据里找出关键词机会。GitHub 上开源。"
 ---
 
 <AddToAgentButtons copySetupPrompt />
 
 <RunSkillCallout command="/keyword-research" />
 
-Keyword Research Agent Skill 帮你找出网站能做的关键词。
+Keyword Research 技能帮你找出网站能做的关键词。它适用于 Claude、Codex 和任何运行技能的 agent。
 
 agent 拉取关键词点子、查难度、看 SERP，再对照你的公司、网站和目标筛选词条。
 
 你会得到一组按优先级排好的机会，每条都注明为什么合适、排名难度大概多大、下一步做什么。
+
+## 安装技能
+
+[Claude](/docs/claude-code-plugin) 和 [Codex](/docs/codex-plugin) 的 OpenSEO 插件自带它。其他 agent 用 skills CLI 安装，提示时选 Keyword Research：
+
+```bash
+npx skills add https://github.com/every-app/open-seo/tree/main/plugins/openseo/skills
+```
+
+这个技能是开源的。看[GitHub 上的 keyword research SKILL.md](https://github.com/every-app/open-seo/tree/main/.agents/skills/keyword-research)，了解 agent 遵循的每一步。
 
 ## 这个技能帮你的 agent 做什么
 
@@ -41,13 +51,7 @@ agent 应该先给出最优先的 1 到 3 个要新建或重做的页面，每�
 
 ## 配合 OpenSEO MCP 使用
 
-设置好 [OpenSEO MCP](/docs/mcp)，你的 agent 就能研究实时关键词指标、查看 Google SERP、检查已存关键词，并在你确认后保存选中的词条。
-
-## 阅读技能源文件
-
-源 `SKILL.md` 在 GitHub 上：
-
-- [Keyword Research 技能](https://github.com/every-app/open-seo/tree/main/.agents/skills/keyword-research)
+设置好 [OpenSEO MCP](/docs/mcp)，你的 agent 就能研究实时关键词指标、查看 Google SERP、检查已存关键词，并在你确认后保存选中的词条。[keyword research MCP](/keyword-research-mcp) 页面列出了技能调用的工具以及每次查询的费用。
 
 ## 相关技能
 

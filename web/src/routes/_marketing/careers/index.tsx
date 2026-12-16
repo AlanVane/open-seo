@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { openRoles } from "@/lib/careers";
-import { buildPageSeo } from "@/lib/seo";
+import { buildPageSeo, pageAlternates } from "@/lib/seo";
 
 export const Route = createFileRoute("/_marketing/careers/")({
   head: () =>
@@ -9,6 +9,7 @@ export const Route = createFileRoute("/_marketing/careers/")({
       description: "Explore open roles at OpenSEO.",
       path: "/careers",
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates("/careers"),
     }),
   component: CareersPage,
 });

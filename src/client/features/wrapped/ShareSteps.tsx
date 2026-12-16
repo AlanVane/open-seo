@@ -6,6 +6,7 @@ import {
   PopoverContent,
   PopoverTitle,
 } from "@/client/components/ui/popover";
+import { useT } from "@/client/i18n/I18nProvider";
 import { Step } from "@/client/features/every-app/Step";
 import {
   composerUrl,
@@ -38,6 +39,7 @@ export function ShareSteps({
   copied: boolean | null;
   onClose: () => void;
 }) {
+  const t = useT();
   const network = NETWORKS[target];
   return (
     <Popover
@@ -54,27 +56,27 @@ export function ShareSteps({
         className="wr-menu wr-share-steps w-72 gap-4 p-4"
       >
         <PopoverTitle className="text-base font-semibold">
-          Share on {network}
+          {t("wrapped.shareOn", { network })}
         </PopoverTitle>
         <ol className="o-ws-steps">
           <Step
             done={copied !== null}
             title={
               copied === null
-                ? "Copying the slide…"
+                ? t("wrapped.copyingSlide")
                 : copied
-                  ? "Slide copied"
-                  : "Slide downloaded"
+                  ? t("wrapped.slideCopied")
+                  : t("wrapped.slideDownloaded")
             }
           />
-          <Step title={`Open ${network}`}>
-            <p>Your post is already written.</p>
+          <Step title={t("wrapped.openNetwork", { network })}>
+            <p>{t("wrapped.postWritten")}</p>
           </Step>
           <Step
             title={
               copied === false
-                ? "Attach the downloaded slide"
-                : "Paste the slide into your post"
+                ? t("wrapped.attachDownloadedSlide")
+                : t("wrapped.pasteSlide")
             }
           />
         </ol>
@@ -92,7 +94,7 @@ export function ShareSteps({
             onClose();
           }}
         >
-          Open {network}
+          {t("wrapped.openNetwork", { network })}
           <ArrowSquareOutIcon aria-hidden />
         </Btn>
       </PopoverContent>

@@ -84,7 +84,7 @@ export function LocalAreaDialog({
             if (!keywordCount) return null;
             const searches = keywordCount * gridFor(area).gridSize ** 2;
             return tracker.scheduleInterval !== "manual"
-              ? scheduledEstimateNote(tracker.scheduleInterval, searches)
+              ? scheduledEstimateNote(tracker.scheduleInterval, searches, t)
               : t("ls.areaDialog.note", { count: searches });
           }}
         </form.Subscribe>

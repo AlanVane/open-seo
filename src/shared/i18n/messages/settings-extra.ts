@@ -7,6 +7,16 @@ export const en = {
   "settings.productUpdatesDescription":
     "Occasional emails about new features and tips. Unsubscribe anytime.",
   "settings.emailChoiceError": "We couldn't save your email choice.",
+  "settings.currency": "Currency",
+  "settings.currencySaved": "CPC now shows in {currency}.",
+  "settings.currencySaveError": "We couldn't save your currency.",
+  "settings.currency.usd": "US dollars",
+  "settings.currency.eur": "euros",
+  "settings.currency.gbp": "British pounds",
+  "settings.organizationNameRequired": "Enter an organization name.",
+  "settings.organizationRenameFailed": "Failed to rename the organization",
+  "settings.organizationRenamed": "Organization renamed",
+  "settings.saveChanges": "Save changes",
   "settings.connectedAgents": "Connected agents",
   "settings.connectedAgentsDescription":
     "AI clients signed in to OpenSEO with OAuth or added through Stripe Projects.",
@@ -82,6 +92,7 @@ export const en = {
   "settings.revokeKeyFailed": "Failed to revoke the key",
   "settings.indexNowDescription":
     "Tell Bing about new and updated pages as soon as you publish them, instead of waiting for it to crawl your site. Bing also powers DuckDuckGo and Yahoo results. Google doesn't use IndexNow.",
+  "settings.loadingIndexNow": "Loading IndexNow",
   "settings.indexNowLoadError": "Couldn't load IndexNow.",
   "settings.addWebsiteFirst": "Add your website first",
   "settings.generalSettings": "General settings",
@@ -168,6 +179,16 @@ export const zhCN: Record<keyof typeof en, string> = {
   "settings.productUpdatesDescription":
     "偶尔发送新功能和技巧邮件，可随时退订。",
   "settings.emailChoiceError": "无法保存你的邮件选择。",
+  "settings.currency": "货币",
+  "settings.currencySaved": "CPC 现在以{currency}显示。",
+  "settings.currencySaveError": "无法保存货币设置。",
+  "settings.currency.usd": "美元",
+  "settings.currency.eur": "欧元",
+  "settings.currency.gbp": "英镑",
+  "settings.organizationNameRequired": "请输入组织名称。",
+  "settings.organizationRenameFailed": "无法重命名组织",
+  "settings.organizationRenamed": "组织已重命名",
+  "settings.saveChanges": "保存更改",
   "settings.connectedAgents": "已连接代理",
   "settings.connectedAgentsDescription":
     "通过 OAuth 登录 OpenSEO 或通过 Stripe Projects 添加的 AI 客户端。",
@@ -241,6 +262,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "settings.revokeKeyFailed": "撤销密钥失败",
   "settings.indexNowDescription":
     "发布或更新页面后立即通知 Bing，无需等待它抓取网站。Bing 也为 DuckDuckGo 和 Yahoo 提供结果。Google 不使用 IndexNow。",
+  "settings.loadingIndexNow": "正在加载 IndexNow",
   "settings.indexNowLoadError": "无法加载 IndexNow。",
   "settings.addWebsiteFirst": "请先添加网站",
   "settings.generalSettings": "常规设置",

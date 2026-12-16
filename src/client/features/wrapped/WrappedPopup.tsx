@@ -7,6 +7,7 @@ import {
   DialogTitle,
 } from "@/client/components/ui/dialog";
 import { WORDMARK_SRC } from "@/client/components/Wordmark";
+import { useT } from "@/client/i18n/I18nProvider";
 import { WrappedDeck } from "@/client/features/wrapped/WrappedDeck";
 import { WRAPPED_LINK } from "@/client/features/wrapped/wrappedLinks";
 import { Contours, Ridge } from "@/client/features/wrapped/wrappedCharts";
@@ -39,6 +40,7 @@ export function WrappedPopup({
   suppressed: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const t = useT();
   const [closed, setClosed] = useState(false);
   const markedRef = useRef(false);
   const [viewing, setViewing] = useState(false);
@@ -86,7 +88,7 @@ export function WrappedPopup({
           showCloseButton={false}
           initialFocus={deckRef}
         >
-          <DialogTitle className="sr-only">SEO Wrapped</DialogTitle>
+          <DialogTitle className="sr-only">{t("wrapped.title")}</DialogTitle>
           <WrappedDeck
             deck={deck}
             slides={slides}
@@ -103,11 +105,12 @@ export function WrappedPopup({
           <WrappedTeaser deck={deck} />
           <div className="wr-invite-body">
             <DialogTitle className="wr-dialog-title">
-              Your SEO Wrapped is ready
+              {t("wrapped.readyTitle")}
             </DialogTitle>
             <DialogDescription className="wr-dialog-desc">
-              See it later at {window.location.host}
-              {WRAPPED_LINK}
+              {t("wrapped.seeLater", {
+                url: `${window.location.host}${WRAPPED_LINK}`,
+              })}
             </DialogDescription>
             <div className="o-dialog-actions">
               <button
@@ -115,7 +118,7 @@ export function WrappedPopup({
                 className="o-btn o-btn-quiet"
                 onClick={close}
               >
-                Not now
+                {t("wrapped.notNow")}
               </button>
               <button
                 ref={viewRef}
@@ -126,7 +129,7 @@ export function WrappedPopup({
                   setViewing(true);
                 }}
               >
-                View your SEO Wrapped
+                {t("wrapped.view")}
               </button>
             </div>
           </div>

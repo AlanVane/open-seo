@@ -1,7 +1,9 @@
+/* eslint-disable max-lines -- each wrapped slide variant shares chart, copy and share layout */
 import type { ReactNode, Ref } from "react";
 import { ArrowRightIcon } from "@phosphor-icons/react";
 import { fmtCompact, fmtInt } from "@/client/components/optic";
 import { WORDMARK_SRC } from "@/client/components/Wordmark";
+import { useT } from "@/client/i18n/I18nProvider";
 import {
   ActivityCalendar,
   AreaTrend,
@@ -56,6 +58,10 @@ const DARK_TONES = new Set<string>(["pine", "signal", "graphite"]);
 // one downloads.
 const WORDMARK_SHADES = ["white", "black"] as const;
 
+function projectLabel(deck: WrappedDeckData, defaultLabel: string) {
+  return deck.project.name === "Default" ? defaultLabel : deck.project.name;
+}
+
 export function WrappedSlide({
   kind,
   deck,
@@ -69,8 +75,11 @@ export function WrappedSlide({
   total: number;
   slideRef?: Ref<HTMLDivElement>;
 }) {
+  const t = useT();
   const sheet = SHEETS[kind];
   const shade = DARK_TONES.has(sheet.tone) ? "white" : "black";
+  const site =
+    deck.project.domain ?? projectLabel(deck, t("wrapped.defaultProject"));
   return (
     <div ref={slideRef} className="wr-slide" data-tone={sheet.tone}>
       <Contours seed={sheet.seed} cx={sheet.summit[0]} cy={sheet.summit[1]} />
@@ -97,8 +106,7 @@ export function WrappedSlide({
         </div>
         <footer className="wr-foot">
           <span className="wr-site">
-            {deck.project.domain ?? deck.project.name} ·{" "}
-            {periodLabel(deck.period)}
+            {site} · {periodLabel(deck.period)}
           </span>
           <span>openseo.so</span>
         </footer>
@@ -114,18 +122,21 @@ function SlideBody({
   kind: WrappedSlideKind;
   deck: WrappedDeckData;
 }) {
+  const t = useT();
   const { search, rankings, activity, period } = deck;
+  const year = period.endDate.slice(0, 4);
+  const site =
+    deck.project.domain ?? projectLabel(deck, t("wrapped.defaultProject"));
   switch (kind) {
     case WrappedSlideKind.Intro:
       return (
         <>
           <h2 className="wr-title">{headline(deck)}</h2>
           <p className="wr-lede">
-            Your {period.endDate.slice(0, 4)} SEO Wrapped
             {/* "Default" is the auto-created project's placeholder name. */}
             {deck.project.name === "Default"
-              ? "."
-              : ` for ${deck.project.name}.`}
+              ? t("wrapped.introLede", { year })
+              : t("wrapped.introLedeFor", { year, name: deck.project.name })}
           </p>
         </>
       );
@@ -135,7 +146,7 @@ function SlideBody({
         <>
           <div className="wr-lead">
             <p className="wr-big">{fmtInt(search.clicks)}</p>
-            <p className="wr-label">clicks from Google</p>
+            <p className="wr-label">{t("wrapped.clicksFromGoogle")}</p>
             <Change
               current={search.clicks}
               previous={search.prevClicks}
@@ -150,11 +161,15 @@ function SlideBody({
             />
             <Legend
               items={[
-                ["before", "Before"],
+                ["before", t("wrapped.before")],
                 ["now", periodName(period)],
                 [
                   "peak",
-                  `Best week ${fmtInt(Math.max(...fullWeeks(search.weeklyClicks, period)))}`,
+                  t("wrapped.bestWeek", {
+                    count: fmtInt(
+                      Math.max(...fullWeeks(search.weeklyClicks, period)),
+                    ),
+                  }),
                 ],
               ]}
             />
@@ -175,7 +190,7 @@ function SlideBody({
         <>
           <div className="wr-lead">
             <p className="wr-big">{fmtCompact(search.impressions)}</p>
-            <p className="wr-label">times you showed up in Google</p>
+            <p className="wr-label">{t("wrapped.impressionsInGoogle")}</p>
             <Change
               current={search.impressions}
               previous={search.prevImpressions}
@@ -191,7 +206,9 @@ function SlideBody({
           </figure>
           {position ? (
             <div className="wr-position">
-              <span className="wr-position-label">Average position</span>
+              <span className="wr-position-label">
+                {t("sp.metric.position")}
+              </span>
               <ClimbTrack from={position.from} to={position.to} width={460} />
               <span className="wr-axis">
                 <span>#1</span>
@@ -222,11 +239,13 @@ function SlideBody({
             )}
             <p className="wr-label">
               {kind === WrappedSlideKind.Query
-                ? "was your breakout search"
-                : "was your fastest-growing page"}
+                ? t("wrapped.breakoutSearch")
+                : t("wrapped.fastestGrowingPage")}
             </p>
             <p className="wr-change" data-direction="up">
-              +{fmtInt(gain.clicks - gain.prevClicks)} clicks
+              {t("wrapped.clicksCount", {
+                count: fmtInt(gain.clicks - gain.prevClicks),
+              })}
             </p>
           </div>
           <figure className="wr-figure">
@@ -239,7 +258,7 @@ function SlideBody({
             />
             <div className="wr-compare">
               <span>
-                <small>Before</small>
+                <small>{t("wrapped.before")}</small>
                 {fmtInt(gain.prevClicks)}
               </span>
               <ArrowRightIcon aria-hidden />
@@ -262,7 +281,7 @@ function SlideBody({
             <ArrowRightIcon aria-hidden className="wr-big-arrow" />
             {rankings.top10Now}
           </p>
-          <p className="wr-label">keywords in Google’s top 10</p>
+          <p className="wr-label">{t("wrapped.keywordsInTop10")}</p>
           {trend.length > 1 ? (
             <figure className="wr-figure">
               <AreaTrend values={trend} height={104} />
@@ -291,7 +310,7 @@ function SlideBody({
       return (
         <>
           <p className="wr-big">{fmtInt(activityTotal(activity))}</p>
-          <p className="wr-label">actions you took in OpenSEO</p>
+          <p className="wr-label">{t("wrapped.actionsInOpenSEO")}</p>
           <figure className="wr-figure">
             <ActivityCalendar
               days={activity.days}
@@ -300,15 +319,23 @@ function SlideBody({
             />
           </figure>
           <dl className="wr-tally">
-            <Tally count={activity.audits} label="Site audits">
+            <Tally count={activity.audits} label={t("wrapped.siteAudits")}>
               {activity.pagesCrawled > 0
-                ? `${fmtCompact(activity.pagesCrawled)} pages`
+                ? t("wrapped.pagesCount", {
+                    count: fmtCompact(activity.pagesCrawled),
+                  })
                 : null}
             </Tally>
-            <Tally count={activity.rankChecks} label="Rank checks" />
-            <Tally count={activity.aiChecks} label="AI visibility checks" />
-            <Tally count={activity.reports} label="Reports" />
-            <Tally count={activity.savedKeywords} label="Keywords saved" />
+            <Tally
+              count={activity.rankChecks}
+              label={t("wrapped.rankChecks")}
+            />
+            <Tally count={activity.aiChecks} label={t("wrapped.aiChecks")} />
+            <Tally count={activity.reports} label={t("wrapped.reports")} />
+            <Tally
+              count={activity.savedKeywords}
+              label={t("wrapped.keywordsSaved")}
+            />
           </dl>
         </>
       );
@@ -316,7 +343,7 @@ function SlideBody({
       return (
         <>
           <h2 className="wr-heading">
-            {deck.project.domain ?? deck.project.name}, wrapped
+            {t("wrapped.summaryHeading", { site })}
           </h2>
           <div className="wr-bento">
             <SummaryTiles deck={deck} />
@@ -335,14 +362,21 @@ function Change({
   previous: number;
   period: WrappedDeckData["period"];
 }) {
+  const t = useT();
   const change = describeChange(current, previous);
+  const baseline = baselineLabel(period);
   if (change === null)
-    return <p className="wr-change">Up from none in {baselineLabel(period)}</p>;
+    return <p className="wr-change">{t("wrapped.upFromNone", { baseline })}</p>;
   return (
     <p className="wr-change" data-direction={change.direction}>
       {change.direction === "flat"
-        ? `Level with ${baselineLabel(period)}`
-        : `${change.direction === "up" ? "Up" : "Down"} ${change.amount} on ${baselineLabel(period)}`}
+        ? t("wrapped.levelWith", { baseline })
+        : t(
+            change.direction === "up"
+              ? "wrapped.changeUpOn"
+              : "wrapped.changeDownOn",
+            { amount: change.amount, baseline },
+          )}
     </p>
   );
 }

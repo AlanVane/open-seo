@@ -14,6 +14,7 @@ import {
   ANALYTICS_PROVIDER_LABELS,
   AnalyticsProvider,
 } from "@/shared/analytics";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { disconnectPlausible } from "@/serverFunctions/plausible";
 import { disconnectPosthog } from "@/serverFunctions/posthog";
 import { disconnectUmami } from "@/serverFunctions/umami";
@@ -25,7 +26,7 @@ export const ANALYTICS_PROVIDERS: Record<
     name: string;
     Logo: ComponentType<SVGProps<SVGSVGElement>>;
     /** The menu item that changes what the project reads. */
-    changeLabel: string;
+    changeLabel: MessageKey;
     disconnect: (projectId: string) => Promise<unknown>;
     /** The query its connection card reads, refreshed when the project's
      *  analytics change. */
@@ -35,7 +36,7 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.GoogleAnalytics]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.GoogleAnalytics].name,
     Logo: GoogleAnalyticsLogo,
-    changeLabel: "Change property",
+    changeLabel: "analytics.changeProperty",
     disconnect: googleProviders.ga4.disconnect,
     connectionQueryKey: (projectId) =>
       googleConnectionOptions("ga4", projectId).queryKey,
@@ -43,7 +44,7 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.PostHog]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.PostHog].name,
     Logo: PosthogLogo,
-    changeLabel: "Change project",
+    changeLabel: "analytics.changeProject",
     disconnect: (projectId) => disconnectPosthog({ data: { projectId } }),
     connectionQueryKey: (projectId) =>
       posthogConnectionOptions(projectId).queryKey,
@@ -51,7 +52,7 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.Umami]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.Umami].name,
     Logo: UmamiLogo,
-    changeLabel: "Change website",
+    changeLabel: "analytics.changeWebsite",
     disconnect: (projectId) => disconnectUmami({ data: { projectId } }),
     connectionQueryKey: (projectId) =>
       umamiConnectionOptions(projectId).queryKey,
@@ -59,7 +60,7 @@ export const ANALYTICS_PROVIDERS: Record<
   [AnalyticsProvider.Plausible]: {
     name: ANALYTICS_PROVIDER_LABELS[AnalyticsProvider.Plausible].name,
     Logo: PlausibleLogo,
-    changeLabel: "Change site",
+    changeLabel: "analytics.changeSite",
     disconnect: (projectId) => disconnectPlausible({ data: { projectId } }),
     connectionQueryKey: (projectId) =>
       plausibleConnectionOptions(projectId).queryKey,

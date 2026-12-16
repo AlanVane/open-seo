@@ -15,6 +15,7 @@ import {
   getStandardErrorMessage,
 } from "@/client/lib/error-messages";
 import { getFieldError } from "@/client/lib/forms";
+import { useT } from "@/client/i18n/I18nProvider";
 import { saveAuditSchedule } from "@/serverFunctions/audit";
 import {
   auditIntervals,
@@ -44,6 +45,7 @@ export function ConfigureAuditSchedule({
   projectId: string;
   review?: boolean;
 }) {
+  const t = useT();
   const query = useAuditSchedule(projectId);
   // Keep the revision the user actually reviewed, even across focus refetches.
   const [draft, setDraft] = useState<AuditScheduleData | null>(null);
@@ -60,10 +62,10 @@ export function ConfigureAuditSchedule({
       >
         {!review ? <CalendarBlankIcon aria-hidden /> : null}
         {review
-          ? "Review settings"
+          ? t("auditSchedule.reviewSettings")
           : query.isError && !query.data
-            ? "Retry schedule"
-            : "Configure schedule"}
+            ? t("auditSchedule.retrySchedule")
+            : t("auditSchedule.configure")}
       </button>
       {draft ? (
         <AuditScheduleDialog
@@ -85,6 +87,7 @@ function AuditScheduleDialog({
   data: AuditScheduleData;
   onClose: () => void;
 }) {
+  const t = useT();
   const { schedule, tier } = data;
   const [interval, setScheduleInterval] = useState<Interval>(
     schedule?.scheduleInterval ?? "manual",
@@ -164,7 +167,7 @@ function AuditScheduleDialog({
     <GlassDialog
       size="lg"
       className="o-area-audit-pop o-audit-config"
-      title="Configure schedule"
+      title={t("auditSchedule.configure")}
       onClose={onClose}
       busy={save.isPending}
       actions={
@@ -175,7 +178,7 @@ function AuditScheduleDialog({
             disabled={save.isPending}
             onClick={onClose}
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           {stale ? (
             <button
@@ -187,7 +190,7 @@ function AuditScheduleDialog({
                 onClose();
               }}
             >
-              Reload schedule
+              {t("auditSchedule.reloadSchedule")}
             </button>
           ) : (
             <button
@@ -202,7 +205,8 @@ function AuditScheduleDialog({
                 else void form.handleSubmit();
               }}
             >
-              {save.isPending ? <Spinner size="xs" /> : null}Save changes
+              {save.isPending ? <Spinner size="xs" /> : null}
+              {t("rank.form.saveChanges")}
             </button>
           )}
         </>
@@ -221,22 +225,24 @@ function AuditScheduleDialog({
       {manual ? (
         <p className="o-dialog-body">
           {schedule?.nextRunAt
-            ? "Switching to manual stops future audits. Audits in progress will finish."
-            : "Audits run only when you start one."}
+            ? t("auditSchedule.manualStops")
+            : t("auditSchedule.manualOnly")}
         </p>
       ) : (
         <>
           {tier === "free" ? (
             <p className="o-dialog-body">
               {overLimit
-                ? `To save on the free plan, lower the limit to ${FREE_MAX_AUDIT_PAGES} pages.`
-                : "Automatic audits start on a paid plan."}{" "}
+                ? t("auditSchedule.freeLowerLimit", {
+                    max: FREE_MAX_AUDIT_PAGES,
+                  })
+                : t("auditSchedule.automaticPaid")}{" "}
               <Link
                 className="o-ws-link"
                 to={SUBSCRIBE_ROUTE}
                 search={{ upgrade: true }}
               >
-                Upgrade plan
+                {t("rank.upgrade")}
               </Link>
             </p>
           ) : null}
@@ -270,11 +276,8 @@ function AuditScheduleDialog({
       {save.error ? (
         <p role="alert" className="o-bad">
           {stale
-            ? "The schedule changed while you were editing. Reload it to review the latest settings."
-            : getStandardErrorMessage(
-                save.error,
-                "Couldn't save the schedule.",
-              )}
+            ? t("auditSchedule.staleError")
+            : getStandardErrorMessage(save.error, t("auditSchedule.saveError"))}
         </p>
       ) : null}
     </GlassDialog>
@@ -290,37 +293,54 @@ function CostReview({
   pages: number;
   reservation: ReturnType<typeof estimateAuditReservation>;
 }) {
+  const t = useT();
   const available = capacity
     ? Math.max(0, capacity.limit - capacity.used)
     : null;
   return (
     <div className="o-dialog-body o-audit-cost">
       {pages > 500 ? (
-        <p className="o-warn">Large audits can slow down your site.</p>
+        <p className="o-warn">{t("auditSchedule.largeSlow")}</p>
       ) : null}
       {available !== null ? (
         <>
           <p>
-            <b>{fmtInt(reservation.units)} units per audit</b> ·{" "}
+            <b>
+              {t("auditSchedule.unitsPerAudit", {
+                count: fmtInt(reservation.units),
+              })}
+            </b>{" "}
+            ·{" "}
             {available < reservation.units ? (
-              <span className="o-warn">Only {fmtInt(available)} available</span>
+              <span className="o-warn">
+                {t("auditSchedule.onlyAvailable", {
+                  count: fmtInt(available),
+                })}
+              </span>
             ) : (
-              `${fmtInt(available)} available`
+              t("auditSchedule.available", { count: fmtInt(available) })
             )}
           </p>
           <p>
             <b>
-              {reservation.credits ? "Up to " : ""}
-              {formatRenderingUsd(reservation.credits)} per audit
+              {reservation.credits
+                ? t("auditSchedule.perAuditCostUpTo", {
+                    cost: formatRenderingUsd(reservation.credits),
+                  })
+                : t("auditSchedule.perAuditCost", {
+                    cost: formatRenderingUsd(reservation.credits),
+                  })}
             </b>
           </p>
         </>
       ) : (
         <p>
-          Up to {fmtInt(pages)} pages per audit.
-          {reservation.credits
-            ? " Your providers bill you directly for optional checks."
-            : ""}
+          {t(
+            reservation.credits
+              ? "auditSchedule.pagesPerAuditWithProviders"
+              : "auditSchedule.pagesPerAudit",
+            { pages: fmtInt(pages) },
+          )}
         </p>
       )}
     </div>

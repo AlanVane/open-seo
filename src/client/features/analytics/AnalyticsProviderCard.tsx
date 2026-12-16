@@ -4,6 +4,7 @@ import { PosthogConnectionCard } from "@/client/features/analytics/PosthogConnec
 import { PlausibleConnectionCard } from "@/client/features/analytics/PlausibleConnectionCard";
 import { UmamiConnectionCard } from "@/client/features/analytics/UmamiConnectionCard";
 import { GoogleConnectionCard } from "@/client/features/integrations/GoogleConnectionCard";
+import { useT } from "@/client/i18n/I18nProvider";
 import { AnalyticsProvider } from "@/shared/analytics";
 
 type ProviderCardProps = {
@@ -87,7 +88,7 @@ const PROVIDER_CARDS: Record<
 /** The connection card for one analytics provider. */
 export function AnalyticsProviderCard({
   provider,
-  backLabel = "Back",
+  backLabel,
   editing = false,
   bare = false,
   ...props
@@ -97,8 +98,14 @@ export function AnalyticsProviderCard({
   editing?: boolean;
   bare?: boolean;
 }) {
+  const t = useT();
   const Card = PROVIDER_CARDS[provider];
   return (
-    <Card {...props} backLabel={backLabel} editing={editing} bare={bare} />
+    <Card
+      {...props}
+      backLabel={backLabel ?? t("common.back")}
+      editing={editing}
+      bare={bare}
+    />
   );
 }

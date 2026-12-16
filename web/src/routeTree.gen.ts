@@ -142,6 +142,8 @@ import { Route as MarketingLibrarySiteAuditIndexBloatRouteImport } from './route
 import { Route as MarketingLibrarySiteAuditSeoAuditReportTemplateRouteImport } from './routes/_marketing/library/site-audit/seo-audit-report-template'
 import { Route as MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRouteImport } from './routes/_marketing/library/site-audit/technical-seo-audit-checklist'
 import { Route as MarketingSeoReportRTokenRouteImport } from './routes/_marketing/seo-report_.r.$token'
+import { Route as MarketingZhCnCareersIndexRouteImport } from './routes/_marketing/zh-cn/careers/index'
+import { Route as MarketingZhCnCareersHeadOfSeoAndEducationRouteImport } from './routes/_marketing/zh-cn/careers/head-of-seo-and-education'
 import { Route as MarketingZhCnFeaturesIndexRouteImport } from './routes/_marketing/zh-cn/features/index'
 import { Route as MarketingZhCnFeaturesAiBrandVisibilityRouteImport } from './routes/_marketing/zh-cn/features/ai-brand-visibility'
 import { Route as MarketingZhCnFeaturesAiSearchPromptsRouteImport } from './routes/_marketing/zh-cn/features/ai-search-prompts'
@@ -159,6 +161,8 @@ import { Route as MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRouteImport
 import { Route as MarketingZhCnLibraryAiAgentSeoRunSeoFromYourAiAssistantRouteImport } from './routes/_marketing/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant'
 import { Route as MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRouteImport } from './routes/_marketing/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace'
 import { Route as MarketingZhCnLibraryAiAgentSeoWhatToAutomateRouteImport } from './routes/_marketing/zh-cn/library/ai-agent-seo/what-to-automate'
+import { Route as MarketingZhCnLibraryAiVisibilityIndexRouteImport } from './routes/_marketing/zh-cn/library/ai-visibility/index'
+import { Route as MarketingZhCnLibraryAiVisibilityAeoPlaybookRouteImport } from './routes/_marketing/zh-cn/library/ai-visibility/aeo-playbook'
 import { Route as MarketingZhCnLibraryCompetitiveAnalysisIndexRouteImport } from './routes/_marketing/zh-cn/library/competitive-analysis/index'
 import { Route as MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRouteImport } from './routes/_marketing/zh-cn/library/competitive-analysis/backlink-gap-analysis'
 import { Route as MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRouteImport } from './routes/_marketing/zh-cn/library/competitive-analysis/competitor-traffic-estimates'
@@ -932,6 +936,18 @@ const MarketingSeoReportRTokenRoute =
     path: '/seo-report/r/$token',
     getParentRoute: () => MarketingRoute,
   } as any)
+const MarketingZhCnCareersIndexRoute =
+  MarketingZhCnCareersIndexRouteImport.update({
+    id: '/zh-cn/careers/',
+    path: '/zh-cn/careers/',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnCareersHeadOfSeoAndEducationRoute =
+  MarketingZhCnCareersHeadOfSeoAndEducationRouteImport.update({
+    id: '/zh-cn/careers/head-of-seo-and-education',
+    path: '/zh-cn/careers/head-of-seo-and-education',
+    getParentRoute: () => MarketingRoute,
+  } as any)
 const MarketingZhCnFeaturesIndexRoute =
   MarketingZhCnFeaturesIndexRouteImport.update({
     id: '/zh-cn/features/',
@@ -1032,6 +1048,18 @@ const MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute =
   MarketingZhCnLibraryAiAgentSeoWhatToAutomateRouteImport.update({
     id: '/zh-cn/library/ai-agent-seo/what-to-automate',
     path: '/zh-cn/library/ai-agent-seo/what-to-automate',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnLibraryAiVisibilityIndexRoute =
+  MarketingZhCnLibraryAiVisibilityIndexRouteImport.update({
+    id: '/zh-cn/library/ai-visibility/',
+    path: '/zh-cn/library/ai-visibility/',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute =
+  MarketingZhCnLibraryAiVisibilityAeoPlaybookRouteImport.update({
+    id: '/zh-cn/library/ai-visibility/aeo-playbook',
+    path: '/zh-cn/library/ai-visibility/aeo-playbook',
     getParentRoute: () => MarketingRoute,
   } as any)
 const MarketingZhCnLibraryCompetitiveAnalysisIndexRoute =
@@ -1330,6 +1358,7 @@ export interface FileRoutesByFullPath {
   '/library/site-audit/seo-audit-report-template': typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   '/library/site-audit/technical-seo-audit-checklist': typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/seo-report/r/$token': typeof MarketingSeoReportRTokenRoute
+  '/zh-cn/careers/head-of-seo-and-education': typeof MarketingZhCnCareersHeadOfSeoAndEducationRoute
   '/zh-cn/features/ai-brand-visibility': typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
   '/zh-cn/features/ai-search-prompts': typeof MarketingZhCnFeaturesAiSearchPromptsRoute
   '/zh-cn/features/backlink-checker': typeof MarketingZhCnFeaturesBacklinkCheckerRoute
@@ -1347,12 +1376,14 @@ export interface FileRoutesByFullPath {
   '/library/link-building/': typeof MarketingLibraryLinkBuildingIndexRoute
   '/library/rank-tracking/': typeof MarketingLibraryRankTrackingIndexRoute
   '/library/site-audit/': typeof MarketingLibrarySiteAuditIndexRoute
+  '/zh-cn/careers/': typeof MarketingZhCnCareersIndexRoute
   '/zh-cn/features/': typeof MarketingZhCnFeaturesIndexRoute
   '/zh-cn/library/': typeof MarketingZhCnLibraryIndexRoute
   '/zh-cn/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingZhCnLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   '/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace': typeof MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
   '/zh-cn/library/ai-agent-seo/what-to-automate': typeof MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute
+  '/zh-cn/library/ai-visibility/aeo-playbook': typeof MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute
   '/zh-cn/library/competitive-analysis/backlink-gap-analysis': typeof MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute
   '/zh-cn/library/competitive-analysis/competitor-traffic-estimates': typeof MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRoute
   '/zh-cn/library/competitive-analysis/find-your-real-competitors': typeof MarketingZhCnLibraryCompetitiveAnalysisFindYourRealCompetitorsRoute
@@ -1376,6 +1407,7 @@ export interface FileRoutesByFullPath {
   '/zh-cn/library/site-audit/seo-audit-report-template': typeof MarketingZhCnLibrarySiteAuditSeoAuditReportTemplateRoute
   '/zh-cn/library/site-audit/technical-seo-audit-checklist': typeof MarketingZhCnLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/zh-cn/library/ai-agent-seo/': typeof MarketingZhCnLibraryAiAgentSeoIndexRoute
+  '/zh-cn/library/ai-visibility/': typeof MarketingZhCnLibraryAiVisibilityIndexRoute
   '/zh-cn/library/competitive-analysis/': typeof MarketingZhCnLibraryCompetitiveAnalysisIndexRoute
   '/zh-cn/library/keyword-research/': typeof MarketingZhCnLibraryKeywordResearchIndexRoute
   '/zh-cn/library/link-building/': typeof MarketingZhCnLibraryLinkBuildingIndexRoute
@@ -1505,6 +1537,7 @@ export interface FileRoutesByTo {
   '/library/site-audit/seo-audit-report-template': typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   '/library/site-audit/technical-seo-audit-checklist': typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/seo-report/r/$token': typeof MarketingSeoReportRTokenRoute
+  '/zh-cn/careers/head-of-seo-and-education': typeof MarketingZhCnCareersHeadOfSeoAndEducationRoute
   '/zh-cn/features/ai-brand-visibility': typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
   '/zh-cn/features/ai-search-prompts': typeof MarketingZhCnFeaturesAiSearchPromptsRoute
   '/zh-cn/features/backlink-checker': typeof MarketingZhCnFeaturesBacklinkCheckerRoute
@@ -1522,12 +1555,14 @@ export interface FileRoutesByTo {
   '/library/link-building': typeof MarketingLibraryLinkBuildingIndexRoute
   '/library/rank-tracking': typeof MarketingLibraryRankTrackingIndexRoute
   '/library/site-audit': typeof MarketingLibrarySiteAuditIndexRoute
+  '/zh-cn/careers': typeof MarketingZhCnCareersIndexRoute
   '/zh-cn/features': typeof MarketingZhCnFeaturesIndexRoute
   '/zh-cn/library': typeof MarketingZhCnLibraryIndexRoute
   '/zh-cn/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingZhCnLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   '/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace': typeof MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
   '/zh-cn/library/ai-agent-seo/what-to-automate': typeof MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute
+  '/zh-cn/library/ai-visibility/aeo-playbook': typeof MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute
   '/zh-cn/library/competitive-analysis/backlink-gap-analysis': typeof MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute
   '/zh-cn/library/competitive-analysis/competitor-traffic-estimates': typeof MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRoute
   '/zh-cn/library/competitive-analysis/find-your-real-competitors': typeof MarketingZhCnLibraryCompetitiveAnalysisFindYourRealCompetitorsRoute
@@ -1551,6 +1586,7 @@ export interface FileRoutesByTo {
   '/zh-cn/library/site-audit/seo-audit-report-template': typeof MarketingZhCnLibrarySiteAuditSeoAuditReportTemplateRoute
   '/zh-cn/library/site-audit/technical-seo-audit-checklist': typeof MarketingZhCnLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/zh-cn/library/ai-agent-seo': typeof MarketingZhCnLibraryAiAgentSeoIndexRoute
+  '/zh-cn/library/ai-visibility': typeof MarketingZhCnLibraryAiVisibilityIndexRoute
   '/zh-cn/library/competitive-analysis': typeof MarketingZhCnLibraryCompetitiveAnalysisIndexRoute
   '/zh-cn/library/keyword-research': typeof MarketingZhCnLibraryKeywordResearchIndexRoute
   '/zh-cn/library/link-building': typeof MarketingZhCnLibraryLinkBuildingIndexRoute
@@ -1685,6 +1721,7 @@ export interface FileRoutesById {
   '/_marketing/library/site-audit/seo-audit-report-template': typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   '/_marketing/library/site-audit/technical-seo-audit-checklist': typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/_marketing/seo-report_/r/$token': typeof MarketingSeoReportRTokenRoute
+  '/_marketing/zh-cn/careers/head-of-seo-and-education': typeof MarketingZhCnCareersHeadOfSeoAndEducationRoute
   '/_marketing/zh-cn/features/ai-brand-visibility': typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
   '/_marketing/zh-cn/features/ai-search-prompts': typeof MarketingZhCnFeaturesAiSearchPromptsRoute
   '/_marketing/zh-cn/features/backlink-checker': typeof MarketingZhCnFeaturesBacklinkCheckerRoute
@@ -1702,12 +1739,14 @@ export interface FileRoutesById {
   '/_marketing/library/link-building/': typeof MarketingLibraryLinkBuildingIndexRoute
   '/_marketing/library/rank-tracking/': typeof MarketingLibraryRankTrackingIndexRoute
   '/_marketing/library/site-audit/': typeof MarketingLibrarySiteAuditIndexRoute
+  '/_marketing/zh-cn/careers/': typeof MarketingZhCnCareersIndexRoute
   '/_marketing/zh-cn/features/': typeof MarketingZhCnFeaturesIndexRoute
   '/_marketing/zh-cn/library/': typeof MarketingZhCnLibraryIndexRoute
   '/_marketing/zh-cn/library/ai-agent-seo/human-in-the-loop-content': typeof MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRoute
   '/_marketing/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant': typeof MarketingZhCnLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   '/_marketing/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace': typeof MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
   '/_marketing/zh-cn/library/ai-agent-seo/what-to-automate': typeof MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute
+  '/_marketing/zh-cn/library/ai-visibility/aeo-playbook': typeof MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute
   '/_marketing/zh-cn/library/competitive-analysis/backlink-gap-analysis': typeof MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute
   '/_marketing/zh-cn/library/competitive-analysis/competitor-traffic-estimates': typeof MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRoute
   '/_marketing/zh-cn/library/competitive-analysis/find-your-real-competitors': typeof MarketingZhCnLibraryCompetitiveAnalysisFindYourRealCompetitorsRoute
@@ -1731,6 +1770,7 @@ export interface FileRoutesById {
   '/_marketing/zh-cn/library/site-audit/seo-audit-report-template': typeof MarketingZhCnLibrarySiteAuditSeoAuditReportTemplateRoute
   '/_marketing/zh-cn/library/site-audit/technical-seo-audit-checklist': typeof MarketingZhCnLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   '/_marketing/zh-cn/library/ai-agent-seo/': typeof MarketingZhCnLibraryAiAgentSeoIndexRoute
+  '/_marketing/zh-cn/library/ai-visibility/': typeof MarketingZhCnLibraryAiVisibilityIndexRoute
   '/_marketing/zh-cn/library/competitive-analysis/': typeof MarketingZhCnLibraryCompetitiveAnalysisIndexRoute
   '/_marketing/zh-cn/library/keyword-research/': typeof MarketingZhCnLibraryKeywordResearchIndexRoute
   '/_marketing/zh-cn/library/link-building/': typeof MarketingZhCnLibraryLinkBuildingIndexRoute
@@ -1864,6 +1904,7 @@ export interface FileRouteTypes {
     | '/library/site-audit/seo-audit-report-template'
     | '/library/site-audit/technical-seo-audit-checklist'
     | '/seo-report/r/$token'
+    | '/zh-cn/careers/head-of-seo-and-education'
     | '/zh-cn/features/ai-brand-visibility'
     | '/zh-cn/features/ai-search-prompts'
     | '/zh-cn/features/backlink-checker'
@@ -1881,12 +1922,14 @@ export interface FileRouteTypes {
     | '/library/link-building/'
     | '/library/rank-tracking/'
     | '/library/site-audit/'
+    | '/zh-cn/careers/'
     | '/zh-cn/features/'
     | '/zh-cn/library/'
     | '/zh-cn/library/ai-agent-seo/human-in-the-loop-content'
     | '/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant'
     | '/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace'
     | '/zh-cn/library/ai-agent-seo/what-to-automate'
+    | '/zh-cn/library/ai-visibility/aeo-playbook'
     | '/zh-cn/library/competitive-analysis/backlink-gap-analysis'
     | '/zh-cn/library/competitive-analysis/competitor-traffic-estimates'
     | '/zh-cn/library/competitive-analysis/find-your-real-competitors'
@@ -1910,6 +1953,7 @@ export interface FileRouteTypes {
     | '/zh-cn/library/site-audit/seo-audit-report-template'
     | '/zh-cn/library/site-audit/technical-seo-audit-checklist'
     | '/zh-cn/library/ai-agent-seo/'
+    | '/zh-cn/library/ai-visibility/'
     | '/zh-cn/library/competitive-analysis/'
     | '/zh-cn/library/keyword-research/'
     | '/zh-cn/library/link-building/'
@@ -2039,6 +2083,7 @@ export interface FileRouteTypes {
     | '/library/site-audit/seo-audit-report-template'
     | '/library/site-audit/technical-seo-audit-checklist'
     | '/seo-report/r/$token'
+    | '/zh-cn/careers/head-of-seo-and-education'
     | '/zh-cn/features/ai-brand-visibility'
     | '/zh-cn/features/ai-search-prompts'
     | '/zh-cn/features/backlink-checker'
@@ -2056,12 +2101,14 @@ export interface FileRouteTypes {
     | '/library/link-building'
     | '/library/rank-tracking'
     | '/library/site-audit'
+    | '/zh-cn/careers'
     | '/zh-cn/features'
     | '/zh-cn/library'
     | '/zh-cn/library/ai-agent-seo/human-in-the-loop-content'
     | '/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant'
     | '/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace'
     | '/zh-cn/library/ai-agent-seo/what-to-automate'
+    | '/zh-cn/library/ai-visibility/aeo-playbook'
     | '/zh-cn/library/competitive-analysis/backlink-gap-analysis'
     | '/zh-cn/library/competitive-analysis/competitor-traffic-estimates'
     | '/zh-cn/library/competitive-analysis/find-your-real-competitors'
@@ -2085,6 +2132,7 @@ export interface FileRouteTypes {
     | '/zh-cn/library/site-audit/seo-audit-report-template'
     | '/zh-cn/library/site-audit/technical-seo-audit-checklist'
     | '/zh-cn/library/ai-agent-seo'
+    | '/zh-cn/library/ai-visibility'
     | '/zh-cn/library/competitive-analysis'
     | '/zh-cn/library/keyword-research'
     | '/zh-cn/library/link-building'
@@ -2218,6 +2266,7 @@ export interface FileRouteTypes {
     | '/_marketing/library/site-audit/seo-audit-report-template'
     | '/_marketing/library/site-audit/technical-seo-audit-checklist'
     | '/_marketing/seo-report_/r/$token'
+    | '/_marketing/zh-cn/careers/head-of-seo-and-education'
     | '/_marketing/zh-cn/features/ai-brand-visibility'
     | '/_marketing/zh-cn/features/ai-search-prompts'
     | '/_marketing/zh-cn/features/backlink-checker'
@@ -2235,12 +2284,14 @@ export interface FileRouteTypes {
     | '/_marketing/library/link-building/'
     | '/_marketing/library/rank-tracking/'
     | '/_marketing/library/site-audit/'
+    | '/_marketing/zh-cn/careers/'
     | '/_marketing/zh-cn/features/'
     | '/_marketing/zh-cn/library/'
     | '/_marketing/zh-cn/library/ai-agent-seo/human-in-the-loop-content'
     | '/_marketing/zh-cn/library/ai-agent-seo/run-seo-from-your-ai-assistant'
     | '/_marketing/zh-cn/library/ai-agent-seo/skills-memory-and-the-trace'
     | '/_marketing/zh-cn/library/ai-agent-seo/what-to-automate'
+    | '/_marketing/zh-cn/library/ai-visibility/aeo-playbook'
     | '/_marketing/zh-cn/library/competitive-analysis/backlink-gap-analysis'
     | '/_marketing/zh-cn/library/competitive-analysis/competitor-traffic-estimates'
     | '/_marketing/zh-cn/library/competitive-analysis/find-your-real-competitors'
@@ -2264,6 +2315,7 @@ export interface FileRouteTypes {
     | '/_marketing/zh-cn/library/site-audit/seo-audit-report-template'
     | '/_marketing/zh-cn/library/site-audit/technical-seo-audit-checklist'
     | '/_marketing/zh-cn/library/ai-agent-seo/'
+    | '/_marketing/zh-cn/library/ai-visibility/'
     | '/_marketing/zh-cn/library/competitive-analysis/'
     | '/_marketing/zh-cn/library/keyword-research/'
     | '/_marketing/zh-cn/library/link-building/'
@@ -3233,6 +3285,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingSeoReportRTokenRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_marketing/zh-cn/careers/': {
+      id: '/_marketing/zh-cn/careers/'
+      path: '/zh-cn/careers'
+      fullPath: '/zh-cn/careers/'
+      preLoaderRoute: typeof MarketingZhCnCareersIndexRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/careers/head-of-seo-and-education': {
+      id: '/_marketing/zh-cn/careers/head-of-seo-and-education'
+      path: '/zh-cn/careers/head-of-seo-and-education'
+      fullPath: '/zh-cn/careers/head-of-seo-and-education'
+      preLoaderRoute: typeof MarketingZhCnCareersHeadOfSeoAndEducationRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/_marketing/zh-cn/features/': {
       id: '/_marketing/zh-cn/features/'
       path: '/zh-cn/features'
@@ -3350,6 +3416,20 @@ declare module '@tanstack/react-router' {
       path: '/zh-cn/library/ai-agent-seo/what-to-automate'
       fullPath: '/zh-cn/library/ai-agent-seo/what-to-automate'
       preLoaderRoute: typeof MarketingZhCnLibraryAiAgentSeoWhatToAutomateRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/library/ai-visibility/': {
+      id: '/_marketing/zh-cn/library/ai-visibility/'
+      path: '/zh-cn/library/ai-visibility'
+      fullPath: '/zh-cn/library/ai-visibility/'
+      preLoaderRoute: typeof MarketingZhCnLibraryAiVisibilityIndexRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/library/ai-visibility/aeo-playbook': {
+      id: '/_marketing/zh-cn/library/ai-visibility/aeo-playbook'
+      path: '/zh-cn/library/ai-visibility/aeo-playbook'
+      fullPath: '/zh-cn/library/ai-visibility/aeo-playbook'
+      preLoaderRoute: typeof MarketingZhCnLibraryAiVisibilityAeoPlaybookRouteImport
       parentRoute: typeof MarketingRoute
     }
     '/_marketing/zh-cn/library/competitive-analysis/': {
@@ -3654,6 +3734,7 @@ interface MarketingRouteChildren {
   MarketingLibrarySiteAuditSeoAuditReportTemplateRoute: typeof MarketingLibrarySiteAuditSeoAuditReportTemplateRoute
   MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute: typeof MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   MarketingSeoReportRTokenRoute: typeof MarketingSeoReportRTokenRoute
+  MarketingZhCnCareersHeadOfSeoAndEducationRoute: typeof MarketingZhCnCareersHeadOfSeoAndEducationRoute
   MarketingZhCnFeaturesAiBrandVisibilityRoute: typeof MarketingZhCnFeaturesAiBrandVisibilityRoute
   MarketingZhCnFeaturesAiSearchPromptsRoute: typeof MarketingZhCnFeaturesAiSearchPromptsRoute
   MarketingZhCnFeaturesBacklinkCheckerRoute: typeof MarketingZhCnFeaturesBacklinkCheckerRoute
@@ -3671,12 +3752,14 @@ interface MarketingRouteChildren {
   MarketingLibraryLinkBuildingIndexRoute: typeof MarketingLibraryLinkBuildingIndexRoute
   MarketingLibraryRankTrackingIndexRoute: typeof MarketingLibraryRankTrackingIndexRoute
   MarketingLibrarySiteAuditIndexRoute: typeof MarketingLibrarySiteAuditIndexRoute
+  MarketingZhCnCareersIndexRoute: typeof MarketingZhCnCareersIndexRoute
   MarketingZhCnFeaturesIndexRoute: typeof MarketingZhCnFeaturesIndexRoute
   MarketingZhCnLibraryIndexRoute: typeof MarketingZhCnLibraryIndexRoute
   MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRoute: typeof MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRoute
   MarketingZhCnLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute: typeof MarketingZhCnLibraryAiAgentSeoRunSeoFromYourAiAssistantRoute
   MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute: typeof MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute
   MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute: typeof MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute
+  MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute: typeof MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute
   MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute: typeof MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute
   MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRoute: typeof MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRoute
   MarketingZhCnLibraryCompetitiveAnalysisFindYourRealCompetitorsRoute: typeof MarketingZhCnLibraryCompetitiveAnalysisFindYourRealCompetitorsRoute
@@ -3700,6 +3783,7 @@ interface MarketingRouteChildren {
   MarketingZhCnLibrarySiteAuditSeoAuditReportTemplateRoute: typeof MarketingZhCnLibrarySiteAuditSeoAuditReportTemplateRoute
   MarketingZhCnLibrarySiteAuditTechnicalSeoAuditChecklistRoute: typeof MarketingZhCnLibrarySiteAuditTechnicalSeoAuditChecklistRoute
   MarketingZhCnLibraryAiAgentSeoIndexRoute: typeof MarketingZhCnLibraryAiAgentSeoIndexRoute
+  MarketingZhCnLibraryAiVisibilityIndexRoute: typeof MarketingZhCnLibraryAiVisibilityIndexRoute
   MarketingZhCnLibraryCompetitiveAnalysisIndexRoute: typeof MarketingZhCnLibraryCompetitiveAnalysisIndexRoute
   MarketingZhCnLibraryKeywordResearchIndexRoute: typeof MarketingZhCnLibraryKeywordResearchIndexRoute
   MarketingZhCnLibraryLinkBuildingIndexRoute: typeof MarketingZhCnLibraryLinkBuildingIndexRoute
@@ -3833,6 +3917,8 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute:
     MarketingLibrarySiteAuditTechnicalSeoAuditChecklistRoute,
   MarketingSeoReportRTokenRoute: MarketingSeoReportRTokenRoute,
+  MarketingZhCnCareersHeadOfSeoAndEducationRoute:
+    MarketingZhCnCareersHeadOfSeoAndEducationRoute,
   MarketingZhCnFeaturesAiBrandVisibilityRoute:
     MarketingZhCnFeaturesAiBrandVisibilityRoute,
   MarketingZhCnFeaturesAiSearchPromptsRoute:
@@ -3862,6 +3948,7 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingLibraryRankTrackingIndexRoute:
     MarketingLibraryRankTrackingIndexRoute,
   MarketingLibrarySiteAuditIndexRoute: MarketingLibrarySiteAuditIndexRoute,
+  MarketingZhCnCareersIndexRoute: MarketingZhCnCareersIndexRoute,
   MarketingZhCnFeaturesIndexRoute: MarketingZhCnFeaturesIndexRoute,
   MarketingZhCnLibraryIndexRoute: MarketingZhCnLibraryIndexRoute,
   MarketingZhCnLibraryAiAgentSeoHumanInTheLoopContentRoute:
@@ -3872,6 +3959,8 @@ const MarketingRouteChildren: MarketingRouteChildren = {
     MarketingZhCnLibraryAiAgentSeoSkillsMemoryAndTheTraceRoute,
   MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute:
     MarketingZhCnLibraryAiAgentSeoWhatToAutomateRoute,
+  MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute:
+    MarketingZhCnLibraryAiVisibilityAeoPlaybookRoute,
   MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute:
     MarketingZhCnLibraryCompetitiveAnalysisBacklinkGapAnalysisRoute,
   MarketingZhCnLibraryCompetitiveAnalysisCompetitorTrafficEstimatesRoute:
@@ -3918,6 +4007,8 @@ const MarketingRouteChildren: MarketingRouteChildren = {
     MarketingZhCnLibrarySiteAuditTechnicalSeoAuditChecklistRoute,
   MarketingZhCnLibraryAiAgentSeoIndexRoute:
     MarketingZhCnLibraryAiAgentSeoIndexRoute,
+  MarketingZhCnLibraryAiVisibilityIndexRoute:
+    MarketingZhCnLibraryAiVisibilityIndexRoute,
   MarketingZhCnLibraryCompetitiveAnalysisIndexRoute:
     MarketingZhCnLibraryCompetitiveAnalysisIndexRoute,
   MarketingZhCnLibraryKeywordResearchIndexRoute:

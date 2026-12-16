@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { buildBreadcrumbJsonLd, buildPageSeo } from "@/lib/seo";
+import { buildBreadcrumbJsonLd, buildPageSeo, pageAlternates } from "@/lib/seo";
 import { aiVisibilityStrategies } from "@/lib/strategy-libraries";
 
 const PATH = "/library/ai-visibility";
@@ -20,6 +20,7 @@ export const Route = createFileRoute("/_marketing/library/ai-visibility/")({
         "Strategies for getting your brand named, cited and recommended by ChatGPT, Claude, Gemini, Perplexity and Google's AI answers, each with a workflow and an OpenSEO MCP prompt.",
       path: PATH,
       titleSuffix: "OpenSEO",
+      alternates: pageAlternates(PATH),
     }),
   component: AiVisibilityLibraryPage,
 });

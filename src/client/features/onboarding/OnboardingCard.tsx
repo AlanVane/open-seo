@@ -39,7 +39,7 @@ export function OnboardingCard({
           ))}
         </nav>
         <p className="o-ob-count" aria-hidden>
-          Step {step} of {steps.length}
+          {t("onboarding.stepOf", { step, total: steps.length })}
         </p>
         {children}
       </Panel>

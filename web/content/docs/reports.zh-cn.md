@@ -9,7 +9,7 @@ description: "找到 agent 保存的报告，用链接分享，导出 PDF，并�
 
 在项目侧栏的 AI Tools 下打开 **Reports**。它列出最近的 100 份报告，包括每份是谁做的（比如 "Ben · Claude Code"）、遵循的技能或模板、上次更新时间。
 
-应用里没有写报告的按钮。agent 用 `save_report` 工具创建报告，通常在 [SEO Audit](/docs/skills/seo-audit) 这类技能结束时。要一份报告，可以让它跑一次工作流（"audit badseo.dev"），或让它把研究结果保存成报告。应用内助手 SAM 只在对话里回答，不保存报告。
+应用里没有写报告的按钮。agent 用 `save_report` 工具创建报告，通常在 [SEO Audit](/docs/skills/seo-audit) 这类技能结束时。要一份报告，可以让它跑一次工作流（"audit badseo.dev"），或让它把研究结果保存成报告。
 
 打开报告阅读。报告上方的按钮可以全屏打开（用 **Exit** 或 Esc 退出）或在新标签页打开。
 

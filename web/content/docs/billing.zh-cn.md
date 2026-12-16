@@ -17,7 +17,7 @@ description: "每个套餐包含什么、什么消耗额度，以及在托管版
 注册不需要信用卡。付费套餐额外有：
 
 - 排名检查。免费套餐可以建跟踪器，但不升级就不跑检查。
-- Prompt Research、Prompt Explorer 和 Brand Lookup。
+- Prompt Research 和 Prompt Explorer。
 - 站点审计最多 10,000 页，而不是 50 页。
 - 购买额外额度和自动充值。
 
@@ -70,7 +70,7 @@ description: "每个套餐包含什么、什么消耗额度，以及在托管版
 ## 用量和发票
 
 - **Usage** 显示你组织最近 30 天的花费，按天、按功能、按项目。
-- **Invoices** 列出最近 12 张发票，每张可下载 **PDF**。更早的在 **Manage subscription** 里。打开 **Email me a receipt for each invoice**，Stripe 会在每次付款后把收据发到你的账单邮箱。
+- **Invoices** 列出最近 12 张发票，每张可下载 **PDF**。更早的在 **Manage subscription** 里。新组织默认会收到邮件收据。用 **Email me a receipt for each invoice** 选择是否让 Stripe 在每次付款后向你的账单邮箱发送收据。
 
 结账时填公司名、税号和账单地址，它们会出现在发票上。要改发票上的信息，发邮件到 [support@openseo.so](mailto:support@openseo.so)。
 

@@ -1,8 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Seg } from "@/client/components/optic";
+import { useT } from "@/client/i18n/I18nProvider";
 import { setCurrency } from "@/serverFunctions/currency";
-import { Currency, CURRENCY_NAMES } from "@/shared/currency";
+import { Currency } from "@/shared/currency";
+import type { MessageKey } from "@/shared/i18n/messages";
 import { currencyQueryOptions } from "./currencyQueries";
 import { Row } from "./optic/layout";
 
@@ -12,7 +14,14 @@ const CURRENCY_OPTIONS = [
   { value: Currency.Gbp, label: "GBP" },
 ];
 
+const CURRENCY_NAME_KEYS: Record<Currency, MessageKey> = {
+  [Currency.Usd]: "settings.currency.usd",
+  [Currency.Eur]: "settings.currency.eur",
+  [Currency.Gbp]: "settings.currency.gbp",
+};
+
 export function CurrencySetting() {
+  const t = useT();
   const queryClient = useQueryClient();
   const query = useQuery(currencyQueryOptions());
   const save = useMutation({
@@ -22,16 +31,20 @@ export function CurrencySetting() {
       await queryClient.invalidateQueries({
         queryKey: currencyQueryOptions().queryKey,
       });
-      toast.success(`CPC now shows in ${CURRENCY_NAMES[currency]}`);
+      toast.success(
+        t("settings.currencySaved", {
+          currency: t(CURRENCY_NAME_KEYS[currency]),
+        }),
+      );
     },
-    onError: () => toast.error("We couldn't save your currency."),
+    onError: () => toast.error(t("settings.currencySaveError")),
   });
 
   return (
-    <Row label="Currency">
+    <Row label={t("settings.currency")}>
       {query.data ? (
         <Seg
-          label="Currency"
+          label={t("settings.currency")}
           options={CURRENCY_OPTIONS.map((option) => ({
             ...option,
             disabled: save.isPending,

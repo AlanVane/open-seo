@@ -39,7 +39,7 @@ export function PlanPageAccountMenu({ email }: { email: string | undefined }) {
           <DropdownMenuGroup>
             <DropdownMenuLabel className="truncate" data-ph-mask>
               <span className="block text-xs font-normal text-(--o-ink-3)">
-                Signed in as
+                {t("billing.signedInAs")}
               </span>
               {email}
             </DropdownMenuLabel>
