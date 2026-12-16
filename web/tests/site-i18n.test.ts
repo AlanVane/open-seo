@@ -27,7 +27,9 @@ describe("localeHref", () => {
 
 describe("isTranslatedPage", () => {
   test("counts a page inside a translated tree as translated", () => {
+    expect(isTranslatedPage("/library")).toBe(true);
     expect(isTranslatedPage("/library/keyword-research")).toBe(true);
+    expect(isTranslatedPage("/library/ai-visibility/aeo-playbook")).toBe(false);
     expect(isTranslatedPage("/blogs/a-post")).toBe(true);
     expect(isTranslatedPage("/blog")).toBe(false);
   });

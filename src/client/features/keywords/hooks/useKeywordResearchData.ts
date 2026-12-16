@@ -19,6 +19,7 @@ import type {
   ResultLimit,
 } from "@/client/features/keywords/keywordResearchTypes";
 import type { SearchHistoryInput } from "@/client/hooks/useSearchHistory";
+import { LOCATIONS } from "@/shared/keyword-locations";
 
 type KeywordResearchRequestInput = {
   projectId: string;
@@ -244,12 +245,15 @@ export function useKeywordResearchData(
     if (historyKey.current === queryKeyString) return;
     historyKey.current = queryKeyString;
 
+    const locale = getClientLocale();
     addSearch({
       keyword: request.keywords.join(", "),
       locationCode: displayedLocationCode,
       locationName: request.locationName
         ? formatLocationLabel(request.locationName)
-        : localizedLocationName(displayedLocationCode, getClientLocale()),
+        : locale === "en"
+          ? LOCATIONS[displayedLocationCode] || "Unknown"
+          : localizedLocationName(displayedLocationCode, locale),
       localLocationName: request.locationName,
       mode: request.mode,
       kLimit: request.resultLimit,

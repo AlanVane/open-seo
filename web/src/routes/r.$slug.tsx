@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { getLinkGate, unlockLinkGate } from "@/lib/link-gate.functions";
 import { postIdFromLink } from "@/lib/x-post-link";
-import "@/components/landing-page.css";
+import "@/components/landing/landing-page.css";
 import "@/components/link-gate.css";
 
 /**
