@@ -4,7 +4,7 @@ import { projectsQueryOptions } from "@/client/features/projects/projectQueries"
 import { ProjectWebsiteSetup } from "@/client/features/projects/ProjectWebsiteSetup";
 import { QueryError } from "@/client/components/QueryState";
 import { useT } from "@/client/i18n/I18nProvider";
-import { GateFrame } from "./GateFrame";
+import { GateFrame, GateLoading } from "./GateFrame";
 
 export function ProjectWebsiteGate({
   projectId,
@@ -16,7 +16,7 @@ export function ProjectWebsiteGate({
   const t = useT();
   const query = useQuery(projectsQueryOptions());
   // Nothing while it loads: the page or the setup screen follows in a moment.
-  if (query.isPending) return null;
+  if (query.isPending) return <GateLoading />;
   if (query.isError)
     return (
       <QueryError

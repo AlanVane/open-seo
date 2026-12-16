@@ -28,7 +28,9 @@ export const en = {
   "audit.launch.optionsTitle": "Audit options",
   "audit.launch.lighthouse": "Lighthouse checks",
   "audit.launch.lighthouseHelp":
-    "Speed, accessibility and SEO scores for up to 10 pages, one of each page type, on mobile and desktop.",
+    "Speed, accessibility and SEO scores for up to 10 pages on mobile and desktop.",
+  "audit.launch.lighthouseConnect":
+    "Connect DataForSEO to run Lighthouse checks.",
   "audit.launch.render": "Render JavaScript",
   "audit.launch.renderHelp":
     "Loads each page in a browser before checking it, for sites that build their pages with JavaScript. Slower.",
@@ -86,6 +88,8 @@ export const en = {
   "audit.launch.started": "Audit started!",
   "audit.launch.startFailed": "Failed to start audit",
   "audit.launch.deleted": "Audit deleted",
+  "audit.launch.scheduledRunning": "A scheduled audit is running.",
+  "audit.launch.viewAudit": "View audit",
   "audit.render.cost": "Costs up to {cost}.",
   "audit.render.note":
     "Sites that block our browser need an advanced renderer. If the cost is higher than expected, it will stop.",
@@ -122,7 +126,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "audit.launch.optionsTitle": "审计选项",
   "audit.launch.lighthouse": "Lighthouse 检查",
   "audit.launch.lighthouseHelp":
-    "为最多 10 个页面（每种页面类型一个）在移动端和桌面端检查速度、无障碍和 SEO 评分。",
+    "为最多 10 个页面在移动端和桌面端检查速度、无障碍和 SEO 评分。",
+  "audit.launch.lighthouseConnect": "连接 DataForSEO 以运行 Lighthouse 检查。",
   "audit.launch.render": "渲染 JavaScript",
   "audit.launch.renderHelp":
     "检查前在浏览器中加载每个页面，适用于用 JavaScript 构建页面的网站。速度较慢。",
@@ -175,6 +180,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "audit.launch.started": "审计已开始！",
   "audit.launch.startFailed": "无法开始审计",
   "audit.launch.deleted": "审计已删除",
+  "audit.launch.scheduledRunning": "计划审计正在运行。",
+  "audit.launch.viewAudit": "查看审计",
   "audit.render.cost": "最多消耗 {cost}。",
   "audit.render.note":
     "拦截我们浏览器的网站需要高级渲染器。如果费用高于预期，审计会停止。",

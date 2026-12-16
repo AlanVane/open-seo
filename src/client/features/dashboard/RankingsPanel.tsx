@@ -1,3 +1,4 @@
+import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
 import { useQuery } from "@tanstack/react-query";
 import { sort } from "remeda";
 import {
@@ -10,7 +11,7 @@ import { cn } from "cn";
 import { fmtInt } from "@/client/components/optic";
 import {
   getLatestRankResults,
-  getRankTrackingConfigSummaries,
+  type getRankTrackingConfigSummaries,
 } from "@/serverFunctions/rank-tracking";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
 import {
@@ -117,15 +118,6 @@ function summarise(
   };
 }
 
-/** The project's trackers. The dashboard waits for it before showing the
- *  overview, since it decides whether this panel takes a grid cell. */
-export function rankSummariesQueryOptions(projectId: string) {
-  return {
-    queryKey: ["rankTrackingConfigSummaries", projectId],
-    queryFn: () => getRankTrackingConfigSummaries({ data: { projectId } }),
-  };
-}
-
 /**
  * Rank tracking at a glance: how many tracked keywords sit in the top 3 and
  * top 10 against a week earlier, and the biggest moves. Shown only once a site
@@ -224,9 +216,6 @@ export function RankingsPanel({
         </div>
       ) : !summary.checked ? (
         <div className="o-msg o-compact o-dash-fill">
-          <span className="o-ic">
-            <TrendUpIcon aria-hidden />
-          </span>
           <h3>{t("dashboard.rankings.waiting")}</h3>
           <p>
             {t("dashboard.rankings.waitingBody", {

@@ -5,11 +5,11 @@ import type { ContextAuthor } from "@/types/schemas/projectContext";
 
 const AUTHOR_KEYS: Record<ContextAuthor, MessageKey> = {
   user: "context.author.user",
-  sam: "context.author.sam",
+  agent: "context.author.agent",
   mcp: "context.author.mcp",
 };
 
-/** "Updated by Sam · 2 hours ago": who last wrote a piece of context. */
+/** "Updated by you · 2 hours ago": who last wrote a piece of context. */
 export function provenance(by: ContextAuthor, at?: string): string {
   const t = getClientT();
   const author = t(AUTHOR_KEYS[by]);

@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- the saved-keywords panel and its empty-filter hint share one page state */
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {

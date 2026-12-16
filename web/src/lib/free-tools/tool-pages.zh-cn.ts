@@ -551,7 +551,7 @@ const seoReport: FreeToolPageCopy = {
     {
       question: "数据从哪来？",
       answer:
-        "搜索量、关键词难度和 Google 结果来自 DataForSEO，和 OpenSEO 用的是同一个源。报告覆盖美国的 Google，用英文写。每个数字都是估算。",
+        "搜索量、关键词难度和 Google 结果来自 DataForSEO，和 OpenSEO 用的是同一个源。选择目标国家/地区即可查看当地人们在搜什么；表单会显示关键词使用的语言。每个数字都是估算。",
     },
     {
       question: "谁写的？",
@@ -560,7 +560,8 @@ const seoReport: FreeToolPageCopy = {
     },
     {
       question: "能要几份报告？",
-      answer: "每个邮箱地址一天一份。最近已有报告的网站会收到那份报告的链接。",
+      answer:
+        "每个邮箱地址一天一份。如果同一网站和同一国家/地区在过去 30 天内已经生成过报告，我们会把那份报告的链接发给你。",
     },
     {
       question: "能让我的网站不参与吗？",

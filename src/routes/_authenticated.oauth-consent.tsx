@@ -3,12 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { CheckIcon, UserIcon } from "@phosphor-icons/react";
 import { useEffect, useState } from "react";
 import { signOutAndRedirect, useSession } from "@/lib/auth-client";
+import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { clearLastProjectId } from "@/client/lib/active-project";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { QueryState } from "@/client/components/QueryState";
 import { cn } from "cn";
-import { Btn, btnClass, Spinner } from "@/client/components/optic";
+import { Btn, btnClass, CopyButton, Spinner } from "@/client/components/optic";
 import {
   Select,
   SelectContent,
@@ -17,9 +18,13 @@ import {
   SelectValue,
 } from "@/client/components/ui/select";
 import { AuthPageCard } from "@/client/features/auth/AuthPage";
+import { getAgentStarterPrompt } from "@/client/features/ai-mcp/agentStarterPrompt";
 import { Note } from "@/client/features/settings/optic/layout";
 import { organizationContextQueryOptions } from "@/client/features/team/organizationQueries";
-import { getMcpConsentRequest } from "@/serverFunctions/mcp-connections";
+import {
+  getMcpConsentPrompt,
+  getMcpConsentRequest,
+} from "@/serverFunctions/mcp-connections";
 import { switchOrganization } from "@/serverFunctions/organization";
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -76,7 +81,7 @@ function ConsentRequest({
   request,
 }: {
   query: string;
-  request: { clientName?: string; redirectUri: string };
+  request: Awaited<ReturnType<typeof getMcpConsentRequest>>;
 }) {
   const t = useT();
   const { data: session } = useSession();
@@ -90,6 +95,28 @@ function ConsentRequest({
   );
   const [error, setError] = useState<string | null>(null);
   const [appRedirectUrl, setAppRedirectUrl] = useState<string | null>(null);
+  const { data: experiment } = useQuery({
+    queryKey: ["mcpConsentPrompt", session?.user.id],
+    queryFn: () => getMcpConsentPrompt(),
+    enabled:
+      request.hasMcpScope &&
+      isHostedClientAuthMode() &&
+      Boolean(session?.user.id),
+    retry: false,
+    gcTime: 0,
+  });
+  const showPrompt =
+    !request.hasMcpScope || pendingAction || appRedirectUrl || error
+      ? undefined
+      : experiment?.showPrompt;
+
+  useEffect(() => {
+    if (showPrompt !== undefined) {
+      captureClientEvent("mcp:consent_prompt_exposure", {
+        prompt_shown: showPrompt,
+      });
+    }
+  }, [showPrompt]);
 
   // The grant binds to the session's active workspace when Allow is clicked,
   // so switching here is the same switch as the account menu's and carries
@@ -151,6 +178,7 @@ function ConsentRequest({
       title={t("auth.consent.requestTitle", {
         client: request.clientName ?? t("auth.consent.thisApp"),
       })}
+      footer={showPrompt ? <ConsentStarterPrompt /> : null}
     >
       <div className="flex items-center gap-3">
         <div className="o-auth-avatar">
@@ -273,5 +301,25 @@ function ConsentRequest({
         </div>
       )}
     </AuthPageCard>
+  );
+}
+
+function ConsentStarterPrompt() {
+  const t = useT();
+  const { question, prompt } = getAgentStarterPrompt(null);
+  return (
+    <div className="o-consent-prompt">
+      <div className="flex flex-wrap items-center justify-between gap-x-1">
+        {t("auth.consent.starterPromptIntro")}
+        <CopyButton
+          variant="quiet"
+          value={`${prompt} ${t("auth.consent.starterPromptFollowUp")}`}
+          label={t("auth.consent.copyPrompt")}
+          successMessage={t("auth.consent.promptCopied")}
+          onCopy={() => captureClientEvent("mcp:consent_prompt_copy")}
+        />
+      </div>
+      <p>{question}</p>
+    </div>
   );
 }

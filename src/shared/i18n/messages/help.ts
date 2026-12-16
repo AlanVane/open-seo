@@ -15,11 +15,11 @@ export const en = {
   "help.cfVariablesAfter": "and add a new secret named",
   "help.orTerminal": "Or set the same secret from your terminal:",
   "help.openrouter.title": "Set up your OpenRouter API key",
-  "help.openrouter.introBefore": "OpenSEO needs the",
+  "help.openrouter.introBefore": "Set",
   "help.openrouter.introAfter":
-    "secret before AI features like SAM, the in-app SEO agent, can run. It is optional — everything else in OpenSEO works without it.",
+    "to let OpenSEO research your website and suggest prompts for AI visibility. Other features work without it.",
   "help.openrouter.everyAppIntro":
-    "SAM, prompt suggestions and website research run on OpenRouter. On Every App the gateway holds the key once, for every app.",
+    "Prompt suggestions and website research run on OpenRouter. On Every App the gateway holds the key once, for every app.",
   "help.openrouter.accountBefore": "Create an account at",
   "help.openrouter.accountAfter":
     "and add credits (pay-as-you-go, like DataForSEO).",
@@ -83,11 +83,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   "help.cfVariablesAfter": "，添加一个新的密钥，名称为",
   "help.orTerminal": "或在终端中设置同一个密钥：",
   "help.openrouter.title": "设置 OpenRouter API 密钥",
-  "help.openrouter.introBefore": "OpenSEO 需要",
+  "help.openrouter.introBefore": "把",
   "help.openrouter.introAfter":
-    "密钥才能运行 SAM 等 AI 功能。它是可选的——OpenSEO 的其他功能无需它也能正常工作。",
+    "设置为密钥，即可让 OpenSEO 研究你的网站并为 AI 可见度建议提示词。其他功能无需它也能正常工作。",
   "help.openrouter.everyAppIntro":
-    "SAM、提示词建议和网站研究会使用 OpenRouter。在 Every App 上，网关会为所有应用保存一次密钥。",
+    "提示词建议和网站研究会使用 OpenRouter。在 Every App 上，网关会为所有应用保存一次密钥。",
   "help.openrouter.accountBefore": "在",
   "help.openrouter.accountAfter":
     "创建账号并充值（按量付费，和 DataForSEO 一样）。",

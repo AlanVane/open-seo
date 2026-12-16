@@ -54,6 +54,10 @@ export const en = {
   "dashboard.links.noneTitle": "No new links this week",
   "dashboard.links.noneBody": "Explore the sites already linking to you.",
   "dashboard.links.view": "View backlinks",
+  "dashboard.links.noDataTitle": "No backlink data for {domain}",
+  "dashboard.links.noDataBody":
+    "The backlink index only covers public websites. Check the address in project settings.",
+  "dashboard.links.tryAgain": "Try again",
   "dashboard.ga4.title": "Organic traffic",
   "dashboard.ga4.analytics": "Google Analytics",
   "dashboard.ga4.last28": "last 28 days",
@@ -139,6 +143,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "dashboard.links.noneTitle": "本周没有新增外链",
   "dashboard.links.noneBody": "去看看已经在链接你的站点。",
   "dashboard.links.view": "查看外链",
+  "dashboard.links.noDataTitle": "没有 {domain} 的外链数据",
+  "dashboard.links.noDataBody":
+    "外链索引只覆盖公开网站。请检查项目设置中的网址。",
+  "dashboard.links.tryAgain": "重试",
   "dashboard.ga4.title": "自然流量",
   "dashboard.ga4.analytics": "Google Analytics",
   "dashboard.ga4.last28": "最近 28 天",

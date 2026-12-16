@@ -18,6 +18,7 @@ import { useT } from "@/client/i18n/I18nProvider";
 type Props = {
   /** Hostname, for resolving relative result URLs. */
   domain: string;
+  loading?: boolean;
   rows: KeywordRow[];
   /** The currency CPC shows in. */
   money: Money;
@@ -37,6 +38,7 @@ type Props = {
  */
 export function DomainKeywordsTable({
   domain,
+  loading,
   rows,
   money,
   sortMode,
@@ -121,6 +123,8 @@ export function DomainKeywordsTable({
 
   return (
     <DataGrid
+      loading={loading ? 10 : false}
+      virtualize
       label={t("domain.table.label.keywords")}
       columns={columns}
       rows={rows}

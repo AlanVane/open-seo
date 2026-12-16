@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- authentication strings: sign-in, sign-up, OAuth consent and recovery live together */
 export const en = {
   "auth.signIn": "Sign in",
   "auth.signUp": "Sign up",
@@ -189,6 +190,11 @@ export const en = {
   "auth.consent.missingRedirect":
     "Authorization response did not include a redirect URL.",
   "auth.consent.unreachable": "We couldn't reach OpenSEO. Please try again.",
+  "auth.consent.starterPromptIntro": "After connecting, try asking",
+  "auth.consent.starterPromptFollowUp":
+    "If you don’t know which site I mean, ask me for the domain first.",
+  "auth.consent.copyPrompt": "Copy prompt",
+  "auth.consent.promptCopied": "Prompt copied",
   "auth.connect.title": "Connecting OpenSEO",
   "auth.connect.helper":
     "This takes a few seconds. You'll go back to your AI app when it's done.",
@@ -375,6 +381,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   "auth.consent.unable": "无法完成授权。",
   "auth.consent.missingRedirect": "授权响应未包含重定向 URL。",
   "auth.consent.unreachable": "无法连接 OpenSEO。请重试。",
+  "auth.consent.starterPromptIntro": "连接后，可以试着询问",
+  "auth.consent.starterPromptFollowUp":
+    "如果你不知道我指的是哪个网站，请先问我域名。",
+  "auth.consent.copyPrompt": "复制提示词",
+  "auth.consent.promptCopied": "提示词已复制",
   "auth.connect.title": "正在连接 OpenSEO",
   "auth.connect.helper": "这需要几秒钟。完成后你会回到 AI 应用。",
   "auth.connect.alreadyHave": "已经有 OpenSEO 账户？",

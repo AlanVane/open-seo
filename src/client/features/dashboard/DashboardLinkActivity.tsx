@@ -80,14 +80,8 @@ export function DashboardLinkActivity({
           </div>
         ) : unknownSite ? (
           <div className="o-msg o-compact o-dash-fill">
-            <span className="o-ic">
-              <LinkIcon aria-hidden />
-            </span>
-            <h3>No backlink data for {domain}</h3>
-            <p>
-              The backlink index only covers public websites. Check the address
-              in project settings.
-            </p>
+            <h3>{t("dashboard.links.noDataTitle", { domain })}</h3>
+            <p>{t("dashboard.links.noDataBody")}</p>
             <div className="o-actions">
               <button
                 type="button"
@@ -95,14 +89,14 @@ export function DashboardLinkActivity({
                 disabled={query.isFetching}
                 onClick={() => void query.refetch()}
               >
-                Try again
+                {t("dashboard.links.tryAgain")}
               </button>
               <Link
                 to="/p/$projectId/settings"
                 params={{ projectId }}
                 className="o-btn o-btn-quiet o-sm"
               >
-                Project settings
+                {t("projects.settings")}
               </Link>
             </div>
           </div>
@@ -171,9 +165,6 @@ export function DashboardLinkActivity({
         </div>
       ) : (
         <div className="o-msg o-compact o-dash-fill">
-          <span className="o-ic">
-            <LinkIcon aria-hidden />
-          </span>
           <h3>{t("dashboard.links.noneTitle")}</h3>
           <p>{t("dashboard.links.noneBody")}</p>
           <div className="o-actions">

@@ -218,6 +218,7 @@ export function PagesTable({
         <>
           <div data-refreshing={pagesQuery.isPlaceholderData ? "" : undefined}>
             <DataGrid
+              virtualize
               label={t("audit.pages.gridLabel")}
               columns={columns}
               rows={rows}

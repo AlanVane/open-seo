@@ -81,6 +81,11 @@ export const en = {
   "keywords.states.noDataBody":
     "We couldn't find keyword ideas for {keyword} in {location}. Try a broader phrase, another country, or the Auto keyword source in Options.",
   "keywords.states.thisLocation": "this location",
+  "keywords.states.firstMatches": "First matches",
+  "keywords.states.firstKeywordMatches": "First keyword matches",
+  "keywords.states.partialResults": "Partial results",
+  "keywords.states.checkingLocalVolume": "Checking local volume…",
+  "keywords.states.findingMoreIdeas": "Finding more ideas…",
   "keywords.save.title": "Save {count} {noun}",
   "keywords.save.confirm": "Save keywords",
   "keywords.save.body": "They go to Saved keywords in this project.",
@@ -164,6 +169,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   "keywords.states.noDataBody":
     "我们在{location}没有找到 {keyword} 的关键词灵感。试试更宽泛的词、其他国家，或在选项中使用“自动”来源。",
   "keywords.states.thisLocation": "此地区",
+  "keywords.states.firstMatches": "首批匹配",
+  "keywords.states.firstKeywordMatches": "首批关键词匹配",
+  "keywords.states.partialResults": "部分结果",
+  "keywords.states.checkingLocalVolume": "正在检查本地搜索量…",
+  "keywords.states.findingMoreIdeas": "正在查找更多灵感…",
   "keywords.save.title": "保存 {count} {noun}",
   "keywords.save.confirm": "保存关键词",
   "keywords.save.body": "它们会保存到这个项目的“已保存关键词”。",

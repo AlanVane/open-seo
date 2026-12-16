@@ -20,7 +20,7 @@ import { KeywordSuggestionReason } from "@/shared/keyword-suggestions";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { keywordSuggestionsQueryOptions } from "@/client/features/keywords/page/KeywordSuggestions";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
-import { Spinner } from "@/client/components/optic";
+import { SkeletonRows, Spinner } from "@/client/components/optic";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 import { normalizeKeyword } from "@/shared/keyword-text";
@@ -130,7 +130,10 @@ export function StartPanels({
                     q: item.keyword,
                     loc: item.locationCode,
                     locName: item.localLocationName,
-                    grp: group,
+                    grp: item.grp ?? group,
+                    mode: item.mode,
+                    kLimit: item.kLimit,
+                    cs: item.cs,
                   }}
                   replace
                 >
@@ -177,10 +180,10 @@ export function StartPanels({
             </h2>
           </div>
           {suggestionsQuery.isPending ? (
-            <div className="o-serp-wait">
-              <Spinner />
-              <p>{t("keywords.start.loadingSuggestions")}</p>
-            </div>
+            <SkeletonRows
+              label={t("keywords.start.loadingSuggestions")}
+              rows={3}
+            />
           ) : suggestionsQuery.isError ? (
             <div className="o-msg o-compact" role="alert">
               <h3>{t("keywords.start.suggestionsError")}</h3>

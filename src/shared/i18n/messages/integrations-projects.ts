@@ -57,6 +57,7 @@ export const en = {
     "Ask an organization owner or admin to change this project's connection.",
   "int.disconnectTitle": "Disconnect {provider}?",
   "int.disconnect": "Disconnect",
+  "int.connectedToast": "{provider} connected",
   "int.disconnected": "{provider} disconnected from this project.",
   "int.disconnectBody":
     "This project stops showing {provider} data. Your Google account stays linked, so you can choose the property again any time.",
@@ -228,6 +229,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "int.askAdmin": "请组织所有者或管理员更改此项目的连接。",
   "int.disconnectTitle": "断开 {provider}？",
   "int.disconnect": "断开连接",
+  "int.connectedToast": "{provider} 已连接",
   "int.disconnected": "{provider} 已从此项目断开。",
   "int.disconnectBody":
     "此项目将不再显示 {provider} 数据。你的 Google 账户仍保持关联，可随时重新选择资源。",

@@ -15,6 +15,8 @@ export const en = {
   "share.signIn": "Sign in to read this report.",
   "share.memberArchived":
     "This project is archived, so its reports are hidden. Restore {name} to read them.",
+  "share.invalidReportGrid":
+    "This report has invalid rank grid data. Ask the author to correct it and save again.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -32,4 +34,5 @@ export const zhCN: Record<keyof typeof en, string> = {
   "share.signIn": "请登录后阅读此报告。",
   "share.memberArchived":
     "此项目已归档，因此报告被隐藏。恢复 {name} 后即可阅读。",
+  "share.invalidReportGrid": "此报告的排名网格数据无效。请作者修正后重新保存。",
 };

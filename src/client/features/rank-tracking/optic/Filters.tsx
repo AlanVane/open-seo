@@ -1,13 +1,14 @@
-import { FilterChip, FilterSheet, fmtInt } from "@/client/components/optic";
 import { useMemo, useState } from "react";
-import { MinusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import { fmtCompact, RangeFilter, rangeText } from "@/client/components/optic";
 import {
-  cpcRangeFormat,
-  formatAmount,
-  fromUsd,
-  type Money,
-} from "@/client/lib/money";
+  FilterActions,
+  FilterChip,
+  FilterSheet,
+  WordFilter,
+  fmtCompact,
+  rangeText,
+} from "@/client/components/optic";
+import { formatAmount, type Money } from "@/client/lib/money";
+import { KeywordMetricFilters } from "@/client/components/KeywordMetricFilters";
 import { useMoney } from "@/client/lib/useMoney";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
 import {
@@ -185,12 +186,6 @@ export function FilterControls({
   );
 }
 
-const VOLUME_STOPS = [
-  0, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000,
-];
-const CPC_STOPS = [0, 0.25, 0.5, 1, 2, 3, 5, 8, 12, 20, 35, 50];
-const KD_STOPS = Array.from({ length: 21 }, (_, index) => index * 5);
-
 function FilterPanel({
   rows,
   values,
@@ -223,36 +218,14 @@ function FilterPanel({
       </div>
       <div className="o-filter-body">
         <div className="o-fgroup">
-          <div className="o-terms">
-            <label>
-              <span>{t("rank.filters.includeWords")}</span>
-              <span className="o-field">
-                <MagnifyingGlassIcon aria-hidden />
-                <input
-                  value={values.include}
-                  placeholder={t("rank.filters.includePlaceholder")}
-                  aria-label={t("rank.filters.includeAria")}
-                  onChange={(event) =>
-                    onChange({ include: event.target.value })
-                  }
-                />
-              </span>
-            </label>
-            <label>
-              <span>{t("rank.filters.excludeWords")}</span>
-              <span className="o-field">
-                <MinusIcon aria-hidden />
-                <input
-                  value={values.exclude}
-                  placeholder={t("rank.filters.excludePlaceholder")}
-                  aria-label={t("rank.filters.excludeAria")}
-                  onChange={(event) =>
-                    onChange({ exclude: event.target.value })
-                  }
-                />
-              </span>
-            </label>
-          </div>
+          <WordFilter
+            values={values}
+            onChange={onChange}
+            placeholders={{
+              include: t("rank.filters.includePlaceholder"),
+              exclude: t("rank.filters.excludePlaceholder"),
+            }}
+          />
         </div>
 
         {devices.includes("desktop") ? (
@@ -290,76 +263,27 @@ function FilterPanel({
           />
         ) : null}
 
-        <RangeFilter
-          title={t("rank.filters.searchVolume")}
-          stops={VOLUME_STOPS}
-          openEnded
-          data={rows.map((row) => row.searchVolume)}
-          min={values.minVolume}
-          max={values.maxVolume}
-          format={(n) => fmtCompact(n)}
-          onChange={(min, max) => onChange({ minVolume: min, maxVolume: max })}
-          presets={[
-            { label: t("rank.filters.preset.under1k"), min: "", max: "999" },
-            { label: t("rank.filters.preset.100plus"), min: "100", max: "" },
-            { label: t("rank.filters.preset.1kplus"), min: "1000", max: "" },
-            { label: t("rank.filters.preset.10kplus"), min: "10000", max: "" },
-          ]}
-        />
-        <RangeFilter
-          title={t("rank.filters.keywordDifficulty")}
-          stops={KD_STOPS}
-          data={rows.map((row) => row.keywordDifficulty)}
-          min={values.minKd}
-          max={values.maxKd}
-          format={(n) => String(n)}
-          onChange={(min, max) => onChange({ minKd: min, maxKd: max })}
-          presets={[
-            { label: t("rank.filters.preset.easy"), min: "", max: "29" },
-            { label: t("rank.filters.preset.medium"), min: "30", max: "49" },
-            { label: t("rank.filters.preset.hard"), min: "50", max: "69" },
-            { label: t("rank.filters.preset.veryHard"), min: "70", max: "" },
-          ]}
-        />
-        <RangeFilter
-          title={t("rank.filters.costPerClick")}
-          {...cpcRangeFormat(money)}
-          stops={CPC_STOPS}
-          openEnded
-          step="0.01"
-          data={rows.map((row) =>
-            row.cpc == null ? null : fromUsd(row.cpc, money),
-          )}
-          min={values.minCpc}
-          max={values.maxCpc}
-          onChange={(min, max) => onChange({ minCpc: min, maxCpc: max })}
+        <KeywordMetricFilters
+          rows={rows}
+          money={money}
+          volume={{
+            min: values.minVolume,
+            max: values.maxVolume,
+            onChange: (minVolume, maxVolume) =>
+              onChange({ minVolume, maxVolume }),
+          }}
+          values={values}
+          onChange={onChange}
         />
       </div>
-      <div className="o-filter-foot">
-        <button
-          type="button"
-          className="o-btn o-btn-quiet o-sm"
-          disabled={!hasAny}
-          onClick={() => onChange(EMPTY_FILTERS)}
-        >
-          {t("rank.filters.clearAll")}
-        </button>
-        <button
-          type="button"
-          className="o-btn o-btn-primary o-sm"
-          aria-live="polite"
-          onClick={onApply}
-        >
-          {shown === 0
-            ? t("rank.filters.noMatch")
-            : shown === rows.length
-              ? t("rank.filters.showAll", { count: fmtInt(shown) })
-              : t("rank.filters.showSome", {
-                  shown: fmtInt(shown),
-                  total: fmtInt(rows.length),
-                })}
-        </button>
-      </div>
+      <FilterActions
+        active={hasAny}
+        onClear={() => onChange(EMPTY_FILTERS)}
+        onApply={onApply}
+        shown={shown}
+        total={rows.length}
+        noun={t("rank.filters.keywordsNoun")}
+      />
     </>
   );
 }

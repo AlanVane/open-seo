@@ -1,12 +1,6 @@
 import { useMemo } from "react";
-import { MinusIcon, MagnifyingGlassIcon } from "@phosphor-icons/react";
-import {
-  fmtCompact,
-  fmtInt,
-  RangeFilter,
-  Spinner,
-} from "@/client/components/optic";
-import { cpcRangeFormat, fromUsd } from "@/client/lib/money";
+import { FilterActions, WordFilter, Spinner } from "@/client/components/optic";
+import { KeywordMetricFilters } from "@/client/components/KeywordMetricFilters";
 import { useMoney } from "@/client/lib/useMoney";
 import type { SavedKeywordRow } from "@/types/keywords";
 import {
@@ -17,12 +11,6 @@ import {
   type SavedKeywordsFilterValues,
 } from "./savedKeywordsFilterTypes";
 import { useT } from "@/client/i18n/I18nProvider";
-
-const VOLUME_STOPS = [
-  0, 10, 50, 100, 500, 1000, 5000, 10000, 50000, 100000, 500000, 1000000,
-];
-const CPC_STOPS = [0, 0.25, 0.5, 1, 2, 3, 5, 8, 12, 20, 35, 50];
-const KD_STOPS = Array.from({ length: 21 }, (_, index) => index * 5);
 
 /**
  * The filter sheet's body. It edits a draft; the apply button counts what the
@@ -80,114 +68,34 @@ export function SavedKeywordsFilterPanel({
               </button>
             ) : null}
           </div>
-          <div className="o-terms">
-            <label>
-              <span>{t("saved.include")}</span>
-              <span className="o-field">
-                <MagnifyingGlassIcon aria-hidden />
-                <input
-                  value={values.include}
-                  placeholder={t("saved.includePlaceholder")}
-                  aria-label={t("saved.includeAria")}
-                  onChange={(event) =>
-                    onChange({ include: event.target.value })
-                  }
-                />
-              </span>
-            </label>
-            <label>
-              <span>{t("saved.exclude")}</span>
-              <span className="o-field">
-                <MinusIcon aria-hidden />
-                <input
-                  value={values.exclude}
-                  placeholder={t("saved.excludePlaceholder")}
-                  aria-label={t("saved.excludeAria")}
-                  onChange={(event) =>
-                    onChange({ exclude: event.target.value })
-                  }
-                />
-              </span>
-            </label>
-          </div>
+          <WordFilter values={values} onChange={onChange} shortLabels />
         </div>
-        <RangeFilter
-          title={t("saved.searchVolume")}
-          stops={VOLUME_STOPS}
-          openEnded
-          data={loaded.map((row) => row.searchVolume)}
-          min={values.minVol}
-          max={values.maxVol}
-          format={(n) => fmtCompact(n)}
-          onChange={(min, max) => onChange({ minVol: min, maxVol: max })}
-          presets={[
-            { label: t("saved.preset.under1k"), min: "", max: "999" },
-            { label: t("saved.preset.100plus"), min: "100", max: "" },
-            { label: t("saved.preset.1kplus"), min: "1000", max: "" },
-            { label: t("saved.preset.10kplus"), min: "10000", max: "" },
-          ]}
-        />
-        <RangeFilter
-          title={t("saved.keywordDifficulty")}
-          stops={KD_STOPS}
-          data={loaded.map((row) => row.keywordDifficulty)}
-          min={values.minKd}
-          max={values.maxKd}
-          format={(n) => String(n)}
-          onChange={(min, max) => onChange({ minKd: min, maxKd: max })}
-          presets={[
-            { label: t("saved.preset.easy"), min: "", max: "29" },
-            { label: t("saved.preset.medium"), min: "30", max: "49" },
-            { label: t("saved.preset.hard"), min: "50", max: "69" },
-            { label: t("saved.preset.veryHard"), min: "70", max: "" },
-          ]}
-        />
-        <RangeFilter
-          title={t("saved.costPerClick")}
-          {...cpcRangeFormat(money)}
-          stops={CPC_STOPS}
-          openEnded
-          step="0.01"
-          data={loaded.map((row) =>
-            row.cpc == null ? null : fromUsd(row.cpc, money),
-          )}
-          min={values.minCpc}
-          max={values.maxCpc}
-          onChange={(min, max) => onChange({ minCpc: min, maxCpc: max })}
+        <KeywordMetricFilters
+          rows={loaded}
+          money={money}
+          volume={{
+            min: values.minVol,
+            max: values.maxVol,
+            onChange: (minVol, maxVol) => onChange({ minVol, maxVol }),
+          }}
+          values={values}
+          onChange={onChange}
         />
       </div>
-      <div className="o-filter-foot">
-        <button
-          type="button"
-          className="o-btn o-btn-quiet o-sm"
-          disabled={!hasAny}
-          onClick={() => onChange(EMPTY_SAVED_KEYWORDS_FILTERS)}
-        >
-          {t("saved.clearAllShort")}
-        </button>
-        <button
-          type="button"
-          className="o-btn o-btn-primary o-sm"
-          aria-live="polite"
-          onClick={onApply}
-        >
-          {shown == null ? (
-            <>
-              <Spinner size="xs" />
-              {t("saved.counting")}
-            </>
-          ) : shown === 0 ? (
-            t("saved.noMatch")
-          ) : shown === loaded.length ? (
-            t("saved.showAll", { count: fmtInt(shown) })
-          ) : (
-            t("saved.showSome", {
-              shown: fmtInt(shown),
-              total: fmtInt(loaded.length),
-            })
-          )}
-        </button>
-      </div>
+      <FilterActions
+        active={hasAny}
+        onClear={() => onChange(EMPTY_SAVED_KEYWORDS_FILTERS)}
+        onApply={onApply}
+        shown={shown}
+        total={loaded.length}
+        noun="keywords"
+        pendingLabel={
+          <>
+            <Spinner size="xs" />
+            {t("saved.counting")}
+          </>
+        }
+      />
     </>
   );
 }

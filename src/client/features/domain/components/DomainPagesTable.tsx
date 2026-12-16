@@ -12,6 +12,7 @@ import { useT } from "@/client/i18n/I18nProvider";
 type Props = {
   /** Hostname, for resolving relative result URLs. */
   domain: string;
+  loading?: boolean;
   rows: PageRow[];
   /** The whole site's monthly organic traffic, for each page's share. */
   siteTraffic?: number | null;
@@ -24,6 +25,7 @@ type Props = {
 /** The pages that bring a site its traffic, and how much of it each brings. */
 export function DomainPagesTable({
   domain,
+  loading,
   rows,
   siteTraffic,
   sortMode,
@@ -94,6 +96,8 @@ export function DomainPagesTable({
 
   return (
     <DataGrid
+      loading={loading ? 10 : false}
+      virtualize
       label={t("domain.table.label.pages")}
       columns={columns}
       rows={rows}

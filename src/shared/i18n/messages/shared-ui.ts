@@ -189,6 +189,17 @@ export const en = {
   "ui.locationAria": "Location: {location}",
   "ui.pageOf": "Page {page} of {total}",
   "ui.rangeOf": "{start}–{end} of {total}",
+  "ui.wordFilter.include": "Include",
+  "ui.wordFilter.includeWords": "Include words",
+  "ui.wordFilter.exclude": "Exclude",
+  "ui.wordFilter.excludeWords": "Exclude words",
+  "ui.wordFilter.includeAria": "Include words, separated by commas",
+  "ui.wordFilter.excludeAria": "Exclude words, separated by commas",
+  "ui.filterActions.clearAll": "Clear all",
+  "ui.filterActions.show": "Show {noun}",
+  "ui.filterActions.noMatch": "No {noun} match",
+  "ui.filterActions.showAll": "Show all {count} {label}",
+  "ui.filterActions.showSome": "Show {shown} of {total} {noun}",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -375,4 +386,15 @@ export const zhCN: Record<keyof typeof en, string> = {
   "ui.locationAria": "位置：{location}",
   "ui.pageOf": "第 {page} 页，共 {total} 页",
   "ui.rangeOf": "共 {total} 条，{start}–{end}",
+  "ui.wordFilter.include": "包含",
+  "ui.wordFilter.includeWords": "包含词",
+  "ui.wordFilter.exclude": "排除",
+  "ui.wordFilter.excludeWords": "排除词",
+  "ui.wordFilter.includeAria": "包含词，用逗号分隔",
+  "ui.wordFilter.excludeAria": "排除词，用逗号分隔",
+  "ui.filterActions.clearAll": "全部清除",
+  "ui.filterActions.show": "显示 {noun}",
+  "ui.filterActions.noMatch": "没有匹配的{noun}",
+  "ui.filterActions.showAll": "显示全部 {count} 个{label}",
+  "ui.filterActions.showSome": "显示 {shown} / {total} 个{noun}",
 };

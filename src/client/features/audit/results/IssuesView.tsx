@@ -7,7 +7,11 @@ import {
   TreeStructureIcon,
   ArrowClockwiseIcon,
 } from "@phosphor-icons/react";
-import { fmtInt, SectionMessage, Spinner } from "@/client/components/optic";
+import {
+  fmtInt,
+  SectionMessage,
+  SkeletonRows,
+} from "@/client/components/optic";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -371,10 +375,10 @@ function PageList({
   }
   if (!pages) {
     return (
-      <div className="o-load-line" role="status">
-        <Spinner />
-        <span>{t("audit.issues.grouping", { count: fmtInt(issueCount) })}</span>
-      </div>
+      <SkeletonRows
+        label={t("audit.issues.grouping", { count: fmtInt(issueCount) })}
+        rows={Math.min(issueCount, 5)}
+      />
     );
   }
 

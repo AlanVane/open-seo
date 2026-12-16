@@ -69,6 +69,7 @@ export function pageAlternates(
 // renders the cards from the built HTML.
 const TITLE_CARD_PATHS = [
   "/blogs/",
+  "/careers/",
   "/library/",
   "/openseo-vs-dataforseo",
   "/semrush-alternative",

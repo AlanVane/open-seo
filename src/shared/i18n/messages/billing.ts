@@ -129,6 +129,9 @@ export const en = {
     "You’ve used your free credits. {link} to get ${amount} of credits every month.",
   "billing.freeUsedBefore": "You’ve used your free credits.",
   "billing.freeUsedAfter": "to get ${amount} of credits every month.",
+  "billing.freeCreditsUsed": "You’ve used your ${amount} of free credits.",
+  "billing.freeCreditsLeft": "${remaining} of your ${total} free credits left.",
+  "billing.upgradeToBase": "Upgrade to Base",
   "billing.cardFailed":
     "You’re out of credits and auto-reload couldn’t charge your card. {link} to keep going.",
   "billing.cardFailedBefore":
@@ -313,7 +316,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "billing.buyMore": "购买更多额度",
   "billing.freeUsed": "免费额度已用完。{link}，每月可获得 ${amount} 额度。",
   "billing.freeUsedBefore": "免费额度已用完。",
-  "billing.freeUsedAfter": "，每月可获得 ${amount} 额度。",
+  "billing.freeUsedAfter": "每月可获得 ${amount} 额度。",
+  "billing.freeCreditsUsed": "你已用完 ${amount} 的免费额度。",
+  "billing.freeCreditsLeft": "你的 ${total} 免费额度还剩 ${remaining}。",
+  "billing.upgradeToBase": "升级到 Base",
   "billing.cardFailed": "额度已用完，自动充值无法从你的卡扣款。{link}以继续。",
   "billing.cardFailedBefore": "额度已用完，自动充值无法从你的卡扣款。",
   "billing.cardFailedAfter": "以继续。",

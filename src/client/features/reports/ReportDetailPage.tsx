@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   WarningIcon,
   ArrowSquareOutIcon,
@@ -39,7 +39,11 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { formatRelativeTime } from "@/client/lib/relative-time";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
-import { getReport, type ReportListItem } from "@/serverFunctions/reports";
+import {
+  getReport,
+  type listReports,
+  type ReportListItem,
+} from "@/serverFunctions/reports";
 import { DeleteReportDialog, ShareReportDialog } from "./dialogs";
 import { fullDate, reportKind } from "./format";
 import { OutdatedSkillsNote } from "./OutdatedSkillsNote";
@@ -49,7 +53,12 @@ import {
   ReportViewer,
   SheetPlaceholder,
 } from "./ReportViewer";
-import { formatCreatedBy, reportQueryKey, useDeleteReport } from "./shared";
+import {
+  formatCreatedBy,
+  reportQueryKey,
+  reportsQueryKey,
+  useDeleteReport,
+} from "./shared";
 
 /**
  * The reading view. The document is the page: a quiet head (where you are and
@@ -77,9 +86,19 @@ export function ReportDetailPage({
   const [showDelete, setShowDelete] = useState(false);
   const [showShare, setShowShare] = useState(false);
   const openedRef = useRef<string | null>(null);
+  const queryClient = useQueryClient();
   const reportQuery = useQuery({
     queryKey: reportQueryKey(projectId, reportId),
     queryFn: () => getReport({ data: { projectId, reportId } }),
+    // A report opened from this project's list can start loading its sheet
+    // while the metadata refreshes. The sandboxed /r route authorizes every
+    // document request independently. Never cache the document here.
+    placeholderData: () =>
+      queryClient
+        .getQueryData<Awaited<ReturnType<typeof listReports>>>(
+          reportsQueryKey(projectId),
+        )
+        ?.reports.find((item) => item.id === reportId),
     // The report may have been replaced by an agent seconds ago; the app-wide
     // 5-minute staleTime would show the previous metadata as current.
     staleTime: 0,
@@ -98,7 +117,9 @@ export function ReportDetailPage({
   });
 
   // One open event per report, once its metadata (and so its skill) is known.
-  const loadedReport = reportQuery.data;
+  const loadedReport = reportQuery.isPlaceholderData
+    ? undefined
+    : reportQuery.data;
   useEffect(() => {
     if (!loadedReport || openedRef.current === loadedReport.id) return;
     openedRef.current = loadedReport.id;
