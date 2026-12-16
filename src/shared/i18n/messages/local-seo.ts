@@ -71,9 +71,12 @@ export const en = {
   "ls.durationUnder": "under a minute",
   "ls.durationAbout": "about {count} minutes",
   "ls.durationAboutOne": "about 1 minute",
+  "ls.durationFewMinutes": "a few minutes",
   "ls.checkTitle": "Check {keywords}?",
   "ls.checkDescription":
     "We search Google Maps on mobile from every point of {name}'s area.",
+  "ls.checkDescriptionScheduled":
+    "We search Google Maps on mobile from every point of {name}'s area. Your scheduled checks don't change.",
   "ls.runCheck": "Run check",
   "ls.searches": "Searches",
   "ls.takes": "Takes",
@@ -102,6 +105,7 @@ export const en = {
     "It may have been deleted, or the link is from another project.",
   "ls.detail.waitCheck": "Wait for the check to finish",
   "ls.detail.changeArea": "Change area",
+  "ls.detail.configure": "Configure",
   "ls.detail.mobileSearches": "Mobile searches",
   "ls.detail.addKeywordsToCheck": "Add keywords to check rankings",
   "ls.detail.checkRankings": "Check rankings",
@@ -126,6 +130,9 @@ export const en = {
   "ls.keywords.dialogBody":
     "Each check searches every keyword at every point. Results for removed keywords are kept.",
   "ls.keywords.saveError": "Could not save these keywords.",
+  "ls.keywords.eachCheckCost": "Each check costs up to {cost}.",
+  "ls.keywords.eachScheduledCheckCost":
+    "Each scheduled check costs up to {cost}.",
   "ls.map.searchArea": "Search area",
   "ls.map.checkLoadError": "Couldn't load this check's results.",
   "ls.map.checkNoRankings": "The check on {date} returned no rankings.",
@@ -170,9 +177,14 @@ export const en = {
   "ls.areaDialog.title": "Change area",
   "ls.areaDialog.body":
     "New checks search this area. Earlier results keep the points they searched.",
-  "ls.areaDialog.note": "Each check: {count}.",
+  "ls.areaDialog.checkActive":
+    "Wait for the current check to finish before saving your area changes.",
+  "ls.areaDialog.note": "Each check: {count} searches.",
   "ls.areaDialog.save": "Save area",
   "ls.areaDialog.saveError": "Could not save this area.",
+  "ls.next": "Next {date}",
+  "ls.skipNoKeywords":
+    "The last scheduled check was skipped: no keywords tracked",
   "ls.history.aria": "Average rank per check",
   "ls.history.failed": "Failed",
   "ls.history.keyword": "Keyword",
@@ -251,9 +263,12 @@ export const zhCN: Record<keyof typeof en, string> = {
   "ls.durationUnder": "不到一分钟",
   "ls.durationAbout": "约 {count} 分钟",
   "ls.durationAboutOne": "约 1 分钟",
+  "ls.durationFewMinutes": "几分钟",
   "ls.checkTitle": "检查 {keywords}？",
   "ls.checkDescription":
     "我们从 {name} 区域的每个点，以移动端搜索 Google 地图。",
+  "ls.checkDescriptionScheduled":
+    "我们从 {name} 区域的每个点，以移动端搜索 Google 地图。已计划的检查不会改变。",
   "ls.runCheck": "运行检查",
   "ls.searches": "搜索次数",
   "ls.takes": "耗时",
@@ -280,6 +295,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "ls.detail.missingBody": "它可能已被删除，或链接来自其他项目。",
   "ls.detail.waitCheck": "等待检查完成",
   "ls.detail.changeArea": "更改区域",
+  "ls.detail.configure": "配置",
   "ls.detail.mobileSearches": "移动端搜索",
   "ls.detail.addKeywordsToCheck": "添加关键词以检查排名",
   "ls.detail.checkRankings": "检查排名",
@@ -304,6 +320,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "ls.keywords.dialogBody":
     "每次检查会在每个点搜索每个关键词。已移除关键词的结果仍会保留。",
   "ls.keywords.saveError": "无法保存这些关键词。",
+  "ls.keywords.eachCheckCost": "每次检查最多消耗 {cost}。",
+  "ls.keywords.eachScheduledCheckCost": "每次计划检查最多消耗 {cost}。",
   "ls.map.searchArea": "搜索区域",
   "ls.map.checkLoadError": "无法加载此检查的结果。",
   "ls.map.checkNoRankings": "{date} 的检查没有返回排名。",
@@ -346,9 +364,12 @@ export const zhCN: Record<keyof typeof en, string> = {
   "ls.point.west": "西",
   "ls.areaDialog.title": "更改区域",
   "ls.areaDialog.body": "新检查会搜索此区域。较早的结果保留其搜索过的点位。",
-  "ls.areaDialog.note": "每次检查：{count}。",
+  "ls.areaDialog.checkActive": "请等待当前检查完成后再保存区域更改。",
+  "ls.areaDialog.note": "每次检查：{count} 次搜索。",
   "ls.areaDialog.save": "保存区域",
   "ls.areaDialog.saveError": "无法保存此区域。",
+  "ls.next": "下次 {date}",
+  "ls.skipNoKeywords": "上次计划检查被跳过：没有跟踪任何关键词",
   "ls.history.aria": "每次检查的平均排名",
   "ls.history.failed": "失败",
   "ls.history.keyword": "关键词",

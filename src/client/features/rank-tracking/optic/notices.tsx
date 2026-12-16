@@ -20,13 +20,17 @@ import { ExternalTextLink, Notice, WHAT_CHANGED_URL } from "./cells";
 import { useT } from "@/client/i18n/I18nProvider";
 
 /**
- * Shown while ops has paused scheduled checks during a provider outage. Free
- * plans never run scheduled checks, so they get the upgrade notice instead.
+ * Why scheduled checks haven't started: paused by ops during a provider
+ * outage, or queued because the scheduler is running behind. Free plans never
+ * run scheduled checks, so they get the upgrade notice instead.
  */
-export function ScheduledChecksPausedNotice({
+export function ScheduledChecksNotice({
   hasScheduledCheck,
+  queued,
 }: {
   hasScheduledCheck: boolean;
+  /** Scheduled checks past their time that haven't started. */
+  queued: number;
 }) {
   const t = useT();
   const affected = useHostedPlanGate() === "paid" && hasScheduledCheck;
@@ -35,10 +39,29 @@ export function ScheduledChecksPausedNotice({
     queryFn: () => getScheduledRankChecksPaused(),
     enabled: affected,
   });
-  if (!affected || !paused) return null;
-  return (
-    <Notice tone="warn" icon={WarningIcon} title={t("rank.notice.pausedTitle")}>
-      {t("rank.notice.pausedBody")}
+  if (!affected) return null;
+  if (paused) {
+    return (
+      <Notice
+        tone="warn"
+        icon={WarningIcon}
+        title={t("rank.notice.pausedTitle")}
+      >
+        {t("rank.notice.pausedBody")}
+      </Notice>
+    );
+  }
+  if (queued === 0) return null;
+  return queued === 1 ? (
+    <Notice icon={ClockIcon} title={t("rank.notice.queuedOneTitle")}>
+      {t("rank.notice.queuedOneBody")}
+    </Notice>
+  ) : (
+    <Notice
+      icon={ClockIcon}
+      title={t("rank.notice.queuedManyTitle", { count: queued })}
+    >
+      {t("rank.notice.queuedManyBody")}
     </Notice>
   );
 }

@@ -3,16 +3,19 @@ import { WarningIcon } from "@phosphor-icons/react";
 import { useAppForm } from "@/client/components/form/useAppForm";
 import { GlassDialog, Spinner } from "@/client/components/optic";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
-import { updateLocalArea } from "@/serverFunctions/local-seo";
+import { updateLocalSettings } from "@/serverFunctions/local-seo";
+import type { LocalScheduleInterval } from "@/shared/local-seo";
+import { localGridSizeSchema } from "@/types/schemas/local-seo";
 import { AreaPicker, CenterField } from "./LocalFields";
-import type { LocalCenter } from "./LocalCenterMap";
 import { useT } from "@/client/i18n/I18nProvider";
+import { scheduledEstimateNote } from "./LocalConfigureDialog";
 import { LOCAL_AREAS, localAreaOf, type LocalArea } from "./localAreas";
 
 export function LocalAreaDialog({
   projectId,
   tracker,
   keywordCount,
+  checkActive,
   onClose,
 }: {
   projectId: string;
@@ -22,8 +25,10 @@ export function LocalAreaDialog({
     spacingKm: number;
     latitude: number;
     longitude: number;
+    scheduleInterval: LocalScheduleInterval;
   };
   keywordCount: number;
+  checkActive: boolean;
   onClose: () => void;
 }) {
   const t = useT();
@@ -32,17 +37,24 @@ export function LocalAreaDialog({
     area: localAreaOf(tracker),
     center: { latitude: tracker.latitude, longitude: tracker.longitude },
   };
+  // Keep a custom grid's dimensions when only its center moves.
+  const gridFor = (area: LocalArea | null) =>
+    area ? LOCAL_AREAS[area] : tracker;
   const save = useMutation({
-    mutationFn: (value: { area: LocalArea; center: LocalCenter }) =>
-      updateLocalArea({
+    mutationFn: ({ area, center }: typeof current) => {
+      const grid = gridFor(area);
+      return updateLocalSettings({
         data: {
           projectId,
           trackerId: tracker.id,
-          gridSize: LOCAL_AREAS[value.area].gridSize,
-          spacingKm: LOCAL_AREAS[value.area].spacingKm,
-          ...value.center,
+          area: {
+            gridSize: localGridSizeSchema.parse(grid.gridSize),
+            spacingKm: grid.spacingKm,
+            ...center,
+          },
         },
-      }),
+      });
+    },
     // The error shows inside the dialog.
     meta: { errorToast: false },
     onSuccess: async () => {
@@ -55,11 +67,7 @@ export function LocalAreaDialog({
   const form = useAppForm({
     defaultValues: current,
     onSubmit: async ({ value }) => {
-      // Save is disabled until an area is picked.
-      if (value.area)
-        await save
-          .mutateAsync({ ...value, area: value.area })
-          .catch(() => undefined);
+      if (!checkActive) await save.mutateAsync(value).catch(() => undefined);
     },
   });
   return (
@@ -71,13 +79,14 @@ export function LocalAreaDialog({
       busy={save.isPending}
       note={
         <form.Subscribe selector={(state) => state.values.area}>
-          {(area) =>
-            area && keywordCount
-              ? t("ls.areaDialog.note", {
-                  count: keywordCount * LOCAL_AREAS[area].gridSize ** 2,
-                })
-              : null
-          }
+          {(area) => {
+            if (checkActive) return t("ls.areaDialog.checkActive");
+            if (!keywordCount) return null;
+            const searches = keywordCount * gridFor(area).gridSize ** 2;
+            return tracker.scheduleInterval !== "manual"
+              ? scheduledEstimateNote(tracker.scheduleInterval, searches)
+              : t("ls.areaDialog.note", { count: searches });
+          }}
         </form.Subscribe>
       }
       actions={
@@ -90,15 +99,13 @@ export function LocalAreaDialog({
           >
             {t("common.cancel")}
           </button>
-          <form.Subscribe
-            selector={(state) => !state.values.area || state.isDefaultValue}
-          >
-            {(disabled) => (
+          <form.Subscribe selector={(state) => state.isDefaultValue}>
+            {(unchanged) => (
               <button
                 type="submit"
                 form="local-area"
                 className="o-btn o-btn-primary"
-                disabled={disabled || save.isPending}
+                disabled={unchanged || checkActive || save.isPending}
               >
                 {save.isPending ? <Spinner size="xs" /> : null}
                 {t("ls.areaDialog.save")}
@@ -125,9 +132,7 @@ export function LocalAreaDialog({
                   <CenterField
                     projectId={projectId}
                     center={field.state.value}
-                    // A grid saved before areas existed shows as it is until
-                    // an area is picked.
-                    grid={area ? LOCAL_AREAS[area] : tracker}
+                    grid={gridFor(area)}
                     onChange={field.handleChange}
                   />
                 )}

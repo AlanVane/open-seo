@@ -95,15 +95,19 @@ type Plan = {
 
 /**
  * Sign-up that goes straight to this plan on the app's subscribe page. Base
- * monthly is the free trial, so it stays a plain sign-up.
+ * monthly is the free trial: a new account starts free, and only a visitor
+ * who already has an account goes on to its checkout (?plan=base).
  */
 function signUpHref(plan: CheckoutPlan, yearly: boolean) {
-  if (plan === "base" && !yearly) return APP_SIGN_UP_URL;
   const url = new URL(APP_SIGN_UP_URL);
-  url.searchParams.set(
-    "redirect",
-    `/subscribe?upgrade=true&plan=${plan}${yearly ? "&billing=yearly" : ""}`,
-  );
+  if (plan === "base" && !yearly) {
+    url.searchParams.set("plan", "base");
+  } else {
+    url.searchParams.set(
+      "redirect",
+      `/subscribe?upgrade=true&plan=${plan}${yearly ? "&billing=yearly" : ""}`,
+    );
+  }
   return url.href;
 }
 

@@ -43,6 +43,7 @@ const VIEW_LABEL: Record<BacklinksTab, MessageKey> = {
  * top pages. One panel, one view at a time; each keeps its own filters.
  */
 export function ResultsPanel({
+  awaitingOverview,
   tab,
   scope,
   allLinks,
@@ -74,6 +75,7 @@ export function ResultsPanel({
   sort: GridSort;
   onSort: (field: string) => void;
   expansion: BacklinksDomainExpansion;
+  awaitingOverview: boolean;
   status: ResultsStatus;
   pagination: {
     page: number;
@@ -188,6 +190,7 @@ export function ResultsPanel({
   return (
     <section
       className="o-panel o-results o-thick o-cast"
+      inert={awaitingOverview}
       aria-labelledby="bl-res-title"
       aria-busy={status.loading || status.refreshing}
     >
@@ -273,6 +276,7 @@ export function ResultsPanel({
       >
         {tab === "backlinks" ? (
           <LinksTable
+            loading={status.loading}
             rows={rows.backlinks}
             targetHost={targetHost}
             sort={sort}
@@ -282,6 +286,7 @@ export function ResultsPanel({
           />
         ) : tab === "domains" ? (
           <DomainsTable
+            loading={status.loading}
             rows={rows.referringDomains}
             sort={sort}
             onSort={onSort}
@@ -289,6 +294,7 @@ export function ResultsPanel({
           />
         ) : (
           <PagesTable
+            loading={status.loading}
             rows={rows.topPages}
             targetHost={targetHost}
             sort={sort}

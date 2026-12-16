@@ -1,3 +1,4 @@
+/* eslint-disable max-lines-per-function -- the sign-up form keeps its social auth, email form and redirect state colocated */
 import { useQuery } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -8,7 +9,7 @@ import {
   AuthPageCard,
   AuthMethodChooser,
   TermsAgreementNotice,
-  authRedirectSearchSchema,
+  signUpPlanSearchSchema,
   useAuthPageState,
 } from "@/client/features/auth/AuthPage";
 import {
@@ -23,6 +24,7 @@ import { getFormError } from "@/client/lib/forms";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { authClient } from "@/lib/auth-client";
 import {
+  getExistingAccountRedirect,
   getSignInSearch,
   getVerifyEmailSearch,
   toAuthCallbackURL,
@@ -40,7 +42,7 @@ const UTM_PARAMS = [
 
 export const Route = createFileRoute("/_auth/sign-up")({
   head: () => pageHeadKey("pageTitle.signUp"),
-  validateSearch: authRedirectSearchSchema.extend({
+  validateSearch: signUpPlanSearchSchema.extend({
     // A site checked with the marketing site's free tool; onboarding
     // prefills it, and the website step validates it on save.
     domain: z.string().optional().catch(undefined),
@@ -79,6 +81,12 @@ function SignUpPage() {
   const navigate = useNavigate();
   const { redirectTo, isHostedMode, isBetterAuthMode, chatGptEnabled } =
     useAuthPageState(search.redirect);
+  // Google or ChatGPT signing in to an account that already exists goes here;
+  // a new account goes to postSignupRedirect.
+  const existingAccountRedirect = getExistingAccountRedirect(
+    redirectTo,
+    search.plan,
+  );
   const onboardingSearch = new URLSearchParams();
   if (search.domain) onboardingSearch.set("domain", search.domain);
   for (const name of UTM_PARAMS) {
@@ -92,8 +100,14 @@ function SignUpPage() {
         ? `/onboarding?${onboardingSearch.toString()}`
         : "/onboarding";
   const [showEmailForm, setShowEmailForm] = useState(search.method === "email");
-  const google = useSocialAuth("google", { redirectTo, postSignupRedirect });
-  const chatGpt = useSocialAuth("chatgpt", { redirectTo, postSignupRedirect });
+  const google = useSocialAuth("google", {
+    redirectTo: existingAccountRedirect,
+    postSignupRedirect,
+  });
+  const chatGpt = useSocialAuth("chatgpt", {
+    redirectTo: existingAccountRedirect,
+    postSignupRedirect,
+  });
 
   // Sent from a "Continue with Google" button: go straight to Google. `method`
   // leaves the URL first, so Back from Google's page shows the buttons here

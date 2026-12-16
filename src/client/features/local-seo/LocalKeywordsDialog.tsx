@@ -9,14 +9,22 @@ import {
   MAX_LOCAL_KEYWORDS,
 } from "@/types/schemas/local-seo";
 import { updateLocalKeywords } from "@/serverFunctions/local-seo";
+import { isHostedClientAuthMode } from "@/lib/auth-mode";
+import {
+  estimateLocalLiveCheckCost,
+  estimateLocalScheduledCheckCost,
+  type LocalScheduleInterval,
+} from "@/shared/local-seo";
 import { KeywordList } from "./LocalFields";
 import { useT } from "@/client/i18n/I18nProvider";
+import { formatLocalCost } from "./LocalParts";
 
 export function LocalKeywordsDialog({
   projectId,
   trackerId,
   keywords,
   points,
+  scheduleInterval,
   onClose,
 }: {
   projectId: string;
@@ -24,6 +32,7 @@ export function LocalKeywordsDialog({
   keywords: { keyword: string }[];
   /** Grid points, to say what each check will run. */
   points: number;
+  scheduleInterval: LocalScheduleInterval;
   onClose: () => void;
 }) {
   const t = useT();
@@ -63,9 +72,23 @@ export function LocalKeywordsDialog({
         <form.Subscribe
           selector={(state) => cleanKeywords(state.values.keywords).length}
         >
-          {(count) =>
-            count ? t("ls.areaDialog.note", { count: count * points }) : null
-          }
+          {(count) => {
+            if (!count) return null;
+            const searches = count * points;
+            const scheduled = scheduleInterval !== "manual";
+            const estimate = scheduled
+              ? estimateLocalScheduledCheckCost(searches)
+              : estimateLocalLiveCheckCost(searches);
+            const perCheckUsd = isHostedClientAuthMode()
+              ? estimate.costUsd
+              : estimate.rawUsd;
+            return t(
+              scheduled
+                ? "ls.keywords.eachScheduledCheckCost"
+                : "ls.keywords.eachCheckCost",
+              { cost: formatLocalCost(perCheckUsd) },
+            );
+          }}
         </form.Subscribe>
       }
       actions={

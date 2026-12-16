@@ -86,7 +86,7 @@ export function AuditStatusLabel({ status }: { status: AuditStatus }) {
           ? ["warn", t("audit.status.blocked")]
           : ["bad", t("audit.status.failed")];
   return (
-    <span className="o-status" data-tone={tone}>
+    <span className="o-audit-status" data-tone={tone}>
       <i className="o-dot" aria-hidden />
       {label}
     </span>

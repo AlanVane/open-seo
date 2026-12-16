@@ -19,7 +19,7 @@ const en = {
   },
   demoVideo: {
     videoAria:
-      "OpenSEO product demo: keyword research, backlinks, site audit, and an agent report",
+      "OpenSEO product demo: keyword research, AI visibility, backlinks, site audit, and an agent report",
     playAria: "Play the OpenSEO demo video",
   },
   testimonialsTitle: "Trusted by 8,000+ entrepreneurs",
@@ -89,7 +89,6 @@ const en = {
     stayInLoopBody:
       "Product updates, new features, and the occasional behind-the-scenes.",
   },
-  discordAria: "Join the OpenSEO Discord",
 };
 
 const zhCn: typeof en = {
@@ -109,7 +108,8 @@ const zhCn: typeof en = {
     ctaNote: "无需信用卡",
   },
   demoVideo: {
-    videoAria: "OpenSEO 产品演示：关键词研究、外链、站点审计和智能体报告",
+    videoAria:
+      "OpenSEO 产品演示：关键词研究、AI 可见度、外链、站点审计和智能体报告",
     playAria: "播放 OpenSEO 产品演示视频",
   },
   testimonialsTitle: "8,000+ 创业者的选择",
@@ -177,7 +177,6 @@ const zhCn: typeof en = {
     stayInLoop: "获取最新动态",
     stayInLoopBody: "产品更新、新功能，以及偶尔的幕后故事。",
   },
-  discordAria: "加入 OpenSEO Discord",
 };
 
 export const landingCopy: Record<SiteLocale, typeof en> = {

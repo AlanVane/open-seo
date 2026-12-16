@@ -1,6 +1,10 @@
 export const en = {
   "audit.filter.any": "Any",
   "audit.filter.filter": "Filter",
+  "audit.filter.sheetTitle": "Filter {title}",
+  "audit.filter.pagesNoun": "pages",
+  "audit.filter.lighthouseNoun": "Lighthouse checks",
+  "audit.filter.checksNoun": "checks",
   "audit.filter.applies": "Applies when you close",
   "audit.filter.range": "{min}–{max}{unit}",
   "audit.filter.minPlus": "{min}{unit}+",
@@ -79,6 +83,10 @@ export const en = {
 export const zhCN: Record<keyof typeof en, string> = {
   "audit.filter.any": "全部",
   "audit.filter.filter": "筛选",
+  "audit.filter.sheetTitle": "筛选{title}",
+  "audit.filter.pagesNoun": "页面",
+  "audit.filter.lighthouseNoun": "Lighthouse 检查",
+  "audit.filter.checksNoun": "项检查",
   "audit.filter.applies": "关闭后生效",
   "audit.filter.range": "{min}–{max}{unit}",
   "audit.filter.minPlus": "{min}{unit}+",

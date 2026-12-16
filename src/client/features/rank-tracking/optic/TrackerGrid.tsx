@@ -5,6 +5,7 @@ import {
   WarningIcon,
   ArchiveIcon,
   CaretRightIcon,
+  ClockIcon,
   InfoIcon,
   MagnifyingGlassIcon,
   XIcon,
@@ -31,6 +32,7 @@ import {
 } from "@/shared/keyword-locations";
 import { getClientLocale } from "@/client/i18n/getClientT";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
+import { isScheduledCheckQueued } from "@/shared/rank-tracking";
 import type { RankTrackingListSearch } from "@/types/schemas/rank-tracking-search";
 import {
   getDomainListFilterOptions,
@@ -240,6 +242,22 @@ function LastCheck({ summary }: { summary: ConfigSummary }) {
       >
         <WarningIcon aria-hidden />
         {t("rank.skipped")}
+      </span>
+    );
+  }
+  if (
+    summary.nextCheckAt &&
+    isScheduledCheckQueued(summary, summary.checkRunning, Date.now())
+  ) {
+    return (
+      <span
+        className="rt-status"
+        title={t("rank.queuedDueTitle", {
+          date: formatNextCheck(summary.nextCheckAt),
+        })}
+      >
+        <ClockIcon aria-hidden />
+        {t("rank.queued")}
       </span>
     );
   }

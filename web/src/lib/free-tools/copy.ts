@@ -389,9 +389,11 @@ const seoReportEn = {
   unavailable: "Reports aren't available right now.",
   labelSite: "Website",
   labelEmail: "Email",
+  labelCountry: "Target country",
   idle: "Email me the report",
   loading: "Sending…",
-  note: "Free. We email the report and nothing else. Reports use United States search data, in English.",
+  note: (countryLanguage: string) =>
+    `Free. We research keywords in ${countryLanguage} and email you the report in English.`,
   upsellCta: "Try OpenSEO",
   upsellBody:
     "The report names the keywords worth going after. OpenSEO tracks where you rank for them.",
@@ -417,9 +419,11 @@ const seoReportZh: typeof seoReportEn = {
   unavailable: "报告暂时不可用。",
   labelSite: "网站",
   labelEmail: "邮箱",
+  labelCountry: "目标国家/地区",
   idle: "把报告发给我",
   loading: "发送中…",
-  note: "免费。我们只发报告，不发别的。报告使用美国英文搜索数据。",
+  note: (countryLanguage: string) =>
+    `免费。我们使用${countryLanguage}搜索数据研究关键词，并以英文把报告发到你的邮箱。`,
   upsellCta: "试试 OpenSEO",
   upsellBody: "报告会列出值得做的关键词。OpenSEO 帮你跟踪这些关键词的排名。",
 };

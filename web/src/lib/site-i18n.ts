@@ -9,7 +9,8 @@ export const SITE_TRANSLATED_LOCALES = ["zh-cn"] as const;
 import { FREE_TOOL_PATHS } from "@/lib/free-tools/free-tool-paths";
 
 export type SiteLocale =
-  typeof SITE_DEFAULT_LOCALE | (typeof SITE_TRANSLATED_LOCALES)[number];
+  | typeof SITE_DEFAULT_LOCALE
+  | (typeof SITE_TRANSLATED_LOCALES)[number];
 
 export const SITE_LOCALES = [
   SITE_DEFAULT_LOCALE,
@@ -75,9 +76,21 @@ const SITE_TRANSLATED_HREFS = new Set([
   "/openseo-vs-dataforseo",
   ...Object.values(FREE_TOOL_PATHS),
   "/tools",
+  "/library",
 ]);
 
-const SITE_TRANSLATED_HREF_TREES = ["/docs", "/features", "/blogs", "/library"];
+const SITE_TRANSLATED_HREF_TREES = [
+  "/docs",
+  "/features",
+  "/blogs",
+  // The AI Visibility library ships in English only, so it is not a tree.
+  "/library/keyword-research",
+  "/library/competitive-analysis",
+  "/library/site-audit",
+  "/library/rank-tracking",
+  "/library/link-building",
+  "/library/ai-agent-seo",
+];
 
 /** Whether a marketing page exists in every site locale. */
 export function isTranslatedPage(path: string): boolean {

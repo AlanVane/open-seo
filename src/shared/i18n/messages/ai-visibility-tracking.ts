@@ -150,9 +150,9 @@ export const en = {
   "aiVis.businessOverview": "What you sell, who buys it, and where",
   "aiVis.saveOverviewError": "We couldn’t save your description. Try again.",
   "aiVis.setupCostEveryApp":
-    "Research and a first run of your prompts use the DataForSEO and OpenRouter keys on your Every App gateway.",
+    "Uses the DataForSEO and OpenRouter keys on your Every App gateway.",
   "aiVis.setupCostCredits":
-    "Research and a first run of your prompts use a small amount of usage credits.",
+    "Research and a first run of your prompts use usage credits.",
   "aiVis.leavePage": "You can leave the page.",
   "aiVis.openRouterTitle": "Add an OpenRouter API key",
   "aiVis.openRouterBody":
@@ -325,8 +325,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiVis.businessOverview": "你卖什么、谁购买、在哪里",
   "aiVis.saveOverviewError": "无法保存你的描述，请重试。",
   "aiVis.setupCostEveryApp":
-    "研究和首次运行提示词会使用 Every App 网关上的 DataForSEO 和 OpenRouter 密钥。",
-  "aiVis.setupCostCredits": "研究和首次运行提示词会消耗少量用量额度。",
+    "使用你 Every App 网关上的 DataForSEO 和 OpenRouter 密钥。",
+  "aiVis.setupCostCredits": "研究和首次运行提示词会消耗用量额度。",
   "aiVis.leavePage": "你可以离开此页面。",
   "aiVis.openRouterTitle": "添加 OpenRouter API 密钥",
   "aiVis.openRouterBody":

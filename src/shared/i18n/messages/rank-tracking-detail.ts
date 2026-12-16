@@ -33,6 +33,7 @@ export const en = {
   "rank.overview.noPositions":
     "No positions yet. They show here after the first check{due}",
   "rank.overview.due": ", due {date}.",
+  "rank.overview.queued": ", which is queued.",
   "rank.overview.checkedByHand": "Checked by hand",
   "rank.overview.checks": "{schedule} checks",
   "rank.overview.topResults": "Top {depth} results",
@@ -113,6 +114,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.overview.downTitle": "{down} 个下降，{lost} 个掉出",
   "rank.overview.noPositions": "还没有排名。首次检查后会显示在这里{due}",
   "rank.overview.due": "，预计 {date}。",
+  "rank.overview.queued": "，当前排队中。",
   "rank.overview.checkedByHand": "手动检查",
   "rank.overview.checks": "{schedule}检查",
   "rank.overview.topResults": "前 {depth} 条结果",

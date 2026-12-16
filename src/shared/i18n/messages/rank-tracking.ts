@@ -25,6 +25,10 @@ export const en = {
   "rank.noneYet": "None yet",
   "rank.nextCheck": "Next check {date}",
   "rank.next": "next {date}",
+  "rank.queued": "Queued",
+  "rank.queuedSince": "queued since {date}",
+  "rank.queuedDueTitle":
+    "Due {date}. It will start on its own when we have capacity.",
   "rank.skipped": "Skipped",
   "rank.skipPlan":
     "The last scheduled check was skipped: scheduled checks need a paid plan",
@@ -119,6 +123,9 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.noneYet": "还没有",
   "rank.nextCheck": "下次检查 {date}",
   "rank.next": "下次 {date}",
+  "rank.queued": "排队中",
+  "rank.queuedSince": "自 {date} 起排队",
+  "rank.queuedDueTitle": "{date} 到期。有容量时会自动开始。",
   "rank.skipped": "已跳过",
   "rank.skipPlan": "上次计划检查被跳过：计划检查需要付费方案",
   "rank.skipCredits": "上次计划检查被跳过：额度不足",

@@ -1,3 +1,4 @@
+import { localTrackersQueryOptions } from "./queries";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -21,15 +22,28 @@ import {
 } from "@/client/components/optic";
 import {
   deleteLocalTracker,
-  listLocalTrackers,
+  type listLocalTrackers,
 } from "@/serverFunctions/local-seo";
+import { formatNextCheck } from "@/client/features/rank-tracking/scheduleTime";
 import { localAreaLabel } from "@/shared/local-seo";
 import { LOCAL_AREAS, localAreaOf } from "./localAreas";
-import { GridGlyph } from "./LocalParts";
+import {
+  LocalListSkipNotices,
+  ScheduledLocalChecksPausedNotice,
+} from "./LocalNotices";
+import { checkDay, GridGlyph } from "./LocalParts";
 import { useDistanceUnit } from "./useDistanceUnit";
 import { useT } from "@/client/i18n/I18nProvider";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 type Tracker = Awaited<ReturnType<typeof listLocalTrackers>>[number];
+
+function scheduleKey(interval: Tracker["scheduleInterval"]): MessageKey {
+  if (interval === "daily") return "rank.schedule.daily";
+  if (interval === "weekly") return "rank.schedule.weekly";
+  if (interval === "monthly") return "rank.schedule.monthly";
+  return "rank.schedule.manual";
+}
 
 /** The tracked businesses, or how to start when there are none. */
 export function LocalTrackerList({
@@ -40,12 +54,19 @@ export function LocalTrackerList({
   onAdd: () => void;
 }) {
   const t = useT();
-  const query = useQuery({
-    queryKey: ["localSeo", projectId, "trackers"],
-    queryFn: () => listLocalTrackers({ data: { projectId } }),
-  });
+  const query = useQuery(localTrackersQueryOptions(projectId));
   const [deleteTarget, setDeleteTarget] = useState<Tracker | null>(null);
   const firstVisit = query.isSuccess && query.data.length === 0;
+  const trackers = query.data ?? [];
+  const hasScheduledCheck = trackers.some(
+    (tracker) => tracker.scheduleInterval !== "manual",
+  );
+  const creditSkips = trackers.filter(
+    (tracker) => tracker.lastSkipReason === "insufficient_credits",
+  ).length;
+  const planSkips = trackers.filter(
+    (tracker) => tracker.lastSkipReason === "plan_required",
+  ).length;
 
   return (
     <PageFrame
@@ -68,10 +89,13 @@ export function LocalTrackerList({
         />
       }
     >
+      <ScheduledLocalChecksPausedNotice hasScheduledCheck={hasScheduledCheck} />
+      <LocalListSkipNotices creditSkips={creditSkips} planSkips={planSkips} />
       {firstVisit ? (
         <StartPanel onAdd={onAdd} />
       ) : (
         <section
+          key={query.isPending ? "loading" : "loaded"}
           className="o-panel o-thick o-cast"
           aria-labelledby="ls-list-title"
         >
@@ -161,6 +185,39 @@ function TrackerRow({
         <span className="o-ls-biz-area">
           {area ? <b>{t(LOCAL_AREAS[area].nameKey)}</b> : null}
           <small>{localAreaLabel(tracker, unit)}</small>
+        </span>
+        <span className="o-ls-biz-sched">
+          {tracker.lastSkipReason ? (
+            <>
+              <span
+                className="o-ls-biz-skip"
+                title={
+                  tracker.lastSkipReason === "plan_required"
+                    ? t("rank.skipPlan")
+                    : tracker.lastSkipReason === "no_keywords"
+                      ? t("ls.skipNoKeywords")
+                      : t("rank.skipCredits")
+                }
+              >
+                <WarningIcon aria-hidden />
+                {t("rank.skipped")}
+              </span>
+              <small>{t(scheduleKey(tracker.scheduleInterval))}</small>
+            </>
+          ) : (
+            <>
+              <b>{t(scheduleKey(tracker.scheduleInterval))}</b>
+              {tracker.scheduleInterval !== "manual" && tracker.nextCheckAt ? (
+                <small
+                  title={t("rank.nextCheck", {
+                    date: formatNextCheck(tracker.nextCheckAt),
+                  })}
+                >
+                  {t("ls.next", { date: checkDay(tracker.nextCheckAt) })}
+                </small>
+              ) : null}
+            </>
+          )}
         </span>
         {/* Room for the delete button, which can't sit inside the link. */}
         <span aria-hidden />

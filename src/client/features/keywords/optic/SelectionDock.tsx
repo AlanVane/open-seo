@@ -22,8 +22,8 @@ export function SelectionDock({
       count={count}
       total={controller.filteredRows.length}
       noun={{
-        one: t("keywords.selection.one"),
-        many: t("keywords.selection.many"),
+        one: t("keywords.selection.countOne"),
+        many: t("keywords.selection.countMany"),
       }}
       onSelectAll={() =>
         controller.setSelectedRows(

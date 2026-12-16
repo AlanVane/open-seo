@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
-import { FunnelSimpleIcon, XIcon } from "@phosphor-icons/react";
+import {
+  FunnelSimpleIcon,
+  MagnifyingGlassIcon,
+  MinusIcon,
+  XIcon,
+} from "@phosphor-icons/react";
 import { cn } from "cn";
 import { useT } from "@/client/i18n/I18nProvider";
+import { fmtInt } from "./format";
 import {
   Popover,
   PopoverContent,
@@ -94,5 +100,117 @@ export function FilterChip({
         <XIcon aria-hidden />
       </button>
     </span>
+  );
+}
+
+type Terms = { include: string; exclude: string };
+
+export function WordFilter({
+  values,
+  onChange,
+  placeholders = { include: "audit, checker", exclude: "jobs, free" },
+  shortLabels = false,
+}: {
+  values: Terms;
+  onChange: (patch: Partial<Terms>) => void;
+  placeholders?: Terms;
+  shortLabels?: boolean;
+}) {
+  const t = useT();
+  return (
+    <div className="o-terms">
+      <label>
+        <span>
+          {shortLabels
+            ? t("ui.wordFilter.include")
+            : t("ui.wordFilter.includeWords")}
+        </span>
+        <span className="o-field">
+          <MagnifyingGlassIcon aria-hidden />
+          <input
+            value={values.include}
+            placeholder={placeholders.include}
+            aria-label={t("ui.wordFilter.includeAria")}
+            onChange={(event) => onChange({ include: event.target.value })}
+          />
+        </span>
+      </label>
+      <label>
+        <span>
+          {shortLabels
+            ? t("ui.wordFilter.exclude")
+            : t("ui.wordFilter.excludeWords")}
+        </span>
+        <span className="o-field">
+          <MinusIcon aria-hidden />
+          <input
+            value={values.exclude}
+            placeholder={placeholders.exclude}
+            aria-label={t("ui.wordFilter.excludeAria")}
+            onChange={(event) => onChange({ exclude: event.target.value })}
+          />
+        </span>
+      </label>
+    </div>
+  );
+}
+
+export function FilterActions({
+  active,
+  onClear,
+  onApply,
+  shown,
+  total,
+  noun,
+  pendingLabel,
+}: {
+  active: boolean;
+  onClear: () => void;
+  onApply: () => void;
+  shown: number | null | undefined;
+  total: number;
+  noun: string | { one: string; many: string };
+  pendingLabel?: ReactNode;
+}) {
+  const t = useT();
+  function resultLabel() {
+    const many = typeof noun === "string" ? noun : noun.many;
+    if (shown == null) {
+      return pendingLabel ?? t("ui.filterActions.show", { noun: many });
+    }
+    if (shown === 0) return t("ui.filterActions.noMatch", { noun: many });
+    if (shown === total) {
+      const label = shown === 1 && typeof noun !== "string" ? noun.one : many;
+      return t("ui.filterActions.showAll", {
+        count: fmtInt(shown),
+        label,
+      });
+    }
+    return t("ui.filterActions.showSome", {
+      shown: fmtInt(shown),
+      total: fmtInt(total),
+      noun: many,
+    });
+  }
+
+  return (
+    <div className="o-filter-foot">
+      <button
+        type="button"
+        className="o-btn o-btn-quiet o-sm"
+        disabled={!active}
+        onClick={onClear}
+      >
+        {t("ui.filterActions.clearAll")}
+      </button>
+      <button
+        type="button"
+        className="o-btn o-btn-primary o-sm"
+        aria-live="polite"
+        onClick={onApply}
+      >
+        {resultLabel()}
+      </button>
+    </div>
   );
 }

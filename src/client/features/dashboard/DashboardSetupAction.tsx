@@ -42,7 +42,6 @@ export function DashboardSetupAction({
   if (step === "competitor")
     return (
       <StepInputForm
-        description={t("dashboard.setup.competitor.description")}
         label={t("dashboard.setup.competitor.label")}
         placeholder={t("dashboard.setup.competitor.placeholder")}
         submitLabel={t("dashboard.setup.competitor.submit")}
@@ -60,7 +59,6 @@ export function DashboardSetupAction({
   if (step === "keywords")
     return (
       <StepInputForm
-        description={t("dashboard.setup.keywords.description")}
         label={t("dashboard.setup.keywords.label")}
         placeholder={t("dashboard.setup.keywords.placeholder")}
         submitLabel={t("dashboard.setup.keywords.submit")}
@@ -80,7 +78,6 @@ export function DashboardSetupAction({
   if (step === "audit")
     return (
       <StepInputForm
-        description={t("dashboard.setup.audit.description")}
         label={t("dashboard.setup.audit.label")}
         placeholder={t("dashboard.setup.audit.placeholder")}
         defaultValue={domain ? `https://${domain}` : ""}
@@ -189,7 +186,6 @@ export function DashboardSetupAction({
     );
   return (
     <div className="o-dash-action">
-      <p>{t("dashboard.setup.team.body")}</p>
       <div className="o-dash-action-row">
         <button
           type="button"
@@ -298,7 +294,6 @@ function parseDomain(value: string) {
 }
 
 function StepInputForm({
-  description,
   label,
   placeholder,
   defaultValue = "",
@@ -306,7 +301,6 @@ function StepInputForm({
   validate,
   onSubmit,
 }: {
-  description: string;
   label: string;
   placeholder: string;
   defaultValue?: string;
@@ -329,7 +323,6 @@ function StepInputForm({
         void form.handleSubmit();
       }}
     >
-      <p>{description}</p>
       <form.Field
         name="value"
         validators={{

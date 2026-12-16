@@ -37,7 +37,6 @@ export function WebsiteCompetitorRow({
               autoFocus
               aria-label={t("proj.competitorNameAria", { n: index + 1 })}
               placeholder={t("proj.competitorNamePlaceholder")}
-              required
               maxLength={120}
               value={competitor.name}
               onChange={(event) =>
@@ -45,7 +44,9 @@ export function WebsiteCompetitorRow({
               }
             />
           ) : (
-            <span className="font-medium">{competitor.name}</span>
+            <span className="font-medium">
+              {competitor.name || competitor.domain}
+            </span>
           )}
         </span>
       </td>
@@ -54,7 +55,6 @@ export function WebsiteCompetitorRow({
           <Input
             aria-label={t("proj.competitorWebsiteAria", { n: index + 1 })}
             placeholder="example.com"
-            required
             maxLength={255}
             value={competitor.domain}
             onChange={(event) =>
@@ -74,11 +74,11 @@ export function WebsiteCompetitorRow({
             aria-label={
               editing
                 ? t("proj.doneEditing")
-                : t("proj.editName", { name: competitor.name })
+                : t("proj.editName", {
+                    name: competitor.name || competitor.domain,
+                  })
             }
-            disabled={
-              editing && (!competitor.name.trim() || !competitor.domain.trim())
-            }
+            disabled={editing && !competitor.domain.trim()}
             onClick={onEdit}
           >
             {editing ? (
@@ -94,6 +94,7 @@ export function WebsiteCompetitorRow({
             aria-label={t("proj.removeName", {
               name:
                 competitor.name ||
+                competitor.domain ||
                 t("proj.competitorFallback", { n: index + 1 }),
             })}
             onClick={onRemove}

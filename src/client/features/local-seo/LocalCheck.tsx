@@ -12,9 +12,9 @@ import {
   startLocalCheck,
   type getLocalTracker,
 } from "@/serverFunctions/local-seo";
-import { plural } from "./LocalParts";
+import { LocalCheckTrigger } from "@/shared/local-seo";
 import { useT } from "@/client/i18n/I18nProvider";
-import { getClientLocale } from "@/client/i18n/getClientT";
+import { formatLocalCost, plural } from "./LocalParts";
 
 type TrackerData = Awaited<ReturnType<typeof getLocalTracker>>;
 
@@ -42,10 +42,16 @@ export function CheckMeter({
   checkId: string;
 }) {
   const t = useT();
-  const { estimate, scans } = data;
+  const { checks, estimate, scans } = data;
+  const scheduled =
+    checks.find((check) => check.id === checkId)?.trigger ===
+    LocalCheckTrigger.Scheduled;
   const done = scans
     .filter((scan) => scan.checkId === checkId)
     .reduce((total, scan) => total + (scan.summary?.completed ?? 0), 0);
+  const duration = scheduled
+    ? t("ls.durationFewMinutes")
+    : checkDurationLabel(estimate.keywords, estimate.points, t);
   return (
     <JobMeter
       label={t("ls.checking")}
@@ -55,7 +61,7 @@ export function CheckMeter({
       title={t("ls.checkingTitle", {
         keywords: plural(estimate.keywords, "keyword"),
         points: plural(estimate.points, "point"),
-        duration: checkDurationLabel(estimate.keywords, estimate.points, t),
+        duration,
       })}
     />
   );
@@ -98,23 +104,19 @@ export function CheckDialog({
     },
   });
   const outOfCredits = getErrorCode(start.error) === "INSUFFICIENT_CREDITS";
-  // Credits are $0.001, so three decimals show the exact maximum.
-  const cost = estimate.costUsd.toLocaleString(
-    getClientLocale() === "zh-CN" ? "zh-CN" : "en-US",
-    {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 3,
-    },
-  );
+  const cost = formatLocalCost(estimate.costUsd);
   return (
     <GlassDialog
       className="o-area-local-seo"
       title={t("ls.checkTitle", {
         keywords: plural(estimate.keywords, "keyword"),
       })}
-      description={t("ls.checkDescription", { name: tracker.title })}
+      description={t(
+        tracker.scheduleInterval !== "manual"
+          ? "ls.checkDescriptionScheduled"
+          : "ls.checkDescription",
+        { name: tracker.title },
+      )}
       onClose={onClose}
       busy={start.isPending}
       actions={

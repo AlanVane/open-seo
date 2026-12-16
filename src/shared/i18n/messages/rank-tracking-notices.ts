@@ -2,6 +2,12 @@ export const en = {
   "rank.notice.pausedTitle": "Scheduled checks are paused",
   "rank.notice.pausedBody":
     "while our rankings data provider recovers from an outage. They catch up on their own once it's back.",
+  "rank.notice.queuedOneTitle": "A scheduled check is queued.",
+  "rank.notice.queuedOneBody":
+    "It will start on its own when we have capacity.",
+  "rank.notice.queuedManyTitle": "{count} scheduled checks are queued.",
+  "rank.notice.queuedManyBody":
+    "They will start on their own when we have capacity.",
   "rank.notice.freeTitle": "Positions aren't checked on the free plan.",
   "rank.notice.staleTitle": "This check stopped responding.",
   "rank.notice.staleBody": "You can start a new one to replace it.",
@@ -31,6 +37,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.notice.pausedTitle": "计划检查已暂停",
   "rank.notice.pausedBody":
     "排名数据提供方正在从中断中恢复。恢复后会自动补上检查。",
+  "rank.notice.queuedOneTitle": "有一个计划检查正在排队。",
+  "rank.notice.queuedOneBody": "有容量时会自动开始。",
+  "rank.notice.queuedManyTitle": "有 {count} 个计划检查正在排队。",
+  "rank.notice.queuedManyBody": "有容量时会自动开始。",
   "rank.notice.freeTitle": "免费方案不检查排名。",
   "rank.notice.staleTitle": "这次检查停止响应了。",
   "rank.notice.staleBody": "你可以开始新的检查来替换它。",

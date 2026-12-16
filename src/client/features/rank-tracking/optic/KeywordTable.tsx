@@ -237,6 +237,7 @@ export function KeywordTable({
 
   return (
     <DataGrid
+      virtualize
       label={t("rank.table.keyword")}
       columns={columns}
       rows={rows}

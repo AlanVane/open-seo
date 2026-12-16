@@ -51,6 +51,22 @@ export const en = {
   "onboarding.agent.manual": "Manual setup",
   "onboarding.agent.addTo": "Add to",
   "onboarding.agent.anyClient": "or any MCP client",
+  "onboarding.agent.connectTitle": "Connect your agent",
+  "onboarding.agent.connectDescription":
+    "When connected to OpenSEO, your agent can perform complex SEO tasks.",
+  "onboarding.agent.connectedTo": "Connected to {name}",
+  "onboarding.agent.connectedGeneric": "Your agent is connected",
+  "onboarding.agent.tryItOut": "Now try it out",
+  "onboarding.agent.starterQuestion":
+    "What’s the most impactful SEO change I can make to {site}?",
+  "onboarding.agent.starterSiteFallback": "my site",
+  "onboarding.agent.openIn": "Open in {name}",
+  "onboarding.agent.copyPromptShort": "Copy prompt",
+  "onboarding.agent.promptCopied": "Prompt copied",
+  "onboarding.agent.otherAgents":
+    "Other agents (Claude Code, Codex, Grok Bot, etc.)",
+  "onboarding.agent.pasteSetupPrompt":
+    "Paste the setup prompt into your agent.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -105,4 +121,19 @@ export const zhCN: Record<keyof typeof en, string> = {
   "onboarding.agent.manual": "手动设置",
   "onboarding.agent.addTo": "添加到",
   "onboarding.agent.anyClient": "或任何 MCP 客户端",
+  "onboarding.agent.connectTitle": "连接你的 Agent",
+  "onboarding.agent.connectDescription":
+    "连接到 OpenSEO 后，你的 Agent 可以执行复杂的 SEO 任务。",
+  "onboarding.agent.connectedTo": "已连接到 {name}",
+  "onboarding.agent.connectedGeneric": "你的 Agent 已连接",
+  "onboarding.agent.tryItOut": "现在试试看",
+  "onboarding.agent.starterQuestion":
+    "我能为{site}做的、影响最大的 SEO 改动是什么？",
+  "onboarding.agent.starterSiteFallback": "我的网站",
+  "onboarding.agent.openIn": "在 {name} 中打开",
+  "onboarding.agent.copyPromptShort": "复制提示词",
+  "onboarding.agent.promptCopied": "提示词已复制",
+  "onboarding.agent.otherAgents":
+    "其他 Agent（Claude Code、Codex、Grok Bot 等）",
+  "onboarding.agent.pasteSetupPrompt": "将设置提示词粘贴到你的 Agent。",
 };

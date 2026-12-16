@@ -56,9 +56,13 @@ export const en = {
   "projects.deleteTitle": "Delete “{name}” for good?",
   "projects.deleteConfirm": "Delete permanently",
   "projects.deleteBody":
-    "This deletes the project and all of its data: audits, rank tracking, saved keywords, reports, AI visibility, and chats. It can't be undone.",
+    "This deletes the project and all its data, including audits, rank tracking, saved keywords, reports, and AI visibility results. It can't be undone.",
   "projects.gridLabel": "Projects",
   "projects.archivedGridLabel": "Archived projects",
+  "projects.websiteSetupStartError":
+    "We couldn’t start researching this website. Check the URL, then try again.",
+  "projects.competitorWebsiteRequired":
+    "Add a website for {name}, or remove it.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -115,7 +119,9 @@ export const zhCN: Record<keyof typeof en, string> = {
   "projects.deleteTitle": "永久删除“{name}”？",
   "projects.deleteConfirm": "永久删除",
   "projects.deleteBody":
-    "这会删除该项目及其全部数据：审计、排名跟踪、已保存关键词、报告、AI 可见性和聊天。此操作无法撤销。",
+    "这会删除该项目及其全部数据，包括审计、排名跟踪、已保存关键词、报告和 AI 可见性结果。此操作无法撤销。",
   "projects.gridLabel": "项目",
   "projects.archivedGridLabel": "已归档项目",
+  "projects.websiteSetupStartError": "无法开始研究此网站。请检查 URL 后重试。",
+  "projects.competitorWebsiteRequired": "请为 {name} 添加网站，或将其移除。",
 };

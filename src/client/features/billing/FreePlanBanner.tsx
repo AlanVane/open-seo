@@ -3,7 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { AppBanner } from "@/client/layout/AppBanner";
 import { billingAccountQueryOptions } from "@/client/features/billing/billingAccountQuery";
-import { BASE_PLAN_OFFER } from "@/client/features/billing/plan-offers";
+import {
+  BASE_PLAN_OFFER,
+  FREE_PLAN_CREDITS_USD,
+} from "@/client/features/billing/plan-offers";
+import { useChatGptVisit } from "@/client/features/billing/useChatGptVisit";
 import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { useCanManageBilling } from "@/client/features/team/organizationQueries";
@@ -57,6 +61,9 @@ export function usePlanBannerHold(enabled: boolean) {
 /** The plan and credits banner, holding its last height while it loads. */
 export function FreePlanBanner() {
   const { accountQuery } = useCreditBalance();
+  // Read on the page ChatGPT opened, before the account loads and the
+  // visitor can move on.
+  const chatGptVisit = useChatGptVisit();
   const loaded = Boolean(accountQuery.data);
   const ref = useRef<HTMLDivElement>(null);
   const [reserved, setReserved] = useState(0);
@@ -77,16 +84,17 @@ export function FreePlanBanner() {
   }
   return (
     <div ref={ref} className="shrink-0">
-      <PlanBanner />
+      <PlanBanner chatGptVisit={chatGptVisit} />
     </div>
   );
 }
 
-function PlanBanner() {
+function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
   const t = useT();
   const {
     accountQuery,
     isFreePlan,
+    totalRemaining,
     isOutOfCredits,
     isLowCredits,
     refillDate,
@@ -160,11 +168,42 @@ function PlanBanner() {
     );
   }
 
-  const creditsActionLink = isFreePlan ? (
-    <Link to={SUBSCRIBE_ROUTE} search={{ upgrade: true }} className="o-ws-link">
-      {t("billing.upgradePlan")}
-    </Link>
-  ) : (
+  // Free credits never refill, so a free account's owner running low, out, or
+  // sent here by ChatGPT sees what's left and what Base would give them.
+  if (
+    canManageBilling &&
+    isFreePlan &&
+    (isOutOfCredits || isLowCredits || chatGptVisit)
+  ) {
+    return (
+      <AppBanner
+        variant={
+          isOutOfCredits ? "destructive" : isLowCredits ? "warning" : "info"
+        }
+      >
+        {isOutOfCredits
+          ? t("billing.freeCreditsUsed", {
+              amount: FREE_PLAN_CREDITS_USD.toFixed(2),
+            })
+          : t("billing.freeCreditsLeft", {
+              remaining: totalRemaining.toFixed(2),
+              total: FREE_PLAN_CREDITS_USD.toFixed(2),
+            })}{" "}
+        <Link
+          to={SUBSCRIBE_ROUTE}
+          search={{ upgrade: true }}
+          className="o-ws-link"
+        >
+          {t("billing.upgradeToBase")}
+        </Link>{" "}
+        {t("billing.freeUsedAfter", {
+          amount: BASE_PLAN_OFFER.monthlyCreditsUsd,
+        })}
+      </AppBanner>
+    );
+  }
+
+  const creditsActionLink = (
     <Link to={BILLING_ROUTE} className="o-ws-link">
       {t("billing.buyMore")}
     </Link>
@@ -173,14 +212,7 @@ function PlanBanner() {
   if (isOutOfCredits) {
     return (
       <AppBanner variant="destructive">
-        {isFreePlan ? (
-          <>
-            {t("billing.freeUsedBefore")} {creditsActionLink}{" "}
-            {t("billing.freeUsedAfter", {
-              amount: BASE_PLAN_OFFER.monthlyCreditsUsd,
-            })}
-          </>
-        ) : autoReloadState === "card_failed" ? (
+        {autoReloadState === "card_failed" ? (
           <>
             {t("billing.cardFailedBefore")}{" "}
             <Link to={BILLING_ROUTE} className="o-ws-link">

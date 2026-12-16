@@ -6,7 +6,6 @@ import {
   PlugIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { Panel, PanelHead, Spinner } from "@/client/components/optic";
 import { copyText } from "@/client/lib/clipboard";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
@@ -26,44 +25,6 @@ const PROMPTS: { text: MessageKey; note: MessageKey }[] = [
     note: "reports.start.noteKeywords",
   },
 ];
-
-const GHOST_TITLES = [58, 44, 66, 38, 52];
-
-/** The list's shape while it loads, so nothing jumps when it arrives. */
-export function ReportsLoading() {
-  const t = useT();
-  return (
-    <Panel className="o-results">
-      <PanelHead title={t("reports.allTitle")} />
-      <div className="o-load-line o-rp-load" role="status">
-        <Spinner />
-        <span>{t("reports.loading")}</span>
-      </div>
-      <div className="o-tbl o-skeleton o-rp-ghost" aria-hidden>
-        {GHOST_TITLES.map((width, index) => (
-          <div key={index} className="o-row">
-            <span className="o-cell o-rp-title">
-              <span className="o-ghost" style={{ width: 16, height: 16 }} />
-              <span className="o-ghost" style={{ width: `${width}%` }} />
-            </span>
-            <span className="o-cell">
-              <span className="o-ghost" style={{ width: 96 }} />
-            </span>
-            <span className="o-cell o-rp-ghost-by">
-              <span className="o-ghost" style={{ width: 88 }} />
-            </span>
-            <span className="o-cell">
-              <span
-                className="o-ghost"
-                style={{ width: 64, marginLeft: "auto" }}
-              />
-            </span>
-          </div>
-        ))}
-      </div>
-    </Panel>
-  );
-}
 
 /** No reports yet: how they get here, and the prompts that make one. */
 export function ReportsStart({ projectId }: { projectId: string }) {
