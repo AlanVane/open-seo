@@ -10,7 +10,7 @@ const MARKETING_ORIGIN = `https://${MARKETING_DOMAIN}`;
 const POPPY_DOCUMENT = buildPoppyDocument({
   domain: MARKETING_DOMAIN,
   logoUri: `${MARKETING_ORIGIN}/android-chrome-512x512.png`,
-  mcpUrl: "https://app.openseo.so/mcp",
+  mcpUrl: "https://app.seodeck.dev/mcp",
 });
 
 function handleRequest(request: Request) {

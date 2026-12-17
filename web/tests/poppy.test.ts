@@ -32,7 +32,7 @@ describe("openseo.so Poppy discovery endpoints", () => {
         domain: "openseo.so",
         logo_uri: "https://openseo.so/android-chrome-512x512.png",
       },
-      apis: [{ type: "mcp", url: "https://app.openseo.so/mcp" }],
+      apis: [{ type: "mcp", url: "https://app.seodeck.dev/mcp" }],
     });
 
     const headResponse = await handlers.HEAD({
@@ -52,7 +52,7 @@ describe("openseo.so Poppy discovery endpoints", () => {
     );
   });
 
-  it("serves RFC 9728 protected resource metadata pointing at app.openseo.so", async () => {
+  it("serves RFC 9728 protected resource metadata pointing at app.seodeck.dev", async () => {
     const handlers = getHandlers(ProtectedResourceRoute);
 
     const response = await handlers.GET({
@@ -63,7 +63,7 @@ describe("openseo.so Poppy discovery endpoints", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({
       resource: "https://openseo.so",
-      authorization_servers: ["https://app.openseo.so"],
+      authorization_servers: ["https://app.seodeck.dev"],
       scopes_supported: ["offline_access", "mcp"],
     });
 

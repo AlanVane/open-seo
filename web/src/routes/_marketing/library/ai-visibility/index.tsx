@@ -120,7 +120,7 @@ function AiVisibilityLibraryPage() {
           </p>
         </div>
         <a
-          href="https://app.openseo.so/sign-up"
+          href="https://app.seodeck.dev/sign-up"
           className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
         >
           Start with OpenSEO
