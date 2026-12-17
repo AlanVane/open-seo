@@ -10,6 +10,8 @@ import { parseReportGrids } from "@/server/features/reports/reportGridData";
 import { createReportMapGrants } from "@/server/features/reports/reportMapGrant";
 import { reportDocumentResponse, textResponse } from "@/shared/report-sandbox";
 import { sharePath } from "@/shared/report-share";
+import { resolveRequestLocale } from "@/shared/i18n";
+import { translate } from "@/shared/i18n/messages";
 
 // The shared report's document, served to anyone holding the token. The twin
 // of /r/<reportId>: same stored HTML, same REPORT_CSP sandbox, but authorized
@@ -58,7 +60,12 @@ async function handleSharedReportRequest(
   token: string,
   request: Request,
 ): Promise<Response> {
-  const notShared = () => textResponse(NOT_SHARED_BODY, 404);
+  const locale = resolveRequestLocale(request);
+  const t = (
+    key: Parameters<typeof translate>[1],
+    params?: Record<string, string | number>,
+  ) => translate(locale, key, params);
+  const notShared = () => textResponse(t("share.missingTitle"), 404);
 
   if (!(await sharesEnabled())) return notShared();
   // Shape first, so a scanner walking /s/<anything>/raw costs no query.
@@ -94,11 +101,7 @@ async function handleSharedReportRequest(
   );
   if (html === null) return notShared();
   const document = parseReportGrids(html);
-  if (!document)
-    return textResponse(
-      "This report has invalid rank grid data. Ask the author to correct it and save again.",
-      422,
-    );
+  if (!document) return textResponse(t("share.invalidReportGrid"), 422);
 
   waitUntil(
     (async () => {

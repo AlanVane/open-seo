@@ -17,6 +17,7 @@ import {
   type AiAnswer,
   type AiBrandResult,
 } from "@/shared/ai-visibility";
+import { getClientT } from "@/client/i18n/getClientT";
 import { useT } from "@/client/i18n/I18nProvider";
 import { AiQueryError, aiVisibilityKey } from "./shared";
 import { Favicon } from "@/client/components/optic";
@@ -371,7 +372,7 @@ const ANSWER_COMPONENTS = {
         href={url}
         target="_blank"
         rel="noreferrer noopener"
-        aria-label={`Source ${ref[1]}`}
+        aria-label={getClientT()("aiRes.sourceAria", { number: ref[1] })}
       >
         {ref[1]}
       </a>
@@ -380,6 +381,10 @@ const ANSWER_COMPONENTS = {
     );
   },
   img: ({ alt }: { alt?: string }) => (
-    <span className="av-img">{alt ? `[Image: ${alt}]` : "[Image]"}</span>
+    <span className="av-img">
+      {alt
+        ? getClientT()("aiRes.imageWithAlt", { alt })
+        : getClientT()("aiRes.image")}
+    </span>
   ),
 };

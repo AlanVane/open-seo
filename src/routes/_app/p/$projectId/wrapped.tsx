@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WrappedPage } from "@/client/features/wrapped/WrappedPage";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/wrapped")({
-  head: () => pageHead("SEO Wrapped"),
+  head: () => pageHeadKey("wrapped.title"),
   // Another project's deck starts on its first slide.
   remountDeps: ({ params }) => params.projectId,
   component: WrappedRoute,

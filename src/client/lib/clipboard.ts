@@ -1,3 +1,4 @@
+import { getClientT } from "@/client/i18n/getClientT";
 import { normalizeExportValue, type CsvValue, type ExportValue } from "./csv";
 import { safeHttpUrl } from "@/shared/safe-url";
 
@@ -18,7 +19,7 @@ export async function copyText(text: string): Promise<void> {
   area.select();
   const copied = document.execCommand("copy");
   area.remove();
-  if (!copied) throw new Error("Couldn't copy to the clipboard.");
+  if (!copied) throw new Error(getClientT()("common.copyError"));
 }
 
 export async function copyTableToClipboard(

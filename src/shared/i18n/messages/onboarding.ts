@@ -68,6 +68,8 @@ export const en = {
     "Other agents (Claude Code, Codex, Grok Bot, etc.)",
   "onboarding.agent.pasteSetupPrompt":
     "Paste the setup prompt into your agent.",
+  "onboarding.agent.starterPromptInstruction":
+    "Use my OpenSEO data and, if available, the SEO Coach skill.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -138,4 +140,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   "onboarding.agent.otherAgents":
     "其他 Agent（Claude Code、Codex、Grok Bot 等）",
   "onboarding.agent.pasteSetupPrompt": "将设置提示词粘贴到你的 Agent。",
+  "onboarding.agent.starterPromptInstruction":
+    "使用我的 OpenSEO 数据，如果可用的话也使用 SEO 教练技能。",
 };

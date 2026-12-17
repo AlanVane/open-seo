@@ -158,7 +158,7 @@ export function PerformanceChart({
         role="img"
         aria-label={
           first && last
-            ? `${label}, ${formatPeriod(first, last)}${compare ? ", with the previous period dashed" : ""}. Use the arrow keys to read each day.`
+            ? `${label}, ${formatPeriod(first, last)}${compare ? t("sp.chartCompareSuffix") : ""}${t("sp.chartKeyboardHint")}`
             : label
         }
         onKeyDown={(event) => {

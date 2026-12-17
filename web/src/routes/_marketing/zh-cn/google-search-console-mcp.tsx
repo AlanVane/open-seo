@@ -9,7 +9,12 @@ import {
   ComparisonTable,
   type ComparisonTableProps,
 } from "@/components/comparison-table";
-import { buildPageSeo, pageAlternates, SITE_URL, toCanonicalUrl } from "@/lib/seo";
+import {
+  buildPageSeo,
+  pageAlternates,
+  SITE_URL,
+  toCanonicalUrl,
+} from "@/lib/seo";
 import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 const PATH = "/zh-cn/google-search-console-mcp";
@@ -105,7 +110,9 @@ const softwareApplicationLd = {
   },
 };
 
-export const Route = createFileRoute("/_marketing/zh-cn/google-search-console-mcp")({
+export const Route = createFileRoute(
+  "/_marketing/zh-cn/google-search-console-mcp",
+)({
   head: () =>
     buildPageSeo({
       title: frontmatter.title,
@@ -198,8 +205,7 @@ function GoogleSearchConsoleMcpCta() {
           rel="noopener noreferrer"
           className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[var(--color-border-subtle)] bg-white px-4 text-sm font-medium text-neutral-950 transition-colors hover:border-neutral-950"
         >
-          <GitHubIcon />
-          Star on GitHub
+          <GitHubIcon />在 GitHub 上点星
         </a>
       </div>
     </section>

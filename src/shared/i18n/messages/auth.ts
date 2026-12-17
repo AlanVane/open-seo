@@ -214,6 +214,14 @@ export const en = {
   "auth.stripeProjects.notYourAccount": "Not your account? Close this page.",
   "auth.unavailable.title": "Not available",
   "auth.unavailable.body": "This page isn't available right now.",
+  "auth.newToOpenSeo": "New to OpenSEO?",
+  "auth.hostedSignUpHelper":
+    "Keyword research, rank tracking, site audits and AI visibility, all in one tool.",
+  "auth.defaultUserName": "OpenSEO User",
+  "auth.socialSignUpUnavailable":
+    "{provider} sign up is not available right now.",
+  "auth.socialSignInUnavailable":
+    "{provider} sign in is not available right now.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -405,4 +413,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "auth.stripeProjects.notYourAccount": "不是你的账户？请关闭此页面。",
   "auth.unavailable.title": "不可用",
   "auth.unavailable.body": "此页面目前不可用。",
+  "auth.newToOpenSeo": "初次使用 OpenSEO？",
+  "auth.hostedSignUpHelper":
+    "关键词研究、排名跟踪、站点审计和 AI 可见度，全部在一个工具里。",
+  "auth.defaultUserName": "OpenSEO 用户",
+  "auth.socialSignUpUnavailable": "{provider} 注册暂时不可用。",
+  "auth.socialSignInUnavailable": "{provider} 登录暂时不可用。",
 };

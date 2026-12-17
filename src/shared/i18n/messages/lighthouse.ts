@@ -41,6 +41,14 @@ export const en = {
   "lighthouse.metric.cls": "Cumulative Layout Shift",
   "lighthouse.metric.inp": "Interaction to Next Paint",
   "lighthouse.metric.ttfb": "Time to First Byte",
+  "lighthouse.export.severity": "Severity",
+  "lighthouse.export.score": "Score",
+  "lighthouse.export.title": "Title",
+  "lighthouse.export.displayValue": "Display Value",
+  "lighthouse.export.description": "Description",
+  "lighthouse.export.impactMs": "Impact (ms)",
+  "lighthouse.export.impactBytes": "Impact (bytes)",
+  "lighthouse.export.affectedItems": "Affected Items",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -85,4 +93,12 @@ export const zhCN: Record<keyof typeof en, string> = {
   "lighthouse.metric.cls": "累积布局偏移",
   "lighthouse.metric.inp": "交互到下一次绘制",
   "lighthouse.metric.ttfb": "首字节时间",
+  "lighthouse.export.severity": "严重程度",
+  "lighthouse.export.score": "分数",
+  "lighthouse.export.title": "标题",
+  "lighthouse.export.displayValue": "显示值",
+  "lighthouse.export.description": "描述",
+  "lighthouse.export.impactMs": "影响（ms）",
+  "lighthouse.export.impactBytes": "影响（字节）",
+  "lighthouse.export.affectedItems": "受影响项目",
 };

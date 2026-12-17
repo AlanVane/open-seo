@@ -135,6 +135,7 @@ export const en = {
   "keywords.trend.first": "First month shown",
   "keywords.trend.same": "Same as {month}",
   "keywords.trend.change": "{change}% vs {month}",
+  "keywords.export.score": "Score",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -270,4 +271,5 @@ export const zhCN: Record<keyof typeof en, string> = {
   "keywords.trend.first": "显示的第一个月",
   "keywords.trend.same": "与 {month} 相同",
   "keywords.trend.change": "较 {month} {change}%",
+  "keywords.export.score": "分数",
 };

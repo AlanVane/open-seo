@@ -11,7 +11,7 @@ import {
   LOCATION_OPTIONS,
   localizedCountryLabel,
 } from "@/shared/keyword-locations";
-import { getClientLocale } from "@/client/i18n/getClientT";
+import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 
 /*
  * Positions run the wrong way for charts and arrows: 1 is best, so a smaller
@@ -197,7 +197,9 @@ export function plural(count: number, one: string, many = `${one}s`) {
 }
 
 export function deviceLabel(device: Device) {
-  return device === "desktop" ? "Desktop" : "Mobile";
+  return getClientT()(
+    device === "desktop" ? "rank.device.desktop" : "rank.device.mobile",
+  );
 }
 
 /** "United States", or the tracked city and region: "Austin, Texas". */

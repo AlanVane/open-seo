@@ -14,19 +14,18 @@ import type { KeywordResearchDisplayRow } from "@/client/features/keywords/group
 import { formatLocationLabel } from "@/shared/keyword-locations";
 
 /** Local exports name the area the volume, CPC, and competition cover. */
-function keywordResearchHeaders(locationName?: string) {
+export function keywordResearchHeaders(locationName?: string) {
+  const t = getClientT();
   const scope = locationName ? ` (${formatLocationLabel(locationName)})` : "";
   return [
-    "Keyword",
-    `Volume${scope}`,
-    `CPC${scope}`,
-    `Competition${scope}`,
-    "Score",
-    "Intent",
+    t("keywords.table.sort.keyword"),
+    `${t("keywords.table.sort.volume")}${scope}`,
+    `${t("keywords.table.sort.cpc")}${scope}`,
+    `${t("keywords.table.sort.competition")}${scope}`,
+    t("keywords.export.score"),
+    t("keywords.table.intent"),
   ];
 }
-
-export const KEYWORD_RESEARCH_HEADERS = keywordResearchHeaders();
 
 function keywordResearchExportRow(
   row: KeywordResearchRow,

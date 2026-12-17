@@ -158,6 +158,11 @@ export const en = {
     "Could not delete tag. Detach it from all keywords and try again.",
   "saved.exportError": "Could not export",
   "saved.today": "Today",
+  "saved.deleted": "{count} {noun} deleted",
+  "saved.tagsUpdated": "Updated tags for {count} {noun}",
+  "saved.deleteFailed": "Delete failed.",
+  "saved.statsUpdated": "Updated stats for {count} {noun}",
+  "saved.export.fetchedAt": "Fetched At",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -316,4 +321,9 @@ export const zhCN: Record<keyof typeof en, string> = {
   "saved.deleteTagError": "无法删除标签。请先从所有关键词上移除它，然后重试。",
   "saved.exportError": "无法导出",
   "saved.today": "今天",
+  "saved.deleted": "已删除 {count} {noun}",
+  "saved.tagsUpdated": "已更新 {count} {noun}的标签",
+  "saved.deleteFailed": "删除失败。",
+  "saved.statsUpdated": "已更新 {count} {noun}的数据",
+  "saved.export.fetchedAt": "获取时间",
 };

@@ -1,4 +1,6 @@
-import { Currency, CURRENCY_NAMES, CURRENCY_SYMBOLS } from "@/shared/currency";
+import { getClientT } from "@/client/i18n/getClientT";
+import { Currency, CURRENCY_SYMBOLS } from "@/shared/currency";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 /** The currency the user reads CPC in, and how many units of it one US
  *  dollar buys. CPC data is always stored in US dollars. */
@@ -41,15 +43,26 @@ export function formatAmount(amount: number, money: Money) {
   return `${moneySymbol(money)}${amount}`;
 }
 
+const CURRENCY_NAME_KEYS: Record<Currency, MessageKey> = {
+  [Currency.Usd]: "settings.currency.usd",
+  [Currency.Eur]: "settings.currency.eur",
+  [Currency.Gbp]: "settings.currency.gbp",
+};
+
 /** The CPC range filter's unit, labels and presets. Its bounds are amounts
  *  in the user's currency. */
 export function cpcRangeFormat(money: Money) {
+  const t = getClientT();
   const format = (amount: number) => formatAmount(amount, money);
   return {
     unit: moneySymbol(money),
     format,
     presets: [
-      { label: `Under ${format(1)}`, min: "", max: "0.99" },
+      {
+        label: t("sharedExtra.cpcUnder", { amount: format(1) }),
+        min: "",
+        max: "0.99",
+      },
       { label: `${format(1)}–${format(5)}`, min: "1", max: "5" },
       { label: `${format(5)}+`, min: "5", max: "" },
     ],
@@ -58,8 +71,9 @@ export function cpcRangeFormat(money: Money) {
 
 /** Column help for CPC, naming the currency it is shown in. */
 export function cpcHelp(money: Money) {
-  const name = CURRENCY_NAMES[money.currency];
+  const t = getClientT();
+  const name = t(CURRENCY_NAME_KEYS[money.currency]);
   return money.currency === Currency.Usd
-    ? `Cost per click in ${name}`
-    : `Cost per click in ${name}, converted from US dollars at the latest ECB rate`;
+    ? t("sharedExtra.cpcHelp", { currency: name })
+    : t("sharedExtra.cpcHelpConverted", { currency: name });
 }

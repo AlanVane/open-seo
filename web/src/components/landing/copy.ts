@@ -51,6 +51,9 @@ const en = {
     toastCopied: "Copied! Paste it into your agent to get started.",
     toastError: "Couldn't copy. Use the setup guide instead.",
     setupGuide: "Setup guide",
+    terminalPrompt: "find and cluster keywords for",
+    terminalSaved: "Saved 3 keywords to your workspace.",
+    terminalView: "View data in app: ",
   },
   beyond: {
     title: "Beyond data",
@@ -141,6 +144,9 @@ const zhCn: typeof en = {
     toastCopied: "已复制！粘贴到你的智能体即可开始。",
     toastError: "复制失败，请改用安装指南。",
     setupGuide: "安装指南",
+    terminalPrompt: "查找并聚类关键词：",
+    terminalSaved: "已将 3 个关键词保存到你的工作区。",
+    terminalView: "在应用中查看数据：",
   },
   beyond: {
     title: "不止数据",

@@ -104,6 +104,9 @@ export const en = {
   "aiPrompt.emptyAnswer": "The model returned an empty answer.",
   "aiPrompt.reasoning": "How it reasoned",
   "aiSearch.outOfCredits": "You're out of credits",
+  "aiPrompt.setupTitle": "Ask AI about your market",
+  "aiPrompt.setupBody":
+    "First we research your brand and the questions your customers ask, so every answer can be checked for mentions of you.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -209,4 +212,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiPrompt.emptyAnswer": "模型返回了空回答。",
   "aiPrompt.reasoning": "推理过程",
   "aiSearch.outOfCredits": "额度已用完",
+  "aiPrompt.setupTitle": "向 AI 询问你的市场",
+  "aiPrompt.setupBody":
+    "我们先研究你的品牌和客户会问的问题，这样每条回答都能检查是否提到了你。",
 };

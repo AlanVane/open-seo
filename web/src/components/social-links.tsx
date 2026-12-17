@@ -1,3 +1,6 @@
+import { chromeCopy } from "@/lib/site-copy";
+import { useSiteLocale } from "@/lib/use-site-locale";
+
 const socialLinks = [
   { label: "YouTube", href: "https://www.youtube.com/@openseo_so" },
   { label: "X", href: "https://x.com/openseo" },
@@ -6,9 +9,10 @@ const socialLinks = [
 ];
 
 export function SocialLinks() {
+  const locale = useSiteLocale();
   return (
     <nav
-      aria-label="OpenSEO social media"
+      aria-label={chromeCopy[locale].socialMedia}
       className="flex flex-wrap gap-x-5 gap-y-1"
     >
       {socialLinks.map((link) => (

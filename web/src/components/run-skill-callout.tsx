@@ -1,8 +1,16 @@
+import { useSiteLocale } from "@/lib/use-site-locale";
+
 type RunSkillCalloutProps = {
   command: string;
 };
 
+const COPY = {
+  en: "Run this skill in your agent",
+  "zh-cn": "在你的智能体中运行这个技能",
+} as const;
+
 export function RunSkillCallout({ command }: RunSkillCalloutProps) {
+  const locale = useSiteLocale();
   const slashCommand = command.startsWith("/") ? command : `/${command}`;
 
   return (
@@ -12,7 +20,7 @@ export function RunSkillCallout({ command }: RunSkillCalloutProps) {
         <span className="size-2 rounded-full bg-fd-muted-foreground/30" />
         <span className="size-2 rounded-full bg-fd-muted-foreground/30" />
         <span className="ml-2 text-xs font-medium text-fd-muted-foreground">
-          Run this skill in your agent
+          {COPY[locale]}
         </span>
       </div>
       <div className="flex items-center gap-3 p-4">

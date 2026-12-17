@@ -5,6 +5,7 @@ import Content, {
 } from "../../../../../../content/marketing/library/seed-from-conversation.zh-cn.mdx";
 import { LibrarySpokePage } from "@/components/library-page";
 import { buildPageSeo, pageAlternates } from "@/lib/seo";
+import { KEYWORD_RESEARCH_LIBRARY_ZH_CN } from "@/lib/strategy-libraries.zh-cn";
 
 const PATH = "/zh-cn/library/keyword-research/seed-from-conversation";
 
@@ -57,6 +58,8 @@ export const Route = createFileRoute(
         description={frontmatter.description}
         crumb="从对话里找种子词"
         path={PATH}
+        library={KEYWORD_RESEARCH_LIBRARY_ZH_CN}
+        locale="zh-cn"
       >
         <Content components={{ ...defaultMdxComponents }} />
       </LibrarySpokePage>

@@ -71,7 +71,7 @@ function SiteAuditLibraryPage() {
     <article className="mx-auto max-w-5xl">
       <header className="max-w-3xl">
         <nav
-          aria-label="Breadcrumb"
+          aria-label="面包屑导航"
           className="text-sm text-[var(--color-brand-muted)]"
         >
           <a

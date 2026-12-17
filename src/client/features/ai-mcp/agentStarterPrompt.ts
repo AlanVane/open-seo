@@ -1,5 +1,19 @@
-export function getAgentStarterPrompt(domain: string | null) {
-  const question = `What’s the most impactful SEO change I can make to ${domain ?? "my site"}?`;
-  const prompt = `${question}\n\nUse my OpenSEO data and, if available, the SEO Coach skill.`;
+import { getClientLocale } from "@/client/i18n/getClientT";
+import type { Locale } from "@/shared/i18n";
+import { translate } from "@/shared/i18n/messages";
+
+export function getAgentStarterPrompt(
+  domain: string | null,
+  locale: Locale = getClientLocale(),
+) {
+  const site =
+    domain ?? translate(locale, "onboarding.agent.starterSiteFallback");
+  const question = translate(locale, "onboarding.agent.starterQuestion", {
+    site,
+  });
+  const prompt = `${question}\n\n${translate(
+    locale,
+    "onboarding.agent.starterPromptInstruction",
+  )}`;
   return { question, prompt };
 }

@@ -7,10 +7,10 @@ import { StatusScreen } from "@/client/components/StatusScreen";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { getLastProjectId } from "@/client/lib/active-project";
 import { unexpectedErrorMessage } from "@/client/lib/error-messages";
-import { pageHead } from "@/client/lib/pageHead";
+import { pageHeadKey } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/wrapped")({
-  head: () => pageHead("SEO Wrapped"),
+  head: () => pageHeadKey("wrapped.title"),
   component: WrappedRedirect,
 });
 

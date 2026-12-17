@@ -16,6 +16,18 @@ export const en = {
   "sharedExtra.firstResultsBy": "First results by {label}",
   "sharedExtra.tryAgain": "Try again",
   "sharedExtra.copyToClipboardError": "Could not copy to clipboard",
+  "sharedExtra.cpcUnder": "Under {amount}",
+  "sharedExtra.cpcHelp": "Cost per click in {currency}",
+  "sharedExtra.cpcHelpConverted":
+    "Cost per click in {currency}, converted from US dollars at the latest ECB rate",
+  "sharedExtra.widgetLoadFailed":
+    "Couldn't load this widget. Refresh to try again.",
+  "sharedExtra.widgetGenerativeAi": "Generative AI",
+  "sharedExtra.dateRange": "{start} to {end}",
+  "sharedExtra.progressCount": "{done} of {total}",
+  "sharedExtra.progressDone": "{done} of {total} {unit} done",
+  "sharedExtra.widgetResearchPrompt":
+    "Help me research Google search results for this OpenSEO project. Ask me which keyword and market to use first.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -36,4 +48,15 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sharedExtra.firstResultsBy": "按{label}显示的初步结果",
   "sharedExtra.tryAgain": "重试",
   "sharedExtra.copyToClipboardError": "无法复制到剪贴板",
+  "sharedExtra.cpcUnder": "低于 {amount}",
+  "sharedExtra.cpcHelp": "每次点击成本，{currency}",
+  "sharedExtra.cpcHelpConverted":
+    "每次点击成本，{currency}（按欧洲央行最新汇率从美元换算）",
+  "sharedExtra.widgetLoadFailed": "无法加载此小组件，请刷新重试。",
+  "sharedExtra.widgetGenerativeAi": "生成式 AI",
+  "sharedExtra.dateRange": "{start} 至 {end}",
+  "sharedExtra.progressCount": "{done}/{total}",
+  "sharedExtra.progressDone": "已完成 {done}/{total} {unit}",
+  "sharedExtra.widgetResearchPrompt":
+    "帮我研究这个 OpenSEO 项目的 Google 搜索结果。先问我要用哪个关键词和市场。",
 };

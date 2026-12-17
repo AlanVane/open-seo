@@ -83,6 +83,7 @@ import { Route as MarketingLibraryIndexRouteImport } from './routes/_marketing/l
 import { Route as MarketingZhCnIndexRouteImport } from './routes/_marketing/zh-cn/index'
 import { Route as MarketingZhCnAboutRouteImport } from './routes/_marketing/zh-cn/about'
 import { Route as MarketingZhCnAhrefsAlternativeRouteImport } from './routes/_marketing/zh-cn/ahrefs-alternative'
+import { Route as MarketingZhCnAhrefsFreeTrialRouteImport } from './routes/_marketing/zh-cn/ahrefs-free-trial'
 import { Route as MarketingZhCnAhrefsPricingRouteImport } from './routes/_marketing/zh-cn/ahrefs-pricing'
 import { Route as MarketingZhCnBacklinkCheckerRouteImport } from './routes/_marketing/zh-cn/backlink-checker'
 import { Route as MarketingZhCnCompetitorAnalysisRouteImport } from './routes/_marketing/zh-cn/competitor-analysis'
@@ -90,6 +91,7 @@ import { Route as MarketingZhCnCompetitorKeywordFinderRouteImport } from './rout
 import { Route as MarketingZhCnDomainAgeCheckerRouteImport } from './routes/_marketing/zh-cn/domain-age-checker'
 import { Route as MarketingZhCnGoogleSearchConsoleMcpRouteImport } from './routes/_marketing/zh-cn/google-search-console-mcp'
 import { Route as MarketingZhCnKeywordGeneratorRouteImport } from './routes/_marketing/zh-cn/keyword-generator'
+import { Route as MarketingZhCnKeywordResearchMcpRouteImport } from './routes/_marketing/zh-cn/keyword-research-mcp'
 import { Route as MarketingZhCnOpenSourceSeoRouteImport } from './routes/_marketing/zh-cn/open-source-seo'
 import { Route as MarketingZhCnOpenseoVsDataforseoRouteImport } from './routes/_marketing/zh-cn/openseo-vs-dataforseo'
 import { Route as MarketingZhCnPricingRouteImport } from './routes/_marketing/zh-cn/pricing'
@@ -588,6 +590,12 @@ const MarketingZhCnAhrefsAlternativeRoute =
     path: '/zh-cn/ahrefs-alternative',
     getParentRoute: () => MarketingRoute,
   } as any)
+const MarketingZhCnAhrefsFreeTrialRoute =
+  MarketingZhCnAhrefsFreeTrialRouteImport.update({
+    id: '/zh-cn/ahrefs-free-trial',
+    path: '/zh-cn/ahrefs-free-trial',
+    getParentRoute: () => MarketingRoute,
+  } as any)
 const MarketingZhCnAhrefsPricingRoute =
   MarketingZhCnAhrefsPricingRouteImport.update({
     id: '/zh-cn/ahrefs-pricing',
@@ -628,6 +636,12 @@ const MarketingZhCnKeywordGeneratorRoute =
   MarketingZhCnKeywordGeneratorRouteImport.update({
     id: '/zh-cn/keyword-generator',
     path: '/zh-cn/keyword-generator',
+    getParentRoute: () => MarketingRoute,
+  } as any)
+const MarketingZhCnKeywordResearchMcpRoute =
+  MarketingZhCnKeywordResearchMcpRouteImport.update({
+    id: '/zh-cn/keyword-research-mcp',
+    path: '/zh-cn/keyword-research-mcp',
     getParentRoute: () => MarketingRoute,
   } as any)
 const MarketingZhCnOpenSourceSeoRoute =
@@ -1302,6 +1316,7 @@ export interface FileRoutesByFullPath {
   '/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
   '/zh-cn/about': typeof MarketingZhCnAboutRoute
   '/zh-cn/ahrefs-alternative': typeof MarketingZhCnAhrefsAlternativeRoute
+  '/zh-cn/ahrefs-free-trial': typeof MarketingZhCnAhrefsFreeTrialRoute
   '/zh-cn/ahrefs-pricing': typeof MarketingZhCnAhrefsPricingRoute
   '/zh-cn/backlink-checker': typeof MarketingZhCnBacklinkCheckerRoute
   '/zh-cn/competitor-analysis': typeof MarketingZhCnCompetitorAnalysisRoute
@@ -1309,6 +1324,7 @@ export interface FileRoutesByFullPath {
   '/zh-cn/domain-age-checker': typeof MarketingZhCnDomainAgeCheckerRoute
   '/zh-cn/google-search-console-mcp': typeof MarketingZhCnGoogleSearchConsoleMcpRoute
   '/zh-cn/keyword-generator': typeof MarketingZhCnKeywordGeneratorRoute
+  '/zh-cn/keyword-research-mcp': typeof MarketingZhCnKeywordResearchMcpRoute
   '/zh-cn/open-source-seo': typeof MarketingZhCnOpenSourceSeoRoute
   '/zh-cn/openseo-vs-dataforseo': typeof MarketingZhCnOpenseoVsDataforseoRoute
   '/zh-cn/pricing': typeof MarketingZhCnPricingRoute
@@ -1481,6 +1497,7 @@ export interface FileRoutesByTo {
   '/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
   '/zh-cn/about': typeof MarketingZhCnAboutRoute
   '/zh-cn/ahrefs-alternative': typeof MarketingZhCnAhrefsAlternativeRoute
+  '/zh-cn/ahrefs-free-trial': typeof MarketingZhCnAhrefsFreeTrialRoute
   '/zh-cn/ahrefs-pricing': typeof MarketingZhCnAhrefsPricingRoute
   '/zh-cn/backlink-checker': typeof MarketingZhCnBacklinkCheckerRoute
   '/zh-cn/competitor-analysis': typeof MarketingZhCnCompetitorAnalysisRoute
@@ -1488,6 +1505,7 @@ export interface FileRoutesByTo {
   '/zh-cn/domain-age-checker': typeof MarketingZhCnDomainAgeCheckerRoute
   '/zh-cn/google-search-console-mcp': typeof MarketingZhCnGoogleSearchConsoleMcpRoute
   '/zh-cn/keyword-generator': typeof MarketingZhCnKeywordGeneratorRoute
+  '/zh-cn/keyword-research-mcp': typeof MarketingZhCnKeywordResearchMcpRoute
   '/zh-cn/open-source-seo': typeof MarketingZhCnOpenSourceSeoRoute
   '/zh-cn/openseo-vs-dataforseo': typeof MarketingZhCnOpenseoVsDataforseoRoute
   '/zh-cn/pricing': typeof MarketingZhCnPricingRoute
@@ -1665,6 +1683,7 @@ export interface FileRoutesById {
   '/_marketing/features/site-audit': typeof MarketingFeaturesSiteAuditRoute
   '/_marketing/zh-cn/about': typeof MarketingZhCnAboutRoute
   '/_marketing/zh-cn/ahrefs-alternative': typeof MarketingZhCnAhrefsAlternativeRoute
+  '/_marketing/zh-cn/ahrefs-free-trial': typeof MarketingZhCnAhrefsFreeTrialRoute
   '/_marketing/zh-cn/ahrefs-pricing': typeof MarketingZhCnAhrefsPricingRoute
   '/_marketing/zh-cn/backlink-checker': typeof MarketingZhCnBacklinkCheckerRoute
   '/_marketing/zh-cn/competitor-analysis': typeof MarketingZhCnCompetitorAnalysisRoute
@@ -1672,6 +1691,7 @@ export interface FileRoutesById {
   '/_marketing/zh-cn/domain-age-checker': typeof MarketingZhCnDomainAgeCheckerRoute
   '/_marketing/zh-cn/google-search-console-mcp': typeof MarketingZhCnGoogleSearchConsoleMcpRoute
   '/_marketing/zh-cn/keyword-generator': typeof MarketingZhCnKeywordGeneratorRoute
+  '/_marketing/zh-cn/keyword-research-mcp': typeof MarketingZhCnKeywordResearchMcpRoute
   '/_marketing/zh-cn/open-source-seo': typeof MarketingZhCnOpenSourceSeoRoute
   '/_marketing/zh-cn/openseo-vs-dataforseo': typeof MarketingZhCnOpenseoVsDataforseoRoute
   '/_marketing/zh-cn/pricing': typeof MarketingZhCnPricingRoute
@@ -1848,6 +1868,7 @@ export interface FileRouteTypes {
     | '/features/site-audit'
     | '/zh-cn/about'
     | '/zh-cn/ahrefs-alternative'
+    | '/zh-cn/ahrefs-free-trial'
     | '/zh-cn/ahrefs-pricing'
     | '/zh-cn/backlink-checker'
     | '/zh-cn/competitor-analysis'
@@ -1855,6 +1876,7 @@ export interface FileRouteTypes {
     | '/zh-cn/domain-age-checker'
     | '/zh-cn/google-search-console-mcp'
     | '/zh-cn/keyword-generator'
+    | '/zh-cn/keyword-research-mcp'
     | '/zh-cn/open-source-seo'
     | '/zh-cn/openseo-vs-dataforseo'
     | '/zh-cn/pricing'
@@ -2027,6 +2049,7 @@ export interface FileRouteTypes {
     | '/features/site-audit'
     | '/zh-cn/about'
     | '/zh-cn/ahrefs-alternative'
+    | '/zh-cn/ahrefs-free-trial'
     | '/zh-cn/ahrefs-pricing'
     | '/zh-cn/backlink-checker'
     | '/zh-cn/competitor-analysis'
@@ -2034,6 +2057,7 @@ export interface FileRouteTypes {
     | '/zh-cn/domain-age-checker'
     | '/zh-cn/google-search-console-mcp'
     | '/zh-cn/keyword-generator'
+    | '/zh-cn/keyword-research-mcp'
     | '/zh-cn/open-source-seo'
     | '/zh-cn/openseo-vs-dataforseo'
     | '/zh-cn/pricing'
@@ -2210,6 +2234,7 @@ export interface FileRouteTypes {
     | '/_marketing/features/site-audit'
     | '/_marketing/zh-cn/about'
     | '/_marketing/zh-cn/ahrefs-alternative'
+    | '/_marketing/zh-cn/ahrefs-free-trial'
     | '/_marketing/zh-cn/ahrefs-pricing'
     | '/_marketing/zh-cn/backlink-checker'
     | '/_marketing/zh-cn/competitor-analysis'
@@ -2217,6 +2242,7 @@ export interface FileRouteTypes {
     | '/_marketing/zh-cn/domain-age-checker'
     | '/_marketing/zh-cn/google-search-console-mcp'
     | '/_marketing/zh-cn/keyword-generator'
+    | '/_marketing/zh-cn/keyword-research-mcp'
     | '/_marketing/zh-cn/open-source-seo'
     | '/_marketing/zh-cn/openseo-vs-dataforseo'
     | '/_marketing/zh-cn/pricing'
@@ -2872,6 +2898,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingZhCnAhrefsAlternativeRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_marketing/zh-cn/ahrefs-free-trial': {
+      id: '/_marketing/zh-cn/ahrefs-free-trial'
+      path: '/zh-cn/ahrefs-free-trial'
+      fullPath: '/zh-cn/ahrefs-free-trial'
+      preLoaderRoute: typeof MarketingZhCnAhrefsFreeTrialRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/_marketing/zh-cn/ahrefs-pricing': {
       id: '/_marketing/zh-cn/ahrefs-pricing'
       path: '/zh-cn/ahrefs-pricing'
@@ -2919,6 +2952,13 @@ declare module '@tanstack/react-router' {
       path: '/zh-cn/keyword-generator'
       fullPath: '/zh-cn/keyword-generator'
       preLoaderRoute: typeof MarketingZhCnKeywordGeneratorRouteImport
+      parentRoute: typeof MarketingRoute
+    }
+    '/_marketing/zh-cn/keyword-research-mcp': {
+      id: '/_marketing/zh-cn/keyword-research-mcp'
+      path: '/zh-cn/keyword-research-mcp'
+      fullPath: '/zh-cn/keyword-research-mcp'
+      preLoaderRoute: typeof MarketingZhCnKeywordResearchMcpRouteImport
       parentRoute: typeof MarketingRoute
     }
     '/_marketing/zh-cn/open-source-seo': {
@@ -3682,6 +3722,7 @@ interface MarketingRouteChildren {
   MarketingFeaturesSiteAuditRoute: typeof MarketingFeaturesSiteAuditRoute
   MarketingZhCnAboutRoute: typeof MarketingZhCnAboutRoute
   MarketingZhCnAhrefsAlternativeRoute: typeof MarketingZhCnAhrefsAlternativeRoute
+  MarketingZhCnAhrefsFreeTrialRoute: typeof MarketingZhCnAhrefsFreeTrialRoute
   MarketingZhCnAhrefsPricingRoute: typeof MarketingZhCnAhrefsPricingRoute
   MarketingZhCnBacklinkCheckerRoute: typeof MarketingZhCnBacklinkCheckerRoute
   MarketingZhCnCompetitorAnalysisRoute: typeof MarketingZhCnCompetitorAnalysisRoute
@@ -3689,6 +3730,7 @@ interface MarketingRouteChildren {
   MarketingZhCnDomainAgeCheckerRoute: typeof MarketingZhCnDomainAgeCheckerRoute
   MarketingZhCnGoogleSearchConsoleMcpRoute: typeof MarketingZhCnGoogleSearchConsoleMcpRoute
   MarketingZhCnKeywordGeneratorRoute: typeof MarketingZhCnKeywordGeneratorRoute
+  MarketingZhCnKeywordResearchMcpRoute: typeof MarketingZhCnKeywordResearchMcpRoute
   MarketingZhCnOpenSourceSeoRoute: typeof MarketingZhCnOpenSourceSeoRoute
   MarketingZhCnOpenseoVsDataforseoRoute: typeof MarketingZhCnOpenseoVsDataforseoRoute
   MarketingZhCnPricingRoute: typeof MarketingZhCnPricingRoute
@@ -3835,6 +3877,7 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingFeaturesSiteAuditRoute: MarketingFeaturesSiteAuditRoute,
   MarketingZhCnAboutRoute: MarketingZhCnAboutRoute,
   MarketingZhCnAhrefsAlternativeRoute: MarketingZhCnAhrefsAlternativeRoute,
+  MarketingZhCnAhrefsFreeTrialRoute: MarketingZhCnAhrefsFreeTrialRoute,
   MarketingZhCnAhrefsPricingRoute: MarketingZhCnAhrefsPricingRoute,
   MarketingZhCnBacklinkCheckerRoute: MarketingZhCnBacklinkCheckerRoute,
   MarketingZhCnCompetitorAnalysisRoute: MarketingZhCnCompetitorAnalysisRoute,
@@ -3844,6 +3887,7 @@ const MarketingRouteChildren: MarketingRouteChildren = {
   MarketingZhCnGoogleSearchConsoleMcpRoute:
     MarketingZhCnGoogleSearchConsoleMcpRoute,
   MarketingZhCnKeywordGeneratorRoute: MarketingZhCnKeywordGeneratorRoute,
+  MarketingZhCnKeywordResearchMcpRoute: MarketingZhCnKeywordResearchMcpRoute,
   MarketingZhCnOpenSourceSeoRoute: MarketingZhCnOpenSourceSeoRoute,
   MarketingZhCnOpenseoVsDataforseoRoute: MarketingZhCnOpenseoVsDataforseoRoute,
   MarketingZhCnPricingRoute: MarketingZhCnPricingRoute,

@@ -379,12 +379,13 @@ function RefreshError({
 
 /** The dashboard before its data arrives; the landing redirect shows it too. */
 export function DashboardSkeleton({ tab = "overview" }: { tab?: Tab }) {
+  const t = useT();
   return (
     <div className="o-area-dashboard" aria-busy>
       <PageFrame
         head={
           <PageHead
-            title="Dashboard"
+            title={t("pageTitle.dashboard")}
             actions={<Ghost width={128} height={28} />}
           />
         }
@@ -399,7 +400,9 @@ export function DashboardSkeleton({ tab = "overview" }: { tab?: Tab }) {
             </header>
             <SkeletonRows
               label={
-                tab === "keywords" ? "Loading keywords" : "Loading backlinks"
+                tab === "keywords"
+                  ? t("dashboard.loadingKeywords")
+                  : t("dashboard.loadingBacklinks")
               }
             />
           </section>

@@ -48,8 +48,8 @@ function AiVisibilityLayout() {
             intro={
               research
                 ? {
-                    title: "Find the prompts worth tracking",
-                    body: "We’ll research your brand, then suggest the questions people ask AI about your market and the sites the answers cite.",
+                    title: t("aiRes.setupTitle"),
+                    body: t("aiRes.setupBody"),
                   }
                 : undefined
             }

@@ -20,7 +20,10 @@ export function SiteFooter({ className }: { className?: string }) {
 
   return (
     <div className={className}>
-      <Link to={siteHref("/", locale)} className="text-sm font-semibold text-neutral-900">
+      <Link
+        to={siteHref("/", locale)}
+        className="text-sm font-semibold text-neutral-900"
+      >
         OpenSEO
       </Link>
       <p className="mt-1">
@@ -50,7 +53,9 @@ export function SiteFooter({ className }: { className?: string }) {
               <Link to={siteHref("/google-search-console-mcp", locale)}>
                 Google Search Console MCP
               </Link>
-              <Link to="/keyword-research-mcp">Keyword Research MCP</Link>
+              <Link to={siteHref("/keyword-research-mcp", locale)}>
+                Keyword Research MCP
+              </Link>
             </div>
           </div>
 

@@ -1,3 +1,4 @@
+import { getClientT } from "@/client/i18n/getClientT";
 import type {
   DomainSortMode,
   KeywordRow,
@@ -65,8 +66,17 @@ export function getResearchInputPath(input: string): string {
 type ExportTable = { headers: string[]; rows: (string | number | null)[][] };
 
 export function keywordsToTable(rows: KeywordRow[], money: Money): ExportTable {
+  const t = getClientT();
   return {
-    headers: ["Keyword", "Rank", "Volume", "Traffic", "CPC", "URL", "Score"],
+    headers: [
+      t("domain.table.keyword"),
+      t("domain.table.rank"),
+      t("domain.table.volume"),
+      t("domain.table.traffic"),
+      t("domain.table.cpc"),
+      t("domain.export.url"),
+      t("domain.export.score"),
+    ],
     rows: rows.map((row) => [
       row.keyword,
       row.position,
@@ -80,8 +90,13 @@ export function keywordsToTable(rows: KeywordRow[], money: Money): ExportTable {
 }
 
 export function pagesToTable(rows: PageRow[]): ExportTable {
+  const t = getClientT();
   return {
-    headers: ["Page", "Organic Traffic", "Keywords"],
+    headers: [
+      t("domain.pages.page"),
+      t("domain.export.organicTraffic"),
+      t("domain.pages.keywords"),
+    ],
     rows: rows.map((row) => [row.page, row.organicTraffic, row.keywords]),
   };
 }

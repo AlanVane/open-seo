@@ -62,6 +62,7 @@ export const en = {
     "It runs on costlier AI data, so it's part of the {plan}: ${price} a month, with ${credits} of usage credits included.",
   "billing.planGate.viewPlan": "View plan",
   "billing.planGate.useWithout": "Use Prompt Tracking without upgrading",
+  "billing.subscribe.emailSupport": "Email {email}",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -125,4 +126,5 @@ export const zhCN: Record<keyof typeof en, string> = {
     "它使用成本更高的 AI 数据，因此属于 {plan}：每月 ${price}，包含 ${credits} 使用额度。",
   "billing.planGate.viewPlan": "查看方案",
   "billing.planGate.useWithout": "不升级也可使用提示词跟踪",
+  "billing.subscribe.emailSupport": "发送邮件至 {email}",
 };

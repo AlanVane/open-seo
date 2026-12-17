@@ -149,6 +149,7 @@ export const en = {
   "aiVis.yourBrand": "Your brand",
   "aiVis.trackingScheduleSaved": "Tracking schedule saved",
   "aiVis.trackingScheduled": "Tracking scheduled",
+  "aiVis.runDue": "Run due",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -295,4 +296,5 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiVis.yourBrand": "你的品牌",
   "aiVis.trackingScheduleSaved": "跟踪计划已保存",
   "aiVis.trackingScheduled": "已安排跟踪",
+  "aiVis.runDue": "即将运行",
 };

@@ -17,7 +17,7 @@ import { DefaultCatchBoundary } from "@/client/components/DefaultCatchBoundary";
 import { captureGoogleLinkError } from "@/client/features/integrations/googleLinkError";
 import { ExportToSheetsModal } from "@/client/components/table/ExportToSheetsModal";
 import { themePreferenceInitScript } from "@/client/lib/theme";
-import { I18nProvider } from "@/client/i18n/I18nProvider";
+import { I18nProvider, useT } from "@/client/i18n/I18nProvider";
 import { localeInitScript } from "@/client/i18n/localeInitScript";
 import { runtimeAuthModeScript } from "@/lib/auth-mode";
 import { btnClass } from "@/client/components/optic";
@@ -119,14 +119,12 @@ export const Route = createRootRoute({
 // app shell, so it gets the frame of the other pages outside the app.
 // NotFound is for something missing inside a page that has the shell.
 function RootNotFound() {
+  const t = useT();
   return (
     <AuthPageShell>
-      <AuthPageCard
-        title="404"
-        helperText="The page you are looking for does not exist."
-      >
+      <AuthPageCard title="404" helperText={t("common.notFoundBody")}>
         <Link to="/" className={cn(btnClass("secondary", "lg"), "w-full")}>
-          Home
+          {t("common.home")}
         </Link>
       </AuthPageCard>
     </AuthPageShell>

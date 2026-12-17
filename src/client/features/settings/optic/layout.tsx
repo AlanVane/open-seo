@@ -276,13 +276,18 @@ export function LoadError({
  */
 export function GhostMessage({
   lines = 2,
-  label = "Loading",
+  label,
 }: {
   lines?: 1 | 2;
   label?: string;
 }) {
+  const t = useT();
   return (
-    <div className="o-msg o-compact" role="status" aria-label={label}>
+    <div
+      className="o-msg o-compact"
+      role="status"
+      aria-label={label ?? t("common.loading")}
+    >
       <span className="o-ic">
         <span className="o-ghost" style={{ width: 16, height: 16 }} />
       </span>

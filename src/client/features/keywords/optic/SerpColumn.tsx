@@ -194,8 +194,11 @@ export function SerpColumn({
       {hasItems && (totalPages > 1 || canLoadMore) ? (
         <div className="o-serp-foot">
           <span className="o-tnum">
-            {page * pageSize + 1}–
-            {Math.min(items.length, (page + 1) * pageSize)} of {items.length}
+            {t("ui.rangeOf", {
+              start: page * pageSize + 1,
+              end: Math.min(items.length, (page + 1) * pageSize),
+              total: items.length,
+            })}
           </span>
           <div className="o-pager">
             {totalPages > 1 ? (

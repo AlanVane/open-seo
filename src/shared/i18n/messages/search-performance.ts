@@ -237,6 +237,9 @@ export const en = {
   "sp.noRowsForDates": "No {noun} for these dates",
   "sp.selectedQuery": "query selected",
   "sp.selectedQueries": "queries selected",
+  "sp.sortedWithinPage": " · sorted within this page",
+  "sp.chartCompareSuffix": ", with the previous period dashed",
+  "sp.chartKeyboardHint": ". Use the arrow keys to read each day.",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -465,4 +468,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "sp.noRowsForDates": "这些日期没有{noun}",
   "sp.selectedQuery": "个查询已选",
   "sp.selectedQueries": "个查询已选",
+  "sp.sortedWithinPage": " · 仅本页内排序",
+  "sp.chartCompareSuffix": "，虚线为上一周期",
+  "sp.chartKeyboardHint": "。使用方向键逐日查看。",
 };

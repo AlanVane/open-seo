@@ -30,7 +30,10 @@ import {
   type SavedKeywordsFilterValues,
 } from "@/client/features/saved-keywords/savedKeywordsFilterTypes";
 import { savedFirstPageOptions } from "@/client/features/saved-keywords/queries";
-import { toSavedKeywordSort } from "@/client/features/saved-keywords/savedKeywordsUtils";
+import {
+  savedKeywordsToastMessage,
+  toSavedKeywordSort,
+} from "@/client/features/saved-keywords/savedKeywordsUtils";
 import { useSavedKeywordsExport } from "@/client/features/saved-keywords/useSavedKeywordsExport";
 import { useTagManage } from "@/client/features/saved-keywords/useTagManage";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
@@ -235,11 +238,11 @@ function SavedKeywordsPage() {
         count: result.deletedCount,
       });
       toast.success(
-        `${result.deletedCount} keyword${result.deletedCount !== 1 ? "s" : ""} deleted`,
+        savedKeywordsToastMessage("saved.deleted", result.deletedCount),
       );
     },
     onError: (error) => {
-      setRemoveError(getStandardErrorMessage(error, "Delete failed."));
+      setRemoveError(getStandardErrorMessage(error, t("saved.deleteFailed")));
     },
   });
 
@@ -254,7 +257,7 @@ function SavedKeywordsPage() {
       setDialog(null);
       void invalidateSavedKeywords();
       toast.success(
-        `Updated tags for ${result.taggedCount} keyword${result.taggedCount !== 1 ? "s" : ""}`,
+        savedKeywordsToastMessage("saved.tagsUpdated", result.taggedCount),
       );
     },
   });
@@ -264,7 +267,7 @@ function SavedKeywordsPage() {
     onSuccess: (result) => {
       void invalidateSavedKeywords();
       toast.success(
-        `Updated stats for ${result.updated} keyword${result.updated !== 1 ? "s" : ""}`,
+        savedKeywordsToastMessage("saved.statsUpdated", result.updated),
       );
     },
   });

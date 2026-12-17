@@ -167,7 +167,10 @@ export function KeywordDock({
     <SelectionDock
       count={count}
       total={rows.length}
-      noun={{ one: "keyword selected", many: "keywords selected" }}
+      noun={{
+        one: t("rank.kw.selectedOne"),
+        many: t("rank.kw.selectedMany"),
+      }}
       onSelectAll={() =>
         onSelect(new Set(rows.map((row) => row.trackingKeywordId)))
       }
@@ -175,7 +178,12 @@ export function KeywordDock({
     >
       <ExportMenu
         trigger="dock"
-        label={`Export ${count} selected ${count === 1 ? "keyword" : "keywords"}`}
+        label={t("keywords.selection.export", {
+          count,
+          noun: t(
+            count === 1 ? "keywords.selection.one" : "keywords.selection.many",
+          ),
+        })}
         formats={["csv", "sheets"]}
         onExport={(format) => {
           if (format !== "excel") onExport(format);

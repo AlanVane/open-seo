@@ -117,6 +117,9 @@ export const en = {
   "domain.dock.nothingToSave": "Nothing to save for this lookup",
   "domain.dock.exportSelected": "Export {count} selected {noun}",
   "domain.dock.copy": "Copy",
+  "domain.export.url": "URL",
+  "domain.export.score": "Score",
+  "domain.export.organicTraffic": "Organic Traffic",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -237,4 +240,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "domain.dock.nothingToSave": "这次查询没有可保存的内容",
   "domain.dock.exportSelected": "导出已选 {count} {noun}",
   "domain.dock.copy": "复制",
+  "domain.export.url": "URL",
+  "domain.export.score": "分数",
+  "domain.export.organicTraffic": "自然流量",
 };

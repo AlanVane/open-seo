@@ -40,7 +40,16 @@ async function withExportToast(run: () => Promise<void>) {
   }
 }
 
-const ISSUES_HEADERS = ["Severity", "Issue", "URL", "Details", "How To Fix"];
+function issuesHeaders() {
+  const t = getClientT();
+  return [
+    t("audit.export.severity"),
+    t("audit.export.issue"),
+    t("audit.export.url"),
+    t("audit.export.details"),
+    t("audit.export.howToFix"),
+  ];
+}
 
 function issuesRows(issues: AuditIssueRow[]): CsvValue[][] {
   const locale = getClientLocale();
@@ -67,7 +76,7 @@ export function exportIssues(ref: AuditRef, format: AuditExportFormat) {
     await exportRows({
       format,
       feature: "audit_issues",
-      headers: ISSUES_HEADERS,
+      headers: issuesHeaders(),
       rows: issuesRows(issues),
       filename: "audit-issues",
       records:
@@ -90,16 +99,19 @@ export function exportIssues(ref: AuditRef, format: AuditExportFormat) {
   });
 }
 
-const PAGES_HEADERS = [
-  "URL",
-  "Status",
-  "Title",
-  "H1",
-  "Words",
-  "Images",
-  "Missing Alt",
-  "Response Time (ms)",
-];
+function pagesHeaders() {
+  const t = getClientT();
+  return [
+    t("audit.export.url"),
+    t("audit.pages.colStatus"),
+    t("audit.pages.colTitle"),
+    t("audit.pages.colH1"),
+    t("audit.pages.colWords"),
+    t("audit.pages.colImages"),
+    t("audit.pages.missingAlt"),
+    t("audit.export.responseTimeMs"),
+  ];
+}
 
 function pagesRows(pages: AuditPageRow[]): CsvValue[][] {
   return pages.map((page) => [
@@ -125,7 +137,7 @@ export function exportPages(ref: AuditRef, format: AuditExportFormat) {
     await exportRows({
       format,
       feature: "audit_pages",
-      headers: PAGES_HEADERS,
+      headers: pagesHeaders(),
       rows: pagesRows(pages),
       filename: "audit-pages",
       records: pages.map((page) => ({
@@ -142,17 +154,20 @@ export function exportPages(ref: AuditRef, format: AuditExportFormat) {
   });
 }
 
-const PERFORMANCE_HEADERS = [
-  "URL",
-  "Device",
-  "Performance",
-  "Accessibility",
-  "SEO",
-  "LCP (ms)",
-  "CLS",
-  "INP (ms)",
-  "TTFB (ms)",
-];
+function performanceHeaders() {
+  const t = getClientT();
+  return [
+    t("audit.export.url"),
+    t("audit.lighthouse.colDevice"),
+    t("audit.lighthouse.colPerformance"),
+    t("audit.lighthouse.colAccessibility"),
+    t("audit.lighthouse.colSeo"),
+    t("audit.export.lcpMs"),
+    t("audit.export.cls"),
+    t("audit.export.inpMs"),
+    t("audit.export.ttfbMs"),
+  ];
+}
 
 export function exportPerformance(
   lighthouse: AuditLighthouseRow[],
@@ -161,7 +176,7 @@ export function exportPerformance(
   void exportRows({
     format,
     feature: "audit_performance",
-    headers: PERFORMANCE_HEADERS,
+    headers: performanceHeaders(),
     rows: lighthouse.map((result) => [
       result.pageUrl ?? "",
       result.strategy,

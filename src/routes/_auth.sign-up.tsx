@@ -172,7 +172,7 @@ function SignUpPage() {
           );
         }
         const result = await authClient.signUp.email({
-          name: email.split("@")[0] || "OpenSEO User",
+          name: email.split("@")[0] || t("auth.defaultUserName"),
           email,
           password: value.password,
           callbackURL: verificationCallbackURL.toString(),
@@ -272,7 +272,7 @@ function SignUpPage() {
           : invited
             ? t("auth.invitedHelper")
             : isHostedMode
-              ? "Keyword research, rank tracking, site audits and AI visibility, all in one tool."
+              ? t("auth.hostedSignUpHelper")
               : undefined
       }
       footer={

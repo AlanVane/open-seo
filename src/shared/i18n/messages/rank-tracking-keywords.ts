@@ -149,6 +149,8 @@ export const en = {
   "rank.matrix.help": "Places gained or lost since {date}",
   "rank.matrix.moveTitle": "{from} on {fromDate}, {to} on {toDate}",
   "rank.filters.cpc": "CPC",
+  "rank.kw.selectedOne": "keyword selected",
+  "rank.kw.selectedMany": "keywords selected",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -297,4 +299,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.matrix.help": "自 {date} 以来上升或下降的名次",
   "rank.matrix.moveTitle": "{fromDate} 为 {from}，{toDate} 为 {to}",
   "rank.filters.cpc": "CPC",
+  "rank.kw.selectedOne": "个关键词已选",
+  "rank.kw.selectedMany": "个关键词已选",
 };

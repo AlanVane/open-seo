@@ -5,6 +5,7 @@ import Content, {
 } from "../../../../../../content/marketing/library/search-intent-mapping.zh-cn.mdx";
 import { LibrarySpokePage } from "@/components/library-page";
 import { buildPageSeo, pageAlternates } from "@/lib/seo";
+import { KEYWORD_RESEARCH_LIBRARY_ZH_CN } from "@/lib/strategy-libraries.zh-cn";
 
 const PATH = "/zh-cn/library/keyword-research/search-intent-mapping";
 
@@ -57,6 +58,8 @@ export const Route = createFileRoute(
         description={frontmatter.description}
         crumb="搜索意图映射"
         path={PATH}
+        library={KEYWORD_RESEARCH_LIBRARY_ZH_CN}
+        locale="zh-cn"
       >
         <Content components={{ ...defaultMdxComponents }} />
       </LibrarySpokePage>

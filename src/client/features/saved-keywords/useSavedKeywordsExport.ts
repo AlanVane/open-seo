@@ -9,7 +9,7 @@ import { exportSavedKeywords } from "@/serverFunctions/keywords";
 import type { SavedKeywordRow } from "@/types/keywords";
 import type { ExportSavedKeywordsInput } from "@/types/schemas/keywords";
 import {
-  SAVED_KEYWORD_EXPORT_HEADERS,
+  savedKeywordExportHeaders,
   savedKeywordExportRow,
 } from "./savedKeywordsUtils";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -26,7 +26,7 @@ async function runExport(
   await exportRows({
     format,
     feature: "saved_keywords",
-    headers: SAVED_KEYWORD_EXPORT_HEADERS,
+    headers: savedKeywordExportHeaders(),
     // CSV and the Excel copy of it show cents; Sheets keeps raw numbers.
     rows: format === "sheets" ? tableRows : formatCentsForCsv(tableRows),
     filename: "saved-keywords",
