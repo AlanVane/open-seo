@@ -21,9 +21,8 @@ import {
 // Every mode but one holds the keys itself. Behind an Every App gateway
 // (AUTH_MODE=everyapp) the gateway holds them: calls go over the gateway's
 // binding, which puts the key on them, so the deployment needs no key of its
-// own (docs/maintainers/every-app.md). Each call says whose it is: the
-// request's identity while serving one, else the organization the work is
-// for (gateway-attribution.ts).
+// own. Each call says whose it is: the request's identity while serving one,
+// else the organization the work is for (gateway-attribution.ts).
 
 async function isBehindEveryAppGateway(): Promise<boolean> {
   return isEveryAppAuthMode(await getOptionalEnvValue("AUTH_MODE"));

@@ -29,9 +29,8 @@ import {
 //   deploy via `pnpm deploy:preview --stage <name>`; self-hosters via
 //   `pnpm deploy:selfhost` (stage "selfhost", no flag to pass).
 // - Stage "hosted-prod": names the EXISTING openseo.so production resources
-//   so `--adopt` imports them. Deployed only by the manual GitHub workflow
-//   (.github/workflows/deploy-production.yml), which supplies secrets from
-//   the GitHub `production` environment.
+//   so `--adopt` imports them. This fork does not deploy that stage; its app
+//   deploys through wrangler.selfhost.jsonc.
 //
 // Local dev and Docker self-host do NOT use this stack (wrangler.jsonc +
 // @cloudflare/vite-plugin). This stack deploys the PREBUILT `vite build`

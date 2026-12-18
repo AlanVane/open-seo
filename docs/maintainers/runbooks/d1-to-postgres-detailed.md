@@ -9,10 +9,10 @@ copies the data into a freshly-migrated Postgres database using
 `scripts/migrate-d1-to-postgres.ts`. For the condensed happy path see
 [d1-to-postgres-simple.md](./d1-to-postgres-simple.md).
 
-> **Scope:** this is the historical production data-copy procedure. Routine
-> schema migrations and deployments now run through the manual GitHub workflow;
-> see [production deployment](../production-deployment.md).
-> Self-hosted Alchemy stages do not provision Hyperdrive.
+> **Scope:** this is the historical production data-copy procedure. This fork
+> deploys the self-hosted D1 app with `pnpm deploy:selfhost:wrangler` and does
+> not include the upstream hosted-production workflow. Self-hosted Alchemy
+> stages do not provision Hyperdrive.
 
 The script reads **each table directly from D1 over the Cloudflare REST API** and
 writes to Postgres — there is no SQL dump to download or reimport. (An earlier
@@ -90,9 +90,7 @@ after cutover would collide with migrated rows.
    plus a Hyperdrive binding — the app only connects to Postgres through
    Hyperdrive) and deploy:
 
-   ```sh
-   pnpm deploy:prod
-   ```
+   Use your deployment path with `DATABASE_PROVIDER=postgres` and a Hyperdrive binding.
 
 4. **Verify.** Smoke-test the live app — load a project, save a keyword, check
    billing.

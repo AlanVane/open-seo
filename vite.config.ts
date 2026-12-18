@@ -61,16 +61,12 @@ export default defineConfig(
       env.ALLOWED_HOST,
       env.BETTER_AUTH_URL ? new URL(env.BETTER_AUTH_URL).hostname : undefined,
     ].filter((host): host is string => Boolean(host));
-    // The production deploy sets this, tags the chunks it is about to ship, and
-    // uploads the maps to PostHog error tracking (see deploy-production.yml).
+    // When set, tags the chunks it is about to ship and emits sourcemaps for
+    // upload to PostHog error tracking.
     const emitSourcemaps = env.POSTHOG_SOURCEMAPS === "true";
     // `vite build --mode standalone` produces the Docker edition: one server
     // module for celld (see deploy/standalone/) instead of the Workers pair.
     const standalone = mode === "standalone";
-    // AUTH_MODE=everyapp builds OpenSEO for an Every App gateway, from
-    // cloudflare.config.ts rather than wrangler.jsonc (everyapp.config.ts).
-    // The client reads the same AUTH_MODE, so both sides agree.
-    const everyApp = env.AUTH_MODE === "everyapp";
     const performanceTest =
       process.env.OPENSEO_PERF_TEST === "1" && env.AUTH_MODE === "local_noauth";
     // Names this build on both sides, so a tab still running an older build
@@ -171,41 +167,35 @@ export default defineConfig(
               },
             })
           : null,
-        everyApp
-          ? (await import("./vite-plugin-every-app.ts")).everyAppCloudflare({
-              mode,
-            })
-          : cloudflare({
-              ...(standalone
-                ? { configPath: "./wrangler.standalone.json" }
-                : {}),
-              persistState: performanceTest
-                ? { path: ".wrangler/performance" }
-                : true,
-              inspectorPort: false,
-              viteEnvironment: { name: "ssr" },
-              // The site-audit aux worker builds to dist/open_seo_audit/ and
-              // runs beside the main worker in dev and preview, with the app's
-              // cross-script SITE_AUDIT_WORKFLOW / AUDIT_SCRATCHPAD bindings
-              // resolved against it.
-              // AUDIT_BROWSER_RENDERING=true attaches a remote Browser Run
-              // binding to it in dev, for rendered audits without a Context
-              // key.
-              // The standalone build exports the audit classes from its
-              // single module instead (src/standalone-server.ts).
-              auxiliaryWorkers: standalone
-                ? []
-                : [
-                    {
-                      configPath: "./wrangler.audit.jsonc",
-                      config:
-                        command === "serve" &&
-                        env.AUDIT_BROWSER_RENDERING === "true"
-                          ? { browser: { binding: "BROWSER", remote: true } }
-                          : {},
-                    },
-                  ],
-            }),
+        cloudflare({
+          ...(standalone ? { configPath: "./wrangler.standalone.json" } : {}),
+          persistState: performanceTest
+            ? { path: ".wrangler/performance" }
+            : true,
+          inspectorPort: false,
+          viteEnvironment: { name: "ssr" },
+          // The site-audit aux worker builds to dist/open_seo_audit/ and
+          // runs beside the main worker in dev and preview, with the app's
+          // cross-script SITE_AUDIT_WORKFLOW / AUDIT_SCRATCHPAD bindings
+          // resolved against it.
+          // AUDIT_BROWSER_RENDERING=true attaches a remote Browser Run
+          // binding to it in dev, for rendered audits without a Context
+          // key.
+          // The standalone build exports the audit classes from its
+          // single module instead (src/standalone-server.ts).
+          auxiliaryWorkers: standalone
+            ? []
+            : [
+                {
+                  configPath: "./wrangler.audit.jsonc",
+                  config:
+                    command === "serve" &&
+                    env.AUDIT_BROWSER_RENDERING === "true"
+                      ? { browser: { binding: "BROWSER", remote: true } }
+                      : {},
+                },
+              ],
+        }),
         tanstackStart({
           // Let Playwright hold one named response while other requests
           // finish. Production and the release compatibility fixtures keep

@@ -22,8 +22,8 @@ import { getWorkersEnv } from "@/server/lib/runtime-env";
  * secret (docs/design/2026-11-oauth-simplify.md in the Every App repo).
  *
  * The capability is `google-workspace` with Google's own scopes
- * `webmasters.readonly` and `analytics.readonly` (everyapp.config.ts); the
- * gateway adds the identity scopes. A project's connection rows keep
+ * `webmasters.readonly` and `analytics.readonly`; the gateway adds the
+ * identity scopes. A project's connection rows keep
  * `connectedByUserId`, the member who picked the property, and every read
  * for that project goes out on that member's connection, whoever is
  * looking, as OpenSEO's own mode reads with that member's Google grant.

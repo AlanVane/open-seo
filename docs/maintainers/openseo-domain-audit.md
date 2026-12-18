@@ -174,7 +174,7 @@ App 代码里没有直接指向 `/backlink-checker`、`/keyword-generator`、`/w
 - `README.md`、`SECURITY.md`、`.github/CONTRIBUTING.md`、`.github/ISSUE_TEMPLATE/*.yml`：上游站点、安全邮箱和部署说明。
 - `deploy/stripe-app/stripe-app.json` 和 `deploy/stripe-app/README.md`：Stripe app 的 base URL、OAuth token endpoint、llm context URL 指向上游。
 - `deploy/alchemy/alchemy.run.ts`、`deploy/alchemy/alchemy.access.ts`：上游 hosted-prod 的资源名和域名。它是上游生产部署配置，不参与当前 fork 的营销站部署，但运行时会直接操作上游资源。
-- `.github/workflows/deploy-production.yml`：写死 `app.openseo.so`，但 workflow 条件只允许上游仓库触发，当前 fork 不会执行。
+- `.github/workflows/deploy-production.yml`：上游 hosted production workflow，已替换为本 fork 的 `.github/workflows/deploy-app.yml`。
 
 ## 随插件分发的技能
 

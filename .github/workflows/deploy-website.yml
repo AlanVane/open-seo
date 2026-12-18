@@ -7,6 +7,10 @@ on:
     branches: [main]
     paths:
       - web/**
+      - src/client/features/ai-mcp/**
+      - src/shared/**
+      - src/lib/oauth-resource.ts
+      - .agents/skills/setup-openseo/SKILL.md
       - .github/workflows/deploy-website.yml
   # Trustpilot requires its content to be refreshed at least every 24 hours;
   # the build refreshes web/src/data/trustpilot.json.
@@ -68,6 +72,10 @@ jobs:
               failed=1
             fi
           done
+          if [[ -n "$WEBSITE_DOMAIN" && ! "$WEBSITE_DOMAIN" =~ ^[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$ ]]; then
+            echo "::error::WEBSITE_DOMAIN must be a bare hostname such as seodeck.dev, without https://, a path, or a trailing slash"
+            failed=1
+          fi
           exit "$failed"
 
       - name: Setup pnpm

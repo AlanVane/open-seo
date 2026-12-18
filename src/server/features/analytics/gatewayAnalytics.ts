@@ -12,8 +12,7 @@ import type { ApiKeyAnalyticsProvider } from "@/shared/analytics";
  * API-key analytics providers through the Every App gateway
  * (AUTH_MODE=everyapp): the gateway holds one key per provider for every app
  * and puts it on each call, so OpenSEO stores none. Each provider's gateway
- * capability has the provider's own id (`posthog`, `umami`), declared in
- * everyapp.config.ts.
+ * capability has the provider's own id (`posthog`, `umami`).
  */
 
 /** Whether the gateway holds the analytics keys, instead of each project. */

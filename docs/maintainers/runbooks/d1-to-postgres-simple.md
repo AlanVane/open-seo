@@ -7,10 +7,10 @@ detail — what the script converts, the low-downtime delta sync, cutover and
 rollback — see
 [d1-to-postgres-detailed.md](./d1-to-postgres-detailed.md).
 
-> **Scope:** this is the historical production data-copy procedure. Routine
-> schema migrations and deployments now run through the manual GitHub workflow;
-> see [production deployment](../production-deployment.md).
-> Self-hosted Alchemy stages do not provision Hyperdrive.
+> **Scope:** this is the historical production data-copy procedure. This fork
+> deploys the self-hosted D1 app with `pnpm deploy:selfhost:wrangler` and does
+> not include the upstream hosted-production workflow. Self-hosted Alchemy
+> stages do not provision Hyperdrive.
 
 > Switching `DATABASE_PROVIDER` to `postgres` changes where the app reads and
 > writes — it does **not** move existing data. This copies the data. D1 is never
@@ -71,9 +71,7 @@ Point the deployment at Postgres (`DATABASE_PROVIDER=postgres` plus a Hyperdrive
 binding — the app only connects to Postgres through Hyperdrive) and deploy, then
 smoke-test (load a project, save a keyword, check billing):
 
-```sh
-pnpm deploy:prod
-```
+Use your deployment path with `DATABASE_PROVIDER=postgres` and a Hyperdrive binding.
 
 > **Optional — freeze writes** for a perfectly consistent snapshot: pause the
 > rank-check cron / put the app in a read-only window from the dry run through

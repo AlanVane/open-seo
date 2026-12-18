@@ -8,6 +8,12 @@
   "base_dir": "dist/server",
   "no_bundle": true,
   "find_additional_modules": true,
+  "routes": [
+    {
+      "pattern": "app.seodeck.dev",
+      "custom_domain": true,
+    },
+  ],
   "rules": [
     {
       "type": "ESModule",
