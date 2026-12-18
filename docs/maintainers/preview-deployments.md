@@ -165,11 +165,10 @@ pnpm destroy:preview --stage pub-<pr> --yes
 
 ## Production
 
-OpenSEO's hosted production deploys through the manually dispatched
-`Deploy production` GitHub workflow (Alchemy stage `hosted-prod`, secrets held
-in the GitHub `production` environment). See
-[production deployment](production-deployment.md). Local preview deployment commands do
-not deploy production.
+This fork deploys the app with the manually dispatched `Deploy app` GitHub
+workflow, which runs `pnpm deploy:selfhost:wrangler` to build the self-host
+Workers and apply D1 migrations. The same command can be run locally. Local
+preview deployment commands do not deploy production.
 
 ## Self-hosting on Cloudflare
 

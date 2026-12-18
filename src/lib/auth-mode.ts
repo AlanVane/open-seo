@@ -15,7 +15,7 @@ export const AUTH_MODES = [
   "hosted",
   "password",
   // Behind an Every App gateway, which signs each request's identity and
-  // holds the provider keys (docs/maintainers/every-app.md).
+  // holds the provider keys.
   "everyapp",
 ] as const;
 

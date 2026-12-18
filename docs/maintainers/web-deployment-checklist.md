@@ -229,7 +229,7 @@ env:
 
 如果不需要每天重新部署刷新 Trustpilot，可以删除 workflow 里的 `schedule` 段。保留也不影响，缺少 Trustpilot 密钥时刷新会跳过。
 
-不要使用根目录的 `pnpm deploy:web`。它在 `package.json:27` 写死了 `--repo bensenescu/open-seo`，会触发上游仓库，不是你的 fork。
+根目录的 `pnpm deploy:web` 已指向本 fork（`--repo AlanVane/open-seo --ref main`），可用于手动触发部署。
 
 ## 4. GitHub 仓库设置
 
