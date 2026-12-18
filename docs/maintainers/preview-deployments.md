@@ -118,21 +118,10 @@ targeting older branches may still run the previous workflow until those
 branches are updated. Check the target before pushing or closing a PR.
 An old preview link may show an outdated build.
 
-While old stages remain, closing or merging a same-repository PR to `main`
-in the private repository can remove **only** its existing `pr-<number>`
-stage. The cleanup workflow runs trusted base code on `pull_request_target`.
-It requires the old GitHub Actions bot deployment comment for that exact
-stage, newer than any teardown or reopen. It reads the PR number from
-GitHub and never uses a comment URL as input to a command. It leaves the
-comment unchanged, so a link can remain after cleanup.
-
-There is no retroactive cleanup for PRs already closed. This workflow
-also skips PRs targeting other branches. For those stages, missing markers,
-reopens without a fresh preview, or failed cleanup, confirm the stage and
-owner before arranging manual teardown as above. Reserve `pr-<number>` for
-these old stages. Keep the shared Access stack in place. Once the old stages
-are accounted for, remove `preview-cleanup.yml`, `scripts/previous-preview.mjs`
-and the cleanup tests. Keep the local preview commands.
+This fork does not run an automatic preview-cleanup workflow. For any old
+`pr-<number>` stages, confirm the stage and owner before arranging manual
+teardown as above. Keep the shared Access stack in place and keep the local
+preview commands.
 
 ## Public-mirror PRs
 
