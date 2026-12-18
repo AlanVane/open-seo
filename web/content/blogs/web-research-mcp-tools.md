@@ -52,6 +52,6 @@ It pulls the SERP and backlinks from OpenSEO, reads the top pages, G2 reviews, a
 
 ## Connect OpenSEO MCP or self-host with Context.dev
 
-The tools are live at `https://app.openseo.so/mcp`. New to OpenSEO MCP? Follow the [setup guide](/docs/mcp), then [update your skills](/docs/skills/setup).
+The tools are live at `https://app.seodeck.dev/mcp`. New to OpenSEO MCP? Follow the [setup guide](/docs/mcp), then [update your skills](/docs/skills/setup).
 
 Self-hosting? Set `CONTEXT_API_KEY` to a [Context.dev](https://www.context.dev) API key ([self-hosting guide](/docs/self-hosting)).

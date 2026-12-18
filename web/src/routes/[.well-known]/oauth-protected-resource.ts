@@ -8,7 +8,7 @@ import {
 const MARKETING_ORIGIN = "https://openseo.so";
 const DOMAIN_PROTECTED_RESOURCE = buildDomainProtectedResourceMetadata({
   origin: MARKETING_ORIGIN,
-  issuer: "https://app.openseo.so",
+  issuer: "https://app.seodeck.dev",
 });
 
 function handleRequest(request: Request) {

@@ -207,7 +207,10 @@ function PageDetail({
             </Fact>
             <Fact label={t("audit.pageDetail.images")}>
               {facts.imagesMissingAlt > 0
-                ? `${fmtInt(facts.imagesMissingAlt)} of ${fmtInt(facts.imagesTotal)} without alt`
+                ? t("audit.pageDetail.imagesAltMissing", {
+                    missing: fmtInt(facts.imagesMissingAlt),
+                    total: fmtInt(facts.imagesTotal),
+                  })
                 : fmtInt(facts.imagesTotal)}
             </Fact>
             <Fact label={t("audit.pageDetail.internalLinks")}>
@@ -272,8 +275,17 @@ function PageDetail({
                       variant="quiet"
                       className="o-pissue-copy"
                       build={buildPrompt(group)}
-                      ariaLabel={`Copy prompt: ${group.title}`}
-                      title={`Copy a prompt for your AI coding agent to fix this issue on all ${group.count.toLocaleString("en-US")} affected ${group.count === 1 ? "page" : "pages"}`}
+                      ariaLabel={t("audit.pageDetail.copyPromptAria", {
+                        title: group.title,
+                      })}
+                      title={t("audit.pageDetail.copyPromptTitle", {
+                        count: group.count.toLocaleString("en-US"),
+                        noun: t(
+                          group.count === 1
+                            ? "audit.page.one"
+                            : "audit.page.many",
+                        ),
+                      })}
                     />
                   ) : null}
                 </div>

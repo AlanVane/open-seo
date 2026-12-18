@@ -133,7 +133,7 @@ export function TopicRow({
       ) : null}
       <span className="o-cell o-act" role="cell">
         <PromptActionsMenu
-          label={`Actions for topic ${topic}`}
+          label={t("aiRes.actionsForTopic", { topic })}
           kind="topic"
           paused={paused}
           scheduled={actions.scheduled}

@@ -23,7 +23,9 @@ function readSnapshot(
   context: WidgetContext,
 ): WidgetSnapshot {
   if (result.isError)
-    throw new Error(resultText(result) || "OpenSEO request failed.");
+    throw new Error(
+      resultText(result) || getClientT()("ui.widgetRequestFailed"),
+    );
   return {
     context,
     data: widgetSnapshotSchema.shape.data.parse(result.structuredContent),

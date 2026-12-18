@@ -240,7 +240,7 @@ function SubscribePage() {
               className="underline underline-offset-2 hover:text-foreground"
               href={`mailto:${SUPPORT_EMAIL}`}
             >
-              Email {SUPPORT_EMAIL}
+              {t("billing.subscribe.emailSupport", { email: SUPPORT_EMAIL })}
             </a>
             .
           </>

@@ -166,8 +166,13 @@ export function SearchConsoleWidget({
         </h1>
         <p className="break-all text-sm text-muted-foreground">
           {data.siteUrl}
-          {isGenerativeAi ? " · Generative AI" : ""} · {data.startDate} to{" "}
-          {data.endDate}
+          {isGenerativeAi
+            ? ` · ${t("sharedExtra.widgetGenerativeAi")}`
+            : ""} ·{" "}
+          {t("sharedExtra.dateRange", {
+            start: data.startDate ?? "",
+            end: data.endDate ?? "",
+          })}
         </p>
       </div>
       {previous && (

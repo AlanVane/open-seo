@@ -80,7 +80,7 @@ export function PlanChangeAction({
     <a
       className={cn(btnClass("secondary", "lg"), "w-full")}
       href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-        `Switch to the ${offer.name}`,
+        t("billing.emailSubjectSwitch", { plan: offer.name }),
       )}`}
     >
       {t("billing.subscribe.emailSwitch")}

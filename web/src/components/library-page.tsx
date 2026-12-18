@@ -28,16 +28,20 @@ const LIBRARY_COPY = {
   en: {
     root: "Strategy Library",
     rootHref: "/library",
+    breadcrumb: "Breadcrumb",
     ctaTitle: "Run this strategy in OpenSEO",
-    ctaBody: "Run the MCP prompt in this guide with OpenSEO. OpenSEO is open source, free to try, and does not require a credit card.",
+    ctaBody:
+      "Run the MCP prompt in this guide with OpenSEO. OpenSEO is open source, free to try, and does not require a credit card.",
     ctaStart: "Start with OpenSEO",
     ctaBack: (name: string) => `Back to ${name}`,
   },
   "zh-cn": {
     root: "策略库",
     rootHref: "/zh-cn/library",
+    breadcrumb: "面包屑导航",
     ctaTitle: "在 OpenSEO 里运行这条策略",
-    ctaBody: "用 OpenSEO 运行本指南中的 MCP 提示。OpenSEO 开源、可免费试用，不需要信用卡。",
+    ctaBody:
+      "用 OpenSEO 运行本指南中的 MCP 提示。OpenSEO 开源、可免费试用，不需要信用卡。",
     ctaStart: "从 OpenSEO 开始",
     ctaBack: (name: string) => `返回${name}`,
   },
@@ -63,7 +67,7 @@ export function LibrarySpokePage({
     <article className="mx-auto max-w-3xl text-neutral-900">
       <header className="mb-10 border-b border-[var(--color-border-subtle)] pb-8">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={copy.breadcrumb}
           className="text-sm text-[var(--color-brand-muted)]"
         >
           <a

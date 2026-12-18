@@ -49,6 +49,17 @@ export const en = {
   "rank.column.unpin": "Unpin keyword",
   "rank.column.caseTitle": "Tracked exactly as typed, not lowercased",
   "rank.column.lost": "lost",
+  "rank.export.localVolume": "Local volume ({location})",
+  "rank.export.desktopPosition": "Desktop Position",
+  "rank.export.desktopChange": "Desktop Change",
+  "rank.export.desktopUrl": "Desktop URL",
+  "rank.export.desktopSerp": "Desktop SERP Features",
+  "rank.export.desktopCheckedAt": "Desktop Checked At (UTC)",
+  "rank.export.mobilePosition": "Mobile Position",
+  "rank.export.mobileChange": "Mobile Change",
+  "rank.export.mobileUrl": "Mobile URL",
+  "rank.export.mobileSerp": "Mobile SERP Features",
+  "rank.export.mobileCheckedAt": "Mobile Checked At (UTC)",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -93,4 +104,15 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.column.unpin": "取消固定关键词",
   "rank.column.caseTitle": "按输入原样跟踪，不转为小写",
   "rank.column.lost": "掉出",
+  "rank.export.localVolume": "本地搜索量（{location}）",
+  "rank.export.desktopPosition": "桌面端排名",
+  "rank.export.desktopChange": "桌面端变化",
+  "rank.export.desktopUrl": "桌面端 URL",
+  "rank.export.desktopSerp": "桌面端 SERP 特性",
+  "rank.export.desktopCheckedAt": "桌面端检查时间（UTC）",
+  "rank.export.mobilePosition": "移动端排名",
+  "rank.export.mobileChange": "移动端变化",
+  "rank.export.mobileUrl": "移动端 URL",
+  "rank.export.mobileSerp": "移动端 SERP 特性",
+  "rank.export.mobileCheckedAt": "移动端检查时间（UTC）",
 };

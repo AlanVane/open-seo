@@ -15,6 +15,7 @@ import type {
   RankTrackingRow,
 } from "@/types/schemas/rank-tracking";
 import { formatExportTimestamp } from "@/client/lib/db-timestamp";
+import { getClientT } from "@/client/i18n/getClientT";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 
@@ -215,30 +216,33 @@ function buildRankTrackingExport(
   showMobile: boolean,
   locationName?: string | null,
 ): { headers: string[]; rows: (string | number)[][] } {
+  const t = getClientT();
   const headers = [
-    "Keyword",
+    t("rank.column.keyword"),
     // Exports lack the table's tooltip, so name the city inline.
     locationName
-      ? `Local volume (${formatLocationLabel(locationName, 2)})`
-      : "Volume",
-    "KD",
-    "CPC",
+      ? t("rank.export.localVolume", {
+          location: formatLocationLabel(locationName, 2),
+        })
+      : t("rank.column.volume"),
+    t("rank.column.kd"),
+    t("rank.column.cpc"),
     ...(showDesktop
       ? [
-          "Desktop Position",
-          "Desktop Change",
-          "Desktop URL",
-          "Desktop SERP Features",
-          "Desktop Checked At (UTC)",
+          t("rank.export.desktopPosition"),
+          t("rank.export.desktopChange"),
+          t("rank.export.desktopUrl"),
+          t("rank.export.desktopSerp"),
+          t("rank.export.desktopCheckedAt"),
         ]
       : []),
     ...(showMobile
       ? [
-          "Mobile Position",
-          "Mobile Change",
-          "Mobile URL",
-          "Mobile SERP Features",
-          "Mobile Checked At (UTC)",
+          t("rank.export.mobilePosition"),
+          t("rank.export.mobileChange"),
+          t("rank.export.mobileUrl"),
+          t("rank.export.mobileSerp"),
+          t("rank.export.mobileCheckedAt"),
         ]
       : []),
   ];

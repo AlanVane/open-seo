@@ -99,7 +99,7 @@ export function AuditsPanel({
               {path && path !== "/" ? <span>{path}</span> : null}
             </span>
             {audit.trigger === AuditTrigger.Scheduled ? (
-              <span className="o-badge">Scheduled</span>
+              <span className="o-badge">{t("audit.trigger.scheduled")}</span>
             ) : null}
           </span>
         );

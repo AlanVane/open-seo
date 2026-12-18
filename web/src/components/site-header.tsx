@@ -139,7 +139,7 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
     <header className="sticky top-0 z-50 w-full border-b border-[#ded9d2] bg-[#f5f1ec]/95 backdrop-blur-xl">
       <div className="relative mx-auto w-full max-w-[1232px] px-6">
         <nav
-          aria-label="Main navigation"
+          aria-label={copy.mainNavigation}
           className="flex h-16 items-center gap-10 md:h-[76px] lg:gap-14"
         >
           <Link
@@ -202,7 +202,7 @@ export function SiteHeader({ githubStarCount }: { githubStarCount: string }) {
 
         {mobileMenuOpen ? (
           <div className="absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-[#ded9d2] bg-[#f5f1ec] px-6 pb-8 md:hidden">
-            <nav aria-label="Mobile navigation">
+            <nav aria-label={copy.mobileNavigation}>
               {mobileNavLinks.map((item) => (
                 <a
                   key={item.href}
@@ -410,7 +410,8 @@ function FeatureDropdown({ locale }: { locale: SiteLocale }) {
                     href={siteHref("/features", locale)}
                     className="self-start rounded-md border border-[var(--color-border-subtle)] bg-[#f5f1ec] px-2 py-1.5 text-sm font-medium text-neutral-900 transition-colors hover:border-neutral-900"
                   >
-                    {copy.viewAllFeatures} <span aria-hidden="true">&rarr;</span>
+                    {copy.viewAllFeatures}{" "}
+                    <span aria-hidden="true">&rarr;</span>
                   </a>
                 ) : null}
               </div>

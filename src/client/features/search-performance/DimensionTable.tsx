@@ -175,7 +175,7 @@ export function DimensionTable({
             : data.totalCount > rows.length
               ? `${fmtInt(start)}–${fmtInt(end)} of ${fmtInt(data.totalCount)} ${noun.many}`
               : `${fmtInt(data.totalCount)} ${data.totalCount === 1 ? noun.one : noun.many}`
-        }${resorted ? " · sorted within this page" : ""}`}
+        }${resorted ? t("sp.sortedWithinPage") : ""}`}
         pageSize={pageSize}
         onPageSize={onPageSize}
         showSizes={page > 1 || data.hasNextPage}

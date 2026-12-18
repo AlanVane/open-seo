@@ -12,7 +12,7 @@ Without one, an assistant asked for search volumes will guess. With OpenSEO conn
 OpenSEO's server is hosted. You add one address to your agent and sign in:
 
 ```txt
-https://app.openseo.so/mcp
+https://app.seodeck.dev/mcp
 ```
 
 ## The keyword research tools
@@ -74,13 +74,13 @@ Add the [OpenSEO connector](https://claude.ai/directory/connectors/openseo) from
 ### Claude Code
 
 ```bash
-claude mcp add --transport http --scope user openseo https://app.openseo.so/mcp
+claude mcp add --transport http --scope user openseo https://app.seodeck.dev/mcp
 ```
 
 ### Codex
 
 ```bash
-codex mcp add openseo --url https://app.openseo.so/mcp
+codex mcp add openseo --url https://app.seodeck.dev/mcp
 ```
 
 The [OpenSEO plugin for Codex](/docs/codex-plugin) adds the same server and the skills in one install.
@@ -98,13 +98,13 @@ Follow the [ChatGPT setup steps and plan requirements](/docs/chatgpt).
 {
   "mcpServers": {
     "openseo": {
-      "url": "https://app.openseo.so/mcp"
+      "url": "https://app.seodeck.dev/mcp"
     }
   }
 }
 ```
 
-For any other MCP client, add `https://app.openseo.so/mcp` and sign in. Full setup and troubleshooting live in the [MCP docs](/docs/mcp).
+For any other MCP client, add `https://app.seodeck.dev/mcp` and sign in. Full setup and troubleshooting live in the [MCP docs](/docs/mcp).
 
 ## What a lookup costs
 

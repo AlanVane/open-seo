@@ -139,7 +139,7 @@ export function StatusLine({
       {tracker?.enabled ? (
         <span className="av-status-dim av-then">
           {runDue
-            ? "Run due"
+            ? t("aiVis.runDue")
             : t("aiVis.nextRun", { date: aiDate(tracker.nextCheckAt) })}
         </span>
       ) : null}

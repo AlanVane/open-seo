@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { APP_ORIGIN } from "@/lib/app-url";
+import type { SiteLocale } from "@/lib/site-i18n";
+import { useSiteLocale } from "@/lib/use-site-locale";
 import { getAgentSetupPrompt } from "../../../src/client/features/ai-mcp/agentSetupPrompt";
 import { ONE_CLICK_INSTALLS } from "../../../src/client/features/ai-mcp/agentInstalls";
 
@@ -8,9 +10,33 @@ const BUTTON_CLASS =
 
 const SETUP_PROMPT = getAgentSetupPrompt(APP_ORIGIN);
 
+const COPY: Record<
+  SiteLocale,
+  {
+    addTo: (name: string) => string;
+    copySetupPrompt: string;
+    copied: string;
+    copyFailed: string;
+  }
+> = {
+  en: {
+    addTo: (name) => `Add to ${name}`,
+    copySetupPrompt: "Copy setup prompt",
+    copied: "Copied",
+    copyFailed: "Couldn't copy",
+  },
+  "zh-cn": {
+    addTo: (name) => `添加到 ${name}`,
+    copySetupPrompt: "复制设置提示词",
+    copied: "已复制",
+    copyFailed: "复制失败",
+  },
+};
+
 // The app's "Add to ChatGPT" and "Add to Claude" links, with its icons. Each
 // page passes its own button classes so the links match the buttons around them.
 export function AddToAgentLinks({ className }: { className: string }) {
+  const copy = COPY[useSiteLocale()];
   return ONE_CLICK_INSTALLS.map(({ agent, name, href, Icon }) => (
     <a
       key={agent}
@@ -20,7 +46,7 @@ export function AddToAgentLinks({ className }: { className: string }) {
       className={className}
     >
       <Icon width={16} height={16} />
-      Add to {name}
+      {copy.addTo(name)}
     </a>
   ));
 }
@@ -32,11 +58,12 @@ export function AddToAgentButtons({
 }: {
   copySetupPrompt?: boolean;
 }) {
+  const copy = COPY[useSiteLocale()];
   return (
     <div className="not-prose my-6 flex flex-wrap gap-3">
       <AddToAgentLinks className={BUTTON_CLASS} />
       {copySetupPrompt ? (
-        <CopyPromptButton prompt={SETUP_PROMPT} label="Copy setup prompt" />
+        <CopyPromptButton prompt={SETUP_PROMPT} label={copy.copySetupPrompt} />
       ) : null}
     </div>
   );
@@ -51,11 +78,12 @@ export function CopyPromptButton({
   prompt: string;
   label: string;
 }) {
+  const copyText = COPY[useSiteLocale()];
   const [status, setStatus] = useState<CopyStatus>("idle");
   const labels: Record<CopyStatus, string> = {
     idle: label,
-    copied: "Copied",
-    failed: "Couldn't copy",
+    copied: copyText.copied,
+    failed: copyText.copyFailed,
   };
 
   useEffect(() => {

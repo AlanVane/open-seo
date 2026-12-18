@@ -222,9 +222,7 @@ function Hero({ c }: { c: LandingCopy }) {
             className="itc-display-xl itc-hero-title"
             style={{ maxWidth: 600, margin: "0 auto" }}
           >
-            <span style={{ display: "inline-block" }}>
-              {c.hero.titleLead}
-            </span>
+            <span style={{ display: "inline-block" }}>{c.hero.titleLead}</span>
             {c.hero.titleRest}
           </h1>
           <p
@@ -593,7 +591,7 @@ function McpSection({ c, locale }: { c: LandingCopy; locale: SiteLocale }) {
             </div>
           </div>
 
-          <McpTerminal />
+          <McpTerminal locale={locale} />
         </div>
       </Container>
     </section>
@@ -625,7 +623,8 @@ export function AgentIcons() {
   );
 }
 
-export function McpTerminal() {
+export function McpTerminal({ locale = "en" }: { locale?: SiteLocale } = {}) {
+  const c = landingCopy[locale].mcp;
   return (
     <div className="itc-terminal">
       <div className="itc-terminal-bar">
@@ -638,7 +637,7 @@ export function McpTerminal() {
       </div>
       <pre>
         <code>
-          <span className="t-orange">›</span> find and cluster keywords for{" "}
+          <span className="t-orange">›</span> {c.terminalPrompt}{" "}
           <span className="t-bright">openseo.so</span>
           {"\n\n"}
           <span className="t-dim">
@@ -662,10 +661,10 @@ export function McpTerminal() {
           <span className="t-dim">4</span>
           {"\n\n"}
           <span className="t-orange">✓</span>
-          <span className="t-dim"> Saved 3 keywords to your workspace.</span>
+          <span className="t-dim"> {c.terminalSaved}</span>
           {"\n"}
           <span className="t-orange">↳</span>
-          <span className="t-dim"> View data in app: </span>
+          <span className="t-dim"> {c.terminalView}</span>
           <span className="t-bright">app.seodeck.dev/keywords</span>
         </code>
       </pre>
@@ -1008,7 +1007,10 @@ function beyondData(c: LandingCopy) {
       title: c.beyond.cards.projectContext.title,
       body: c.beyond.cards.projectContext.body,
       icons: [
-        { name: c.beyond.cards.projectContext.savedContext, Icon: IconNotebook },
+        {
+          name: c.beyond.cards.projectContext.savedContext,
+          Icon: IconNotebook,
+        },
       ],
     },
     {
@@ -1122,7 +1124,10 @@ export function OpenSourceSection({
             <IconGithub size={16} />
             {c.openSource.starGithub}
           </a>
-          <a href={siteHref("/open-source-seo", locale)} className="itc-textlink">
+          <a
+            href={siteHref("/open-source-seo", locale)}
+            className="itc-textlink"
+          >
             {c.openSource.alternativeLink}{" "}
             <IconArrowRight size={15} className="itc-arrow" />
           </a>

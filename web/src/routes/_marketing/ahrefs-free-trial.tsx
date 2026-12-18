@@ -80,7 +80,7 @@ function AhrefsFreeTrialPage() {
         </p>
         <div className="mt-5">
           <a
-            href="https://app.openseo.so/sign-up"
+            href="https://app.seodeck.dev/sign-up"
             className="inline-flex h-10 items-center justify-center rounded-lg bg-neutral-950 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-800"
           >
             Start free trial

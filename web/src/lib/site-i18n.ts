@@ -70,6 +70,8 @@ const SITE_TRANSLATED_HREFS = new Set([
   "/support",
   "/ahrefs-alternative",
   "/ahrefs-pricing",
+  "/ahrefs-free-trial",
+  "/keyword-research-mcp",
   "/semrush-alternative",
   "/semrush-pricing",
   "/google-search-console-mcp",

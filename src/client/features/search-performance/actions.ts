@@ -94,10 +94,17 @@ function exportOpportunities(
   range: Report["range"],
   format: ExportFormat,
 ): Promise<void> {
+  const t = getClientT();
   return runExport(
     {
       filename: `search-performance-striking-distance-${stamp(range)}`,
-      headers: ["Query", "Page", "Impressions", "Clicks", "Position"],
+      headers: [
+        t("sp.col.query"),
+        t("sp.col.page"),
+        t("sp.col.impressions"),
+        t("sp.col.clicks"),
+        t("sp.col.position"),
+      ],
       rows: rows.map((row) => [
         row.query,
         row.page,
@@ -127,6 +134,7 @@ function exportDimension({
   showPosition: boolean;
   isGenerativeAi?: boolean;
 }): Promise<void> {
+  const t = getClientT();
   const isPage = dimension === "page";
   const prefix = isGenerativeAi
     ? "search-performance-ai"
@@ -135,11 +143,11 @@ function exportDimension({
     {
       filename: `${prefix}-${isPage ? "pages" : "queries"}-${stamp(range)}`,
       headers: [
-        isPage ? "Page" : "Query",
-        "Clicks",
-        "Impressions",
-        "CTR (%)",
-        ...(showPosition ? ["Position"] : []),
+        isPage ? t("sp.col.page") : t("sp.col.query"),
+        t("sp.col.clicks"),
+        t("sp.col.impressions"),
+        `${t("sp.col.ctr")} (%)`,
+        ...(showPosition ? [t("sp.col.position")] : []),
       ],
       rows: rows.map((row) => [
         row.key,

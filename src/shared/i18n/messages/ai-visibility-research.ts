@@ -128,6 +128,19 @@ export const en = {
   "aiRes.plan.trackTitle": "Track the ones that matter",
   "aiRes.plan.trackBody":
     "Pick the questions worth watching and add them to Prompt Tracking in one step.",
+  "aiRes.setupTitle": "Find the prompts worth tracking",
+  "aiRes.setupBody":
+    "We’ll research your brand, then suggest the questions people ask AI about your market and the sites the answers cite.",
+  "aiRes.brandNamed": "Brand named",
+  "aiRes.siteCited": "Site cited",
+  "aiRes.exportPromptOne": "Export {count} prompt",
+  "aiRes.exportPromptMany": "Export {count} prompts",
+  "aiRes.yes": "Yes",
+  "aiRes.no": "No",
+  "aiRes.actionsForTopic": "Actions for topic {topic}",
+  "aiRes.sourceAria": "Source {number}",
+  "aiRes.image": "[Image]",
+  "aiRes.imageWithAlt": "[Image: {alt}]",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -252,4 +265,17 @@ export const zhCN: Record<keyof typeof en, string> = {
     "查看 ChatGPT 回答时引用了哪些网站，以及其中是否有你的网站。",
   "aiRes.plan.trackTitle": "跟踪重要的提示词",
   "aiRes.plan.trackBody": "选择值得关注的提示词，一步添加到提示词跟踪。",
+  "aiRes.setupTitle": "找出值得跟踪的提示词",
+  "aiRes.setupBody":
+    "我们会研究你的品牌，然后建议人们围绕你的市场向 AI 提出的问题，以及回答引用的网站。",
+  "aiRes.brandNamed": "提及品牌",
+  "aiRes.siteCited": "引用站点",
+  "aiRes.exportPromptOne": "导出 {count} 个提示词",
+  "aiRes.exportPromptMany": "导出 {count} 个提示词",
+  "aiRes.yes": "是",
+  "aiRes.no": "否",
+  "aiRes.actionsForTopic": "主题 {topic} 的操作",
+  "aiRes.sourceAria": "来源 {number}",
+  "aiRes.image": "[图片]",
+  "aiRes.imageWithAlt": "[图片：{alt}]",
 };

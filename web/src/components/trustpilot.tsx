@@ -11,7 +11,35 @@
 
 import { useRef } from "react";
 import data from "@/data/trustpilot.json";
+import type { SiteLocale } from "@/lib/site-i18n";
+import { useSiteLocale } from "@/lib/use-site-locale";
 import "./trustpilot.css";
+
+const COPY: Record<
+  SiteLocale,
+  {
+    starsAria: (value: number) => string;
+    reviewsOn: string;
+    readOnTrustpilot: string;
+    previous: string;
+    more: string;
+  }
+> = {
+  en: {
+    starsAria: (value) => `${value} out of 5 stars`,
+    reviewsOn: "reviews on",
+    readOnTrustpilot: "Read on Trustpilot",
+    previous: "Previous reviews",
+    more: "More reviews",
+  },
+  "zh-cn": {
+    starsAria: (value) => `${value} 星，满分 5 星`,
+    reviewsOn: "条评价，来自",
+    readOnTrustpilot: "在 Trustpilot 上阅读",
+    previous: "上一页评价",
+    more: "更多评价",
+  },
+};
 
 const snapshot: {
   trustScore: number;
@@ -36,11 +64,12 @@ const STAR_PATH =
 
 /** Five stars with the first `value` filled; halves are drawn as halves. */
 function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  const copy = COPY[useSiteLocale()];
   return (
     <span
       className="tp-stars"
       role="img"
-      aria-label={`${value} out of 5 stars`}
+      aria-label={copy.starsAria(value)}
       style={{ width: size * 5, height: size }}
     >
       <svg viewBox="0 0 120 24" width={size * 5} height={size} aria-hidden>
@@ -66,6 +95,7 @@ function Stars({ value, size = 16 }: { value: number; size?: number }) {
 
 /** One quiet line: stars, score, review count, link to the profile. */
 export function TrustpilotRating({ className = "" }: { className?: string }) {
+  const copy = COPY[useSiteLocale()];
   if (!hasTrustpilotReviews) return null;
   return (
     <a
@@ -77,7 +107,7 @@ export function TrustpilotRating({ className = "" }: { className?: string }) {
       <Stars value={snapshot.stars} />
       <span>
         <strong>{snapshot.trustScore.toFixed(1)}</strong> ·{" "}
-        {snapshot.totalReviews} reviews on{" "}
+        {snapshot.totalReviews} {copy.reviewsOn}{" "}
         <span className="tp-wordmark">
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden>
             <path d={STAR_PATH} />
@@ -110,6 +140,7 @@ export function TrustpilotReviews({
   layout: Layout;
   limit?: number;
 }) {
+  const copy = COPY[useSiteLocale()];
   const track = useRef<HTMLDivElement>(null);
   const scroll = (direction: 1 | -1) =>
     track.current?.scrollBy({
@@ -136,7 +167,7 @@ export function TrustpilotReviews({
                 <time dateTime={review.date}>
                   {reviewDate.format(new Date(review.date))}
                 </time>{" "}
-                · Read on Trustpilot
+                · {copy.readOnTrustpilot}
               </a>
             </figcaption>
           </figure>
@@ -147,14 +178,14 @@ export function TrustpilotReviews({
           <button
             type="button"
             onClick={() => scroll(-1)}
-            aria-label="Previous reviews"
+            aria-label={copy.previous}
           >
             ←
           </button>
           <button
             type="button"
             onClick={() => scroll(1)}
-            aria-label="More reviews"
+            aria-label={copy.more}
           >
             →
           </button>

@@ -63,7 +63,12 @@ export function CreditsCard() {
             <dd className="o-tnum">
               ${monthlyRemaining.toFixed(2)}
               {monthlyCreditsUsd > 0 ? (
-                <span> of ${monthlyCreditsUsd.toFixed(2)}</span>
+                <span>
+                  {" "}
+                  {t("billing.balanceOf", {
+                    amount: `$${monthlyCreditsUsd.toFixed(2)}`,
+                  })}
+                </span>
               ) : null}
             </dd>
           </div>

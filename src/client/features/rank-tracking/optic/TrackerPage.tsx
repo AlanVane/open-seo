@@ -280,7 +280,7 @@ export function TrackerPage({
                   ) : (
                     <ArrowClockwiseIcon aria-hidden />
                   )}
-                  Try again
+                  {t("rank.tryAgain")}
                 </button>
               }
             >

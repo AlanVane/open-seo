@@ -6,10 +6,43 @@ import { useBillingUsage } from "@/client/features/billing/useBillingUsage";
 import { LoadError, Note } from "@/client/features/settings/optic/layout";
 import { useT } from "@/client/i18n/I18nProvider";
 import { getClientLocale } from "@/client/i18n/getClientT";
+import type { MessageKey } from "@/shared/i18n/messages";
 
 // Usage events carry a project from Nov 1, 2026. Until that day leaves the
 // 30-day window, older usage still shows as Workspace.
 const PROJECT_USAGE_COMPLETE_AT = Date.parse("2026-12-02T00:00:00Z");
+
+const FEATURE_LABEL_KEYS: Record<string, MessageKey> = {
+  "Keyword Research": "billing.feature.keywordResearch",
+  "Domain Overview": "billing.feature.domainOverview",
+  Backlinks: "billing.feature.backlinks",
+  "Site Audit": "billing.feature.siteAudit",
+  "Rank Tracking": "billing.feature.rankTracking",
+  "AI Citations": "billing.feature.aiCitations",
+  "AI Prompt Responses": "billing.feature.aiPromptResponses",
+  "AI Search": "billing.feature.aiSearch",
+  "Local SEO": "billing.feature.localSeo",
+  "Web Research": "billing.feature.webResearch",
+  Onboarding: "billing.feature.onboarding",
+  "AI Usage": "billing.feature.agent",
+  Other: "billing.feature.other",
+};
+
+const PROJECT_LABEL_KEYS: Record<string, MessageKey> = {
+  Workspace: "billing.usage.workspace",
+  Other: "billing.feature.other",
+};
+
+function localizeRows(
+  rows: BillingUsageData["features"],
+  keys: Record<string, MessageKey>,
+  t: ReturnType<typeof useT>,
+) {
+  return rows.map((row) => {
+    const key = keys[row.label];
+    return key ? { ...row, label: t(key) } : row;
+  });
+}
 
 /** The billing Usage tab: the last 30 days by day, feature and project. */
 export function BillingUsage() {
@@ -74,8 +107,14 @@ function UsageReport({ usage }: { usage: BillingUsageData }) {
       ) : null}
 
       <div className="o-ws-breakdowns">
-        <Breakdown title={t("billing.byFeature")} rows={usage.features} />
-        <Breakdown title={t("billing.byProject")} rows={usage.projects} />
+        <Breakdown
+          title={t("billing.byFeature")}
+          rows={localizeRows(usage.features, FEATURE_LABEL_KEYS, t)}
+        />
+        <Breakdown
+          title={t("billing.byProject")}
+          rows={localizeRows(usage.projects, PROJECT_LABEL_KEYS, t)}
+        />
       </div>
     </div>
   );

@@ -21,6 +21,7 @@ import { ResearchRow, Th } from "./ResearchRow";
 import { TopicField } from "./TopicField";
 import { TrackerPatchReview } from "./TrackerPatchReview";
 import { AiLoadFailed, aiVisibilityKey } from "./shared";
+import { getClientT } from "@/client/i18n/getClientT";
 import { useT } from "@/client/i18n/I18nProvider";
 
 /** Which optional columns fit; narrow panels keep the prompt and your brand. */
@@ -271,7 +272,12 @@ export function PromptResearchKeyword({
                   // Each prompt's source URLs share one cell, which the Sheets
                   // paste would turn into one broken link.
                   formats={["csv", "excel"]}
-                  label={`Export ${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"}`}
+                  label={t(
+                    prompts.length === 1
+                      ? "aiRes.exportPromptOne"
+                      : "aiRes.exportPromptMany",
+                    { count: prompts.length },
+                  )}
                   onExport={(format) =>
                     void exportRows({
                       format,
@@ -320,13 +326,20 @@ export function PromptResearchKeyword({
 }
 
 function promptsToTable(prompts: AiResearchedPrompt[]) {
+  const t = getClientT();
   return {
-    headers: ["Prompt", "Brand named", "Site cited", "Tracked", "Sources"],
+    headers: [
+      t("aiRes.prompt"),
+      t("aiRes.brandNamed"),
+      t("aiRes.siteCited"),
+      t("aiRes.tracked"),
+      t("aiRes.sources"),
+    ],
     rows: prompts.map((prompt) => [
       prompt.text,
-      prompt.brandMentioned ? "Yes" : "No",
-      prompt.ownDomainCited ? "Yes" : "No",
-      prompt.tracked ? "Yes" : "No",
+      prompt.brandMentioned ? t("aiRes.yes") : t("aiRes.no"),
+      prompt.ownDomainCited ? t("aiRes.yes") : t("aiRes.no"),
+      prompt.tracked ? t("aiRes.yes") : t("aiRes.no"),
       prompt.sources.map((source) => source.url).join("\n"),
     ]),
   };

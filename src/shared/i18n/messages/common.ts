@@ -39,6 +39,9 @@ export const en = {
   "common.notFoundBody": "The page you are looking for does not exist.",
   "common.errorTitle": "Something went wrong",
   "common.errorRetry": "Something went wrong. Please try again.",
+  "common.any": "Any",
+  "common.sortBy": "Sort by {label}",
+  "common.ofTotal": "{shown} of {total}",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -82,4 +85,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   "common.notFoundBody": "你访问的页面不存在。",
   "common.errorTitle": "出了点问题",
   "common.errorRetry": "出了点问题。请重试。",
+  "common.any": "任意",
+  "common.sortBy": "按 {label} 排序",
+  "common.ofTotal": "{shown}/{total}",
 };

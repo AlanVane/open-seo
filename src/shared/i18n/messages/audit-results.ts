@@ -116,6 +116,21 @@ export const en = {
   "audit.promptCopied": "Prompt copied",
   "audit.promptLoadError":
     "Couldn't load the issues for the prompt. Try again.",
+  "audit.overview.orphanSkipped": "Orphan pages weren't checked",
+  "audit.pageDetail.imagesAltMissing": "{missing} of {total} without alt",
+  "audit.pageDetail.copyPromptAria": "Copy prompt: {title}",
+  "audit.pageDetail.copyPromptTitle":
+    "Copy a prompt for your AI coding agent to fix this issue on all {count} affected {noun}",
+  "audit.export.url": "URL",
+  "audit.export.severity": "Severity",
+  "audit.export.issue": "Issue",
+  "audit.export.details": "Details",
+  "audit.export.howToFix": "How To Fix",
+  "audit.export.responseTimeMs": "Response Time (ms)",
+  "audit.export.lcpMs": "LCP (ms)",
+  "audit.export.cls": "CLS",
+  "audit.export.inpMs": "INP (ms)",
+  "audit.export.ttfbMs": "TTFB (ms)",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -226,4 +241,20 @@ export const zhCN: Record<keyof typeof en, string> = {
   "audit.copyPrompt": "复制提示词",
   "audit.promptCopied": "提示词已复制",
   "audit.promptLoadError": "无法加载提示词所需的问题，请重试。",
+  "audit.overview.orphanSkipped": "未检查孤岛页面",
+  "audit.pageDetail.imagesAltMissing":
+    "{total} 张中有 {missing} 张缺少替代文本",
+  "audit.pageDetail.copyPromptAria": "复制提示词：{title}",
+  "audit.pageDetail.copyPromptTitle":
+    "复制提示词，让你的 AI 编程代理修复全部 {count} 个受影响{noun}上的这个问题",
+  "audit.export.url": "URL",
+  "audit.export.severity": "严重程度",
+  "audit.export.issue": "问题",
+  "audit.export.details": "详情",
+  "audit.export.howToFix": "修复方法",
+  "audit.export.responseTimeMs": "响应时间（ms）",
+  "audit.export.lcpMs": "LCP（ms）",
+  "audit.export.cls": "CLS",
+  "audit.export.inpMs": "INP（ms）",
+  "audit.export.ttfbMs": "TTFB（ms）",
 };

@@ -133,7 +133,7 @@ export function Overview({
         })}
       </span>
     ) : null,
-    orphanSkipped ? "Orphan pages weren't checked" : null,
+    orphanSkipped ? t("audit.overview.orphanSkipped") : null,
   ].filter(Boolean);
 
   return (

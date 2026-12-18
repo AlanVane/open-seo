@@ -83,7 +83,7 @@ export function RangeFilter({
       <div className="o-fgroup-h">
         <b>{title}</b>
         <span className="o-hint o-tnum">
-          {active ? rangeText(min, max, format) : "Any"}
+          {active ? rangeText(min, max, format) : t("common.any")}
         </span>
         {active ? (
           <button type="button" onClick={() => onChange("", "")}>

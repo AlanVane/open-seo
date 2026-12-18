@@ -14,6 +14,8 @@ export const en = {
   "dashboard.noWebsiteAction": "Add your website",
   "dashboard.noWebsiteBody":
     "Add your website to track new and lost backlinks and the sites sending them.",
+  "dashboard.loadingKeywords": "Loading keywords",
+  "dashboard.loadingBacklinks": "Loading backlinks",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
@@ -32,4 +34,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   "dashboard.noWebsiteAction": "添加网站",
   "dashboard.noWebsiteBody":
     "添加网站后即可跟踪新增和丢失的外链，以及带来这些外链的站点。",
+  "dashboard.loadingKeywords": "正在加载关键词",
+  "dashboard.loadingBacklinks": "正在加载外链",
 };

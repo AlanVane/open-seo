@@ -353,14 +353,15 @@ function BillingPage() {
  * doesn't move when the account lands.
  */
 function BillingSummarySkeleton({ withCredits }: { withCredits: boolean }) {
+  const t = useT();
   return (
     <>
       <BillingPairSkeleton />
       {withCredits ? (
-        <Section title="Get more credits">
+        <Section title={t("billing.getMoreCredits")}>
           {[
-            { label: "Top-up credits", lines: [72, 40] },
-            { label: "Auto-reload", lines: [80] },
+            { label: t("billing.topUpCredits"), lines: [72, 40] },
+            { label: t("billing.autoReload"), lines: [80] },
           ].map((row) => (
             <BillingRow
               key={row.label}

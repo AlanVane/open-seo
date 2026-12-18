@@ -82,13 +82,13 @@ export const featurePagesZh = {
           title: "免费关键词生成器",
           description:
             "输入一个主题，得到最多 20 个带搜索量和难度的关键词创意。",
-          href: "/keyword-generator",
+          href: "/zh-cn/keyword-generator",
         },
         {
           title: "免费竞争对手分析",
           description:
             "查看竞争对手的前 20 个关键词，以及最多 20 个它有排名而你还没有的词。",
-          href: "/competitor-analysis",
+          href: "/zh-cn/competitor-analysis",
         },
       ],
     },
@@ -104,6 +104,18 @@ export const featurePagesZh = {
       {
         title: "用 ChatGPT 或 Claude 做关键词研究，用的是真实数字",
         body: "向聊天助手要搜索量，它只能猜。通过 MCP 接入 OpenSEO，助手就会从和本页相同的数据源拉取关键词创意和指标。关键词研究技能给它一套工作顺序：扩展种子词、查看谁在排名，然后把值得保留的词存进你的列表。对话留在你手里，每个数字都可以核实。",
+        link: {
+          label: "设置关键词研究 MCP 服务器",
+          href: "/zh-cn/keyword-research-mcp",
+        },
+      },
+      {
+        title: "找出网站已经有排名的关键词",
+        body: "关键词研究也可以从一个站点而不是一个主题开始。在域名概览里输入一个域名，OpenSEO 会列出它有排名的关键词，以及每个关键词的排名、搜索量和排名页面。拿竞品来跑一遍，看什么给他们带来流量；或者跑自己的网站，找出刚好卡在第一页之外、稍微推一把就能上去的页面。",
+        link: {
+          label: "试试免费的竞品关键词查找器",
+          href: "/zh-cn/competitor-keyword-finder",
+        },
       },
     ],
     contextImage: {
@@ -115,8 +127,8 @@ export const featurePagesZh = {
     },
     structuredData: true,
     related: [
-      { label: "关键词聚类", href: "/docs/skills/keyword-clustering" },
-      { label: "关键词研究", href: "/docs/skills/keyword-research" },
+      { label: "关键词聚类", href: "/zh-cn/docs/skills/keyword-clustering" },
+      { label: "关键词研究", href: "/zh-cn/docs/skills/keyword-research" },
       { label: "排名跟踪", href: "/zh-cn/features/rank-tracking" },
     ],
     faqs: [
@@ -152,32 +164,32 @@ export const featurePagesZh = {
         "从业者总结的关键词研究方法，用来发现搜索需求。每篇指南都有完整步骤讲解和可复制的 MCP 提示词。",
       items: [
         {
-          label: "Seed from conversation, not a volume report",
+          label: "从对话里找种子词，不靠搜索量报表",
           description:
-            "Harvest seed keywords from sales calls and support tickets.",
-          href: "/library/keyword-research/seed-from-conversation",
+            "用客户已经在说的语言，从销售电话和支持工单里收集种子关键词。",
+          href: "/zh-cn/library/keyword-research/seed-from-conversation",
         },
         {
-          label: "What are long-tail keywords, and how to mine them",
+          label: "什么是长尾关键词，以及怎么挖掘",
           description:
-            "PAA fan-out, autocomplete harvesting, and your own GSC queries.",
-          href: "/library/keyword-research/long-tail-question-mining",
+            "在 People Also Ask、自动补全和 Search Console 查询里找长尾关键词。",
+          href: "/zh-cn/library/keyword-research/long-tail-question-mining",
         },
         {
-          label: "Search-intent mapping (hot / warm / cold)",
-          description: "Sort keywords by buying temperature before you write.",
-          href: "/library/keyword-research/search-intent-mapping",
+          label: "搜索意图分层（热／温／冷）",
+          description: "动笔之前先按购买意愿给关键词分层。",
+          href: "/zh-cn/library/keyword-research/search-intent-mapping",
         },
         {
-          label: "Cluster keywords into topical hubs",
+          label: "把关键词聚合成主题中心",
           description:
-            "One page per intent, plus the keyword cannibalization fix.",
-          href: "/library/keyword-research/cluster-topical-hubs",
+            "按意图分组关键词，搭出主题中心，同时不制造互相竞争的页面。",
+          href: "/zh-cn/library/keyword-research/cluster-topical-hubs",
         },
       ],
       cta: {
         label: "浏览全部关键词研究策略",
-        href: "/library/keyword-research",
+        href: "/zh-cn/library/keyword-research",
       },
     },
   },
@@ -245,7 +257,7 @@ export const featurePagesZh = {
           title: "免费 SERP 模拟器",
           description:
             "审计标记某个标题太长？把它粘进来，看 Google 在桌面端和移动端从哪里截断。",
-          href: "/serp-simulator",
+          href: "/zh-cn/serp-simulator",
         },
       ],
     },
@@ -309,27 +321,25 @@ export const featurePagesZh = {
         "从业者总结的方法，把一次抓取变成排期的修复工作。每篇指南都有完整步骤讲解和可复制的 MCP 提示词。",
       items: [
         {
-          label: "The technical SEO audit checklist that ends in fixes",
-          description:
-            "Triage 1,180 findings down to the 35 that stop a page being seen.",
-          href: "/library/site-audit/technical-seo-audit-checklist",
+          label: "以修复收尾的技术 SEO 审计清单",
+          description: "把 1,180 条发现分诊成 35 条真正阻碍页面被看到的。",
+          href: "/zh-cn/library/site-audit/technical-seo-audit-checklist",
         },
         {
-          label: "Write an audit report the client will actually act on",
+          label: "写一份客户真的会照做的审计报告",
           description:
-            "Six sections that tie each finding to a page, a cost, and an owner.",
-          href: "/library/site-audit/seo-audit-report-template",
+            "六段式结构：每条发现对应一个页面、一项成本和一个负责人。",
+          href: "/zh-cn/library/site-audit/seo-audit-report-template",
         },
         {
-          label: "Index bloat: when the fix is deleting pages",
-          description:
-            "Check what Google actually indexed before you remove anything.",
-          href: "/library/site-audit/index-bloat",
+          label: "索引膨胀：修复方式是删页面",
+          description: "删任何东西之前，先看 Google 究竟收录了什么。",
+          href: "/zh-cn/library/site-audit/index-bloat",
         },
       ],
       cta: {
         label: "浏览全部站点审计策略",
-        href: "/library/site-audit",
+        href: "/zh-cn/library/site-audit",
       },
     },
   },
@@ -397,13 +407,13 @@ export const featurePagesZh = {
           title: "免费外链检查器",
           description:
             "任意域名的概览指标和前 15 条外链，每个引用域名取最强一条，按强度排序。",
-          href: "/backlink-checker",
+          href: "/zh-cn/backlink-checker",
         },
         {
           title: "免费垃圾分检查器",
           description:
             "一个域名的链接垃圾分，以及给它传链接的 10 个垃圾分最高的域名。",
-          href: "/spam-score-checker",
+          href: "/zh-cn/spam-score-checker",
         },
       ],
     },
@@ -435,31 +445,28 @@ export const featurePagesZh = {
         "从业者总结的方法，教你读懂外链档案并赢得算数的链接。每篇指南都有完整步骤讲解和可复制的 MCP 提示词。",
       items: [
         {
-          label: "The backlink audit",
-          description:
-            "Sort by first seen, bucket the junk, read the rows that matter.",
-          href: "/library/link-building/backlink-audit",
+          label: "外链审计",
+          description: "先按发现时间排序，给垃圾链接分桶，再读真正重要的行。",
+          href: "/zh-cn/library/link-building/backlink-audit",
         },
         {
-          label: "Referring domains, not backlinks",
-          description:
-            "The count to report, and what the top of the list is made of.",
-          href: "/library/link-building/referring-domains",
+          label: "看引用域，不是外链数",
+          description: "该报的数字，以及列表头部由什么组成。",
+          href: "/zh-cn/library/link-building/referring-domains",
         },
         {
-          label: "How to get backlinks",
-          description:
-            "Start from the pages that already earn them. Four plays from the podcast.",
-          href: "/library/link-building/how-to-get-backlinks",
+          label: "怎么获得外链",
+          description: "从已经吸引外链的页面出发。来自播客的四个打法。",
+          href: "/zh-cn/library/link-building/how-to-get-backlinks",
         },
       ],
       cta: {
         label: "浏览全部外链建设策略",
-        href: "/library/link-building",
+        href: "/zh-cn/library/link-building",
       },
     },
     related: [
-      { label: "外链开拓", href: "/docs/skills/link-prospecting" },
+      { label: "外链开拓", href: "/zh-cn/docs/skills/link-prospecting" },
       { label: "域名概览", href: "/zh-cn/features/domain-overview" },
     ],
     faqs: [
@@ -561,18 +568,18 @@ export const featurePagesZh = {
           title: "免费网站流量查询器",
           description:
             "任意域名的估算自然流量、关键词数量和前 5 个关键词与页面。两个域名并排比较。",
-          href: "/website-traffic-checker",
+          href: "/zh-cn/website-traffic-checker",
         },
         {
           title: "免费竞争对手分析",
           description:
             "竞争对手的前 20 个关键词和前 10 个页面，外加最多 20 个它有排名而你还没有的词。",
-          href: "/competitor-analysis",
+          href: "/zh-cn/competitor-analysis",
         },
         {
           title: "免费域名年龄查询器",
           description: "一次最多查 10 个域名的注册日期、到期日期和注册商。",
-          href: "/domain-age-checker",
+          href: "/zh-cn/domain-age-checker",
         },
       ],
     },
@@ -599,7 +606,7 @@ export const featurePagesZh = {
     },
     structuredData: true,
     related: [
-      { label: "竞争对手分析", href: "/docs/skills/competitor-analysis" },
+      { label: "竞争对手分析", href: "/zh-cn/docs/skills/competitor-analysis" },
       { label: "关键词研究", href: "/zh-cn/features/keyword-research" },
       { label: "外链", href: "/zh-cn/features/backlink-checker" },
     ],
@@ -641,33 +648,29 @@ export const featurePagesZh = {
         "从业者总结的方法，把一份域名概览变成一个决策。每篇指南都有完整步骤讲解和可复制的 MCP 提示词。",
       items: [
         {
-          label: "Find out who your real competitors are",
-          description:
-            "Compare a keyword set and read the domains actually in your SERPs.",
-          href: "/library/competitive-analysis/find-your-real-competitors",
+          label: "找出你真正的竞争对手",
+          description: "对比一组关键词，读出实际出现在你 SERP 里的域名。",
+          href: "/zh-cn/library/competitive-analysis/find-your-real-competitors",
         },
         {
-          label: "Keyword gap analysis: subtract the brand terms first",
-          description:
-            "Strip brand from both sides and the gap becomes buildable.",
-          href: "/library/competitive-analysis/keyword-gap-analysis",
+          label: "关键词差距分析：先减掉品牌词",
+          description: "两边都去掉品牌词，差距就变成可执行的任务。",
+          href: "/zh-cn/library/competitive-analysis/keyword-gap-analysis",
         },
         {
-          label: "How accurate are competitor traffic estimates?",
-          description:
-            "Close-variant stacking, other business lines, and how to correct for both.",
-          href: "/library/competitive-analysis/competitor-traffic-estimates",
+          label: "竞争对手流量估算有多准？",
+          description: "近义变体堆叠、其他业务线，以及怎么校正这两者。",
+          href: "/zh-cn/library/competitive-analysis/competitor-traffic-estimates",
         },
         {
-          label: "Read a competitor's link profile before you copy it",
-          description:
-            "Referring domains, spam score, and the broken links worth chasing.",
-          href: "/library/competitive-analysis/backlink-gap-analysis",
+          label: "复制外链档案之前，先读懂它",
+          description: "引用域、垃圾分，以及值得追的失效链接。",
+          href: "/zh-cn/library/competitive-analysis/backlink-gap-analysis",
         },
       ],
       cta: {
         label: "浏览全部竞品分析策略",
-        href: "/library/competitive-analysis",
+        href: "/zh-cn/library/competitive-analysis",
       },
     },
   },
@@ -737,13 +740,13 @@ export const featurePagesZh = {
           title: "免费竞争对手关键词查询器",
           description:
             "查看竞争对手最多 20 个有排名的关键词，带搜索需求、难度和排名页面。",
-          href: "/competitor-keyword-finder",
+          href: "/zh-cn/competitor-keyword-finder",
         },
         {
           title: "免费 SERP 模拟器",
           description:
             "有排名但拿不到点击？在桌面端和移动端预览你的标题和描述。",
-          href: "/serp-simulator",
+          href: "/zh-cn/serp-simulator",
         },
       ],
     },
@@ -771,8 +774,8 @@ export const featurePagesZh = {
     },
     structuredData: true,
     related: [
-      { label: "关键词聚类", href: "/docs/skills/keyword-clustering" },
-      { label: "竞争对手分析", href: "/docs/skills/competitor-analysis" },
+      { label: "关键词聚类", href: "/zh-cn/docs/skills/keyword-clustering" },
+      { label: "竞争对手分析", href: "/zh-cn/docs/skills/competitor-analysis" },
       { label: "关键词研究", href: "/zh-cn/features/keyword-research" },
     ],
     faqs: [
@@ -813,32 +816,30 @@ export const featurePagesZh = {
         "从业者总结的方法，跟踪重要的东西并把它写成有人读的报告。每篇指南都有完整步骤讲解和可复制的 MCP 提示词。",
       items: [
         {
-          label: "Which keywords to track, and how many",
+          label: "该跟踪哪些关键词，多少个",
           description:
-            "Twenty to fifty terms from Search Console, priced before they go in.",
-          href: "/library/rank-tracking/which-keywords-to-track",
+            "从 Search Console 挑 20 到 50 个词，加入之前先算好成本。",
+          href: "/zh-cn/library/rank-tracking/which-keywords-to-track",
         },
         {
-          label: "Is Search Console a rank tracker?",
-          description:
-            "What the free average position hides, and when it is enough.",
-          href: "/library/rank-tracking/search-console-vs-rank-tracker",
+          label: "Search Console 算排名追踪工具吗？",
+          description: "免费的平均排名隐藏了什么，什么时候它已经够用。",
+          href: "/zh-cn/library/rank-tracking/search-console-vs-rank-tracker",
         },
         {
-          label: "Local rank tracking",
-          description: "Why a local business needs a grid before a tracker.",
-          href: "/library/rank-tracking/local-rank-tracking",
+          label: "本地排名跟踪",
+          description: "为什么本地商家需要先建网格，再上追踪。",
+          href: "/zh-cn/library/rank-tracking/local-rank-tracking",
         },
         {
-          label: "The keyword ranking report your CEO will read",
-          description:
-            "Lead with the business number and use rankings to explain it.",
-          href: "/library/rank-tracking/keyword-ranking-report",
+          label: "你的 CEO 愿意看的关键词排名报告",
+          description: "先讲业务数字，再用排名变化解释它。",
+          href: "/zh-cn/library/rank-tracking/keyword-ranking-report",
         },
       ],
       cta: {
         label: "浏览全部排名跟踪策略",
-        href: "/library/rank-tracking",
+        href: "/zh-cn/library/rank-tracking",
       },
     },
   },
@@ -904,7 +905,7 @@ export const featurePagesZh = {
           title: "免费关键词生成器",
           description:
             "输入一个主题，得到最多 20 个带搜索量和难度的关键词创意：列表的第一批候选。",
-          href: "/keyword-generator",
+          href: "/zh-cn/keyword-generator",
         },
       ],
     },

@@ -370,7 +370,9 @@ function NoMatches(props: Props) {
           .map((tag) => tag.name);
         found = {
           label:
-            names.length === 1 ? `the “${names[0]}” tag` : "the tag filter",
+            names.length === 1
+              ? t("saved.tagFilterOne", { name: names[0] })
+              : t("saved.tagFilterMany"),
           gain,
           remove: () => onTagsChange([]),
         };
@@ -385,6 +387,7 @@ function NoMatches(props: Props) {
     tags,
     onFiltersChange,
     onTagsChange,
+    t,
   ]);
 
   return (

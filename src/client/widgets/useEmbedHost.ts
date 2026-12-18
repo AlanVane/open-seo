@@ -26,7 +26,7 @@ async function fetchSnapshot(
   if (!response.ok)
     throw new Error(
       errorSchema.safeParse(body).data?.error ??
-        "Couldn't load this widget. Refresh to try again.",
+        getClientT()("sharedExtra.widgetLoadFailed"),
     );
   return widgetSnapshotSchema.parse(body);
 }

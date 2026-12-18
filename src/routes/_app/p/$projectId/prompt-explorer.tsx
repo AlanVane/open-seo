@@ -14,6 +14,7 @@ import {
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { PageHead } from "@/client/components/optic";
 import { GateHeadProvider } from "@/client/features/projects/GateFrame";
+import { useT } from "@/client/i18n/I18nProvider";
 
 export const Route = createFileRoute("/_app/p/$projectId/prompt-explorer")({
   head: () => pageHeadKey("pageTitle.promptExplorer"),
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_app/p/$projectId/prompt-explorer")({
 });
 
 function PromptExplorerRoute() {
+  const t = useT();
   const { projectId } = Route.useParams();
   const navigate = useNavigate({ from: Route.fullPath });
   const search = Route.useSearch();
@@ -56,8 +58,8 @@ function PromptExplorerRoute() {
       <GateHeadProvider
         value={
           <PageHead
-            title="Prompt Explorer"
-            description="Ask a prompt the way your customers would, and see what each AI model answers and cites."
+            title={t("aiPrompt.title")}
+            description={t("aiPrompt.description")}
           />
         }
       >
@@ -65,8 +67,8 @@ function PromptExplorerRoute() {
           <AiResearchSetupGate
             projectId={projectId}
             intro={{
-              title: "Ask AI about your market",
-              body: "First we research your brand and the questions your customers ask, so every answer can be checked for mentions of you.",
+              title: t("aiPrompt.setupTitle"),
+              body: t("aiPrompt.setupBody"),
             }}
           >
             <PromptExplorerPage

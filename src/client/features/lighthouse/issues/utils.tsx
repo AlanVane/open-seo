@@ -2,17 +2,20 @@ import type { CsvValue } from "@/client/lib/csv";
 import type { CategoryTab, LighthouseIssue } from "./types";
 import { getClientT } from "@/client/i18n/getClientT";
 
-const ISSUE_HEADERS = [
-  "Category",
-  "Severity",
-  "Score",
-  "Title",
-  "Display Value",
-  "Description",
-  "Impact (ms)",
-  "Impact (bytes)",
-  "Affected Items",
-];
+function issueHeaders() {
+  const t = getClientT();
+  return [
+    t("lighthouse.categoryAria"),
+    t("lighthouse.export.severity"),
+    t("lighthouse.export.score"),
+    t("lighthouse.export.title"),
+    t("lighthouse.export.displayValue"),
+    t("lighthouse.export.description"),
+    t("lighthouse.export.impactMs"),
+    t("lighthouse.export.impactBytes"),
+    t("lighthouse.export.affectedItems"),
+  ];
+}
 
 function issuesToRows(issues: LighthouseIssue[]): CsvValue[][] {
   return issues.map((issue) => [
@@ -29,7 +32,7 @@ function issuesToRows(issues: LighthouseIssue[]): CsvValue[][] {
 }
 
 export function issuesToTable(issues: LighthouseIssue[]) {
-  return { headers: ISSUE_HEADERS, rows: issuesToRows(issues) };
+  return { headers: issueHeaders(), rows: issuesToRows(issues) };
 }
 
 export function categoryLabel(category: CategoryTab) {

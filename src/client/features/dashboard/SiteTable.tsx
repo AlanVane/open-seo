@@ -130,7 +130,10 @@ export function SiteTable<T>({
         {!isLoading && !error && rows.length > 0 ? (
           <span className="o-count o-tnum">
             {active.length
-              ? `${fmtInt(filtered.length)} of ${fmtInt(rows.length)}`
+              ? t("common.ofTotal", {
+                  shown: fmtInt(filtered.length),
+                  total: fmtInt(rows.length),
+                })
               : fmtInt(rows.length)}
           </span>
         ) : null}

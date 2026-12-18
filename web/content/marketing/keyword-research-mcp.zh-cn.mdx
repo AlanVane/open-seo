@@ -1,0 +1,142 @@
+---
+title: "面向 Claude 和 Codex 的关键词研究 MCP 服务器"
+description: "通过 MCP 把实时关键词数据交给 Claude、Codex 或 ChatGPT：关键词创意、搜索量、难度和 Google 搜索结果。每次搜索约 5 美分，每月 10 美元起。"
+---
+
+## 什么是关键词研究 MCP 服务器？
+
+MCP 服务器为 AI 智能体提供可调用的工具。关键词研究 MCP 服务器给它关键词工具：围绕一个主题的关键词创意、搜索量、难度，以及今天排在前面的页面。
+
+没有它，被问到搜索量的助手只能靠猜。连上 OpenSEO 后，Claude 或 Codex 会去查这些数字，告诉你数据来自哪里，还能把值得保留的关键词保存到你的账号。
+
+OpenSEO 的服务器是托管的。你只需给智能体添加一个地址并登录：
+
+```txt
+https://app.seodeck.dev/mcp
+```
+
+## 关键词研究工具
+
+你的智能体会在工作时按需选用这些工具。1,000 积分 = 1 美元。
+
+| 工具                     | 作用                                                                       | 费用                 |
+| ------------------------ | -------------------------------------------------------------------------- | -------------------- |
+| `research_keywords`      | 为 1 到 5 个种子关键词给出关键词创意，每个都带搜索量、难度和 CPC           | 每个种子词约 54 积分 |
+| `get_keyword_metrics`    | 为最多 700 个你已有的关键词获取搜索量、难度、意图、CPC 和月度趋势          | 消耗积分             |
+| `get_serp_results`       | 1 到 10 个关键词的实时 Google 结果，包含“其他人还在问”的问题               | 每个关键词约 4 积分  |
+| `get_ranked_keywords`    | 站点或页面有排名的关键词，含排名、搜索量和预估流量                         | 消耗积分             |
+| `get_suggested_keywords` | 根据你的 Search Console 数据和保存的主题，建议接下来研究的最多 10 个种子词 | 免费                 |
+| `save_keywords`          | 把关键词保存到项目，可加标签                                               | 免费                 |
+| `list_saved_keywords`    | 读回你保存的关键词，含指标和标签                                           | 免费                 |
+
+搜索量可以是全国范围，也可以限定某个城市或地区。关键词数据覆盖 211 个国家，其中 94 个有完整指标。其余 117 个有搜索量和 CPC，没有难度或意图。
+
+同一个连接还包含 OpenSEO 的其他工具，所以智能体可以从关键词继续做排名跟踪、外链或站点审计，不需要再配置一次。通过 [Google Search Console MCP](/zh-cn/google-search-console-mcp) 工具读取你自己的 Search Console 数据不消耗积分。
+
+## 一条提示词，以及它返回的答案
+
+一条提示词：
+
+```text
+Use OpenSEO to research keywords for "standing desk" in the US.
+Show me the five most useful ideas for a store that sells standing desks,
+and tell me which ideas to ignore.
+```
+
+智能体会调用一次 `research_keywords`。我们在 2026 年 12 月运行它时，它返回了 141 个关键词创意。下面五个是一个好答案会优先给出的：
+
+| 关键词                     | 每月搜索量 | 难度 | CPC   |
+| -------------------------- | ---------- | ---- | ----- |
+| standing desk              | 135,000    | 38   | $5.18 |
+| standing desk converter    | 18,100     | 6    | $2.21 |
+| l-shaped standing desk     | 12,100     | 12   | $5.33 |
+| standing desk with drawers | 8,100      | 0    | $3.02 |
+| small standing desk        | 4,400      | 28   | $2.53 |
+
+同一份列表里还包括 “zoho desk”、“pet desk” 和 “tiny desk”，分别是两个软件产品和一个音乐会系列。只按搜索量排序，“tiny desk” 和 “standing desk converter” 一样都是 18,100 次搜索。知道你在卖什么的智能体会把前三个排除掉。
+
+那次查询大约花了 5 美分。接下来你可以让智能体查看谁在为 “standing desk converter” 排名，或者把这五个关键词保存到项目。
+
+## 三步完成设置
+
+1. 注册 OpenSEO。试用包含 0.50 美元额度，不需要信用卡。
+2. 为你的网站创建一个项目。
+3. 把 OpenSEO 添加到你的智能体（见下文步骤），并在提示时批准登录。
+
+在 Claude 或 ChatGPT 中，从它们的目录添加 OpenSEO：
+
+<AddToAgentButtons />
+
+### Claude
+
+从 Claude 的目录添加 [OpenSEO 连接器](https://claude.ai/directory/connectors/openseo)并登录。网页版、桌面版和移动版都能用。想同时获得关键词研究技能，可以安装 [OpenSEO Claude 插件](/zh-cn/docs/claude-code-plugin)。
+
+### Claude Code
+
+```bash
+claude mcp add --transport http --scope user openseo https://app.seodeck.dev/mcp
+```
+
+### Codex
+
+```bash
+codex mcp add openseo --url https://app.seodeck.dev/mcp
+```
+
+[OpenSEO Codex 插件](/zh-cn/docs/codex-plugin)一次安装同一个服务器和全部技能。
+
+### ChatGPT
+
+按照 [ChatGPT 设置步骤和套餐要求](/zh-cn/docs/chatgpt)操作。
+
+### Cursor
+
+1. 打开 Cursor Settings → Tools & Integrations → MCP Tools。
+2. 点击 **New MCP Server**（会打开 `mcp.json`）并添加：
+
+```json
+{
+  "mcpServers": {
+    "openseo": {
+      "url": "https://app.seodeck.dev/mcp"
+    }
+  }
+}
+```
+
+其他任何 MCP 客户端，添加 `https://app.seodeck.dev/mcp` 并登录。完整设置和排障见 [MCP 文档](/zh-cn/docs/mcp)。
+
+## 一次查询的费用
+
+你按积分支付新数据的费用，费率和应用里一致。MCP 没有单独的费用。
+
+- 一次关键词搜索每个种子词约 54 积分，也就是约 5 美分。要 500 个创意而不是 150 个，大约花 110 积分。
+- 一次 Google 结果检查每个关键词约 4 积分，不到半美分。
+- 保存关键词、列出关键词和获取种子词建议免费。
+- 在同一个项目中 24 小时内重复同一关键词搜索免费，12 小时内重复结果检查也免费。
+
+每月 10 美元的套餐包含 10 美元额度，大约够 185 次关键词搜索。0.50 美元的试用额度大约够九次。
+
+## 给智能体安排工作顺序
+
+工具返回数据。[关键词研究技能](/zh-cn/docs/skills/keyword-research)告诉你的智能体该怎么处理这些数据：扩展种子词、查看谁在排名、过滤掉不适合你业务的结果，并在保存任何内容前先问你。
+
+如果你更想点击而不是写提示词，应用里的[关键词研究工具](/zh-cn/features/keyword-research)使用同一套数据。
+
+## 常见问题
+
+### 哪些 AI 智能体能用它？
+
+任何 MCP 客户端都可以，包括 Claude、Claude Code、Codex、ChatGPT 和 Cursor。添加 OpenSEO MCP 地址并登录即可。
+
+### 关键词数据来自哪里？
+
+DataForSEO，和 OpenSEO 应用使用的是同一个数据源。搜索量是月平均值，难度是 0 到 100 的评分。
+
+### 智能体能替我把关键词保存到账号里吗？
+
+可以。它会保存到你指定的项目，还可以加标签，之后你可以在应用里看到。保存不消耗积分。
+
+### 它是开源的吗？
+
+是。OpenSEO 以 MIT 许可证开源，所以你可以[自托管](/zh-cn/docs/self-hosting)整个项目，包括 MCP 服务器。自托管需要你自己的 DataForSEO 账号提供关键词数据。

@@ -67,7 +67,7 @@ function KeywordResearchLibraryPage() {
     <article className="mx-auto max-w-5xl">
       <header className="max-w-3xl">
         <nav
-          aria-label="Breadcrumb"
+          aria-label="面包屑导航"
           className="text-sm text-[var(--color-brand-muted)]"
         >
           <a
@@ -168,9 +168,23 @@ function KeywordResearchLibraryPage() {
           >
             MCP
           </a>{" "}
-          让兼容的 AI 助手一边走工作流一边查这两个来源。高质量 SEO
-          数据是大型套件每月 $100 起的原因；OpenSEO 的付费方案每月 $10 起，包含
-          $10 用量，需要更多可以加购。你可以免费开始用。
+          让兼容的 AI 助手一边走工作流一边查这两个来源。它的{" "}
+          <a
+            href="/zh-cn/keyword-research-mcp"
+            className="font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
+          >
+            关键词研究 MCP
+          </a>{" "}
+          页面列出了它使用的工具，
+          <a
+            href="/zh-cn/docs/skills/keyword-research"
+            className="font-medium text-neutral-950 underline decoration-[var(--color-brand-accent)] underline-offset-4"
+          >
+            关键词研究技能
+          </a>
+          则为助手安排工作顺序。高质量 SEO 数据是大型套件每月 $100
+          起的原因；OpenSEO 的付费方案每月 $10 起，包含 $10
+          用量，需要更多可以加购。你可以免费开始用。
         </p>
       </section>
 

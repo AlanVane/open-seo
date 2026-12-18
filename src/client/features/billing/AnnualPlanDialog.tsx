@@ -36,7 +36,7 @@ export function AnnualPlanDialog({
           <a
             className={btnClass("primary")}
             href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
-              `Yearly ${planName}`,
+              t("billing.emailSubjectYearly", { plan: planName }),
             )}`}
           >
             {t("billing.emailUs")}
