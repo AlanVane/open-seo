@@ -16,6 +16,7 @@ import {
 } from "@/client/components/ui/dropdown-menu";
 import { exportRows } from "@/client/lib/exportRows";
 import { safeHttpUrl } from "@/shared/safe-url";
+import { MAX_ORGANIC_DEPTH } from "@/shared/rank-tracking";
 import { PaidSearchActions } from "@/client/features/billing/PaidSearchActions";
 import type { SerpResultItem } from "@/types/keywords";
 import type { KeywordResearchControllerState } from "@/client/features/keywords/page/types";
@@ -231,7 +232,7 @@ export function SerpColumn({
                 title={t("keywords.serp.loadTitle")}
               >
                 {loadingMore ? <Spinner size="xs" /> : null}
-                {t("keywords.serp.loadTop")}
+                {t("keywords.serp.loadTop", { depth: MAX_ORGANIC_DEPTH })}
               </button>
             ) : (
               <button
@@ -294,7 +295,7 @@ export function SerpWaiting({ deep }: { deep: boolean }) {
       <div className="o-sr">
         <p>
           {deep
-            ? t("keywords.serp.fetchingDeep")
+            ? t("keywords.serp.fetchingDeep", { depth: MAX_ORGANIC_DEPTH })
             : t("keywords.serp.fetchingLive")}
         </p>
       </div>

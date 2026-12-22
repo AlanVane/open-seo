@@ -80,7 +80,7 @@ export function WebsiteSetupReview({
           </h1>
           <p className="o-setup-lede">
             {t("proj.editContextPrefix")}{" "}
-            <Link to="/p/$projectId/context" params={{ projectId }}>
+            <Link to="/p/$projectId/settings/context" params={{ projectId }}>
               {t("proj.projectContext")}
             </Link>
             {t("proj.editContextSuffix")}

@@ -1,8 +1,7 @@
 import { shortDate } from "./positions";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
-import type { ComponentType, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { ArrowDownIcon, ArrowUpIcon, SparkleIcon } from "@phosphor-icons/react";
-import { cn } from "cn";
 import { isGoogleRedirect } from "@/shared/google-serp-url";
 import type { RankTrackingDeviceResult } from "@/types/schemas/rank-tracking";
 import { FEATURE_LABELS, toFullUrl, toPath } from "../RankTrackingTableParts";
@@ -10,14 +9,12 @@ import { bucketOf, movement, type Movement } from "./positions";
 
 /**
  * A position as the table shows it. Three kinds of "no number" stay apart:
- * not checked yet, checked and beyond the tracked depth, and a number.
+ * not checked yet, checked but not found, and a number.
  */
 export function PositionValue({
   result,
-  depth,
 }: {
   result: RankTrackingDeviceResult;
-  depth: number;
 }) {
   const t = useT();
   const { locale } = useI18n();
@@ -32,12 +29,11 @@ export function PositionValue({
     return (
       <span
         className="rt-pos-note"
-        title={t("rank.cells.notInTopTitle", {
-          depth,
+        title={t("rank.cells.notFoundTitle", {
           date: shortDate(result.checkedAt, locale),
         })}
       >
-        {t("rank.cells.notInTop", { depth })}
+        {t("rank.cells.notFound")}
       </span>
     );
   }
@@ -79,11 +75,6 @@ function changeTitle(
       return t("rank.cells.sameTitle", { since });
     case "new":
       return t("rank.cells.newTitle", { since });
-    case "lost":
-      return t("rank.cells.lostTitle", {
-        previous: previous ?? "",
-        since,
-      });
     default:
       return undefined;
   }
@@ -139,12 +130,6 @@ export function MoveBadge({ move, title }: { move: Movement; title?: string }) {
           {t("rank.cells.new")}
         </span>
       );
-    case "lost":
-      return (
-        <span className="rt-move rt-word" data-dir="down" title={title}>
-          {t("rank.cells.lost")}
-        </span>
-      );
     default:
       return null;
   }
@@ -194,42 +179,6 @@ export function SerpTags({ features }: { features: string[] }) {
         </span>
       ))}
     </span>
-  );
-}
-
-/**
- * A page-level message in a strip of glass: what happened, in one or two
- * sentences, and at most one action. Info for news, warn for something that
- * needs attention, bad for a failure.
- */
-export function Notice({
-  tone = "info",
-  icon: Icon,
-  title,
-  children,
-  action,
-}: {
-  tone?: "info" | "warn" | "bad";
-  icon: ComponentType<{ "aria-hidden"?: boolean }>;
-  title: ReactNode;
-  children?: ReactNode;
-  action?: ReactNode;
-}) {
-  return (
-    <div
-      className={cn("rt-notice o-panel o-thick o-cast")}
-      data-tone={tone}
-      role={tone === "bad" ? "alert" : "status"}
-    >
-      <span className="rt-notice-ic">
-        <Icon aria-hidden />
-      </span>
-      <p>
-        <b>{title}</b>
-        {children ? <> {children}</> : null}
-      </p>
-      {action ? <div className="rt-notice-act">{action}</div> : null}
-    </div>
   );
 }
 

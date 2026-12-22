@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import {
+  BracketsCurlyIcon,
   CaretDownIcon,
   CopyIcon,
   DownloadSimpleIcon,
@@ -35,16 +37,23 @@ const FORMATS: Record<
  */
 export function ExportMenu({
   label,
+  children,
+  onOpenChange,
   onExport,
   formats = ["csv", "excel", "sheets"],
+  onJson,
   onCopy,
   copyLabel,
   trigger = "button",
   disabled = false,
 }: {
   label: string;
+  /** Options that choose what the format actions export. */
+  children?: ReactNode;
+  onOpenChange?: (open: boolean) => void;
   onExport: (format: Format) => void;
   formats?: Format[];
+  onJson?: () => void;
   /** Adds a copy item under a separator. */
   onCopy?: () => void;
   copyLabel?: string;
@@ -54,7 +63,11 @@ export function ExportMenu({
   const t = useT();
   const triggerEl =
     trigger === "button" ? (
-      <button type="button" className="o-btn o-btn-secondary o-sm" />
+      <button
+        type="button"
+        className="o-btn o-btn-secondary o-sm"
+        aria-label={label}
+      />
     ) : trigger === "dock" ? (
       <button type="button" className="o-btn o-btn-quiet" />
     ) : (
@@ -65,7 +78,7 @@ export function ExportMenu({
       />
     );
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={onOpenChange}>
       <DropdownMenuTrigger disabled={disabled} render={triggerEl}>
         <DownloadSimpleIcon aria-hidden />
         {trigger === "icon" ? null : (
@@ -83,6 +96,7 @@ export function ExportMenu({
       >
         <DropdownMenuGroup>
           <DropdownMenuLabel>{label}</DropdownMenuLabel>
+          {children}
           {formats.map((format) => {
             const Icon = FORMATS[format].icon;
             return (
@@ -92,6 +106,12 @@ export function ExportMenu({
               </DropdownMenuItem>
             );
           })}
+          {onJson ? (
+            <DropdownMenuItem onClick={onJson}>
+              <BracketsCurlyIcon aria-hidden />
+              Download JSON
+            </DropdownMenuItem>
+          ) : null}
           {onCopy ? (
             <>
               <DropdownMenuSeparator />

@@ -1,7 +1,7 @@
 export const en = {
   "aiRes.title": "Prompt Research",
   "aiRes.description":
-    "Find the questions people ask AI about your market, and the sites the answers cite.",
+    "See what people are asking about your market, and which sites are cited in the responses.",
   "aiRes.closeKeyword": "Close this keyword and show all keywords",
   "aiRes.errorTitle": "Prompt Research didn't load",
   "aiRes.startsWithTracker": "Prompt research starts with a tracker",
@@ -14,11 +14,11 @@ export const en = {
   "aiRes.keywordPlaceholder": "Enter a keyword, like payroll software",
   "aiRes.keywordAria": "Keyword",
   "aiRes.research": "Research",
-  "aiRes.costNote": "About $0.25 in credits per keyword.",
+  "aiRes.costNote": "About $0.10 in credits per keyword.",
   "aiRes.finding": "Finding the questions people ask about “{keyword}”",
   "aiRes.researchError": "This research didn't go through",
   "aiRes.noPrompts": "No prompts found for “{keyword}”",
-  "aiRes.tryBroader": "Try a shorter, broader term.",
+  "aiRes.tryBroader": "Try describing the topic another way.",
   "aiRes.promptsAboutAria": "Prompts about {keyword}",
   "aiRes.clearSelection": "Clear selection",
   "aiRes.selectUntracked": "Select all prompts you don't track",
@@ -57,7 +57,8 @@ export const en = {
   "aiRes.verdict.mentioned": "Mentions you",
   "aiRes.verdict.cited": "Cites you without mentioning you",
   "aiRes.verdict.absent": "Doesn't mention you",
-  "aiRes.notReturned": "{engine} didn't return this answer",
+  "aiRes.notReturned": "We couldn't retrieve this {engine} answer",
+  "aiRes.upstreamUnavailable": "Our data provider couldn't return this answer.",
   "aiRes.inProgress": "In progress",
   "aiRes.notAvailable": "This answer isn't available yet.",
   "aiRes.leftOut": "It's left out of visibility rates.",
@@ -118,10 +119,10 @@ export const en = {
   "aiRes.runFailedExtra": ", {count} failed",
   "aiRes.plan.feature": "Prompt Research",
   "aiRes.plan.description":
-    "Find questions people ask about your market, see how ChatGPT answers them, and check which sites the answers cite.",
+    "Generate prompts about your market and see which sites ChatGPT cites.",
   "aiRes.plan.questionsTitle": "Questions about your market",
   "aiRes.plan.questionsBody":
-    "See the questions people ask about a keyword, most common first, with ChatGPT's answer to each.",
+    "Generate relevant questions about your topic and check them in ChatGPT.",
   "aiRes.plan.citedTitle": "Who gets cited",
   "aiRes.plan.citedBody":
     "See which sites ChatGPT cited when it answered, and whether yours is one of them.",
@@ -145,8 +146,7 @@ export const en = {
 
 export const zhCN: Record<keyof typeof en, string> = {
   "aiRes.title": "提示词研究",
-  "aiRes.description":
-    "找出人们围绕你的市场向 AI 提出的问题，以及回答引用的网站。",
+  "aiRes.description": "看看人们围绕你的市场在问什么，以及回答引用了哪些网站。",
   "aiRes.closeKeyword": "关闭此关键词并显示所有关键词",
   "aiRes.errorTitle": "提示词研究加载失败",
   "aiRes.startsWithTracker": "提示词研究需要先设置跟踪器",
@@ -159,11 +159,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiRes.keywordPlaceholder": "输入关键词，例如 payroll software",
   "aiRes.keywordAria": "关键词",
   "aiRes.research": "研究",
-  "aiRes.costNote": "每个关键词约消耗 $0.25 额度。",
+  "aiRes.costNote": "每个关键词约 $0.10 额度。",
   "aiRes.finding": "正在查找人们围绕“{keyword}”提出的问题",
   "aiRes.researchError": "本次研究未能完成",
   "aiRes.noPrompts": "未找到“{keyword}”的提示词",
-  "aiRes.tryBroader": "试试更短、更宽泛的词。",
+  "aiRes.tryBroader": "换一种方式描述这个主题。",
   "aiRes.promptsAboutAria": "关于 {keyword} 的提示词",
   "aiRes.clearSelection": "清除选择",
   "aiRes.selectUntracked": "选择所有未跟踪的提示词",
@@ -201,7 +201,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiRes.verdict.mentioned": "提到你",
   "aiRes.verdict.cited": "引用你但未提及你",
   "aiRes.verdict.absent": "未提及你",
-  "aiRes.notReturned": "{engine} 没有返回此回答",
+  "aiRes.notReturned": "我们无法获取这个 {engine} 回答",
+  "aiRes.upstreamUnavailable": "我们的数据提供商无法返回这个回答。",
   "aiRes.inProgress": "进行中",
   "aiRes.notAvailable": "此回答暂时不可用。",
   "aiRes.leftOut": "它不计入可见度比率。",
@@ -256,10 +257,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   "aiRes.runFailedExtra": "，{count} 个失败",
   "aiRes.plan.feature": "提示词研究",
   "aiRes.plan.description":
-    "找出人们就你的市场提出的问题，查看 ChatGPT 如何回答，并检查这些回答引用了哪些网站。",
+    "为你的市场生成提示词，并查看 ChatGPT 引用了哪些网站。",
   "aiRes.plan.questionsTitle": "关于你的市场的问题",
   "aiRes.plan.questionsBody":
-    "查看人们围绕某个关键词提出的问题，按常见程度排序，并附上 ChatGPT 对每个问题的回答。",
+    "围绕你的主题生成相关问题，并在 ChatGPT 中检查它们。",
   "aiRes.plan.citedTitle": "谁被引用",
   "aiRes.plan.citedBody":
     "查看 ChatGPT 回答时引用了哪些网站，以及其中是否有你的网站。",

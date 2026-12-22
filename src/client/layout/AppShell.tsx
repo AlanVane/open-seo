@@ -25,6 +25,8 @@ import {
 } from "@/client/components/ui/sidebar";
 
 import { useT } from "@/client/i18n/I18nProvider";
+import { NotificationBell } from "@/client/features/notifications/NotificationBell";
+
 export function AuthenticatedAppLayout({
   children,
   projectId,
@@ -56,7 +58,9 @@ export function AuthenticatedAppLayout({
     ...projectsQueryOptions(),
     enabled: ready && !projectId,
   });
-  const rememberedProjectId = getLastProjectId();
+  const rememberedProjectId =
+    (location.pathname === "/agent" && location.search.project) ||
+    getLastProjectId();
   const fallbackProjects = projectsQuery.data ?? [];
   const fallbackProjectId =
     fallbackProjects.find((project) => project.id === rememberedProjectId)
@@ -136,7 +140,7 @@ export function AuthenticatedAppLayout({
           tokens on <html>. */}
       <OpticFinish />
       <SidebarInset className="o-canvas min-h-0 overflow-hidden">
-        <MobileTopBar />
+        <MobileTopBar ready={ready} />
         <SeoApiStatusBanners
           shouldShowSeoApiWarning={shouldShowSeoApiWarning}
           seoApiKeyStatusError={seoApiKeyStatusError}
@@ -181,9 +185,9 @@ export function AuthenticatedAppLayout({
   );
 }
 
-function MobileTopBar() {
+function MobileTopBar({ ready }: { ready: boolean }) {
   const t = useT();
-  const { toggleSidebar } = useSidebar();
+  const { toggleSidebar, isMobile } = useSidebar();
   return (
     // The installed iOS app draws under the status bar (viewport-fit=cover with
     // a translucent status bar), so the bar pads itself below it.
@@ -199,6 +203,11 @@ function MobileTopBar() {
       <Link to="/" className="ml-1 font-semibold text-foreground">
         OpenSEO
       </Link>
+      {ready && isMobile && (
+        <div className="ml-auto">
+          <NotificationBell mobile />
+        </div>
+      )}
     </div>
   );
 }

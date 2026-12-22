@@ -4,7 +4,7 @@ import { PageFrame, PageHead } from "@/client/components/optic";
 import { PointGhostRows } from "./LocalPointResults";
 import { useT } from "@/client/i18n/I18nProvider";
 
-/** "Local SEO › business": the way back leads the title row. */
+/** "Google Maps › business": the way back leads the title row. */
 export function DetailHead({
   projectId,
   title,

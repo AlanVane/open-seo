@@ -10,8 +10,7 @@ import {
   type GridColumn,
   type GridSort,
 } from "@/client/components/optic";
-import { cpcHelp, formatUsd } from "@/client/lib/money";
-import { useMoney } from "@/client/lib/useMoney";
+import { cpcHelp, formatUsd, type Money } from "@/client/lib/money";
 import type { SavedKeywordRow } from "@/types/keywords";
 import { TagChip } from "./TagChip";
 import { formatFetchedDate, toKeywordIntent } from "./savedKeywordsUtils";
@@ -24,6 +23,7 @@ const nil = <span className="o-nil">–</span>;
 
 export function SavedKeywordsTable({
   projectId,
+  money,
   rows,
   sort,
   onSort,
@@ -35,12 +35,13 @@ export function SavedKeywordsTable({
   compact,
   loading = false,
 }: {
-  projectId: string;
+  projectId?: string;
+  money: Money;
   rows: SavedKeywordRow[];
   sort: GridSort | undefined;
   onSort: (field: string) => void;
-  selected: Set<string>;
-  onSelect: (next: Set<string>) => void;
+  selected?: Set<string>;
+  onSelect?: (next: Set<string>) => void;
   selectedTagIds: string[];
   onToggleTag: (tagId: string) => void;
   /** The project has tags, so the Tags column earns its place. */
@@ -51,7 +52,6 @@ export function SavedKeywordsTable({
   loading?: boolean | number;
 }) {
   const t = useT();
-  const money = useMoney();
   const columns: GridColumn<SavedKeywordRow>[] = [
     {
       id: "keyword",
@@ -161,10 +161,12 @@ export function SavedKeywordsTable({
       loading={loading}
       sort={sort}
       onSort={onSort}
-      selection={{ selected, onChange: onSelect }}
+      selection={
+        selected && onSelect ? { selected, onChange: onSelect } : undefined
+      }
       actionsWidth="72px"
       rowActions={
-        compact
+        compact || !projectId
           ? undefined
           : (row) => (
               <>

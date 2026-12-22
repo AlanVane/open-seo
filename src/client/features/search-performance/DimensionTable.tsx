@@ -62,7 +62,7 @@ export function DimensionTable({
   filtered: boolean;
   onClearFilters: () => void;
   current: DetailSelection | null;
-  onOpen: (selection: DetailSelection) => void;
+  onOpen?: (selection: DetailSelection) => void;
 }) {
   const t = useT();
   const [sort, setSort] = useState<GridSort>({ field: "clicks", dir: "desc" });
@@ -166,7 +166,9 @@ export function DimensionTable({
           setSort((currentSort) => nextSort(currentSort, field))
         }
         currentRowId={current?.dimension === dimension ? current.key : null}
-        onRowOpen={(row) => onOpen({ dimension, key: row.key })}
+        onRowOpen={
+          onOpen ? (row) => onOpen({ dimension, key: row.key }) : undefined
+        }
       />
       <Footer
         range={`${

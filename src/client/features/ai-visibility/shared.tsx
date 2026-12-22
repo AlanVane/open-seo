@@ -18,9 +18,14 @@ import {
   getAiVisibilityResults,
   listAiResearchKeywords,
 } from "@/serverFunctions/ai-visibility";
-import type { AiRun, AiTrackerState } from "@/shared/ai-visibility";
+import {
+  type AiCostEstimate,
+  type AiRun,
+  type AiTrackerState,
+  type AiTrend,
+} from "@/shared/ai-visibility";
 import { useT } from "@/client/i18n/I18nProvider";
-import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
+import { getClientLocale } from "@/client/i18n/getClientT";
 
 export const aiVisibilityKey = (projectId: string) => [
   "aiVisibility",
@@ -38,12 +43,14 @@ export const aiTrackerQueryOptions = (projectId: string) =>
       const state = await getAiVisibilityTracker({ data: { projectId } });
       // Answers, trend and sources read while a run was collecting are
       // incomplete, wherever they were read (a hover preload, another tab), so
-      // the read that first sees the run finish refreshes them.
+      // refresh them at completion and when late answers arrive.
       const finished = state.recentRuns.some(
         (run) =>
           !isRunPending(run) &&
           before?.recentRuns.some(
-            (prior) => prior.id === run.id && isRunPending(prior),
+            (prior) =>
+              prior.id === run.id &&
+              (isRunPending(prior) || prior.completed !== run.completed),
           ),
       );
       if (finished) {
@@ -75,12 +82,10 @@ export const aiResearchKeywordsQueryOptions = (projectId: string) =>
     queryFn: () => listAiResearchKeywords({ data: { projectId } }),
   });
 
-type AiTrendDays = 7 | 28 | 90;
-
 /** Long enough to show a trend on a weekly schedule. */
-export const DEFAULT_AI_TREND_DAYS: AiTrendDays = 28;
+export { DEFAULT_AI_TREND_DAYS } from "./TrackingOverview";
 
-export const aiTrendQueryOptions = (projectId: string, days: AiTrendDays) =>
+export const aiTrendQueryOptions = (projectId: string, days: AiTrend["days"]) =>
   queryOptions({
     queryKey: [...aiVisibilityKey(projectId), "results", "trend", days],
     queryFn: () => getAiVisibilityTrend({ data: { projectId, days } }),
@@ -128,7 +133,7 @@ export function useAiRunProgress(projectId: string, initialRun: AiRun | null) {
     queryFn: () => getAiVisibilityRun({ data: { projectId, runId: runId! } }),
     enabled: Boolean(runId),
     initialData: initialRun ?? undefined,
-    // A finished run never changes, so only an unfinished one is read again.
+    // Late answers can change a partial or failed run after the tracker refreshes.
     staleTime: (current) => (isRunPending(current.state.data) ? 0 : Infinity),
     refetchInterval: (current) => {
       const run = current.state.data;
@@ -137,7 +142,10 @@ export function useAiRunProgress(projectId: string, initialRun: AiRun | null) {
         : false;
     },
   });
-  const run = query.data ?? initialRun;
+  const run =
+    initialRun && !isRunPending(initialRun)
+      ? initialRun
+      : (query.data ?? initialRun);
   const previous = useRef(run);
   // Refresh what an unfinished run writes as its answers arrive. Once it
   // finishes, re-read the tracker, which sees the finish and refreshes the
@@ -265,54 +273,10 @@ export function AiLoading({ label }: { label?: string }) {
   return <SkeletonRows label={label ?? t("aiVis.loading")} rows={3} />;
 }
 
-type DateFormats = {
-  dateTime: Intl.DateTimeFormat;
-  dateTimeYear: Intl.DateTimeFormat;
-  day: Intl.DateTimeFormat;
-};
-const dateFormats = new Map<string, DateFormats>();
-
-function formatsFor(locale: string) {
-  const cached = dateFormats.get(locale);
-  if (cached) return cached;
-  const formats = {
-    dateTime: new Intl.DateTimeFormat(locale, {
-      month: "short",
-      day: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    }),
-    dateTimeYear: new Intl.DateTimeFormat(locale, {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      hour: "numeric",
-      minute: "2-digit",
-    }),
-    day: new Intl.DateTimeFormat(locale, { month: "short", day: "numeric" }),
-  };
-  dateFormats.set(locale, formats);
-  return formats;
-}
+export { aiDate, aiDay } from "./dates";
 
 function appLocale() {
   return getClientLocale() === "zh-CN" ? "zh-CN" : "en-US";
-}
-
-/** "Nov 29, 9:22 AM", with the year when it isn't this year. */
-export function aiDate(value: string | null) {
-  if (!value) return "–";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return getClientT()("aiVis.unavailable");
-  const formats = formatsFor(appLocale());
-  return date.getFullYear() === new Date().getFullYear()
-    ? formats.dateTime.format(date)
-    : formats.dateTimeYear.format(date);
-}
-
-/** "Nov 29" */
-export function aiDay(value: string | number) {
-  return formatsFor(appLocale()).day.format(new Date(value));
 }
 
 export function aiMoney(value: number) {
@@ -322,4 +286,51 @@ export function aiMoney(value: number) {
     minimumFractionDigits: 2,
     maximumFractionDigits: value > 0 && value < 1 ? 4 : 2,
   }).format(value);
+}
+
+const SCHEDULE_KEYS = {
+  daily: "aiVis.schedule.daily",
+  weekly: "aiVis.schedule.weekly",
+  monthly: "aiVis.schedule.monthly",
+} as const;
+
+export function ScheduledCheckCost({
+  estimate,
+  startWeekly,
+}: {
+  estimate: AiCostEstimate;
+  startWeekly?: boolean;
+}) {
+  const t = useT();
+  return (
+    <div className="av-review-box space-y-1">
+      <p>
+        {t("aiVis.scheduledCostEach", {
+          answers: t("aiVis.answerCountOnly", {
+            count: estimate.observations,
+          }),
+          cost: aiMoney(estimate.costUsd),
+        })}
+      </p>
+      <p>
+        {t("aiVis.scheduledCostMonthly", {
+          cost: aiMoney(estimate.monthlyCostUsd),
+          count: estimate.checksPerMonth,
+          schedule: t(SCHEDULE_KEYS[estimate.scheduleInterval]),
+          checks: t(
+            estimate.checksPerMonth === 1
+              ? "aiVis.checkOne"
+              : "aiVis.checkMany",
+          ),
+        })}
+      </p>
+      {startWeekly && estimate.baselineCostUsd != null && (
+        <p>
+          {t("aiVis.scheduledCostStart", {
+            cost: aiMoney(estimate.baselineCostUsd),
+          })}
+        </p>
+      )}
+    </div>
+  );
 }

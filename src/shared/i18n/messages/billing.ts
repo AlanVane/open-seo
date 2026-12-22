@@ -149,6 +149,10 @@ export const en = {
   "billing.lowBanner":
     "You’re running low on credits. {link} to keep using OpenSEO.",
   "billing.lowBannerBefore": "You’re running low on credits.",
+  "billing.agentLow":
+    "You’re low on credits. The agent may stop before finishing your request.",
+  "billing.agentLowAutoReload":
+    "Credits are low. The agent may stop before auto-reload adds more.",
   "billing.lowBannerAfter": "to keep using OpenSEO.",
   "billing.enjoy": "We hope you’re enjoying OpenSEO! {upgrade} or {support}.",
   "billing.enjoyBefore": "We hope you’re enjoying OpenSEO!",
@@ -333,6 +337,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   "billing.usedThisMonthAfter": "以继续{refill}。",
   "billing.lowBanner": "额度即将用完。{link}以继续使用 OpenSEO。",
   "billing.lowBannerBefore": "额度即将用完。",
+  "billing.agentLow": "额度即将用完。Agent 可能在完成你的请求前停止。",
+  "billing.agentLowAutoReload": "额度即将用完。Agent 可能在自动充值前停止。",
   "billing.lowBannerAfter": "以继续使用 OpenSEO。",
   "billing.enjoy": "希望你喜欢 OpenSEO！{upgrade}或{support}。",
   "billing.enjoyBefore": "希望你喜欢 OpenSEO！",

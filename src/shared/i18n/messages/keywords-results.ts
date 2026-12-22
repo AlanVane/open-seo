@@ -63,11 +63,10 @@ export const en = {
   "keywords.serp.retry": "Retry",
   "keywords.serp.previous": "Previous results",
   "keywords.serp.next": "Next results",
-  "keywords.serp.loadTitle":
-    "Fetches the top 100 results: a new, larger request that uses more credits.",
-  "keywords.serp.loadTop": "Load top 100",
+  "keywords.serp.loadTitle": "Runs a new search that uses more credits.",
+  "keywords.serp.loadTop": "Load top {depth}",
   "keywords.serp.fetchingDeep":
-    "Fetching the top 100 results. This can take up to a minute.",
+    "Fetching up to {depth} results. This can take up to a minute.",
   "keywords.serp.fetchingLive":
     "Fetching live search results. This can take up to a minute.",
   "keywords.serp.outOfCredits": "You're out of credits",
@@ -201,10 +200,9 @@ export const zhCN: Record<keyof typeof en, string> = {
   "keywords.serp.retry": "重试",
   "keywords.serp.previous": "上一页结果",
   "keywords.serp.next": "下一页结果",
-  "keywords.serp.loadTitle":
-    "获取前 100 条结果：这是一次新的更大请求，会消耗更多额度。",
-  "keywords.serp.loadTop": "加载前 100 条",
-  "keywords.serp.fetchingDeep": "正在获取前 100 条结果，最多需要一分钟。",
+  "keywords.serp.loadTitle": "会运行一次新的搜索，消耗更多额度。",
+  "keywords.serp.loadTop": "加载前 {depth} 条",
+  "keywords.serp.fetchingDeep": "正在获取最多 {depth} 条结果，最多需要一分钟。",
   "keywords.serp.fetchingLive": "正在获取实时搜索结果，最多需要一分钟。",
   "keywords.serp.outOfCredits": "额度已用完",
   "keywords.serp.error": "无法加载搜索结果",

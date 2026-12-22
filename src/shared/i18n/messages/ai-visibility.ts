@@ -1,5 +1,5 @@
 export const en = {
-  "aiVis.title": "Prompt Tracking",
+  "aiVis.title": "AI Visibility",
   "aiVis.description":
     "See how often AI answers name and cite your business, and who they name instead.",
   "aiVis.loadError": "Could not load AI visibility. Please try again.",
@@ -153,7 +153,7 @@ export const en = {
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
-  "aiVis.title": "提示词跟踪",
+  "aiVis.title": "AI 可见度",
   "aiVis.description":
     "查看 AI 回答提及和引用你业务的频率，以及它们还提到了谁。",
   "aiVis.loadError": "无法加载 AI 可见度，请重试。",

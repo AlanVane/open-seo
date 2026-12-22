@@ -1,3 +1,4 @@
+import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import { useState } from "react";
 import {
   keepPreviousData,
@@ -132,6 +133,7 @@ export function TrackingCostReview({
           data: {
             projectId,
             enabled: true,
+            maxBaselineCostUsd: cost.baselineCostUsd ?? 0,
             scheduleInterval,
             // An unchanged schedule keeps its next check.
             scheduleTime:
@@ -224,6 +226,7 @@ export function TrackingCostReview({
                 {t(mode === "schedule" ? "aiVis.costPerRun" : "aiVis.cost")}
               </FieldLabel>
               <span className="text-2xl font-semibold tabular-nums">
+                {mode === "schedule" && t("aiVis.upTo")}
                 {aiMoney(runCostUsd)}
               </span>
               <FieldDescription>
@@ -240,13 +243,24 @@ export function TrackingCostReview({
                           : "aiVis.estimateRunMany",
                       )}`,
                     })
-                  : t("aiVis.estimateLive", {
-                      answers: t("aiVis.answerCountOnly", {
+                  : isHostedClientAuthMode()
+                    ? t("aiVis.estimateLive", {
+                        answers: t("aiVis.answerCountOnly", {
+                          count: cost.observations,
+                        }),
+                        duration: aiLiveRunDuration(cost.observations),
+                      })
+                    : t("aiVis.answerCountOnly", {
                         count: cost.observations,
-                      }),
-                      duration: aiLiveRunDuration(cost.observations),
-                    })}
+                      })}
               </FieldDescription>
+              {mode === "schedule" && cost.baselineCostUsd != null && (
+                <FieldDescription>
+                  {t("aiVis.baselineCost", {
+                    cost: aiMoney(cost.baselineCostUsd),
+                  })}
+                </FieldDescription>
+              )}
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}
               {mode === "check" && tracker.nextCheckAt && (
                 <FieldDescription>

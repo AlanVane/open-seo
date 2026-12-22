@@ -175,7 +175,9 @@ function postedTaskId<T extends DataforseoTaskLike & { id?: string }>(
 }
 
 export type BusinessTaskEndpoint =
-  "reviews" | "extended_reviews" | "my_business_updates";
+  | "reviews"
+  | "extended_reviews"
+  | "my_business_updates";
 
 type BusinessIdentifierInput = {
   keyword?: string;

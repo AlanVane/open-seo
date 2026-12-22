@@ -13,7 +13,8 @@ import {
 } from "@/server/lib/dataforseo/llm-models";
 
 type CatalogRow =
-  string | { model_name: string; web_search_supported: boolean };
+  | string
+  | { model_name: string; web_search_supported: boolean };
 
 function stubCatalog(rows: CatalogRow[]) {
   vi.stubGlobal(

@@ -14,9 +14,11 @@ import {
   isOutOfCreditsRunError,
   isUnsupportedLocationRunError,
   RANK_CHECK_DELAYED_ERROR,
+  RANK_CHECK_PROVIDER_ERROR,
 } from "@/shared/rank-tracking";
 import type { useRankRunPolling } from "../useRankRunPolling";
-import { ExternalTextLink, Notice, WHAT_CHANGED_URL } from "./cells";
+import { Notice } from "@/client/components/optic";
+import { ExternalTextLink, WHAT_CHANGED_URL } from "./cells";
 import { useT } from "@/client/i18n/I18nProvider";
 
 /**
@@ -164,6 +166,25 @@ export function RunNotice({
         title={t("rank.notice.delayedFailedTitle")}
       >
         {t("rank.notice.delayedFailedBody")}
+      </Notice>
+    );
+  }
+  if (run.errorMessage?.startsWith(RANK_CHECK_PROVIDER_ERROR)) {
+    return run.status === "failed" ? (
+      <Notice
+        tone="warn"
+        icon={WarningIcon}
+        title={t("rank.notice.providerFailedTitle")}
+      >
+        {t("rank.notice.providerFailedBody")}
+      </Notice>
+    ) : (
+      <Notice
+        tone="warn"
+        icon={WarningIcon}
+        title={t("rank.notice.providerPartialTitle")}
+      >
+        {t("rank.notice.providerPartialBody")}
       </Notice>
     );
   }

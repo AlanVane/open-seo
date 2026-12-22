@@ -1,7 +1,16 @@
 import { ConfirmAction, fmtInt } from "@/client/components/optic";
-import { devicesCount } from "@/shared/rank-tracking";
+import {
+  devicesCount,
+  estimateRankCheckCredits,
+  formatRankCheckCost,
+  isScheduledRankTrackingInterval,
+} from "@/shared/rank-tracking";
 import { useT } from "@/client/i18n/I18nProvider";
-import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
+import type {
+  RankTrackingConfig,
+  RankTrackingRow,
+} from "@/types/schemas/rank-tracking";
+import type { useRankCheckTrigger } from "../useRankCheckTrigger";
 
 /* Confirmations for the rank-tracking pages: one question, what happens, two buttons. */
 
@@ -36,28 +45,33 @@ export function RemoveDialog({
 }
 
 export function CheckDialog({
-  open,
-  keywordCount,
-  devices,
-  costUsd,
-  isScheduled,
-  pending,
-  onConfirm,
-  onClose,
+  check,
+  config,
+  rows,
 }: {
-  open: boolean;
-  keywordCount: number;
-  devices: RankTrackingConfig["devices"];
-  /** Server estimate; it prices each keyword's text (operators cost 5x). */
-  costUsd: number | undefined;
-  isScheduled: boolean;
-  pending: boolean;
-  onConfirm: () => void;
-  onClose: () => void;
+  check: ReturnType<typeof useRankCheckTrigger>;
+  config: RankTrackingConfig;
+  rows: RankTrackingRow[];
 }) {
   const t = useT();
-  if (!open) return null;
-  const dc = devicesCount(devices);
+  const { quote, estimating, keywordCount } = check;
+  const dc = devicesCount(config.devices);
+  const isScheduled = isScheduledRankTrackingInterval(config.scheduleInterval);
+  const retry = !estimating && !quote;
+  let cost = t("rank.dialog.estimating");
+  if (quote) cost = formatRankCheckCost(quote.costUsd);
+  else if (retry) {
+    const fallback =
+      check.costEstimate ??
+      estimateRankCheckCredits(
+        rows.map((row) => row.keyword),
+        config.devices,
+        config.serpDepth,
+      );
+    cost = t("rank.form.cost.approx", {
+      cost: formatRankCheckCost(fallback.costUsd),
+    });
+  }
   const noun =
     keywordCount === 1
       ? t("rank.noun.keyword.one")
@@ -69,11 +83,14 @@ export function CheckDialog({
         count: keywordCount,
         noun,
       })}
-      confirmLabel={t("rank.dialog.checkConfirm")}
+      confirmLabel={
+        retry ? t("rank.dialog.retryEstimate") : t("rank.dialog.checkConfirm")
+      }
+      confirmDisabled={estimating || check.isBusy || (!retry && !keywordCount)}
       tone="default"
-      pending={pending}
-      onConfirm={onConfirm}
-      onClose={onClose}
+      pending={check.isPending}
+      onConfirm={retry ? check.retryEstimate : check.startCheck}
+      onClose={check.closeDialog}
       extra={
         <dl className="rt-cost">
           <div>
@@ -90,12 +107,14 @@ export function CheckDialog({
               })}
             </dd>
           </div>
-          {costUsd != null ? (
-            <div>
-              <dt>{t("rank.dialog.costsUpTo")}</dt>
-              <dd>${costUsd.toFixed(2)}</dd>
-            </div>
-          ) : null}
+          <div>
+            <dt>
+              {quote
+                ? t("rank.dialog.costsUpTo")
+                : t("rank.dialog.estimatedCost")}
+            </dt>
+            <dd aria-live="polite">{cost}</dd>
+          </div>
         </dl>
       }
     >

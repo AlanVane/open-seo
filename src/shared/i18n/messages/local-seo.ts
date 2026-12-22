@@ -1,5 +1,5 @@
 export const en = {
-  "ls.title": "Local SEO",
+  "ls.title": "Google Maps",
   "ls.description":
     "See where each business shows up on Google Maps, point by point across the area around it.",
   "ls.addBusiness": "Add business",
@@ -193,7 +193,7 @@ export const en = {
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
-  "ls.title": "本地 SEO",
+  "ls.title": "Google 地图",
   "ls.description":
     "查看每个商家在 Google 地图上的出现位置，逐点覆盖其周边区域。",
   "ls.addBusiness": "添加商家",

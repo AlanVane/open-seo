@@ -51,17 +51,15 @@ function labelOf<T extends string>(
 
 function rangeLabel(min: string, max: string, unit: string, t: Translate) {
   if (min && max)
-    return t("audit.filter.range" as MessageKey)
+    return t("audit.filter.range")
       .replace("{min}", min)
       .replace("{max}", max)
       .replace("{unit}", unit);
   if (min)
-    return t("audit.filter.minPlus" as MessageKey)
+    return t("audit.filter.minPlus")
       .replace("{min}", min)
       .replace("{unit}", unit);
-  return t("audit.filter.upTo" as MessageKey)
-    .replace("{max}", max)
-    .replace("{unit}", unit);
+  return t("audit.filter.upTo").replace("{max}", max).replace("{unit}", unit);
 }
 
 export function chipsFor(

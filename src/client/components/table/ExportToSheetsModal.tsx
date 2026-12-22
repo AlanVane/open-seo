@@ -24,6 +24,7 @@ export function ExportToSheetsModal() {
 
   const { rowCount } = state;
 
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- existing nested helper
   const handleOpenSheet = () => {
     openGoogleSheetsTab();
     closeExportToSheetsModal();

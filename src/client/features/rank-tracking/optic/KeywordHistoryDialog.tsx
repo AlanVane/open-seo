@@ -179,7 +179,7 @@ function HistoryBody({
             </dt>
             <dd>
               <span className="o-v">
-                <PositionValue result={row[device]} depth={config.serpDepth} />
+                <PositionValue result={row[device]} />
               </span>
               <MoveBadge move={movement(row[device])} />
             </dd>
@@ -282,7 +282,6 @@ function HistoryBody({
       <CheckList
         rows={historyRows}
         devices={trackedDevices}
-        depth={config.serpDepth}
         keyword={row.keyword}
       />
     </>

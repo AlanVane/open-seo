@@ -127,7 +127,6 @@ export function SiteFooter({ className }: { className?: string }) {
           <p className="font-semibold text-neutral-900">{copy.company}</p>
           <div className="mt-2 flex flex-col gap-1.5">
             <Link to={siteHref("/about", locale)}>{copy.about}</Link>
-            <Link to={siteHref("/careers", locale)}>{copy.careers}</Link>
             <Link to={siteHref("/why-openseo", locale)}>{copy.whyOpenSeo}</Link>
             <Link to={siteHref("/support", locale)}>{copy.support}</Link>
             <Link to={siteHref("/roadmap", locale)}>{copy.roadmap}</Link>

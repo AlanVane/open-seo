@@ -2,9 +2,8 @@ import { Btn } from "@/client/components/optic";
 import { aiMarketLabel, type AiCostEstimate } from "@/shared/ai-visibility";
 import { EngineLabel } from "./EngineLabel";
 import type { AiTrackerPatch } from "@/types/schemas/ai-visibility";
-import { AiQueryError, aiMoney } from "./shared";
+import { AiQueryError, ScheduledCheckCost } from "./shared";
 import { useT } from "@/client/i18n/I18nProvider";
-import { scheduleText } from "./TrackingParts";
 
 export type TrackerSetupReviewData = {
   patch: AiTrackerPatch;
@@ -95,22 +94,10 @@ export function TrackerSetupReview({
           ))}
         </div>
       )}
-      <div className="av-review-box space-y-1">
-        <p>
-          {t("aiVis.eachRun", {
-            answers: t("aiVis.answerCountOnly", {
-              count: review.estimate.observations,
-            }),
-            cost: aiMoney(review.estimate.costUsd),
-          })}
-        </p>
-        <p>
-          {t("aiVis.monthlyIf", {
-            cost: aiMoney(review.estimate.monthlyCostUsd),
-            schedule: scheduleText(review.estimate.scheduleInterval, t),
-          })}
-        </p>
-      </div>
+      <ScheduledCheckCost
+        estimate={review.estimate}
+        startWeekly={paused && canSchedule}
+      />
       {!!error && <AiQueryError error={error} />}
       <div className="o-dialog-actions flex-wrap">
         <Btn variant="quiet" disabled={pending} onClick={onBack}>

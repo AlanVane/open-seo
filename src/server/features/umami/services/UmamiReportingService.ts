@@ -15,6 +15,7 @@ import {
   type ReportRow,
 } from "@/server/features/analytics/keyProviderReports";
 import type { AnalyticsKeyConnection } from "@/server/features/analytics/repositories/AnalyticsKeyConnectionRepository";
+// oxlint-disable-next-line import/no-cycle -- existing cycle; untangle separately
 import { UmamiService } from "@/server/features/umami/services/UmamiService";
 import {
   CONVERSIONS_DEFINITION,

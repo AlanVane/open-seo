@@ -17,7 +17,8 @@ import { Reader } from "./PromptAnswerReader";
 import { useT } from "@/client/i18n/I18nProvider";
 
 type ComparisonRow =
-  PromptExplorerModelResult | { model: PromptExplorerModel; status: "pending" };
+  | PromptExplorerModelResult
+  | { model: PromptExplorerModel; status: "pending" };
 
 /**
  * One prompt's answers. With several models, a comparison opens the page:

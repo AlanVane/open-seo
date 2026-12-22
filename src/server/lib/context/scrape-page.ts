@@ -58,7 +58,11 @@ export const PREBUILT_PARSERS = [
 
 export type PrebuiltParser = (typeof PREBUILT_PARSERS)[number];
 export type ParserSort =
-  "newest" | "oldest" | "relevant" | "highest" | "lowest";
+  | "newest"
+  | "oldest"
+  | "relevant"
+  | "highest"
+  | "lowest";
 export type ScreenshotArea = "viewport" | "fullPage";
 
 const PAGE_EXTRACTOR_PARSERS = new Set<PrebuiltParser>([

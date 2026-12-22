@@ -22,7 +22,7 @@ export function MoversColumn({
   since: string;
   hasChecks: boolean;
   compared: boolean;
-  onOpenKeyword: (row: RankTrackingRow) => void;
+  onOpenKeyword?: (row: RankTrackingRow) => void;
 }) {
   const t = useT();
   const { gains, drops } = useMemo(
@@ -55,7 +55,6 @@ export function MoversColumn({
                 title={t("rank.movers.up")}
                 movers={gains}
                 device={device}
-                depth={depth}
                 onOpenKeyword={onOpenKeyword}
               />
             ) : null}
@@ -64,7 +63,6 @@ export function MoversColumn({
                 title={t("rank.movers.down")}
                 movers={drops}
                 device={device}
-                depth={depth}
                 onOpenKeyword={onOpenKeyword}
               />
             ) : null}
@@ -79,14 +77,12 @@ function MoverGroup({
   title,
   movers,
   device,
-  depth,
   onOpenKeyword,
 }: {
   title: string;
   movers: Mover[];
   device: Device;
-  depth: number;
-  onOpenKeyword: (row: RankTrackingRow) => void;
+  onOpenKeyword?: (row: RankTrackingRow) => void;
 }) {
   const t = useT();
   return (
@@ -100,19 +96,24 @@ function MoverGroup({
               <button
                 type="button"
                 className="rt-mover"
-                onClick={() => onOpenKeyword(row)}
-                title={t("rank.movers.history", {
-                  keyword: row.keyword,
-                })}
+                disabled={!onOpenKeyword}
+                onClick={() => onOpenKeyword?.(row)}
+                title={
+                  onOpenKeyword
+                    ? t("rank.movers.history", {
+                        keyword: row.keyword,
+                      })
+                    : row.keyword
+                }
               >
                 <span className="rt-mover-move">
                   <MoveBadge move={move} />
                 </span>
                 <span className="rt-mover-kw">{row.keyword}</span>
                 <span className="rt-mover-path">
-                  <span>{result.previousPosition ?? `>${depth}`}</span>
+                  <span>{result.previousPosition ?? "–"}</span>
                   <ArrowRightIcon aria-hidden />
-                  <b>{result.position ?? `>${depth}`}</b>
+                  <b>{result.position}</b>
                 </span>
               </button>
             </li>
