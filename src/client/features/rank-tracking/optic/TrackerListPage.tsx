@@ -1,3 +1,5 @@
+import { Tool } from "@/client/navigation/items";
+import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,7 +13,6 @@ import {
 import {
   fmtInt,
   PageFrame,
-  PageHead,
   Panel,
   PanelHead,
   SectionMessage,
@@ -30,7 +31,7 @@ import {
   countActiveDomainListFilters,
   type DomainListFilters,
 } from "../RankTrackingFilters";
-import { Notice } from "./cells";
+import { Notice } from "@/client/components/optic";
 import { ScheduledChecksNotice } from "./notices";
 import { ArchiveDialog } from "./dialogs";
 import { ListFilters, TrackerGrid, type ConfigSummary } from "./TrackerGrid";
@@ -133,8 +134,8 @@ export function TrackerListPage({
   return (
     <PageFrame
       head={
-        <PageHead
-          title={t("rank.title")}
+        <ToolPageHead
+          tool={Tool.RankTracking}
           description={t("rank.description")}
           actions={
             isEmpty ? null : (

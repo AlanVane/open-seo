@@ -1,3 +1,6 @@
+import { DEFAULT_TRACKER_DEPTH } from "@/shared/rank-tracking";
+import { useQuery } from "@tanstack/react-query";
+import { previewRankCheckCost } from "@/serverFunctions/rank-tracking";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { Checkbox } from "@/client/components/optic";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
@@ -8,17 +11,17 @@ import {
   localizedLanguageLabel,
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
-import { estimateRankCheckCredits } from "@/shared/rank-tracking";
+import {
+  estimateRankCheckCredits,
+  formatRankCheckCost,
+  scheduledChecksPerMonth,
+} from "@/shared/rank-tracking";
 import type { ProjectMarket } from "@/client/features/projects/types";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 import { localScheduleTimeFrom, randomScheduleDate } from "../scheduleTime";
 import { marketLabel, plural } from "./positions";
 import { FieldRow, type FormValues } from "./TrackerFormFields";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
-
-function formatUsd(amount: number) {
-  return amount < 0.01 ? amount.toFixed(4) : amount.toFixed(2);
-}
 
 export function buildTrackerFormDefaults({
   existingConfig,
@@ -60,7 +63,10 @@ export function buildTrackerFormDefaults({
         ? parseDbTimestamp(existingConfig.nextCheckAt)
         : randomScheduleDate(),
     ),
-    serpDepth: existingConfig?.serpDepth ?? sourceConfig?.serpDepth ?? 40,
+    serpDepth:
+      existingConfig?.serpDepth ??
+      sourceConfig?.serpDepth ??
+      DEFAULT_TRACKER_DEPTH,
   };
 }
 
@@ -155,69 +161,77 @@ export function CopyKeywordsRow({
 }
 
 export function CostEstimate({
-  devices,
-  serpDepth,
   schedule,
-  keywordCount,
-}: Pick<FormValues, "devices" | "serpDepth" | "schedule"> & {
-  keywordCount?: number;
+  knownCount,
+  ...input
+}: Pick<FormValues, "devices" | "serpDepth" | "schedule" | "locationCode"> & {
+  projectId: string;
+  configId?: string;
+  knownCount: number;
 }) {
   const t = useT();
-  const { costUsd: perKeyword } = estimateRankCheckCredits(
-    ["plain keyword"],
-    devices,
-    serpDepth,
-  );
-  const checksPerMonth =
-    schedule === "daily" ? 30 : schedule === "weekly" ? 4 : 1;
-  const copiedCost =
-    keywordCount && keywordCount > 0
-      ? estimateRankCheckCredits(
-          Array<string>(keywordCount).fill("plain keyword"),
-          devices,
-          serpDepth,
-        ).costUsd
-      : null;
+  const { data, isError, isPaused } = useQuery({
+    queryKey: ["rankTrackingCostPreview", input, knownCount],
+    queryFn: () => previewRankCheckCost({ data: input }),
+    retry: false,
+  });
+  const count = data?.keywordCount ?? knownCount;
+  const monthlyCount = count || 50;
+  function displayCost(usd: number | undefined, keywords: number, checks = 1) {
+    if (!isError && !isPaused) {
+      return usd == null
+        ? t("rank.form.cost.estimating")
+        : t("rank.form.cost.upTo", {
+            cost: formatRankCheckCost(usd * checks),
+          });
+    }
+    // A cached preview or a plain-keyword example is only an approximation.
+    const approx =
+      usd ??
+      estimateRankCheckCredits(
+        Array<string>(keywords).fill(""),
+        input.devices,
+        input.serpDepth,
+      ).costUsd;
+    return t("rank.form.cost.approx", {
+      cost: formatRankCheckCost(approx * checks),
+    });
+  }
   return (
     <dl className="rt-cost rt-cost-form">
-      {copiedCost !== null && keywordCount ? (
-        <div>
-          <dt>
-            {t("rank.form.cost.keywordsEachCheck", {
-              count: plural(keywordCount, "keyword"),
-            })}
-          </dt>
-          <dd>
-            {t("rank.form.cost.upTo", {
-              cost: `$${formatUsd(copiedCost)}`,
-            })}
-          </dd>
-        </div>
-      ) : (
-        <div>
-          <dt>{t("rank.form.cost.eachKeyword")}</dt>
-          <dd>
-            {t("rank.form.cost.upTo", {
-              cost: `$${perKeyword.toFixed(4)}`,
-            })}
-          </dd>
-        </div>
-      )}
+      <div>
+        <dt>
+          {count
+            ? t("rank.form.cost.keywordsEachCheck", {
+                count,
+                noun: t(
+                  count === 1
+                    ? "rank.noun.keyword.one"
+                    : "rank.noun.keyword.many",
+                ),
+              })
+            : t("rank.form.cost.eachKeyword")}
+        </dt>
+        <dd>{displayCost(data?.perCheck, count || 1)}</dd>
+      </div>
       {schedule !== "manual" ? (
         <div>
           <dt>
-            {copiedCost !== null && keywordCount
-              ? t("rank.form.cost.keywordsMonth", {
-                  count: plural(keywordCount, "keyword"),
-                })
-              : t("rank.form.cost.fiftyMonth")}
+            {t("rank.form.cost.keywordsMonth", {
+              count: monthlyCount,
+              noun: t(
+                monthlyCount === 1
+                  ? "rank.noun.keyword.one"
+                  : "rank.noun.keyword.many",
+              ),
+            })}
           </dt>
           <dd>
-            {t("rank.form.cost.upTo", {
-              cost: `$${formatUsd(
-                (copiedCost ?? perKeyword * 50) * checksPerMonth,
-              )}`,
-            })}
+            {displayCost(
+              data?.perScheduledCheck,
+              monthlyCount,
+              scheduledChecksPerMonth(schedule),
+            )}
           </dd>
         </div>
       ) : null}

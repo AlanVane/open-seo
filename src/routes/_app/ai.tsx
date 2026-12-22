@@ -61,6 +61,11 @@ function AiPage() {
   return (
     <WorkspacePage
       title={t("nav.agentSetup")}
+      parent={
+        <Link className="o-crumb-link" to="/settings">
+          {t("settings.title")}
+        </Link>
+      }
       description={t("agentSetup.description")}
       nav={
         <NavSeg label={t("agentSetup.sectionsAria")}>

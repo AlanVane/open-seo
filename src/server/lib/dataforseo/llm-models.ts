@@ -4,7 +4,10 @@ import { assertOk } from "@/server/lib/dataforseo/envelope";
 import { AppError } from "@/server/lib/errors";
 
 export type LlmResponseModelSlug =
-  "chat_gpt" | "claude" | "gemini" | "perplexity";
+  | "chat_gpt"
+  | "claude"
+  | "gemini"
+  | "perplexity";
 
 /**
  * Model names come from DataForSEO's FREE ($0) per-provider catalog

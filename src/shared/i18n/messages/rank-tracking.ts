@@ -88,6 +88,17 @@ export const en = {
   "rank.dialog.device.many": "devices",
   "rank.dialog.costsUpTo": "Costs up to",
   "rank.dialog.scheduledNote": "Your scheduled checks don't change.",
+  "rank.dialog.estimating": "Estimating…",
+  "rank.dialog.estimatedCost": "Estimated cost",
+  "rank.dialog.retryEstimate": "Retry estimate",
+  "rank.notice.checkPriceChanged":
+    "The price changed. Review the new estimate.",
+  "rank.notice.providerFailedTitle": "We couldn't update your rankings.",
+  "rank.notice.providerFailedBody":
+    "Our search data provider couldn't return results. Please try again later.",
+  "rank.notice.providerPartialTitle": "Some rankings couldn't be updated.",
+  "rank.notice.providerPartialBody":
+    "Our search data provider didn't return all results. We show the last known positions where available.",
   "rank.dialog.statsTitle": "Update keyword stats?",
   "rank.dialog.statsConfirm": "Update stats",
   "rank.dialog.statsBody":
@@ -181,6 +192,16 @@ export const zhCN: Record<keyof typeof en, string> = {
   "rank.dialog.device.many": "台设备",
   "rank.dialog.costsUpTo": "最多消耗",
   "rank.dialog.scheduledNote": "你的计划检查不会改变。",
+  "rank.dialog.estimating": "估算中…",
+  "rank.dialog.estimatedCost": "预估费用",
+  "rank.dialog.retryEstimate": "重试估算",
+  "rank.notice.checkPriceChanged": "价格已变化，请查看新的估算。",
+  "rank.notice.providerFailedTitle": "无法更新你的排名。",
+  "rank.notice.providerFailedBody":
+    "我们的搜索数据提供商无法返回结果，请稍后重试。",
+  "rank.notice.providerPartialTitle": "部分排名无法更新。",
+  "rank.notice.providerPartialBody":
+    "我们的搜索数据提供商没有返回全部结果。我们会在可用时显示上次已知的排名。",
   "rank.dialog.statsTitle": "更新关键词数据？",
   "rank.dialog.statsConfirm": "更新数据",
   "rank.dialog.statsBody":

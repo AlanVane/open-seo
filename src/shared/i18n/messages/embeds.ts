@@ -1,11 +1,9 @@
 export const en = {
   "embeds.title": "Embed links",
-  "embeds.description":
-    "Live, read-only views of this project for any site that can embed a page.",
+  "embeds.description": "Share live, read-only reports in a client dashboard.",
   "embeds.loadError": "Couldn't load embed links.",
   "embeds.showLabel": "Show this project in another dashboard",
-  "embeds.offDescription":
-    "Turning this off stops every embed link in this project.",
+  "embeds.offDescription": "Turning this off revokes all links.",
   "embeds.onDescription": "Anyone with a link can view it.",
   "embeds.link": "Link",
   "embeds.view": "View",
@@ -15,14 +13,21 @@ export const en = {
   "embeds.linkAria": "Embed link",
   "embeds.linkCopied": "Link copied",
   "embeds.copyLink": "Copy link",
+  "embeds.updateError": "Couldn’t update embed links.",
+  "embeds.searchConsoleAll": "Search Console · All search",
+  "embeds.searchConsoleAi": "Search Console · AI search",
+  "embeds.savedKeywords": "Saved Keywords",
+  "embeds.promptTracking": "Prompt Tracking",
+  "embeds.report": "Report",
+  "embeds.preview": "Preview {label}",
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
   "embeds.title": "嵌入链接",
-  "embeds.description": "面向可嵌入页面的任何站点，提供此项目的实时只读视图。",
+  "embeds.description": "在客户仪表盘中分享实时只读报告。",
   "embeds.loadError": "无法加载嵌入链接。",
   "embeds.showLabel": "在其他仪表盘中显示此项目",
-  "embeds.offDescription": "关闭后，此项目的所有嵌入链接都会停止工作。",
+  "embeds.offDescription": "关闭后将撤销所有链接。",
   "embeds.onDescription": "任何拿到链接的人都可以查看。",
   "embeds.link": "链接",
   "embeds.view": "视图",
@@ -32,4 +37,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   "embeds.linkAria": "嵌入链接",
   "embeds.linkCopied": "链接已复制",
   "embeds.copyLink": "复制链接",
+  "embeds.updateError": "无法更新嵌入链接。",
+  "embeds.searchConsoleAll": "Search Console · 所有搜索",
+  "embeds.searchConsoleAi": "Search Console · AI 搜索",
+  "embeds.savedKeywords": "已保存关键词",
+  "embeds.promptTracking": "提示词跟踪",
+  "embeds.report": "报告",
+  "embeds.preview": "预览 {label}",
 };

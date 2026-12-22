@@ -1,3 +1,5 @@
+import { Tool } from "@/client/navigation/items";
+import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { localTrackersQueryOptions } from "./queries";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -14,7 +16,6 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
   ConfirmAction,
   PageFrame,
-  PageHead,
   Panel,
   SectionMessage,
   Spinner,
@@ -71,8 +72,8 @@ export function LocalTrackerList({
   return (
     <PageFrame
       head={
-        <PageHead
-          title={t("ls.title")}
+        <ToolPageHead
+          tool={Tool.RankTracking}
           description={t("ls.description")}
           actions={
             firstVisit ? null : (

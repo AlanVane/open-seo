@@ -1,16 +1,15 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { AiTrend } from "@/shared/ai-visibility";
-import { aiDate, aiDay } from "./shared";
+import type { AiTrend, AiTrendCoverage } from "@/shared/ai-visibility";
+import { aiDate, aiDay } from "./dates";
 import { useT } from "@/client/i18n/I18nProvider";
-import { getClientT } from "@/client/i18n/getClientT";
 import type { MessageKey } from "@/shared/i18n/messages";
 
 type Point = {
   time: number;
   mention: number | null;
   citation: number | null;
-  collected: string;
+  coverage: AiTrendCoverage;
 };
 
 const HEIGHT = 196;
@@ -55,10 +54,7 @@ export function trendPoints(trend: AiTrend): Point[] {
     time: Date.parse(run.createdAt),
     mention: run.mentionRate,
     citation: run.citationRate,
-    collected: getClientT()("aiVis.collected", {
-      answered: run.coverage.answered,
-      expected: run.coverage.expected,
-    }),
+    coverage: run.coverage,
   }));
 }
 
@@ -292,7 +288,12 @@ export function VisibilityChart({ points }: { points: Point[] }) {
                       </b>
                     </span>
                   ))}
-                  <span className="o-t-d">{point.collected}</span>
+                  <span className="o-t-d">
+                    {t("aiVis.collected", {
+                      answered: point.coverage.answered,
+                      expected: point.coverage.expected,
+                    })}
+                  </span>
                 </>
               ) : null}
             </div>,

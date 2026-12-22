@@ -97,6 +97,7 @@ export function KeywordsPanel({
   refetchError: ReactNode;
 }) {
   const t = useT();
+  const money = useMoney();
   const filtered = rows.length !== allRows.length;
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
   const start = (page - 1) * pageSize + 1;
@@ -210,6 +211,7 @@ export function KeywordsPanel({
             />
           ) : (
             <KeywordTable
+              money={money}
               rows={pageRows}
               config={config}
               device={device}

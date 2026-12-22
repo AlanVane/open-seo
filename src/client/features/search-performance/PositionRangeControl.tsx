@@ -82,7 +82,8 @@ function draftFromRange(range: OpportunityPositionRange): Draft {
 }
 
 type ValidationErrorKey =
-  "sp.positions.startAtOne" | "sp.positions.minExceedsMax";
+  | "sp.positions.startAtOne"
+  | "sp.positions.minExceedsMax";
 
 function parseDraftBound(
   raw: string,

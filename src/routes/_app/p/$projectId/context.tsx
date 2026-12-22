@@ -1,15 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { ContextPage } from "@/client/features/reports/context/ContextPage";
-import { pageHeadKey } from "@/client/lib/pageHead";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
+// Old report and agent links can point straight to a field in Context.
 export const Route = createFileRoute("/_app/p/$projectId/context")({
-  head: () => pageHeadKey("pageTitle.context"),
-  component: ProjectContextRoute,
+  beforeLoad: ({ params, location }) => {
+    throw redirect({
+      to: "/p/$projectId/settings/context",
+      params,
+      hash: location.hash,
+      replace: true,
+    });
+  },
 });
-
-function ProjectContextRoute() {
-  const { projectId } = Route.useParams();
-  // Keyed, so no draft, open form or edit state carries over when the project
-  // switches under the page.
-  return <ContextPage key={projectId} projectId={projectId} />;
-}

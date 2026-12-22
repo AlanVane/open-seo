@@ -139,16 +139,22 @@ const keywordDiscoveryEn = {
   placeholderTopic: "e.g. email marketing",
   labelCountry: "Country",
   idleCompetitor: "Find competitor keywords",
-  idleTopic: "Generate keyword ideas",
+  idleTopic: "Find keywords",
   loading: "Finding keywords…",
   resultsAria: "Keyword results",
   topKeywordsFor: (target: string) => `Top keywords for ${target}`,
-  ideasFor: (keyword: string) => `Keyword ideas for “${keyword}”`,
-  resultsNote: (count: number, country: string) =>
-    `Showing ${count} keywords. Volume is estimated monthly searches in ${country}. Difficulty estimates how hard it may be to rank, from 0 to 100. Lower scores suggest easier competition. A dash means data is unavailable.`,
-  ideasTableLabel: "Keyword ideas",
-  ideasEmpty:
-    "No keyword ideas found in the available data. Try a broader topic or another country.",
+  ideasFor: (keyword: string) => `Keyword results for ${keyword}`,
+  resultsNote: (country: string) =>
+    `Volume shows estimated monthly searches (${country}). Difficulty runs from 0 to 100, where lower scores mean less competition. A dash means data is unavailable.`,
+  metricSearches: "Monthly searches",
+  metricSearchesTip: (country: string) =>
+    `Estimated monthly Google searches (${country}). A dash means no estimate is available.`,
+  metricDifficulty: "Keyword difficulty",
+  metricDifficultyTip:
+    "Difficulty ranges from 0 to 100. Lower scores mean less competition. A dash means no estimate is available.",
+  relatedIdeas: (count: number) => `Related keyword ideas (${count})`,
+  relatedIdeasLabel: "Related keyword ideas",
+  ideasEmpty: "No related ideas found. Try a broader topic or another country.",
   upsellCta: "Continue keyword research",
   upsellBody:
     "Explore more keywords and save the ones worth pursuing in OpenSEO.",
@@ -160,15 +166,22 @@ const keywordDiscoveryZh: typeof keywordDiscoveryEn = {
   placeholderTopic: "例如：邮件营销",
   labelCountry: "国家",
   idleCompetitor: "查竞品关键词",
-  idleTopic: "生成关键词点子",
+  idleTopic: "查找关键词",
   loading: "正在查关键词…",
   resultsAria: "关键词结果",
   topKeywordsFor: (target: string) => `${target} 的头部关键词`,
-  ideasFor: (keyword: string) => `「${keyword}」的关键词点子`,
-  resultsNote: (count: number, country: string) =>
-    `共 ${count} 个关键词。搜索量是 ${country} 的预估月搜索量。难度衡量排名的难易程度，取值 0 到 100，分数越低竞争越小。短横线表示数据缺失。`,
-  ideasTableLabel: "关键词点子",
-  ideasEmpty: "现有数据里没有找到关键词点子。换个更宽泛的主题或别的国家再试。",
+  ideasFor: (keyword: string) => `「${keyword}」的关键词结果`,
+  resultsNote: (country: string) =>
+    `搜索量显示预估月搜索量（${country}）。难度范围 0 到 100，分数越低竞争越小。短横线表示数据不可用。`,
+  metricSearches: "月搜索量",
+  metricSearchesTip: (country: string) =>
+    `Google 预估月搜索量（${country}）。短横线表示暂无估算。`,
+  metricDifficulty: "关键词难度",
+  metricDifficultyTip:
+    "难度范围 0 到 100，分数越低竞争越小。短横线表示暂无估算。",
+  relatedIdeas: (count: number) => `相关关键词点子（${count}）`,
+  relatedIdeasLabel: "相关关键词点子",
+  ideasEmpty: "没有找到相关点子。换个更宽泛的主题或别的国家再试。",
   upsellCta: "继续关键词研究",
   upsellBody: "在 OpenSEO 里探索更多关键词，把值得做的保存下来。",
 };

@@ -1,17 +1,17 @@
 import { formatNextCheck } from "../scheduleTime";
+import { formatRankCheckCost } from "@/shared/rank-tracking";
 import { useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { WarningIcon, ClockIcon, TrendUpIcon } from "@phosphor-icons/react";
 import { Seg } from "@/client/components/optic";
-import { CountryFlag } from "@/client/components/CountryFlag";
 import { parseDbTimestamp } from "@/client/lib/db-timestamp";
-import { getRankConfigTrend } from "@/serverFunctions/rank-tracking";
+import type { getRankConfigTrend } from "@/serverFunctions/rank-tracking";
 import {
   localizedLanguageLabel,
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
 import type {
-  RankTrackingConfig,
+  RankReportConfig,
   RankTrackingRow,
 } from "@/types/schemas/rank-tracking";
 import {
@@ -23,6 +23,11 @@ import { marketLabel, signed, summarize, type Device } from "./positions";
 import { MoversColumn } from "./Movers";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
+
+type TrendOptions = (sinceDays: number) => {
+  queryKey: readonly unknown[];
+  queryFn: () => ReturnType<typeof getRankConfigTrend>;
+};
 
 const RANGES: { value: number; labelKey: MessageKey }[] = [
   { value: 30, labelKey: "rank.overview.range.30d" },
@@ -36,7 +41,8 @@ const RANGES: { value: number; labelKey: MessageKey }[] = [
  */
 export function OverviewPanel({
   config,
-  projectId,
+  trendOptions,
+  flag,
   rows,
   device,
   since,
@@ -45,18 +51,19 @@ export function OverviewPanel({
   queued,
   onOpenKeyword,
 }: {
-  config: RankTrackingConfig;
-  projectId: string;
+  config: RankReportConfig;
+  trendOptions: TrendOptions;
+  flag?: ReactNode;
   rows: RankTrackingRow[];
   device: Device;
   /** "last week": read as "since last week". */
   since: string;
-  costUsd: number | undefined;
+  costUsd?: number;
   /** At least two checks on this device. */
   hasHistory: boolean;
   /** The scheduled check is past its time and hasn't started. */
   queued: boolean;
-  onOpenKeyword: (row: RankTrackingRow) => void;
+  onOpenKeyword?: (row: RankTrackingRow) => void;
 }) {
   const t = useT();
   const summary = useMemo(() => summarize(rows, device), [rows, device]);
@@ -77,7 +84,7 @@ export function OverviewPanel({
               {config.domain}
             </h2>
           </div>
-          <TrackerMeta config={config} costUsd={costUsd} />
+          <TrackerMeta flag={flag} config={config} costUsd={costUsd} />
           {summary.checked === 0 ? (
             <p className="rt-first-check">
               <ClockIcon aria-hidden />
@@ -133,15 +140,12 @@ export function OverviewPanel({
                       </span>
                       <span
                         data-dir="down"
-                        data-zero={
-                          summary.down + summary.lost === 0 ? "" : undefined
-                        }
+                        data-zero={summary.down === 0 ? "" : undefined}
                         title={t("rank.overview.downTitle", {
                           down: summary.down,
-                          lost: summary.lost,
                         })}
                       >
-                        ↓ {summary.down + summary.lost}
+                        ↓ {summary.down}
                       </span>
                     </span>
                   ) : (
@@ -152,11 +156,7 @@ export function OverviewPanel({
             </dl>
           )}
         </div>
-        <TrendSection
-          projectId={projectId}
-          configId={config.id}
-          device={device}
-        />
+        <TrendSection trendOptions={trendOptions} />
       </div>
       <MoversColumn
         rows={rows}
@@ -172,10 +172,12 @@ export function OverviewPanel({
 }
 
 function TrackerMeta({
+  flag,
   config,
   costUsd,
 }: {
-  config: RankTrackingConfig;
+  config: RankReportConfig;
+  flag?: ReactNode;
   costUsd: number | undefined;
 }) {
   const t = useT();
@@ -193,7 +195,7 @@ function TrackerMeta({
       className="rt-meta-market"
       title={config.locationName ?? undefined}
     >
-      <CountryFlag locationCode={config.locationCode} className="o-flag" />
+      {flag}
       {market}
     </span>,
     <span key="language">{language}</span>,
@@ -232,7 +234,7 @@ function TrackerMeta({
   if (costUsd != null && costUsd > 0) {
     items.push(
       <span key="cost">
-        {t("rank.overview.upToCheck", { cost: costUsd.toFixed(2) })}
+        {t("rank.overview.upToCheck", { cost: formatRankCheckCost(costUsd) })}
       </span>,
     );
   }
@@ -282,23 +284,11 @@ function Metric({
   );
 }
 
-function TrendSection({
-  projectId,
-  configId,
-  device,
-}: {
-  projectId: string;
-  configId: string;
-  device: Device;
-}) {
+function TrendSection({ trendOptions }: { trendOptions: TrendOptions }) {
   const t = useT();
   const { locale } = useI18n();
   const [sinceDays, setSinceDays] = useState(730);
-  const trendQuery = useQuery({
-    queryKey: ["rankConfigTrend", projectId, configId, device, sinceDays],
-    queryFn: () =>
-      getRankConfigTrend({ data: { projectId, configId, device, sinceDays } }),
-  });
+  const trendQuery = useQuery(trendOptions(sinceDays));
   const points = useMemo<DistributionPoint[]>(
     () =>
       (trendQuery.data ?? []).map((point) => ({
@@ -322,15 +312,17 @@ function TrendSection({
           {points.length > 1 && first && last ? (
             <span className="o-hint">
               {t("rank.overview.checksCount", { count: points.length })} ·{" "}
-              {new Date(first.checkedAt).toLocaleDateString(
-                locale === "zh-CN" ? "zh-CN" : "en",
-                { month: "short", day: "numeric" },
-              )}{" "}
-              –{" "}
-              {new Date(last.checkedAt).toLocaleDateString(
-                locale === "zh-CN" ? "zh-CN" : "en",
-                { month: "short", day: "numeric" },
-              )}
+              <span className="whitespace-nowrap">
+                {new Date(first.checkedAt).toLocaleDateString(
+                  locale === "zh-CN" ? "zh-CN" : "en",
+                  { month: "short", day: "numeric" },
+                )}{" "}
+                –{" "}
+                {new Date(last.checkedAt).toLocaleDateString(
+                  locale === "zh-CN" ? "zh-CN" : "en",
+                  { month: "short", day: "numeric" },
+                )}
+              </span>
             </span>
           ) : null}
         </h3>

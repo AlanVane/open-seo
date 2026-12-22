@@ -91,7 +91,6 @@ export function HistoryMatrix({
         cell: (row) => (
           <MatrixCell
             cell={byKeyword.get(row.trackingKeywordId)?.get(run.runId)}
-            depth={depth}
           />
         ),
       };
@@ -124,9 +123,9 @@ export function HistoryMatrix({
               checkedAt: to.checkedAt,
             })}
             title={t("rank.matrix.moveTitle", {
-              from: from.position ?? t("rank.cells.notInTop", { depth }),
+              from: from.position ?? t("rank.cells.outsideRange"),
               fromDate: shortDate(from.checkedAt, locale),
-              to: to.position ?? t("rank.cells.notInTop", { depth }),
+              to: to.position ?? t("rank.cells.outsideRange"),
               toDate: shortDate(to.checkedAt, locale),
             })}
           />
@@ -165,8 +164,7 @@ export function HistoryMatrix({
           </span>
         ) : null}
         <span>
-          <b className="rt-mx rt-mx-nil">–</b>{" "}
-          {t("rank.cells.notInTop", { depth })}
+          <b className="rt-mx rt-mx-nil">–</b> {t("rank.cells.outsideRange")}
         </span>
         <span>
           <ProhibitIcon aria-hidden /> {t("rank.matrix.notCheckedTitle")}
@@ -184,13 +182,7 @@ export function HistoryMatrix({
   );
 }
 
-function MatrixCell({
-  cell,
-  depth,
-}: {
-  cell: RankPositionMatrixCell | undefined;
-  depth: number;
-}) {
+function MatrixCell({ cell }: { cell: RankPositionMatrixCell | undefined }) {
   const t = useT();
   // No cell at all means the keyword wasn't tracked yet.
   if (!cell) return null;
@@ -203,7 +195,7 @@ function MatrixCell({
   }
   if (cell.position === null) {
     return (
-      <span className="rt-mx rt-mx-nil" title={`Not in the top ${depth}`}>
+      <span className="rt-mx rt-mx-nil" title={t("rank.cells.outsideRange")}>
         –
       </span>
     );

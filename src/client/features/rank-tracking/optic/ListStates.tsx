@@ -12,7 +12,7 @@ import {
 } from "@/client/components/optic";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
 import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
-import { Notice } from "./cells";
+import { Notice } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
 
 export function RetryButton({

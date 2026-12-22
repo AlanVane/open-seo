@@ -164,7 +164,7 @@ const featurePageEn = {
     related: "Related features",
     faq: "FAQ",
   },
-  imageCaption: (eyebrow: string) => `${eyebrow} in OpenSEO.`,
+  imageCaption: (eyebrow: string) => `${eyebrow} in an OpenSEO demo project.`,
   breadcrumbHome: "Home",
   breadcrumbFeatures: "Features",
 };
@@ -181,7 +181,7 @@ const featurePageZhCn: typeof featurePageEn = {
     related: "相关功能",
     faq: "常见问题",
   },
-  imageCaption: (eyebrow) => `OpenSEO 中的${eyebrow}。`,
+  imageCaption: (eyebrow) => `OpenSEO 演示项目中的${eyebrow}。`,
   breadcrumbHome: "首页",
   breadcrumbFeatures: "功能",
 };

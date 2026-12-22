@@ -1,3 +1,5 @@
+import { Tool } from "@/client/navigation/items";
+import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
@@ -10,7 +12,6 @@ import {
 } from "@phosphor-icons/react";
 import {
   PageFrame,
-  PageHead,
   Panel,
   SectionMessage,
   usePageShortcuts,
@@ -27,7 +28,7 @@ import { useT } from "@/client/i18n/I18nProvider";
 
 /**
  * Prompt Research: pick a keyword (yours, or one typed in the bar) to see the
- * questions people ask AI about it, then track the ones worth watching.
+ * generated questions, then track the ones worth watching.
  */
 export function PromptResearchPage({
   projectId,
@@ -43,32 +44,33 @@ export function PromptResearchPage({
   const inputRef = useRef<HTMLInputElement>(null);
   usePageShortcuts({ "/": () => inputRef.current?.focus() });
 
-  const head = keyword ? (
-    <PageHead
-      title={t("aiRes.title")}
+  const head = (
+    <ToolPageHead
+      tool={Tool.AiVisibility}
+      description={t("aiRes.description")}
       tabs={
-        <span className="o-chip av-kw-chip">
-          <span className="av-kw-chip-text" title={keyword}>
-            {keyword}
+        keyword && (
+          <span className="o-chip av-kw-chip">
+            <span className="av-kw-chip-text" title={keyword}>
+              {keyword}
+            </span>
+            <button
+              type="button"
+              className="o-x"
+              aria-label={t("aiRes.closeKeyword")}
+              onClick={() =>
+                void navigate({
+                  to: "/p/$projectId/ai-visibility/research",
+                  params: { projectId },
+                })
+              }
+            >
+              <XIcon aria-hidden />
+            </button>
           </span>
-          <button
-            type="button"
-            className="o-x"
-            aria-label={t("aiRes.closeKeyword")}
-            onClick={() =>
-              void navigate({
-                to: "/p/$projectId/ai-visibility/research",
-                params: { projectId },
-              })
-            }
-          >
-            <XIcon aria-hidden />
-          </button>
-        </span>
+        )
       }
     />
-  ) : (
-    <PageHead title={t("aiRes.title")} description={t("aiRes.description")} />
   );
   const band = state?.configured ? (
     <KeywordSearch

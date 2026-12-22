@@ -1,5 +1,6 @@
 import { Seg } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
+import { localDate } from "./dates";
 
 export enum PromptRange {
   Last7 = "last_7_days",
@@ -13,14 +14,6 @@ export interface PromptPeriod {
   preset: PromptRange;
   start: string;
   end: string;
-}
-
-function localDate(value: Date) {
-  return [
-    value.getFullYear(),
-    String(value.getMonth() + 1).padStart(2, "0"),
-    String(value.getDate()).padStart(2, "0"),
-  ].join("-");
 }
 
 export function promptPeriod(preset = PromptRange.Last28): PromptPeriod {

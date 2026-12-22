@@ -33,9 +33,9 @@ type Summary = Awaited<
 type Move = {
   id: string;
   keyword: string;
-  position: number | null;
+  position: number;
   previous: number | null;
-  /** Places gained (positive) or lost (negative); entering or leaving the
+  /** Places gained (positive) or lost (negative); entering the
    *  checked depth counts from just past it. */
   change: number;
 };
@@ -79,8 +79,8 @@ function summarise(
   const moves: Move[] = [];
   for (const { row, result } of results) {
     const { position, previousPosition: previous } = result;
-    if (position == null && previous == null) continue;
-    const change = (previous ?? depth + 1) - (position ?? depth + 1);
+    if (position == null) continue;
+    const change = (previous ?? depth + 1) - position;
     if (change !== 0 && hasPrevious)
       moves.push({
         id: row.trackingKeywordId,
@@ -277,23 +277,7 @@ export function RankingsPanel({
                   <span className="o-dash-kw" title={move.keyword}>
                     {move.keyword}
                   </span>
-                  <span
-                    className={cn(
-                      "o-tnum o-dash-n",
-                      move.position == null && "o-nil",
-                    )}
-                    title={
-                      move.position == null
-                        ? t("dashboard.rankings.notInTop", {
-                            depth: config.serpDepth,
-                          })
-                        : t("dashboard.rankings.atPosition", {
-                            position: move.position,
-                          })
-                    }
-                  >
-                    {move.position == null ? "–" : `#${move.position}`}
-                  </span>
+                  <span className="o-tnum o-dash-n">#{move.position}</span>
                   <MoveLabel move={move} />
                 </li>
               ))}
@@ -311,12 +295,6 @@ function MoveLabel({ move }: { move: Move }) {
     return (
       <span className="o-delta o-up o-dash-move">
         {t("dashboard.rankings.new")}
-      </span>
-    );
-  if (move.position == null)
-    return (
-      <span className="o-delta o-down o-dash-move">
-        {t("dashboard.rankings.lost")}
       </span>
     );
   const Icon = move.change > 0 ? ArrowUpIcon : ArrowDownIcon;

@@ -1,6 +1,4 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { APP_SIGN_UP_URL } from "@/lib/app-url";
 
 /**
  * Layout for paid-traffic landing pages. No site navigation: each page brings
@@ -26,8 +24,6 @@ export const Route = createFileRoute("/_campaign")({
 });
 
 function CampaignLayout() {
-  useTrackSignupClicks();
-
   return (
     <div className="itc itc-campaign">
       <Outlet />
@@ -44,32 +40,4 @@ function CampaignLayout() {
       </footer>
     </div>
   );
-}
-
-/**
- * Carry the ad's UTM tags onto the sign-up link so a completed signup can be
- * tied back to the campaign that sent it. Rewrites the link at click time, so
- * it also covers links that render later, like the free tool's upsell.
- */
-function useTrackSignupClicks() {
-  useEffect(() => {
-    const utm = [...new URLSearchParams(window.location.search)].filter(
-      ([key]) => key.startsWith("utm_"),
-    );
-
-    const onClick = (event: MouseEvent) => {
-      if (!(event.target instanceof Element)) return;
-      const link = event.target.closest<HTMLAnchorElement>(
-        `a[href^="${APP_SIGN_UP_URL}"]`,
-      );
-      if (!link) return;
-      if (utm.length === 0) return;
-      const url = new URL(link.href);
-      for (const [key, value] of utm) url.searchParams.set(key, value);
-      link.href = url.toString();
-    };
-    document.addEventListener("click", onClick, { capture: true });
-    return () =>
-      document.removeEventListener("click", onClick, { capture: true });
-  }, []);
 }

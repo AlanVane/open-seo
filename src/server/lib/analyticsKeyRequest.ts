@@ -13,7 +13,8 @@ const TIMEOUT_MS = 30_000;
  * key on each call.
  */
 export type AnalyticsKeyAuth =
-  { apiKey: string } | { gatewayFetch: typeof fetch };
+  | { apiKey: string }
+  | { gatewayFetch: typeof fetch };
 
 function retryAfterSeconds(response: Response): number | null {
   const value = Number(response.headers.get("retry-after"));

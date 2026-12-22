@@ -15,6 +15,7 @@ import {
   type ReportRow,
 } from "@/server/features/analytics/keyProviderReports";
 import type { AnalyticsKeyConnection } from "@/server/features/analytics/repositories/AnalyticsKeyConnectionRepository";
+// oxlint-disable-next-line import/no-cycle -- existing cycle; untangle separately
 import { PlausibleService } from "@/server/features/plausible/services/PlausibleService";
 import {
   CONVERSIONS_DEFINITION,
@@ -34,7 +35,9 @@ import { AnalyticsProvider } from "@/shared/analytics";
 
 type PlausibleChannel = "organic_search" | "all";
 type PlausibleAcquisitionBreakdown =
-  "channel_group" | "source_medium" | "campaign";
+  | "channel_group"
+  | "source_medium"
+  | "campaign";
 type PlausibleConversionBreakdown = "event" | "event_and_landing_page";
 type Client = Awaited<ReturnType<typeof PlausibleService.clientFor>>;
 

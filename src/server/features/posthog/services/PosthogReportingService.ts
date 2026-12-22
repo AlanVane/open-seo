@@ -3,6 +3,7 @@ import {
   previousPeriod,
   resolveReportDateRange,
 } from "@/server/features/analytics/analyticsDates";
+// oxlint-disable-next-line import/no-cycle -- existing cycle; untangle separately
 import { PosthogService } from "@/server/features/posthog/services/PosthogService";
 import {
   keyConnectionSource,
@@ -31,7 +32,9 @@ import { AnalyticsProvider } from "@/shared/analytics";
 
 type PosthogChannel = "organic_search" | "all";
 type PosthogAcquisitionBreakdown =
-  "channel_group" | "source_medium" | "campaign";
+  | "channel_group"
+  | "source_medium"
+  | "campaign";
 type PosthogConversionBreakdown = "event" | "event_and_landing_page";
 
 const CONVERSIONS_DEFINITION =

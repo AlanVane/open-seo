@@ -1,3 +1,5 @@
+import { Tool } from "@/client/navigation/items";
+import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useMemo } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { PromptExplorerPage } from "@/client/features/ai-search/PromptExplorerPage";
@@ -12,7 +14,6 @@ import {
   type PromptExplorerModel,
 } from "@/types/schemas/ai-search";
 import { pageHeadKey } from "@/client/lib/pageHead";
-import { PageHead } from "@/client/components/optic";
 import { GateHeadProvider } from "@/client/features/projects/GateFrame";
 import { useT } from "@/client/i18n/I18nProvider";
 
@@ -57,8 +58,8 @@ function PromptExplorerRoute() {
     <div className="o-area-prompt-explorer pe-route" key={projectId}>
       <GateHeadProvider
         value={
-          <PageHead
-            title={t("aiPrompt.title")}
+          <ToolPageHead
+            tool={Tool.AiVisibility}
             description={t("aiPrompt.description")}
           />
         }

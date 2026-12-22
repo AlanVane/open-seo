@@ -44,23 +44,6 @@ minimumReleaseAgeExclude:
 # To prune once a parent catches up: delete the line, run `pnpm install`, and
 # keep it deleted if `pnpm audit` stays clean.
 overrides:
-  # @cloudflare/think 0.19.0 runs on AI SDK 6, whose model types come from
-  # @ai-sdk/provider 3. The adapters' 4.0.126 line depends on provider 4.0.39,
-  # whose readonly JSON types no longer structurally match provider 3. Keep the
-  # adapters on the versions think 0.19.0 shipped with until the AI SDK 7
-  # upgrade moves the whole stack to provider 4.
-  "@ai-sdk/openai@4": "4.0.24"
-  "@ai-sdk/anthropic@4": "4.0.24"
-  # agents and workers-ai-provider resolve provider 4 on their own; hold it on
-  # the version the adapters above use so openrouter and think share its types.
-  "@ai-sdk/provider": "4.0.4"
-  # alchemy 2.0.0-beta.61 is built against the effect 4.0 prerelease; effect
-  # 4.1 moves Config.string/redacted, so hold these three together.
-  "@effect/vitest": "4.0.0-beta.93"
-  "@effect/platform-node>@effect/platform-node-shared": "4.0.0-beta.93"
-  # @cloudflare/think 0.19.0 runs on AI SDK 6; workers-ai-provider 4.0.1 moved
-  # its peer to AI SDK 7. Drop this with the think/ai upgrade.
-  "@cloudflare/think>workers-ai-provider": "4.0.0"
   # Keep every Worker on one zod copy; two copies crowd the isolate heap (#1051).
   "zod@4": "4.6.7"
   # GHSA-4x5r-pxfx-6jf8 — waiting on @tanstack/devtools-vite

@@ -6,7 +6,12 @@ const MAX_RATE_LIMIT_RETRIES = 3;
 const MAX_RETRY_DELAY_MS = 10_000;
 
 type LoopsContactProperty =
-  string | number | boolean | null | undefined | Record<string, boolean>;
+  | string
+  | number
+  | boolean
+  | null
+  | undefined
+  | Record<string, boolean>;
 
 type LoopsContactUpdatePayload = {
   email?: string;

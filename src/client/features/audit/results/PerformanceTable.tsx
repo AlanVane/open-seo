@@ -105,6 +105,7 @@ export function PerformanceTable({
     setFilters((current) => ({ ...current, ...patch }));
   const chips = chipsFor(filters, set, t);
   const filtered = chips.length > 0 || filters.query.trim() !== "";
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- existing nested helper
   const canOpen = (row: PerformanceRowData) =>
     Boolean(row.r2Key) && !isLighthouseFailure(row);
 

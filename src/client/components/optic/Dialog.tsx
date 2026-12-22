@@ -114,6 +114,7 @@ export function ConfirmAction({
   onConfirm,
   onClose,
   pending = false,
+  confirmDisabled = false,
   tone = "danger",
   typeToConfirm,
   typeLabel,
@@ -127,6 +128,7 @@ export function ConfirmAction({
   onConfirm: (typed: string) => void;
   onClose: () => void;
   pending?: boolean;
+  confirmDisabled?: boolean;
   tone?: "danger" | "default";
   /**
    * Text the person types to turn the action on (case-insensitive). An empty
@@ -190,7 +192,7 @@ export function ConfirmAction({
           <Btn
             variant={tone === "danger" ? "destroy" : "primary"}
             pending={pending}
-            disabled={!matches}
+            disabled={confirmDisabled || !matches}
             onClick={() => onConfirm(typed)}
           >
             {confirmLabel}

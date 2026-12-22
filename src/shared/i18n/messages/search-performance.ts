@@ -1,8 +1,8 @@
 /* eslint-disable max-lines -- Search Console strings: page, filters, AI search and tables live together */
 export const en = {
-  "sp.title": "GSC Insights",
+  "sp.title": "Search Console",
   "sp.description":
-    "How people find this site on Google: clicks, impressions and rankings from Search Console.",
+    "See which searches bring people to your site and where your pages rank on Google.",
   "sp.propertyChange": "{property}: change the Search Console property",
   "sp.change": "Change",
   "sp.exportFailed": "Export failed",
@@ -243,9 +243,9 @@ export const en = {
 } as const;
 
 export const zhCN: Record<keyof typeof en, string> = {
-  "sp.title": "GSC 洞察",
+  "sp.title": "搜索控制台",
   "sp.description":
-    "人们如何通过 Google 找到此网站：来自 Search Console 的点击、展示和排名。",
+    "查看哪些搜索为你的网站带来访客，以及你的页面在 Google 上的排名。",
   "sp.propertyChange": "{property}：更改 Search Console 资源",
   "sp.change": "更改",
   "sp.exportFailed": "导出失败",

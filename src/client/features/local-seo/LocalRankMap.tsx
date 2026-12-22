@@ -87,6 +87,7 @@ export default function LocalRankMap({
 
 type PinState = "ranked" | "pending" | "failed" | "preview";
 
+/* oxlint-disable react/preserve-manual-memoization -- localized pin icon memo keeps its element stable for keyboard focus */
 function RankPin({
   point,
   preview,

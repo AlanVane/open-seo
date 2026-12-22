@@ -1,20 +1,9 @@
-import type { CsvValue } from "@/client/lib/csv";
-import { fromUsd, type Money } from "@/client/lib/money";
-import { keywordResearchHeaders } from "@/client/features/keywords/state/keywordControllerActions";
-import type { KeywordIntent, SavedKeywordRow } from "@/types/keywords";
+import type { KeywordIntent } from "@/types/keywords";
 import type { GetSavedKeywordsInput } from "@/types/schemas/keywords";
 import { getClientLocale, getClientT } from "@/client/i18n/getClientT";
 
+export const COMPACT_WIDTH = 640;
 export const SAVED_KEYWORD_PAGE_SIZES = [50, 100, 250] as const;
-
-export function savedKeywordExportHeaders() {
-  const t = getClientT();
-  return [
-    ...keywordResearchHeaders(),
-    t("saved.colTags"),
-    t("saved.export.fetchedAt"),
-  ];
-}
 
 export function savedKeywordsToastMessage(
   key: "saved.deleted" | "saved.tagsUpdated" | "saved.statsUpdated",
@@ -25,22 +14,6 @@ export function savedKeywordsToastMessage(
     count,
     noun: t(count === 1 ? "saved.keywordOne" : "saved.keywordMany"),
   });
-}
-
-export function savedKeywordExportRow(
-  row: SavedKeywordRow,
-  money: Money,
-): CsvValue[] {
-  return [
-    row.keyword,
-    row.searchVolume ?? "",
-    row.cpc == null ? "" : fromUsd(row.cpc, money),
-    row.competition ?? "",
-    row.keywordDifficulty ?? "",
-    row.intent ?? "",
-    row.tags.map((tag) => tag.name).join(", "),
-    row.fetchedAt ?? "",
-  ];
 }
 
 type SavedKeywordSort = GetSavedKeywordsInput["sort"];

@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { AppBanner } from "@/client/layout/AppBanner";
 import { billingAccountQueryOptions } from "@/client/features/billing/billingAccountQuery";
 import {
@@ -11,7 +11,12 @@ import { useChatGptVisit } from "@/client/features/billing/useChatGptVisit";
 import { useCreditBalance } from "@/client/features/billing/useCreditBalance";
 import { captureClientEvent } from "@/client/lib/posthog";
 import { useCanManageBilling } from "@/client/features/team/organizationQueries";
-import { BILLING_ROUTE, SUBSCRIBE_ROUTE } from "@/shared/billing";
+import {
+  AGENT_LOW_CREDITS,
+  autumnSeoDataCreditsToUsd,
+  BILLING_ROUTE,
+  SUBSCRIBE_ROUTE,
+} from "@/shared/billing";
 import { useT } from "@/client/i18n/I18nProvider";
 
 // The banner's height when this browser last showed the app, so the slot can
@@ -103,6 +108,9 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
     isPausedByBudget,
   } = useCreditBalance();
   const canManageBilling = useCanManageBilling();
+  const onAgent = useLocation({
+    select: (location) => location.pathname === "/agent",
+  });
   const showsOutOfCredits = Boolean(accountQuery.data) && isOutOfCredits;
 
   useEffect(() => {
@@ -148,6 +156,18 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
     );
   }
 
+  const agentWarning =
+    onAgent &&
+    !isOutOfCredits &&
+    totalRemaining < autumnSeoDataCreditsToUsd(AGENT_LOW_CREDITS)
+      ? t("billing.agentLow")
+      : null;
+  if (agentWarning && autoReloadState === "on") {
+    return (
+      <AppBanner variant="warning">{t("billing.agentLowAutoReload")}</AppBanner>
+    );
+  }
+
   // Only the owner can change the plan or buy credits, so a link would lead
   // everyone else to a page where they can't act.
   if (!canManageBilling && (isOutOfCredits || isLowCredits)) {
@@ -157,7 +177,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
           ? autoReloadState === "card_failed"
             ? t("billing.orgCardDeclined")
             : t("billing.orgUsed")
-          : t("billing.orgLow")}{" "}
+          : (agentWarning ?? t("billing.orgLow"))}{" "}
         {t("billing.askOwner", {
           action:
             autoReloadState === "card_failed"
@@ -185,10 +205,11 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
           ? t("billing.freeCreditsUsed", {
               amount: FREE_PLAN_CREDITS_USD.toFixed(2),
             })
-          : t("billing.freeCreditsLeft", {
+          : (agentWarning ??
+            t("billing.freeCreditsLeft", {
               remaining: totalRemaining.toFixed(2),
               total: FREE_PLAN_CREDITS_USD.toFixed(2),
-            })}{" "}
+            }))}{" "}
         <Link
           to={SUBSCRIBE_ROUTE}
           search={{ upgrade: true }}
@@ -242,7 +263,7 @@ function PlanBanner({ chatGptVisit }: { chatGptVisit: boolean }) {
   if (isLowCredits) {
     return (
       <AppBanner variant="warning">
-        {t("billing.lowBannerBefore")} {creditsActionLink}{" "}
+        {agentWarning ?? t("billing.lowBannerBefore")} {creditsActionLink}{" "}
         {t("billing.lowBannerAfter")}
       </AppBanner>
     );

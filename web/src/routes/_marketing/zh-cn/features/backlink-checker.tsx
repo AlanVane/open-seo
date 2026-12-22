@@ -14,7 +14,7 @@ export const Route = createFileRoute(
       description: page.seoDescription ?? page.description,
       path: "/zh-cn/features/backlink-checker",
       titleSuffix: "OpenSEO",
-      imageAlt: page.imageAlt,
+      imageAlt: page.screenshotAlt,
       alternates: pageAlternates("/features/backlink-checker"),
     }),
   component: () => <FeaturePageTemplate page={page} locale="zh-cn" />,

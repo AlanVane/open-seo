@@ -1,18 +1,41 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { formatCentsForCsv } from "@/client/features/keywords/state/keywordControllerActions";
+import {
+  formatCentsForCsv,
+  keywordResearchHeaders,
+} from "@/client/features/keywords/state/keywordControllerActions";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { exportRows } from "@/client/lib/exportRows";
-import type { Money } from "@/client/lib/money";
+import type { CsvValue } from "@/client/lib/csv";
+import { fromUsd, type Money } from "@/client/lib/money";
 import { useMoney } from "@/client/lib/useMoney";
 import { exportSavedKeywords } from "@/serverFunctions/keywords";
 import type { SavedKeywordRow } from "@/types/keywords";
 import type { ExportSavedKeywordsInput } from "@/types/schemas/keywords";
-import {
-  savedKeywordExportHeaders,
-  savedKeywordExportRow,
-} from "./savedKeywordsUtils";
 import { useT } from "@/client/i18n/I18nProvider";
+import { getClientT } from "@/client/i18n/getClientT";
+
+function savedKeywordExportHeaders() {
+  const t = getClientT();
+  return [
+    ...keywordResearchHeaders(),
+    t("saved.colTags"),
+    t("saved.export.fetchedAt"),
+  ];
+}
+
+function savedKeywordExportRow(row: SavedKeywordRow, money: Money): CsvValue[] {
+  return [
+    row.keyword,
+    row.searchVolume ?? "",
+    row.cpc == null ? "" : fromUsd(row.cpc, money),
+    row.competition ?? "",
+    row.keywordDifficulty ?? "",
+    row.intent ?? "",
+    row.tags.map((tag) => tag.name).join(", "),
+    row.fetchedAt ?? "",
+  ];
+}
 
 export type SavedKeywordsExportFormat = "csv" | "excel" | "sheets";
 

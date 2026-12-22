@@ -29,9 +29,7 @@ export const featurePagesZh = {
       "免费关键词研究工具",
       "关键词研究",
     ],
-    imageAlt: "OpenSEO 关键词研究仪表盘",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/d77077d0-cdf4-4523-0c41-56a7b4861300/public",
+    screenshotAlt: "OpenSEO 关键词研究仪表盘",
     workflows: [
       {
         title: "从种子词扩展",
@@ -204,9 +202,7 @@ export const featurePagesZh = {
       "抓取你的网站，所有技术问题按严重程度排列：死链、被拦截的页面、缺失的标题，外加可选的 Lighthouse 检查。免费抓 50 页。",
     primaryKeyword: "SEO 审计工具",
     secondaryKeywords: ["SEO 站点审计", "免费 SEO 审计工具", "站点审计"],
-    imageAlt: "OpenSEO 站点审计报告",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/53149e87-0027-4fa8-5d13-bcaab60c7100/public",
+    screenshotAlt: "OpenSEO 站点审计报告",
     workflows: [
       {
         title: "运行一次站点抓取",
@@ -354,9 +350,7 @@ export const featurePagesZh = {
       "不止快速查外链：逐页翻看每条链接，看锚文本，过滤垃圾链接和丢失链接，任意域名都可导出清单。每月 $10。",
     primaryKeyword: "外链分析",
     secondaryKeywords: ["外链分析工具", "引用域名", "链接画像"],
-    imageAlt: "OpenSEO 外链报告",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/d97206ed-bd64-447c-2b9e-1b9f07c5ec00/public",
+    screenshotAlt: "OpenSEO 外链报告",
     workflows: [
       {
         title: "查任意域名、目录或页面",
@@ -515,9 +509,7 @@ export const featurePagesZh = {
       "竞争对手关键词分析工具",
       "网站流量查询",
     ],
-    imageAlt: "OpenSEO 域名概览",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/189e22b8-fdf8-46b4-198c-e912beef2300/public",
+    screenshotAlt: "OpenSEO 域名概览",
     workflows: [
       {
         title: "分析一个域名",
@@ -689,9 +681,7 @@ export const featurePagesZh = {
       "关键词排名查询",
       "Google 排名跟踪",
     ],
-    imageAlt: "OpenSEO 排名跟踪表格",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/4a0f8508-1527-46a8-c91c-086456f21c00/public",
+    screenshotAlt: "OpenSEO 排名跟踪表格",
     workflows: [
       {
         title: "添加要跟踪的域名",
@@ -854,9 +844,7 @@ export const featurePagesZh = {
       "保存关键词创意并附上搜索量和难度，按页面或主题打标签，把列表复用到内容计划、排名跟踪和 AI agent。",
     primaryKeyword: "关键词列表",
     secondaryKeywords: ["SEO 关键词列表", "关键词列表工具", "关键词规划"],
-    imageAlt: "OpenSEO 关键词列表",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/8938a529-b443-4d4f-9869-c972f3cef900/public",
+    screenshotAlt: "OpenSEO 关键词列表",
     workflows: [
       {
         title: "保存有潜力的关键词",
@@ -981,9 +969,7 @@ export const featurePagesZh = {
       "看 ChatGPT、Gemini 和 Google AI Overviews 在哪里提到你的品牌、引用哪些页面、换成哪些竞争对手出场。开源，每月 $10。",
     primaryKeyword: "AI 可见度工具",
     secondaryKeywords: ["AI 搜索品牌可见度", "AI 搜索可见度", "答案引擎优化"],
-    imageAlt: "OpenSEO AI 品牌可见度报告",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/cde3e4f8-079f-4890-cb17-371087107400/public",
+    screenshotAlt: "OpenSEO AI 品牌可见度报告",
     workflows: [
       {
         title: "研究提示词",
@@ -1102,9 +1088,7 @@ export const featurePagesZh = {
       "AI 搜索提示词",
       "答案引擎优化工具",
     ],
-    imageAlt: "OpenSEO 提示词探索",
-    imageSrc:
-      "https://imagedelivery.net/ysLOa6bzFaM49Jxok-TAlw/9f3d38f2-aa97-417c-ca74-ae378654d700/public",
+    screenshotAlt: "OpenSEO 提示词探索",
     workflows: [
       {
         title: "测试品类提示词",

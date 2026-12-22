@@ -6,7 +6,10 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { TOOL_COUNTRIES } from "@/lib/free-tools/countries";
+import {
+  DEFAULT_COUNTRY_CODE,
+  TOOL_COUNTRIES,
+} from "@/lib/free-tools/countries";
 import { toolFormCopy } from "@/lib/free-tools/copy";
 import { useTurnstile } from "@/lib/free-tools/turnstile";
 import { localizedCountryLabel } from "../../../../src/shared/keyword-locations";
@@ -48,8 +51,8 @@ export function CountrySelect({
   locale = "en",
 }: {
   id: string;
-  value: number;
-  onChange: (code: number) => void;
+  value?: number;
+  onChange?: (code: number) => void;
   disabled?: boolean;
   locale?: SiteLocale;
 }) {
@@ -58,16 +61,14 @@ export function CountrySelect({
       id={id}
       name="country"
       value={value}
+      defaultValue={value === undefined ? DEFAULT_COUNTRY_CODE : undefined}
       disabled={disabled}
-      onChange={(event) => onChange(Number(event.target.value))}
+      onChange={(event) => onChange?.(Number(event.target.value))}
       className={FIELD_CLASS}
     >
       {TOOL_COUNTRIES.map((country) => (
         <option key={country.code} value={country.code}>
-          {localizedCountryLabel(
-            country,
-            locale === "zh-cn" ? "zh-CN" : "en",
-          )}
+          {localizedCountryLabel(country, locale === "zh-cn" ? "zh-CN" : "en")}
         </option>
       ))}
     </select>
@@ -117,7 +118,9 @@ export function ToolForm({
   children,
 }: {
   onSubmit: (input: Record<string, unknown>, token: string) => Promise<void>;
-  input: Record<string, unknown>;
+  input:
+    | Record<string, unknown>
+    | ((fields: FormData) => Record<string, unknown>);
   status: ToolStatus;
   errorMessage: string;
   cacheDuration?: string;
@@ -127,7 +130,8 @@ export function ToolForm({
   children: ReactNode;
 }) {
   const t = toolFormCopy[locale];
-  const cacheText = cacheDuration ?? (locale === "zh-cn" ? "24 小时" : "24 hours");
+  const cacheText =
+    cacheDuration ?? (locale === "zh-cn" ? "24 小时" : "24 hours");
   const token = useRef("");
   const submitting = useRef(false);
   const [verification, setVerification] = useState<VerificationStatus>(
@@ -147,7 +151,7 @@ export function ToolForm({
     updateToken();
     widget.reset();
   };
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submitting.current || !token.current) return;
     if (widget.isExpired()) return retry();
@@ -155,7 +159,11 @@ export function ToolForm({
     updateToken();
     submitting.current = true;
     try {
-      await onSubmit(input, verifiedToken);
+      const body =
+        typeof input === "function"
+          ? input(new FormData(event.currentTarget))
+          : input;
+      await onSubmit(body, verifiedToken);
     } finally {
       submitting.current = false;
       updateToken();

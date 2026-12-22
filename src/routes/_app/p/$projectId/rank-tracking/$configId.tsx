@@ -136,6 +136,7 @@ function RankTrackingConfigRoute() {
         <TrackerFormDialog
           projectId={projectId}
           existingConfig={config}
+          existingKeywordCount={settingsKeywords}
           onClose={() => setSettingsKeywords(null)}
           onAddLocation={() => {
             const count = settingsKeywords;

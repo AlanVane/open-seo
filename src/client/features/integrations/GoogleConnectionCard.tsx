@@ -20,6 +20,7 @@ import {
 import {
   googleConnectionOptions,
   googleProviders,
+  refreshGoogleConnection,
   type GoogleConnection,
   type GoogleProvider,
 } from "@/client/features/integrations/googleProviders";
@@ -118,10 +119,7 @@ export function GoogleConnectionCard({
   }, [savedSelection, selection, picking, connected]);
 
   const afterChange = () => {
-    queryClient.removeQueries({ queryKey: accountsKey });
-    void queryClient.invalidateQueries({ queryKey: connectionKey });
-    for (const queryKey of config.dependentKeys(projectId))
-      void queryClient.invalidateQueries({ queryKey });
+    refreshGoogleConnection(queryClient, provider, projectId);
     setPicking(false);
   };
   const setPropertyMutation = useMutation({

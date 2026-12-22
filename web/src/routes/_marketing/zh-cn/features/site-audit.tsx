@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_marketing/zh-cn/features/site-audit")({
       description: page.seoDescription ?? page.description,
       path: "/zh-cn/features/site-audit",
       titleSuffix: "OpenSEO",
-      imageAlt: page.imageAlt,
+      imageAlt: page.screenshotAlt,
       alternates: pageAlternates("/features/site-audit"),
     }),
   component: () => <FeaturePageTemplate page={page} locale="zh-cn" />,

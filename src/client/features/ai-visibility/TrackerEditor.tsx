@@ -151,7 +151,7 @@ export function TrackerEditor({
         <p className="text-(--o-ink-2)">
           {t("aiVis.brandDetailsPrefix")}{" "}
           <Link
-            to="/p/$projectId/context"
+            to="/p/$projectId/settings/context"
             params={{ projectId }}
             className="o-ws-link"
           >

@@ -3,7 +3,7 @@ import {
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
 import type { Locale } from "@/shared/i18n";
-import { pagesToDepth } from "@/shared/rank-tracking";
+import { MAX_ORGANIC_DEPTH, pagesToDepth } from "@/shared/rank-tracking";
 import { domainField } from "@/types/schemas/domain";
 import { useId, type ReactNode } from "react";
 import type { MessageKey } from "@/shared/i18n/messages";
@@ -36,14 +36,16 @@ export function languageItems(locale: Locale) {
 }
 
 export function depthItems(t: ReturnType<typeof useT>) {
-  return Array.from({ length: 10 }, (_, i) => i + 1).map((pages) => ({
-    value: pagesToDepth(pages),
-    label: t("rank.form.depth", {
-      results: pages * 10,
-      pages,
-      noun: pages === 1 ? t("rank.form.page") : t("rank.form.pages"),
+  return Array.from({ length: MAX_ORGANIC_DEPTH / 10 }, (_, i) => i + 1).map(
+    (pages) => ({
+      value: pagesToDepth(pages),
+      label: t("rank.form.depth", {
+        results: pages * 10,
+        pages,
+        noun: pages === 1 ? t("rank.form.page") : t("rank.form.pages"),
+      }),
     }),
-  }));
+  );
 }
 
 export function validate(values: FormValues, t: ReturnType<typeof useT>) {

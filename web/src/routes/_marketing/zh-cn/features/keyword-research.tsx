@@ -14,7 +14,7 @@ export const Route = createFileRoute(
       description: page.seoDescription ?? page.description,
       path: "/zh-cn/features/keyword-research",
       titleSuffix: "OpenSEO",
-      imageAlt: page.imageAlt,
+      imageAlt: page.screenshotAlt,
       alternates: pageAlternates("/features/keyword-research"),
     }),
   component: () => <FeaturePageTemplate page={page} locale="zh-cn" />,

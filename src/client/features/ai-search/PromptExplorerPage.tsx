@@ -1,3 +1,5 @@
+import { Tool } from "@/client/navigation/items";
+import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { paidSearchOptions } from "@/client/lib/paidSearchOptions";
 import {
   useCallback,
@@ -15,11 +17,7 @@ import {
   SealCheckIcon,
   SparkleIcon,
 } from "@phosphor-icons/react";
-import {
-  PageFrame,
-  PageHead,
-  usePageShortcuts,
-} from "@/client/components/optic";
+import { PageFrame, usePageShortcuts } from "@/client/components/optic";
 import { SearchTabs } from "@/client/components/optic/SearchTabs";
 import { useHostedPlanGate } from "@/client/features/billing/HostedPlanGate";
 import { aiTrackerQueryOptions } from "@/client/features/ai-visibility/shared";
@@ -98,11 +96,6 @@ function promptTabLabel(input: SearchTabInput) {
     : input.prompt;
 }
 
-/**
- * Prompt Explorer in the Optic finish, a sibling of Keyword Research: the
- * title and open searches on one row, the search bar sticking under them, and
- * the answers below.
- */
 export function PromptExplorerPage(props: Props) {
   const t = useT();
   return (
@@ -289,10 +282,11 @@ function PromptExplorer({
   return (
     <PageFrame
       head={
-        hasActivePrompt ? (
-          <PageHead
-            title={t("aiPrompt.title")}
-            tabs={
+        <ToolPageHead
+          tool={Tool.AiVisibility}
+          description={t("aiPrompt.description")}
+          tabs={
+            hasActivePrompt && (
               <SearchTabs
                 projectId={projectId}
                 tabs={searchTabs.tabs}
@@ -301,8 +295,10 @@ function PromptExplorer({
                 onClose={searchTabs.closeTab}
                 onViewed={searchTabs.markTabViewed}
               />
-            }
-            actions={
+            )
+          }
+          actions={
+            hasActivePrompt && (
               <button
                 type="button"
                 className="o-btn o-btn-quiet o-sm"
@@ -314,14 +310,9 @@ function PromptExplorer({
                 <ClockCounterClockwiseIcon aria-hidden />
                 {t("aiPrompt.recentSearches")}
               </button>
-            }
-          />
-        ) : (
-          <PageHead
-            title={t("aiPrompt.title")}
-            description={t("aiPrompt.description")}
-          />
-        )
+            )
+          }
+        />
       }
       band={
         <PromptSearchBar

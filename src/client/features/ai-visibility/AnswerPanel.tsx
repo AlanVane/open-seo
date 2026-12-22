@@ -184,9 +184,11 @@ export function AnswerView({
                 )}`}
           </h3>
           <p>
-            {observation.error
-              ? getStandardErrorMessage(new Error(observation.error))
-              : t("aiRes.notAvailable")}{" "}
+            {observation.error === "UPSTREAM_UNAVAILABLE"
+              ? t("aiRes.upstreamUnavailable")
+              : observation.error
+                ? getStandardErrorMessage(new Error(observation.error))
+                : t("aiRes.notAvailable")}{" "}
             {t("aiRes.leftOut")}
           </p>
         </div>
