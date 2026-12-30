@@ -1,10 +1,9 @@
 import { useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { cssVars, fmtCompact, fmtInt } from "@/client/components/optic";
+import { cssVars, fmtCompact, fmtInt, Seg } from "@/client/components/optic";
 import type { BacklinksOverviewData } from "../backlinksPageTypes";
 import { useT } from "@/client/i18n/I18nProvider";
 import { getClientLocale } from "@/client/i18n/getClientT";
-import type { MessageKey } from "@/shared/i18n/messages";
 
 const monthFormats = new Map<
   string,
@@ -38,7 +37,7 @@ export const monthYearOf = (value: string) =>
   monthFormat("long").format(toDate(value));
 
 /** "Apr – Nov 2026" */
-export function monthRange(dates: string[]) {
+function monthRange(dates: string[]) {
   const first = dates[0];
   const last = dates.at(-1);
   if (!first || !last) return null;
@@ -123,16 +122,55 @@ function keyStep(
   place(Math.max(0, Math.min(count - 1, next)));
 }
 
-export type GrowthMetric = "referringDomains" | "backlinks" | "rank";
+type GrowthMetric = "referringDomains" | "backlinks" | "rank";
 
-const GROWTH_UNIT: Record<GrowthMetric, MessageKey> = {
-  referringDomains: "bl.referringDomains",
-  backlinks: "bl.backlinks",
-  rank: "bl.of100",
-};
+export function GrowthPanel({
+  trends,
+  linkLabel,
+}: {
+  trends: BacklinksOverviewData["trends"];
+  linkLabel?: string;
+}) {
+  const t = useT();
+  const [selected, setSelected] = useState<GrowthMetric>("referringDomains");
+  const labels = {
+    referringDomains: t("bl.referringDomains"),
+    backlinks: linkLabel ?? t("bl.backlinks"),
+    rank: t("bl.authority"),
+  };
+  const options = (["referringDomains", "backlinks", "rank"] as const)
+    .filter((key) => trends.some((row) => row[key] != null))
+    .map((value) => ({ value, label: labels[value] }));
+  const metric =
+    options.find((option) => option.value === selected)?.value ??
+    options[0]?.value ??
+    selected;
+  const available = trends.filter((row) => row[metric] != null);
+  const range = monthRange(available.map((row) => row.date));
+  return (
+    <div className="o-trend-wrap">
+      <div className="o-sub-head">
+        <h3 className="o-sub-title">
+          {t("bl.growth")}
+          {range ? <span className="o-hint">{range}</span> : null}
+        </h3>
+        {options.length > 1 ? (
+          <Seg
+            size="sm"
+            label={t("bl.growthOf")}
+            value={metric}
+            onChange={setSelected}
+            options={options}
+          />
+        ) : null}
+      </div>
+      <GrowthChart trends={available} metric={metric} label={labels[metric]} />
+    </div>
+  );
+}
 
 /** A total at the end of each month, as bars with the value over each. */
-export function GrowthChart({
+function GrowthChart({
   trends,
   metric,
   label,
@@ -169,12 +207,7 @@ export function GrowthChart({
       data-metric={metric}
       tabIndex={0}
       role="img"
-      aria-label={t("bl.growthAria", {
-        label,
-        from: monthYearOf(points[0].date),
-        to: last ? monthYearOf(last.date) : "",
-        value: fmtInt(last?.value),
-      })}
+      aria-label={`${t("bl.growthLabel", { metric: label })}, ${monthYearOf(points[0].date)} to ${last ? monthYearOf(last.date) : ""}. Now ${fmtInt(last?.value)}.`}
       onKeyDown={(event) => keyStep(event, active, points.length, place)}
       onBlur={clear}
       onMouseLeave={clear}
@@ -212,7 +245,9 @@ export function GrowthChart({
             </span>
             <span className="o-t-v">
               {fmtInt(point.value)}
-              <small>{t(GROWTH_UNIT[metric])}</small>
+              <small>
+                {metric === "rank" ? t("bl.of100") : label.toLowerCase()}
+              </small>
             </span>
             <span className="o-t-d">
               {change == null
@@ -239,15 +274,16 @@ export type ChangeGrain = "links" | "domains";
 
 /**
  * Won and lost each month on one shared scale: won above the line, lost
- * below it. The line sits where the two largest months meet, so no space is
- * spent on a side that never gets tall.
+ * below it. Leave room on both sides of the line, even in one-sided months.
  */
 export function NewLostChart({
   rows,
   grain,
+  linkUnit,
 }: {
   rows: BacklinksOverviewData["newLostTrends"];
   grain: ChangeGrain;
+  linkUnit: "links" | "pages";
 }) {
   const t = useT();
   const plotRef = useRef<HTMLDivElement>(null);
@@ -269,12 +305,18 @@ export function NewLostChart({
   }
   const maxWon = Math.max(0, ...points.map((p) => p.won));
   const maxLost = Math.max(0, ...points.map((p) => p.lost));
-  const total = Math.max(1, maxWon + maxLost);
-  // Keep a sliver on each side, so a side with no bars still reads as zero.
-  const wonShare = Math.min(0.9, Math.max(0.1, maxWon / total));
-  const noun = t(
-    grain === "links" ? "bl.noun.link.many" : "bl.noun.referringDomain.many",
-  );
+  // Reserve at least 10% of the plot on each side. Pad the smaller range
+  // to 1/9 of the larger so the bars and the baseline use the same scale.
+  const minRange = Math.max(1, maxWon, maxLost) / 9;
+  const wonRange = Math.max(maxWon, minRange);
+  const lostRange = Math.max(maxLost, minRange);
+  const wonShare = wonRange / (wonRange + lostRange);
+  const noun =
+    grain === "links"
+      ? linkUnit === "pages"
+        ? t("bl.noun.page.many")
+        : t("bl.noun.link.many")
+      : t("bl.noun.referringDomain.many");
   const point = active >= 0 ? points[active] : undefined;
 
   return (
@@ -303,16 +345,14 @@ export function NewLostChart({
               <i
                 data-bar
                 className="bl-won"
-                style={{ height: `${(p.won / total / wonShare) * 100}%` }}
+                style={{ height: `${(p.won / wonRange) * 100}%` }}
               />
             </span>
             <span className="bl-nl-down">
               <i
                 data-bar
                 className="bl-lost"
-                style={{
-                  height: `${(p.lost / total / (1 - wonShare)) * 100}%`,
-                }}
+                style={{ height: `${(p.lost / lostRange) * 100}%` }}
               />
             </span>
           </div>

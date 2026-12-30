@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { CountryFlag } from "@/client/components/CountryFlag";
 import { useMemo, useState } from "react";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -128,7 +129,8 @@ export function TrackerPage({
   const resultsData = resultsQuery.data;
   const allRows = useMemo(() => resultsData?.rows ?? [], [resultsData]);
   const run = resultsData?.run;
-  const canCheck = planStatus === "paid";
+  const readOnly = useReadOnly();
+  const canCheck = !readOnly && planStatus === "paid";
 
   const view = useKeywordRows({
     money,
@@ -242,13 +244,13 @@ export function TrackerPage({
         }
       >
         <RunNotice run={latestRun} />
-        {planStatus === "free" ? <FreePlanNotice /> : null}
-        <ScheduledChecksNotice
-          hasScheduledCheck={isScheduledRankTrackingInterval(
-            config.scheduleInterval,
-          )}
-          queued={queued ? 1 : 0}
-        />
+        {!readOnly && (
+          <TrackerNotices
+            config={config}
+            queued={queued}
+            free={planStatus === "free"}
+          />
+        )}
 
         {status === "error" ? (
           <section className="o-panel o-thick o-cast" role="alert">
@@ -390,4 +392,26 @@ function trendOptions(projectId: string, configId: string, device: Device) {
     queryFn: () =>
       getRankConfigTrend({ data: { projectId, configId, device, sinceDays } }),
   });
+}
+
+function TrackerNotices({
+  config,
+  queued,
+  free,
+}: {
+  config: RankTrackingConfig;
+  queued: boolean;
+  free: boolean;
+}) {
+  return (
+    <>
+      {free && <FreePlanNotice />}
+      <ScheduledChecksNotice
+        hasScheduledCheck={isScheduledRankTrackingInterval(
+          config.scheduleInterval,
+        )}
+        queued={queued ? 1 : 0}
+      />
+    </>
+  );
 }

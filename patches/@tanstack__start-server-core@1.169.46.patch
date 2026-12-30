@@ -1,0 +1,92 @@
+diff --git a/dist/esm/createStartHandler.js b/dist/esm/createStartHandler.js
+index 58053b7..3f5818e 100644
+--- a/dist/esm/createStartHandler.js
++++ b/dist/esm/createStartHandler.js
+@@ -35,12 +35,10 @@ async function loadEntries() {
+ 		pluginAdapters
+ 	};
+ }
+-function getEntries() {
+-	if (!cachedEntries) cachedEntries = loadEntries().then((entries) => {
+-		cachedEntries = entries;
+-		return entries;
+-	});
+-	return cachedEntries;
++async function getEntries() {
++	if (cachedEntries) return cachedEntries;
++	const entries = await loadEntries();
++	return cachedEntries ??= entries;
+ }
+ function hasCsrfMiddleware(middlewares) {
+ 	return middlewares.some((middleware) => csrfSymbol in middleware);
+diff --git a/dist/esm/finalManifest.js b/dist/esm/finalManifest.js
+index d9bcfbb..aff39fe 100644
+--- a/dist/esm/finalManifest.js
++++ b/dist/esm/finalManifest.js
+@@ -2,13 +2,11 @@ import { buildManifest, resolveTransformAssetsConfig, transformManifestAssets }
+ import { getStaticInlineCss, resolveInlineCssForRequest } from "./inlineCss.js";
+ // src/finalManifest.ts
+ function createCachedBaseManifestLoader(loadBaseManifest) {
+-	let baseManifestPromise;
+-	return () => {
+-		if (!baseManifestPromise) baseManifestPromise = loadBaseManifest().catch((error) => {
+-			baseManifestPromise = void 0;
+-			throw error;
+-		});
+-		return baseManifestPromise;
++	let baseManifest;
++	return async () => {
++		if (baseManifest) return baseManifest;
++		const manifest = await loadBaseManifest();
++		return baseManifest ??= manifest;
+ 	};
+ }
+ function createFinalManifestTransformResolver(transformAssets, opts) {
+@@ -86,21 +84,11 @@ function createFinalManifestResolver(opts) {
+ function getFinalManifestCacheKey(inlineCss) {
+ 	return inlineCss ? "inline-css" : "linked-css";
+ }
+-function cacheFinalManifestPromise(finalManifestCache, cacheKey, promise) {
+-	const cachedPromise = promise.then((manifest) => {
+-		if (finalManifestCache.get(cacheKey) === cachedPromise) finalManifestCache.set(cacheKey, manifest);
+-		return manifest;
+-	}, (error) => {
+-		if (finalManifestCache.get(cacheKey) === cachedPromise) finalManifestCache.delete(cacheKey);
+-		throw error;
+-	});
+-	finalManifestCache.set(cacheKey, cachedPromise);
+-	return cachedPromise;
+-}
+-function getOrCreateCachedFinalManifest(finalManifestCache, cacheKey, computeFinalManifest) {
+-	const cached = finalManifestCache.get(cacheKey);
+-	if (cached) return cached;
+-	return cacheFinalManifestPromise(finalManifestCache, cacheKey, Promise.resolve().then(computeFinalManifest));
++async function getOrCreateCachedFinalManifest(finalManifestCache, cacheKey, computeFinalManifest) {
++	if (finalManifestCache.has(cacheKey)) return finalManifestCache.get(cacheKey);
++	const manifest = await computeFinalManifest();
++	if (!finalManifestCache.has(cacheKey)) finalManifestCache.set(cacheKey, manifest);
++	return finalManifestCache.get(cacheKey);
+ }
+ async function buildFinalManifest(opts) {
+ 	return opts.transformFn ? await transformManifestAssets(opts.base, opts.transformFn, { inlineCss: opts.inlineCss }) : buildManifest(opts.base, { inlineCss: opts.inlineCss });
+@@ -119,14 +107,17 @@ async function resolveFinalManifest(opts) {
+ function warmupFinalManifest(opts) {
+ 	if (!opts.enabled || opts.handlerDefaultInlineCss === void 0 || !opts.cache) return;
+ 	const inlineCss = opts.handlerDefaultInlineCss;
+-	const warmupPromise = cacheFinalManifestPromise(opts.finalManifestCache, getFinalManifestCacheKey(inlineCss), Promise.resolve().then(async () => {
++	const cacheKey = getFinalManifestCacheKey(inlineCss);
++	const warmupPromise = Promise.resolve().then(async () => {
+ 		const [base, transformFn] = await Promise.all([opts.getBaseManifest(), opts.getTransformFn()]);
+-		return buildFinalManifest({
++		const manifest = await buildFinalManifest({
+ 			base,
+ 			transformFn,
+ 			inlineCss
+ 		});
+-	}));
++		if (!opts.finalManifestCache.has(cacheKey)) opts.finalManifestCache.set(cacheKey, manifest);
++		return manifest;
++	});
+ 	if (opts.onError) warmupPromise.catch(opts.onError);
+ 	return warmupPromise;
+ }

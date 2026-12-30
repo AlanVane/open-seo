@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { localTrackersQueryOptions } from "./queries";
@@ -26,7 +27,7 @@ import {
   type listLocalTrackers,
 } from "@/serverFunctions/local-seo";
 import { formatNextCheck } from "@/client/features/rank-tracking/scheduleTime";
-import { localAreaLabel } from "@/shared/local-seo";
+import { localAreaLabel, localGridLocation } from "@/shared/local-seo";
 import { LOCAL_AREAS, localAreaOf } from "./localAreas";
 import {
   LocalListSkipNotices,
@@ -55,6 +56,7 @@ export function LocalTrackerList({
   onAdd: () => void;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const query = useQuery(localTrackersQueryOptions(projectId));
   const [deleteTarget, setDeleteTarget] = useState<Tracker | null>(null);
   const firstVisit = query.isSuccess && query.data.length === 0;
@@ -76,7 +78,7 @@ export function LocalTrackerList({
           tool={Tool.RankTracking}
           description={t("ls.description")}
           actions={
-            firstVisit ? null : (
+            readOnly || firstVisit ? null : (
               <button
                 type="button"
                 className="o-btn o-btn-primary"
@@ -90,10 +92,25 @@ export function LocalTrackerList({
         />
       }
     >
-      <ScheduledLocalChecksPausedNotice hasScheduledCheck={hasScheduledCheck} />
-      <LocalListSkipNotices creditSkips={creditSkips} planSkips={planSkips} />
+      {!readOnly && (
+        <>
+          <ScheduledLocalChecksPausedNotice
+            hasScheduledCheck={hasScheduledCheck}
+          />
+          <LocalListSkipNotices
+            creditSkips={creditSkips}
+            planSkips={planSkips}
+          />
+        </>
+      )}
       {firstVisit ? (
-        <StartPanel onAdd={onAdd} />
+        readOnly ? (
+          <section className="o-panel o-thick o-cast">
+            <SectionMessage size="page" title="No tracked businesses yet" />
+          </section>
+        ) : (
+          <StartPanel onAdd={onAdd} />
+        )
       ) : (
         <section
           key={query.isPending ? "loading" : "loaded"}
@@ -137,7 +154,9 @@ export function LocalTrackerList({
                   key={tracker.id}
                   projectId={projectId}
                   tracker={tracker}
-                  onDelete={() => setDeleteTarget(tracker)}
+                  onDelete={
+                    readOnly ? undefined : () => setDeleteTarget(tracker)
+                  }
                 />
               ))}
             </ul>
@@ -162,11 +181,23 @@ function TrackerRow({
 }: {
   projectId: string;
   tracker: Tracker;
-  onDelete: () => void;
+  onDelete?: () => void;
 }) {
   const t = useT();
   const unit = useDistanceUnit();
   const area = localAreaOf(tracker);
+  const location = localGridLocation(tracker);
+  const coverage = localAreaLabel(tracker, unit);
+  const center = `${tracker.latitude}, ${tracker.longitude}`;
+  const identity = [
+    tracker.title,
+    tracker.gridName,
+    tracker.gridCity,
+    center,
+    coverage,
+  ]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <li className="o-ls-biz">
       <Link
@@ -174,7 +205,7 @@ function TrackerRow({
         params={{ projectId, trackerId: tracker.id }}
         search={{}}
         className="o-ls-biz-link"
-        aria-label={t("ls.openAria", { name: tracker.title })}
+        aria-label={t("ls.openAria", { name: identity })}
       >
         <span className="o-ls-biz-art">
           <GridGlyph size={tracker.gridSize} />
@@ -183,9 +214,18 @@ function TrackerRow({
           <b title={tracker.title}>{tracker.title}</b>
           <small>{tracker.address ?? t("ls.noAddress")}</small>
         </span>
+        <span className="o-ls-biz-main o-ls-biz-location">
+          <b>
+            <MapPinIcon aria-hidden />
+            {tracker.gridName ?? location}
+          </b>
+          {tracker.gridName || tracker.gridCity ? (
+            <small>{tracker.gridName ? location : center}</small>
+          ) : null}
+        </span>
         <span className="o-ls-biz-area">
           {area ? <b>{t(LOCAL_AREAS[area].nameKey)}</b> : null}
-          <small>{localAreaLabel(tracker, unit)}</small>
+          <small>{coverage}</small>
         </span>
         <span className="o-ls-biz-sched">
           {tracker.lastSkipReason ? (
@@ -224,15 +264,17 @@ function TrackerRow({
         <span aria-hidden />
         <CaretRightIcon className="o-ls-chev" aria-hidden />
       </Link>
-      <button
-        type="button"
-        className="o-btn o-btn-quiet o-sm o-icon-btn o-ls-biz-del"
-        aria-label={t("ls.deleteAria", { name: tracker.title })}
-        title={t("ls.deleteBusiness")}
-        onClick={onDelete}
-      >
-        <TrashIcon aria-hidden />
-      </button>
+      {onDelete && (
+        <button
+          type="button"
+          className="o-btn o-btn-quiet o-sm o-icon-btn o-ls-biz-del"
+          aria-label={t("ls.deleteAria", { name: identity })}
+          title="Delete grid"
+          onClick={onDelete}
+        >
+          <TrashIcon aria-hidden />
+        </button>
+      )}
     </li>
   );
 }
@@ -307,14 +349,16 @@ function DeleteDialog({
   tracker: Tracker;
   onClose: () => void;
 }) {
-  const t = useT();
   const queryClient = useQueryClient();
+  const unit = useDistanceUnit();
   const remove = useMutation({
     mutationFn: () =>
       deleteLocalTracker({ data: { projectId, trackerId: tracker.id } }),
     onSuccess: async ({ deleted }) => {
       if (!deleted) {
-        toast.error(t("ls.deleteWait"));
+        toast.error(
+          "Wait for the current check to finish, then delete this grid.",
+        );
         return;
       }
       // Drop the detail entry too, or a later visit to that URL renders the
@@ -326,18 +370,26 @@ function DeleteDialog({
         queryKey: ["localSeo", projectId, "trackers"],
       });
       onClose();
-      toast.success(t("ls.deleted"));
+      toast.success("Grid deleted");
     },
   });
   return (
     <ConfirmAction
-      title={t("ls.deleteTitle", { name: tracker.title })}
-      confirmLabel={t("ls.deleteBusiness")}
+      title={`Delete ${tracker.gridName ? `“${tracker.gridName}”` : "this grid"} for ${tracker.title}?`}
+      confirmLabel="Delete grid"
       pending={remove.isPending}
       onClose={onClose}
       onConfirm={() => remove.mutate()}
     >
-      {t("ls.deleteBody")}
+      <p>
+        <b>{localGridLocation(tracker)}</b> · {localAreaLabel(tracker, unit)}
+      </p>
+      {tracker.gridCity && (
+        <p>
+          Google Maps · {tracker.latitude}, {tracker.longitude}
+        </p>
+      )}
+      <p>This permanently deletes the grid’s keywords and ranking history.</p>
     </ConfirmAction>
   );
 }

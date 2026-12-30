@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import type { ComponentProps } from "react";
 import { CopyButton } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -11,6 +12,7 @@ export function CopyPromptButton({
   "variant" | "className" | "title" | "ariaLabel"
 >) {
   const t = useT();
+  if (useReadOnly()) return null;
   return (
     <CopyButton
       value={build}

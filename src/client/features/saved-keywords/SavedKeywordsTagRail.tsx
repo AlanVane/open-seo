@@ -21,7 +21,7 @@ export function SavedKeywordsTagRail({
   /** Every saved keyword in the project. */
   total: number | null;
   onChange: (tagIds: string[]) => void;
-  onManage: () => void;
+  onManage?: () => void;
 }) {
   const t = useT();
   const toggle = (tagId: string) =>
@@ -62,14 +62,16 @@ export function SavedKeywordsTagRail({
           </button>
         ))}
       </div>
-      <button
-        type="button"
-        className="o-btn o-btn-quiet o-sm o-sk-manage"
-        onClick={onManage}
-      >
-        <SlidersHorizontalIcon aria-hidden />
-        <span className="o-t">{t("saved.manageTags")}</span>
-      </button>
+      {onManage && (
+        <button
+          type="button"
+          className="o-btn o-btn-quiet o-sm o-sk-manage"
+          onClick={onManage}
+        >
+          <SlidersHorizontalIcon aria-hidden />
+          <span className="o-t">{t("saved.manageTags")}</span>
+        </button>
+      )}
     </div>
   );
 }

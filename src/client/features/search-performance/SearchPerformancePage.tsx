@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
@@ -56,6 +57,8 @@ function PropertyLink({
   title: string | null;
 }) {
   const t = useT();
+  if (useReadOnly())
+    return <span className="sp-property-name">{propertyLabel(property)}</span>;
   return (
     <Link
       className="o-btn o-btn-quiet o-sm sp-property"

@@ -6,6 +6,7 @@ import {
   SkeletonRows,
 } from "@/client/components/optic";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
+import { PaidSearchActions } from "@/client/features/billing/PaidSearchActions";
 import {
   getErrorCode,
   getStandardErrorMessage,
@@ -18,7 +19,9 @@ import {
   getAiVisibilityResults,
   listAiResearchKeywords,
 } from "@/serverFunctions/ai-visibility";
+import { isHostedClientAuthMode } from "@/lib/auth-mode";
 import {
+  aiCheckDuration,
   type AiCostEstimate,
   type AiRun,
   type AiTrackerState,
@@ -222,11 +225,13 @@ export function AiLoadFailed({
   title,
   error,
   retry,
+  retryAfterTopUp,
   retrying = false,
 }: {
   title: string;
   error: unknown;
   retry: () => void;
+  retryAfterTopUp?: boolean;
   retrying?: boolean;
 }) {
   const t = useT();
@@ -238,7 +243,11 @@ export function AiLoadFailed({
         </span>
         <h3>{t("aiVis.outOfCredits")}</h3>
         <div className="o-actions">
-          <GetCreditsButton />
+          <PaidSearchActions
+            outOfCredits
+            onRetry={retryAfterTopUp ? retry : undefined}
+            retrying={retrying}
+          />
         </div>
       </div>
     );
@@ -326,9 +335,11 @@ export function ScheduledCheckCost({
       </p>
       {startWeekly && estimate.baselineCostUsd != null && (
         <p>
-          {t("aiVis.scheduledCostStart", {
-            cost: aiMoney(estimate.baselineCostUsd),
-          })}
+          Starting weekly tracking also runs a first check now for{" "}
+          <strong>{aiMoney(estimate.baselineCostUsd)}</strong>
+          {isHostedClientAuthMode() &&
+            `, usually ready in ${aiCheckDuration(estimate.observations)}`}
+          .
         </p>
       )}
     </div>

@@ -9,9 +9,7 @@ import { SearchTabs } from "@/client/components/optic/SearchTabs";
 import type { SearchTab } from "@/client/features/search-tabs/types";
 import type { BacklinksSearchHistoryItem } from "@/client/hooks/useBacklinksSearchHistory";
 import type { ResearchScope } from "@/shared/researchScope";
-import type { BacklinksOverviewData } from "../backlinksPageTypes";
 import { LookupBar } from "./LookupBar";
-import { OverviewPanel } from "./OverviewPanel";
 import { StartPanels } from "./StartPanels";
 import { LoadingOverview, LookupError } from "./States";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -30,9 +28,11 @@ export function BacklinksLayout({
   onSearch,
   tabs,
   onShowRecent,
+  headActions,
   start,
   overview,
   preview,
+  moz,
   results,
 }: {
   projectId: string;
@@ -47,6 +47,8 @@ export function BacklinksLayout({
     markTabViewed: (tabId: string, when?: number) => void;
   };
   onShowRecent: () => void;
+  /** Shown in the page head, before and after a lookup. */
+  headActions?: ReactNode;
   start: {
     history: BacklinksSearchHistoryItem[];
     historyLoaded: boolean;
@@ -54,14 +56,15 @@ export function BacklinksLayout({
   };
   overview: {
     pending: boolean;
-    data: BacklinksOverviewData | undefined;
+    /** The site at a glance, once the overview is in; null until then. */
+    panel: ReactNode;
     error: unknown;
     errorMessage: string | null;
     onRetry: () => void;
     retrying: boolean;
-    onShowBroken: () => void;
   };
-  preview: ReactNode;
+  preview?: ReactNode;
+  moz?: boolean;
   results: ReactNode;
 }) {
   const t = useT();
@@ -88,6 +91,7 @@ export function BacklinksLayout({
               title={t("bl.title")}
               tabs={
                 <SearchTabs
+                  backlinksProvider={moz ? "moz" : "dataforseo"}
                   projectId={projectId}
                   tabs={tabs.tabs}
                   activeTabId={tabs.activeTabId}
@@ -97,22 +101,30 @@ export function BacklinksLayout({
                 />
               }
               actions={
-                <button
-                  type="button"
-                  className="o-btn o-btn-quiet o-sm"
-                  onClick={onShowRecent}
-                >
-                  <ClockCounterClockwiseIcon aria-hidden />
-                  {t("bl.recentLookups")}
-                </button>
+                <>
+                  {headActions}
+                  <button
+                    type="button"
+                    className="o-btn o-btn-quiet o-sm"
+                    onClick={onShowRecent}
+                  >
+                    <ClockCounterClockwiseIcon aria-hidden />
+                    {t("bl.recentLookups")}
+                  </button>
+                </>
               }
             />
           ) : (
-            <PageHead title={t("bl.title")} description={t("bl.description")} />
+            <PageHead
+              title={t("bl.title")}
+              description={t("bl.description")}
+              actions={headActions}
+            />
           )
         }
         band={
           <LookupBar
+            moz={moz}
             initialValues={searchValues}
             onSubmit={onSearch}
             inputRef={inputRef}
@@ -133,12 +145,13 @@ export function BacklinksLayout({
               target={target}
               scope={searchValues.scope}
               preview={preview}
+              pageHistory={!!moz}
             />
-            {results}
+            {preview ? results : null}
           </>
         ) : (
           <>
-            {overview.errorMessage || !overview.data ? (
+            {overview.errorMessage || !overview.panel ? (
               <LookupError
                 error={overview.error}
                 message={overview.errorMessage ?? t("bl.tryAgainMoment")}
@@ -146,15 +159,7 @@ export function BacklinksLayout({
                 retrying={overview.retrying}
               />
             ) : null}
-            {overview.data ? (
-              <OverviewPanel
-                data={overview.data}
-                onLookUpSite={(site, scope) =>
-                  onSearch({ target: site, scope })
-                }
-                onShowBroken={overview.onShowBroken}
-              />
-            ) : null}
+            {overview.panel}
             {results}
           </>
         )}

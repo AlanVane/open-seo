@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import * as React from "react";
 import {
   useMutation,
@@ -7,9 +8,10 @@ import {
 } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { ArrowClockwiseIcon } from "@phosphor-icons/react";
-import { Btn, ConfirmAction, Panel } from "@/client/components/optic";
+import { Btn, Panel, SectionMessage } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
 import { GoogleConnectedState } from "@/client/features/integrations/GoogleConnectedState";
+import { GoogleDisconnectConfirm } from "@/client/features/integrations/GoogleDisconnectConfirm";
 import { GoogleLinkErrorAlert } from "@/client/features/integrations/GoogleLinkErrorAlert";
 import { GoogleOAuthSetupWarning } from "@/client/features/integrations/GoogleOAuthSetupWarning";
 import { GoogleProjectEmptyState } from "@/client/features/integrations/GoogleProjectEmptyState";
@@ -32,7 +34,24 @@ import { cn } from "cn";
  * Connects one project to Search Console or Google Analytics: link a Google
  * account, pick a property, change it, or disconnect.
  */
-export function GoogleConnectionCard({
+export function GoogleConnectionCard(
+  props: React.ComponentProps<typeof ConnectionControls>,
+) {
+  if (useReadOnly()) {
+    return (
+      <Panel>
+        <SectionMessage
+          title={`${googleProviders[props.provider].name} isn’t connected`}
+        >
+          Reports will appear here once an admin connects this project.
+        </SectionMessage>
+      </Panel>
+    );
+  }
+  return <ConnectionControls {...props} />;
+}
+
+function ConnectionControls({
   provider,
   projectId,
   onDismiss,
@@ -257,7 +276,7 @@ export function GoogleConnectionCard({
                 >
                   {t("common.cancel")}
                 </Btn>
-                {connected ? null : dismissButton}
+                {connected || bare ? null : dismissButton}
               </>
             }
             onRetry={() => void accountsQuery.refetch()}
@@ -287,17 +306,15 @@ export function GoogleConnectionCard({
       ) : null}
     </div>
   );
-  const confirm = confirmingDisconnect ? (
-    <ConfirmAction
-      title={t("int.disconnectTitle", { provider: config.name })}
-      confirmLabel={t("int.disconnect")}
+  const confirm = (
+    <GoogleDisconnectConfirm
+      open={confirmingDisconnect}
+      name={config.name}
       pending={disconnectMutation.isPending}
       onClose={() => setConfirmingDisconnect(false)}
       onConfirm={() => disconnectMutation.mutate()}
-    >
-      {t("int.disconnectBody", { provider: config.name })}
-    </ConfirmAction>
-  ) : null;
+    />
+  );
   if (bare)
     return (
       <div className="o-ws-gcard o-ws-gcard-bare">

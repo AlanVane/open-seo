@@ -1,12 +1,5 @@
 import { useMemo, type ReactNode } from "react";
-import { exportRows } from "@/client/lib/exportRows";
-import {
-  copyLines,
-  ExportMenu,
-  fmtInt,
-  Seg,
-  type GridSort,
-} from "@/client/components/optic";
+import type { GridSort } from "@/client/components/optic";
 import type { BacklinksTab } from "@/types/schemas/backlinks";
 import type { ResearchScope } from "@/shared/researchScope";
 import {
@@ -19,7 +12,7 @@ import {
   type TopPagesFilterValues,
 } from "../backlinksFilterTypes";
 import type { BacklinksTabRows } from "../backlinksPageTypes";
-import { buildBacklinksTabExport, buildBacklinksTabFilename } from "../export";
+import { buildBacklinksTabExport } from "../export";
 import type { BacklinksDomainExpansion } from "../useBacklinksDomainExpansion";
 import type { BacklinksFiltersState } from "../useBacklinksFilters";
 import { DomainsTable } from "./DomainsTable";
@@ -27,16 +20,10 @@ import { FilterControls } from "./FilterControls";
 import { DOMAIN_GROUPS, LINK_GROUPS, PAGE_GROUPS } from "./filterGroups";
 import { LinksTable } from "./LinksTable";
 import { PagesTable } from "./PagesTable";
-import { plural, rowNoun } from "./shared";
+import { rowNoun } from "./shared";
 import { ResultsBody, ResultsFooter, type ResultsStatus } from "./ResultsBody";
 import { useT } from "@/client/i18n/I18nProvider";
-import type { MessageKey } from "@/shared/i18n/messages";
-
-const VIEW_LABEL: Record<BacklinksTab, MessageKey> = {
-  backlinks: "bl.links",
-  domains: "bl.referringDomains",
-  pages: "bl.topPages",
-};
+import { ResultsHeader } from "./ResultsHeader";
 
 /**
  * Who links here, at three grains: links, referring domains, and the site's
@@ -116,75 +103,18 @@ export function ResultsPanel({
   );
 
   const head = ({ button, chips }: { button: ReactNode; chips: ReactNode }) => (
-    <>
-      <header className="o-res-head bl-res-head">
-        <h2 className="o-sr" id="bl-res-title">
-          {t(VIEW_LABEL[tab])}
-        </h2>
-        <div className="bl-head-main">
-          <Seg
-            label={t("bl.show")}
-            value={tab}
-            onChange={onTabChange}
-            options={views.map((view) => ({
-              value: view,
-              label: t(VIEW_LABEL[view]),
-            }))}
-          />
-          <span className="bl-head-sep" aria-hidden />
-          {button}
-        </div>
-        <div className="bl-head-tools">
-          {tab === "backlinks" ? (
-            <Seg
-              size="sm"
-              label={t("bl.linksPerDomain")}
-              value={allLinks ? "all" : "one"}
-              onChange={(value) => onAllLinksChange(value === "all")}
-              options={[
-                { value: "one", label: t("bl.onePerDomain") },
-                { value: "all", label: t("bl.allLinks") },
-              ]}
-            />
-          ) : null}
-          <ExportMenu
-            disabled={shown === 0}
-            label={t("bl.exportPage", {
-              count: fmtInt(shown),
-              noun: plural(shown, noun),
-            })}
-            onExport={(format) =>
-              void exportRows({
-                format,
-                feature: `backlinks_${tab}`,
-                ...exportTable,
-                filename: buildBacklinksTabFilename(tab, exportTarget),
-              })
-            }
-            onCopy={() =>
-              void copyLines(
-                exportTable.rows
-                  .map((row) => row[0])
-                  .filter(
-                    (value): value is string => typeof value === "string",
-                  ),
-                tab === "pages"
-                  ? {
-                      one: t("bl.noun.url.one"),
-                      many: t("bl.noun.url.many"),
-                    }
-                  : {
-                      one: t("bl.noun.referringDomain.one"),
-                      many: t("bl.noun.referringDomain.many"),
-                    },
-              )
-            }
-            copyLabel={t(tab === "pages" ? "bl.copyUrls" : "bl.copyDomains")}
-          />
-        </div>
-      </header>
-      {chips ? <div className="o-filters bl-chips">{chips}</div> : null}
-    </>
+    <ResultsHeader
+      tab={tab}
+      views={views}
+      onTabChange={onTabChange}
+      button={button}
+      chips={chips}
+      allLinks={allLinks}
+      onAllLinksChange={onAllLinksChange}
+      exportTarget={exportTarget}
+      shown={shown}
+      getExportTable={() => exportTable}
+    />
   );
 
   return (

@@ -1,15 +1,11 @@
-/* eslint-disable max-lines -- tracker state, dialogs and run actions share one page component */
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ChatCenteredTextIcon,
-  PlusIcon,
-  SlidersHorizontalIcon,
-} from "@phosphor-icons/react";
+import { SlidersHorizontalIcon } from "@phosphor-icons/react";
 import { toast } from "sonner";
-import { PageFrame, Panel, SectionMessage } from "@/client/components/optic";
+import { PageFrame, Panel } from "@/client/components/optic";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import {
   saveAiVisibilityTracker,
@@ -36,7 +32,8 @@ import { TrackingOverview } from "./TrackingOverview";
 import { VisibilityExport } from "./VisibilityExport";
 import {
   DESCRIPTION_KEY,
-  engineList,
+  TrackingStart,
+  NoAnswers,
   RunNotices,
   RunNowAction,
   StatusLine,
@@ -114,6 +111,7 @@ function PromptTrackingContent({
   defaultMarket: ProjectMarket;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const queryClient = useQueryClient();
   const [editorMode, setEditorMode] = useState<TrackerEditorMode | null>(null);
   const [managingTracking, setManagingTracking] = useState(false);
@@ -128,6 +126,8 @@ function PromptTrackingContent({
       : state.recentRuns[0]) ?? null;
   const progress = useAiRunProgress(projectId, currentRun);
   const results = useQuery(aiRunResultsQueryOptions(projectId, currentRun?.id));
+  const metricsRunId = state.previousMetricsRunId ?? currentRun?.id;
+  const metrics = useQuery(aiRunResultsQueryOptions(projectId, metricsRunId));
   const tracker = state.tracker;
   const ownBrand = state.brands.find((brand) => brand.own);
   const activePrompts = state.prompts.filter(
@@ -168,8 +168,16 @@ function PromptTrackingContent({
   // change, so the dialog opens on the current price.
   const engines = state.engines.join();
   useEffect(() => {
-    if (tracker) prefetchRunNowCost(queryClient, projectId, tracker);
-  }, [queryClient, projectId, tracker, activePrompts.length, engines]);
+    if (!readOnly && tracker)
+      prefetchRunNowCost(queryClient, projectId, tracker);
+  }, [
+    readOnly,
+    queryClient,
+    projectId,
+    tracker,
+    activePrompts.length,
+    engines,
+  ]);
   const schedule = tracker && (
     <TrackingScheduleSummary
       tracker={tracker}
@@ -187,9 +195,10 @@ function PromptTrackingContent({
       }}
     />
   );
-  const share = results.isLoading
+
+  const share = metrics.isLoading
     ? undefined
-    : shareOfVoice(results.data, state);
+    : shareOfVoice(metrics.data, state);
   const views = (
     <ViewSwitch
       projectId={projectId}
@@ -215,7 +224,7 @@ function PromptTrackingContent({
               )
             }
             actions={
-              state.configured ? (
+              !readOnly && state.configured ? (
                 <>
                   <button
                     type="button"
@@ -239,24 +248,9 @@ function PromptTrackingContent({
         }
       >
         {!state.configured ? (
-          <Panel>
-            <SectionMessage
-              icon={ChatCenteredTextIcon}
-              title={t("aiVis.addQuestions")}
-              actions={
-                <button
-                  type="button"
-                  className="o-btn o-btn-primary"
-                  onClick={() => setEditorMode(TrackerEditorMode.Prompts)}
-                >
-                  <PlusIcon aria-hidden />
-                  {t("aiVis.addPrompts")}
-                </button>
-              }
-            >
-              {t("aiVis.weRunSchedule")}
-            </SectionMessage>
-          </Panel>
+          <TrackingStart
+            onAdd={() => setEditorMode(TrackerEditorMode.Prompts)}
+          />
         ) : (
           <>
             <RunNotices
@@ -265,18 +259,7 @@ function PromptTrackingContent({
               skipReason={busy ? null : (tracker?.lastSkipReason ?? null)}
             />
             {!liveRun && !tracker?.lastSkipReason && (
-              <Panel>
-                <SectionMessage
-                  icon={ChatCenteredTextIcon}
-                  title={t("aiVis.noAnswersTitle")}
-                >
-                  {t("aiVis.noAnswersBody", {
-                    engines: engineList(state),
-                    count: activePrompts.length,
-                    prompts: t("aiVis.tab.prompts"),
-                  })}
-                </SectionMessage>
-              </Panel>
+              <NoAnswers state={state} count={activePrompts.length} />
             )}
             {liveRun && (
               <TrackingOverview
@@ -300,6 +283,7 @@ function PromptTrackingContent({
                 state={state}
                 currentRun={currentRun}
                 results={results}
+                metrics={metrics}
                 collecting={busy}
                 views={views}
                 onSetup={() => setEditorMode(TrackerEditorMode.Prompts)}
@@ -313,21 +297,21 @@ function PromptTrackingContent({
               <CompetitorsView
                 projectId={projectId}
                 state={state}
-                runId={currentRun?.id}
-                rows={results.data}
-                loading={results.isLoading}
-                error={results.error}
-                retry={() => void results.refetch()}
+                runId={metricsRunId}
+                rows={metrics.data}
+                loading={metrics.isLoading}
+                error={metrics.error}
+                retry={() => void metrics.refetch()}
                 collecting={busy}
                 views={views}
               />
             )}
             {tab === "citations" && (
               <CitationsView
-                key={currentRun?.id ?? "new"}
+                key={metricsRunId ?? "new"}
                 projectId={projectId}
                 state={state}
-                runId={currentRun?.id}
+                runId={metricsRunId}
                 collecting={busy}
                 views={views}
               />

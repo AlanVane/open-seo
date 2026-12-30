@@ -5,7 +5,7 @@ import { PlusIcon, SparkleIcon } from "@phosphor-icons/react";
 import { generateAiVisibilityPrompts } from "@/serverFunctions/ai-visibility";
 import { AiQueryError } from "./shared";
 import { toast } from "sonner";
-import { Btn } from "@/client/components/optic";
+import { Btn, Switch } from "@/client/components/optic";
 import { Field, FieldLabel } from "@/client/components/ui/field";
 import { Input } from "@/client/components/ui/input";
 import type { AiTrackerState } from "@/shared/ai-visibility";
@@ -15,6 +15,32 @@ import {
 } from "./TrackerTrackingFields";
 import { TopicField } from "./TopicField";
 import { useT } from "@/client/i18n/I18nProvider";
+
+export function ExcludeFromMetrics({
+  checked,
+  onChange,
+}: {
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const id = useId();
+  return (
+    <div className="flex items-center justify-between gap-4">
+      <div>
+        <FieldLabel htmlFor={id}>Exclude from metrics</FieldLabel>
+        <p className="mt-1 text-xs text-(--o-ink-2)" id={id + "-hint"}>
+          When enabled, answers won’t affect visibility scores or rankings.
+        </p>
+      </div>
+      <Switch
+        id={id}
+        checked={checked}
+        onCheckedChange={onChange}
+        aria-describedby={id + "-hint"}
+      />
+    </div>
+  );
+}
 
 export function TrackerPromptFields({
   projectId,
@@ -86,8 +112,8 @@ export function TrackerPromptFields({
           <p className="text-xs text-(--o-ink-2)">{t("aiVis.pausedTopic")}</p>
         )}
       <Field aria-label={t("aiVis.promptsToTrack")}>
-        <div className="flex items-center justify-between gap-3">
-          <FieldLabel htmlFor={`${promptsId}-0`}>
+        <div className="flex items-center justify-between gap-3 pb-2">
+          <FieldLabel className="mb-0!" htmlFor={`${promptsId}-0`}>
             {t("aiVis.promptsToTrack")}
           </FieldLabel>
           <Btn
@@ -149,6 +175,12 @@ export function TrackerPromptFields({
           {t("aiVis.addPrompt")}
         </Btn>
       </Field>
+      <ExcludeFromMetrics
+        checked={value.excludeFromMetrics}
+        onChange={(excludeFromMetrics) =>
+          onChange({ ...value, excludeFromMetrics })
+        }
+      />
       {generate.isError && <AiQueryError error={generate.error} />}
     </section>
   );

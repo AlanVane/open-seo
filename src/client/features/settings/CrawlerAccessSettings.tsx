@@ -1,89 +1,47 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { TrashIcon } from "@phosphor-icons/react";
+import {
+  ArrowsClockwiseIcon,
+  PlusIcon,
+  TrashIcon,
+} from "@phosphor-icons/react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { Btn, ConfirmAction, GlassDialog } from "@/client/components/optic";
 import {
-  Btn,
-  ConfirmAction,
-  DataGrid,
-  type GridColumn,
-} from "@/client/components/optic";
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+} from "@/client/components/ui/dropdown-menu";
 import {
   CrawlerAccessForm,
   crawlerCredentialsQueryKey,
 } from "@/client/features/crawler-access/CrawlerAccessForm";
 import {
+  IntegrationMenu,
+  IntegrationRow,
+} from "@/client/features/integrations/IntegrationRow";
+import { ShopifyLogo } from "@/client/features/integrations/ShopifyLogo";
+import { getStandardErrorMessage } from "@/client/lib/error-messages";
+import {
   deleteCrawlerCredential,
   listCrawlerCredentials,
 } from "@/serverFunctions/crawlerAccess";
 import { isCrawlerAccessExpired } from "@/shared/crawler-access";
-import { getClientT } from "@/client/i18n/getClientT";
-import { LoadError, Section } from "./optic/layout";
 import { useT } from "@/client/i18n/I18nProvider";
-
-const formatDate = (value: string) => new Date(value).toLocaleDateString();
 
 type Credential = Awaited<ReturnType<typeof listCrawlerCredentials>>[number];
 
-function columns(): GridColumn<Credential>[] {
-  const t = getClientT();
-  return [
-    {
-      id: "host",
-      header: t("settings.crawlerDomain"),
-      width: "minmax(180px, 1fr)",
-      cell: (credential) => (
-        <span className="o-ws-mono">{credential.host}</span>
-      ),
-    },
-    {
-      id: "type",
-      header: t("settings.crawlerType"),
-      width: "150px",
-      hideBelow: 560,
-      cell: () => (
-        <span className="o-ws-muted">{t("settings.shopifySignature")}</span>
-      ),
-    },
-    {
-      id: "added",
-      header: t("settings.crawlerAdded"),
-      width: "110px",
-      hideBelow: 640,
-      cell: (credential) => (
-        <span className="o-ws-muted">{formatDate(credential.createdAt)}</span>
-      ),
-    },
-    {
-      id: "expires",
-      header: t("settings.crawlerExpires"),
-      width: "150px",
-      cell: (credential) =>
-        isCrawlerAccessExpired(credential.expiresAt) ? (
-          <span className="o-ws-status" data-tone="bad">
-            {t("settings.expired")}
-            {credential.expiresAt ? ` ${formatDate(credential.expiresAt)}` : ""}
-          </span>
-        ) : (
-          <span className="o-ws-muted">
-            {credential.expiresAt
-              ? formatDate(credential.expiresAt)
-              : t("settings.unknown")}
-          </span>
-        ),
-    },
-  ];
-}
+const formatDate = (value: string) => new Date(value).toLocaleDateString();
 
 /**
- * Shopify crawler-access signatures saved on this project. The audit crawler
- * replays them per host, and other projects in the organization that audit
- * the same host pick them up too.
+ * Shopify crawler-access signatures saved on this project, one row per store.
+ * The audit crawler replays them per host, and other projects in the
+ * organization that audit the same host pick them up too.
  */
 export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
   const t = useT();
   const queryClient = useQueryClient();
-  const [isAdding, setIsAdding] = useState(false);
+  /** The store being connected: "" for a new one. */
+  const [addingHost, setAddingHost] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Credential | null>(null);
 
   const credentialsQuery = useQuery({
@@ -103,64 +61,72 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
     },
   });
 
-  const credentials = credentialsQuery.data ?? [];
-  const hasBody =
-    isAdding || credentialsQuery.isError || credentials.length > 0;
+  const credentials = credentialsQuery.data;
 
   return (
-    <Section
-      title={t("settings.shopify")}
-      description={t("settings.shopifyDescription")}
-      actions={
-        <Btn size="sm" onClick={() => setIsAdding((value) => !value)}>
-          {t(isAdding ? "common.cancel" : "settings.connect")}
-        </Btn>
-      }
-      flush
-    >
-      {hasBody ? (
-        <>
-          {isAdding ? (
-            <div className="o-ws-shopify-form">
-              <p className="o-ws-muted">{t("settings.shopifyPaste")}</p>
-              <CrawlerAccessForm
-                projectId={projectId}
-                initialHost=""
-                onSaved={() => setIsAdding(false)}
-              />
-            </div>
-          ) : null}
+    <>
+      {credentials && credentials.length > 0 ? (
+        credentials.map((credential) => (
+          <StoreRow
+            key={credential.id}
+            credential={credential}
+            onReplace={() => setAddingHost(credential.host)}
+            onAdd={() => setAddingHost("")}
+            onRemove={() => setRemoving(credential)}
+          />
+        ))
+      ) : (
+        <IntegrationRow
+          logo={<ShopifyLogo aria-hidden />}
+          name="Shopify"
+          loading={credentialsQuery.isPending}
+          problem={credentialsQuery.isError}
+          detail={
+            credentialsQuery.isError
+              ? getStandardErrorMessage(
+                  credentialsQuery.error,
+                  t("settings.loadCrawlerError"),
+                )
+              : "Let site audits through Shopify's bot protection."
+          }
+        >
           {credentialsQuery.isError ? (
-            <LoadError
-              error={credentialsQuery.error}
-              fallback={t("settings.loadCrawlerError")}
-              onRetry={() => void credentialsQuery.refetch()}
-              retrying={credentialsQuery.isFetching}
-            />
-          ) : credentials.length > 0 ? (
-            <DataGrid
-              label={t("settings.shopifyA11y")}
-              columns={columns()}
-              rows={credentials}
-              getRowId={(credential) => credential.id}
-              actionsWidth="48px"
-              rowActions={(credential) => (
-                <button
-                  type="button"
-                  className="o-btn o-btn-quiet o-sm o-icon-btn"
-                  aria-label={t("settings.removeCrawlerA11y", {
-                    host: credential.host,
-                  })}
-                  title={t("settings.remove")}
-                  disabled={deleteMutation.isPending}
-                  onClick={() => setRemoving(credential)}
-                >
-                  <TrashIcon aria-hidden />
-                </button>
-              )}
-            />
-          ) : null}
-        </>
+            <Btn
+              size="sm"
+              pending={credentialsQuery.isFetching}
+              onClick={() => void credentialsQuery.refetch()}
+            >
+              Retry
+            </Btn>
+          ) : (
+            <Btn
+              size="sm"
+              aria-label="Connect Shopify"
+              onClick={() => setAddingHost("")}
+            >
+              {t("settings.connect")}
+            </Btn>
+          )}
+        </IntegrationRow>
+      )}
+      {addingHost !== null ? (
+        <GlassDialog
+          title={
+            addingHost
+              ? `Replace signature for ${addingHost}`
+              : "Connect Shopify"
+          }
+          description={t("settings.shopifyPaste")}
+          closeButton
+          onClose={() => setAddingHost(null)}
+        >
+          <CrawlerAccessForm
+            projectId={projectId}
+            initialHost={addingHost}
+            lockHost={addingHost !== ""}
+            onSaved={() => setAddingHost(null)}
+          />
+        </GlassDialog>
       ) : null}
       {removing ? (
         <ConfirmAction
@@ -175,6 +141,68 @@ export function CrawlerAccessSettings({ projectId }: { projectId: string }) {
           {t("settings.removeCrawlerBody", { host: removing.host })}
         </ConfirmAction>
       ) : null}
-    </Section>
+    </>
+  );
+}
+
+function StoreRow({
+  credential: { host, expiresAt },
+  onReplace,
+  onAdd,
+  onRemove,
+}: {
+  credential: Credential;
+  onReplace: () => void;
+  onAdd: () => void;
+  onRemove: () => void;
+}) {
+  const expired = isCrawlerAccessExpired(expiresAt);
+  return (
+    <IntegrationRow
+      logo={<ShopifyLogo aria-hidden />}
+      name="Shopify"
+      detail={
+        <>
+          <span>{host}</span>
+          {expiresAt ? (
+            <span data-bad={expired ? "" : undefined}>
+              Signature {expired ? "expired" : "expires"}{" "}
+              {formatDate(expiresAt)}
+            </span>
+          ) : null}
+        </>
+      }
+    >
+      {expired ? (
+        <Btn
+          size="sm"
+          aria-label={`Replace signature for ${host}`}
+          onClick={onReplace}
+        >
+          Replace
+        </Btn>
+      ) : (
+        <span className="o-ws-status" data-tone="ok">
+          Connected
+        </span>
+      )}
+      <IntegrationMenu name={`Shopify on ${host}`}>
+        {expired ? null : (
+          <DropdownMenuItem onClick={onReplace}>
+            <ArrowsClockwiseIcon />
+            Replace signature
+          </DropdownMenuItem>
+        )}
+        <DropdownMenuItem onClick={onAdd}>
+          <PlusIcon />
+          Connect another store
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onClick={onRemove}>
+          <TrashIcon />
+          Remove
+        </DropdownMenuItem>
+      </IntegrationMenu>
+    </IntegrationRow>
   );
 }

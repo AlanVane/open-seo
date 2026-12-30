@@ -153,10 +153,11 @@ it("distinguishes failed Cloro tasks from unreadable answers without logging rec
   );
 });
 
-it("correlates a live Cloro HTTP failure without logging unknown provider codes", async () => {
+it("reports a repeated live gateway timeout in one workflow step without logging private details", async () => {
   const warn = vi.spyOn(console, "warn");
-  for (let i = 0; i < 3; i++)
-    cloroFetch.mockResolvedValueOnce(
+  cloroFetch
+    .mockResolvedValueOnce(new Response(null, { status: 522 }))
+    .mockResolvedValueOnce(
       Response.json(
         { error: { code: "PRIVATE", message: "sensitive" } },
         { status: 524 },
@@ -177,8 +178,8 @@ it("correlates a live Cloro HTTP failure without logging unknown provider codes"
   await vi.runAllTimersAsync();
   await collecting;
 
-  expect(checkpoints).toEqual([1, 2, 3]);
-  expect(cloroFetch).toHaveBeenCalledTimes(3);
+  expect(checkpoints).toEqual([1]);
+  expect(cloroFetch).toHaveBeenCalledTimes(2);
   expect(warn).toHaveBeenCalledWith(
     "cloro.ai-visibility.answer-failed",
     expect.objectContaining({
@@ -358,15 +359,17 @@ it("counts a scheduled HTTP 500 and an upstream task rejection against the same 
 });
 
 it.each([
-  [429, "CONCURRENCY_LIMIT_EXCEEDED"],
-  [500, "UPSTREAM_ERROR"],
+  [429, "CONCURRENCY_LIMIT_EXCEEDED", "6"],
+  [429, "CONCURRENCY_LIMIT_EXCEEDED", "invalid"],
+  [500, "UPSTREAM_ERROR", "6"],
+  [524, "UPSTREAM_ERROR", "invalid"],
 ] as const)(
-  "stops after Cloro reports a charge on HTTP %i",
-  async (status, code) => {
+  "stops on HTTP %i %s when the reported charge is %s",
+  async (status, code, charge) => {
     cloroFetch.mockResolvedValueOnce(
       Response.json(
         { error: { code } },
-        { status, headers: { "X-Credits-Charged": "6" } },
+        { status, headers: { "X-Credits-Charged": charge } },
       ),
     );
     const collecting = collectAiLiveBatch(runId, customer, market, [
@@ -377,20 +380,6 @@ it.each([
     expect(cloroFetch).toHaveBeenCalledOnce();
   },
 );
-
-it("caps mixed concurrency and server errors at three requests", async () => {
-  const busy = { error: { code: "CONCURRENCY_LIMIT_EXCEEDED" } };
-  cloroFetch
-    .mockResolvedValueOnce(Response.json(busy, { status: 429 }))
-    .mockResolvedValueOnce(new Response(null, { status: 500 }))
-    .mockResolvedValueOnce(Response.json(busy, { status: 429 }));
-  const collecting = collectAiLiveBatch(runId, customer, market, [
-    liveTasks[0],
-  ]);
-  await vi.runAllTimersAsync();
-  await collecting;
-  expect(cloroFetch).toHaveBeenCalledTimes(3);
-});
 
 it("keeps retryable tasks from different holds in separate batches", async () => {
   const failed = {

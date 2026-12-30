@@ -1,3 +1,4 @@
+import { canWorkInProjects } from "@/lib/org-permissions";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { CheckIcon, UserIcon } from "@phosphor-icons/react";
@@ -89,6 +90,8 @@ function ConsentRequest({
   const { data: organizationContext } = useQuery(
     organizationContextQueryOptions(),
   );
+  const canConnect =
+    organizationContext && canWorkInProjects(organizationContext.role);
   const organizations = organizationContext?.organizations ?? [];
   const [pendingAction, setPendingAction] = useState<"allow" | "deny" | null>(
     null,
@@ -106,7 +109,11 @@ function ConsentRequest({
     gcTime: 0,
   });
   const showPrompt =
-    !request.hasMcpScope || pendingAction || appRedirectUrl || error
+    !canConnect ||
+    !request.hasMcpScope ||
+    pendingAction ||
+    appRedirectUrl ||
+    error
       ? undefined
       : experiment?.showPrompt;
 
@@ -258,14 +265,21 @@ function ConsentRequest({
         ) : null}
       </dl>
 
-      <ul className="o-auth-perms space-y-2 text-pretty">
-        {PERMISSIONS.map((permission) => (
-          <li key={permission} className="flex gap-2.5">
-            <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
-            {t(permission)}
-          </li>
-        ))}
-      </ul>
+      {organizationContext && !canConnect ? (
+        <Note tone="bad">
+          Connecting an agent requires full access. Choose another organization
+          or ask an admin to change your access.
+        </Note>
+      ) : (
+        <ul className="o-auth-perms space-y-2 text-pretty">
+          {PERMISSIONS.map((permission) => (
+            <li key={permission} className="flex gap-2.5">
+              <CheckIcon aria-hidden className="mt-0.5 size-4 shrink-0" />
+              {t(permission)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       {error ? <Note tone="bad">{error}</Note> : null}
 
@@ -286,7 +300,9 @@ function ConsentRequest({
             size="lg"
             className="w-full"
             pending={pendingAction === "allow"}
-            disabled={pendingAction !== null || switchWorkspace.isPending}
+            disabled={
+              !canConnect || pendingAction !== null || switchWorkspace.isPending
+            }
             onClick={() => void respond(true)}
           >
             {t("auth.consent.allow")}

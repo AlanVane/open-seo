@@ -1,7 +1,9 @@
 import { and, asc, desc, eq, inArray, notExists, sql } from "drizzle-orm";
+import { chunk } from "remeda";
 import { db } from "@/db";
 import { getPendingPointIds, savePoint } from "./localPointQueries";
 import { getKeywords, saveKeywords } from "./localKeywordQueries";
+import { rowsPerInsert } from "@/db/bulkInsert";
 import { runBatch } from "@/db/runBatch";
 import {
   localRankBusinesses,
@@ -56,6 +58,7 @@ async function createTracker(
 export type LocalTrackerUpdates = Partial<
   Pick<
     LocalTrackerRow,
+    | "gridName"
     | "gridSize"
     | "spacingKm"
     | "latitude"
@@ -238,8 +241,12 @@ async function createCheck(
 ) {
   await runBatch((tx) => [
     tx.insert(localRankChecks).values(check),
-    ...scans.map((scan) => tx.insert(localRankScans).values(scan)),
-    ...points.map((point) => tx.insert(localRankPoints).values(point)),
+    ...chunk(scans, rowsPerInsert(localRankScans)).map((rows) =>
+      tx.insert(localRankScans).values(rows),
+    ),
+    ...chunk(points, rowsPerInsert(localRankPoints)).map((rows) =>
+      tx.insert(localRankPoints).values(rows),
+    ),
   ]);
 }
 

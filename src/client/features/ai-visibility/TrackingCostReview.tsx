@@ -19,7 +19,7 @@ import {
   setAiVisibilitySchedule,
 } from "@/serverFunctions/ai-visibility";
 import {
-  aiLiveRunDuration,
+  aiCheckDuration,
   type AiRun,
   type AiScheduleInterval,
   type AiTracker,
@@ -122,7 +122,6 @@ export function TrackingCostReview({
     placeholderData: keepPreviousData,
   });
   const cost = estimate.data;
-  // Run now collects live answers; scheduled runs use the cheaper queue.
   const runCostUsd =
     (mode === "check" ? cost?.runNowCostUsd : cost?.costUsd) ?? 0;
   const start = useMutation({
@@ -248,7 +247,7 @@ export function TrackingCostReview({
                         answers: t("aiVis.answerCountOnly", {
                           count: cost.observations,
                         }),
-                        duration: aiLiveRunDuration(cost.observations),
+                        duration: aiCheckDuration(cost.observations),
                       })
                     : t("aiVis.answerCountOnly", {
                         count: cost.observations,
@@ -256,9 +255,11 @@ export function TrackingCostReview({
               </FieldDescription>
               {mode === "schedule" && cost.baselineCostUsd != null && (
                 <FieldDescription>
-                  {t("aiVis.baselineCost", {
-                    cost: aiMoney(cost.baselineCostUsd),
-                  })}
+                  A one-time first check runs now for{" "}
+                  <strong>{aiMoney(cost.baselineCostUsd)}</strong>
+                  {isHostedClientAuthMode() &&
+                    `, usually ready in ${aiCheckDuration(cost.observations)}`}
+                  .
                 </FieldDescription>
               )}
               {/* Pausing keeps the next check, so only a tracker never scheduled has none. */}

@@ -2,6 +2,7 @@ import { generateRandomString } from "better-auth/crypto";
 import { uniqueBy } from "remeda";
 import { z } from "zod";
 import { getAuth, getHostedBaseUrl } from "@/lib/auth";
+import { canWorkInProjects } from "@/lib/org-permissions";
 import { resolveActiveHostedOrganization } from "@/server/auth/default-hosted-organization";
 import { AuthRepository } from "@/server/auth/repositories/AuthRepository";
 import { sha256Hex } from "@/server/lib/audit/ids";
@@ -102,10 +103,17 @@ export async function linkAccount(input: {
         );
       }));
 
-  const { organizationId } = await resolveActiveHostedOrganization(
+  const { organizationId, role } = await resolveActiveHostedOrganization(
     user.id,
     (body) => auth.api.createOrganization({ body }),
   );
+  if (!canWorkInProjects(role)) {
+    throw new StripeProjectsError(
+      "forbidden",
+      "Connecting Stripe Projects requires full access.",
+      403,
+    );
+  }
 
   const code = randomToken();
   await internalAdapter.createVerificationValue({
@@ -193,7 +201,7 @@ function invalidGrant() {
 }
 
 // Resolves the bearer on a resource call. The membership is re-read every
-// time so removing someone from the organization cuts Stripe off too.
+// time so removal or a downgrade cuts off provisioning and rotation too.
 export async function authenticateBearer(
   accessToken: string,
 ): Promise<StripeProjectsScope | null> {
@@ -206,7 +214,7 @@ export async function authenticateBearer(
     grant.userId,
     grant.organizationId,
   );
-  return membership ? grant : null;
+  return membership && canWorkInProjects(membership.role) ? grant : null;
 }
 
 // --- Resources ------------------------------------------------------------

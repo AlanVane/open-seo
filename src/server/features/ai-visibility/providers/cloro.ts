@@ -4,7 +4,7 @@ import { meterProviderCalls, postSearchBatch } from "@/server/billing/search";
 import { terminalSearchCost } from "@/server/billing/searchCharges";
 import { CLORO_INTERACTIVE_TIMEOUT_MS } from "@/server/lib/cloro/metered";
 import { inDataforseoSlot } from "@/server/lib/dataforseo/request-slots";
-import type { CloroMonitor } from "@/server/lib/cloro/client";
+import { CloroLiveSearch, type CloroMonitor } from "@/server/lib/cloro/client";
 import { cloroAiUsd } from "@/server/lib/cloro/pricing";
 import {
   fetchCloroTaskResult,
@@ -62,7 +62,6 @@ export function cloroLiveAnswers(
   customer: BillingCustomerContext,
   market: Market,
   tasks: { engine: AiEngine; prompt: string }[],
-  retryConcurrency?: (index: number) => boolean,
   research?: PromptResearchCheck,
 ) {
   return meterProviderCalls(
@@ -71,7 +70,7 @@ export function cloroLiveAnswers(
       provider: "cloro",
       creditFeature: "ai_prompt_responses",
     },
-    tasks.map(({ engine, prompt }, index) => {
+    tasks.map(({ engine, prompt }) => {
       const { monitor, estimatedUsd } = cloroRequest(engine, "live");
       return {
         estimatedUsd,
@@ -100,7 +99,8 @@ export function cloroLiveAnswers(
               },
               {
                 timeoutMs,
-                retryConcurrency: () => retryConcurrency?.(index) ?? false,
+                finishReservedSlot: research?.finishCloro,
+                retryFor: research ? undefined : CloroLiveSearch.AiVisibility,
               },
             );
           }),

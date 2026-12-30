@@ -26,14 +26,18 @@ import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import type { MessageKey } from "@/shared/i18n/messages";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
-import { updateLocalSettings } from "@/serverFunctions/local-seo";
+import {
+  type getLocalTracker,
+  updateLocalSettings,
+} from "@/serverFunctions/local-seo";
 import { SUBSCRIBE_ROUTE } from "@/shared/billing";
 import {
   estimateLocalScheduledCheckCost,
+  localGridLocation,
   type LocalScheduleInterval,
 } from "@/shared/local-seo";
 import { scheduledChecksPerMonth } from "@/shared/rank-tracking";
-import { FieldBlock } from "./LocalFields";
+import { FieldBlock, GridNameField } from "./LocalFields";
 import { formatLocalCost } from "./LocalParts";
 
 const SCHEDULES: { value: LocalScheduleInterval; labelKey: MessageKey }[] = [
@@ -184,12 +188,7 @@ export function LocalConfigureDialog({
   onClose,
 }: {
   projectId: string;
-  tracker: {
-    id: string;
-    title: string;
-    scheduleInterval: LocalScheduleInterval;
-    nextCheckAt: string | null;
-  };
+  tracker: Awaited<ReturnType<typeof getLocalTracker>>["tracker"];
   keywordCount: number;
   points: number;
   onClose: () => void;
@@ -197,6 +196,8 @@ export function LocalConfigureDialog({
   const t = useT();
   const planStatus = useHostedPlanGate();
   const queryClient = useQueryClient();
+  const [gridName, setGridName] = useState(tracker.gridName ?? "");
+  const nameChanged = gridName.trim() !== (tracker.gridName ?? "");
   const [schedule, setSchedule] = useState<LocalScheduleInterval>(
     tracker.scheduleInterval,
   );
@@ -220,10 +221,14 @@ export function LocalConfigureDialog({
         data: {
           projectId,
           trackerId: tracker.id,
-          schedule: {
-            interval: schedule,
-            time: schedule === "manual" ? undefined : withBrowserTimeZone(time),
-          },
+          gridName: nameChanged ? gridName : undefined,
+          schedule: scheduleChanged
+            ? {
+                interval: schedule,
+                time:
+                  schedule === "manual" ? undefined : withBrowserTimeZone(time),
+              }
+            : undefined,
         },
       }),
     meta: { errorToast: false },
@@ -248,7 +253,7 @@ export function LocalConfigureDialog({
     <GlassDialog
       className="o-area-local-seo"
       title={t("rank.form.settingsTitle")}
-      description={tracker.title}
+      description={`${tracker.title} · ${localGridLocation(tracker)}${tracker.gridCity ? " · Google Maps" : ""}`}
       onClose={onClose}
       busy={save.isPending}
       actions={
@@ -264,7 +269,7 @@ export function LocalConfigureDialog({
           <button
             type="button"
             className="o-btn o-btn-primary"
-            disabled={!scheduleChanged || save.isPending}
+            disabled={(!nameChanged && !scheduleChanged) || save.isPending}
             onClick={() => save.mutate()}
           >
             {save.isPending ? <Spinner size="xs" /> : null}
@@ -274,6 +279,7 @@ export function LocalConfigureDialog({
       }
     >
       <div className="o-ls-form">
+        <GridNameField value={gridName} onChange={setGridName} />
         <LocalScheduleField
           schedule={schedule}
           onSchedule={setSchedule}

@@ -9,6 +9,8 @@ import {
   postCloroRankCheckTasks,
 } from "@/server/lib/cloro/serp";
 
+vi.mock("cloudflare:workers", () => ({ env: {} }));
+
 const mocks = vi.hoisted(() => ({
   getOptionalEnvValue: vi.fn<(name: string) => Promise<string | undefined>>(),
 }));
@@ -341,9 +343,12 @@ describe("cloro async rank check tasks", () => {
       ],
       locationCode: 2840,
       languageCode: "en",
-      depth: 20,
+      depth: 100,
     });
 
+    expect(parseRequestBody(fetchMock.mock.calls[0][1])).toMatchObject(
+      [54, 57, 57].map((udm) => ({ payload: { pages: 10, udm } })),
+    );
     expect(onUpstreamFailure.mock.calls).toEqual([
       [{ keyword: "gamma", keywordId: "kw-3", device: "mobile" }],
     ]);

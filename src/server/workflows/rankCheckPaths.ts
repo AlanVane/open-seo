@@ -1,6 +1,8 @@
 import type { WorkflowStep } from "cloudflare:workers";
 import { RankTrackingRepository } from "@/server/features/rank-tracking/repositories/RankTrackingRepository";
 import type { CloroCreditHold } from "@/server/lib/cloro/metered";
+import { isQueuedCloroTask } from "@/server/lib/cloro/scheduled";
+import { CLORO_QUEUE_HOURS } from "@/server/lib/cloro/queueLimits";
 import { pollRankSerp, postRankSerps } from "@/server/lib/organic-serps";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
 import { MAX_TASKS_PER_POST } from "@/server/lib/dataforseo";
@@ -150,6 +152,13 @@ const CLORO_POLL_INTERVALS: WorkflowSleepDuration[] = [
 const CLORO_FIRST_READ_POLL_INTERVALS: WorkflowSleepDuration[] = [
   ...CLORO_POLL_INTERVALS,
   ...Array<WorkflowSleepDuration>(10).fill("30 minutes"),
+];
+
+// Cover queue time plus an hour for receipt recovery and final charges, even
+// when an outstanding task was carried from the first read into a reread.
+const CLORO_SCHEDULED_INTERVALS: WorkflowSleepDuration[] = [
+  ...CLORO_POLL_INTERVALS,
+  ...Array<WorkflowSleepDuration>(CLORO_QUEUE_HOURS * 2).fill("30 minutes"),
 ];
 
 /** Concurrent task_get requests within a collect step. */
@@ -317,6 +326,8 @@ export async function runQueuedTasks(
     }
   }
   const collected: RankCheckResultWithDevice[] = [];
+  if (pending.some((task) => isQueuedCloroTask(task.taskId)))
+    pollIntervals = CLORO_SCHEDULED_INTERVALS;
   const fewEnoughToCarry = Math.floor(pending.length * STRAGGLER_SHARE);
   let saveError: unknown;
 

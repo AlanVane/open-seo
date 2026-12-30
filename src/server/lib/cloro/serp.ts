@@ -1,10 +1,10 @@
+import { CloroLiveSearch } from "./client";
 import { CLORO_USD_PER_CREDIT } from "./pricing";
 import { fetchCloroTaskResult, monitorCloro, postCloroTasks } from "./tasks";
 import { mapCloroGoogleResultToSerpItems } from "@/server/lib/cloro/serp-mapper";
 import type { DataforseoApiResponse } from "@/server/lib/dataforseo/envelope";
 import {
   buildRankCheckResult,
-  CLORO_MAX_DEPTH,
   clampSerpDepth,
   type RankCheckTaskOutcome,
 } from "@/server/lib/serp-results";
@@ -24,7 +24,7 @@ import { rankCheckEstimate } from "@/shared/rank-tracking";
 import type { RankTrackingConfig } from "@/types/schemas/rank-tracking";
 
 function pagesForDepth(depth: number): number {
-  return Math.ceil(clampSerpDepth(depth, CLORO_MAX_DEPTH) / 10);
+  return Math.ceil(clampSerpDepth(depth) / 10);
 }
 
 /** Cloro async Google Search cost: 3 base credits + 2 per additional page. */
@@ -65,13 +65,17 @@ function buildCloroGooglePayload(input: SerpQuery) {
     );
   }
   const country = getIsoCountryCode(input.locationCode).toUpperCase();
+  const pages = pagesForDepth(input.depth ?? SERP_ANALYSIS_DEPTH);
   return {
     query: input.keyword,
     country,
     ...(input.languageCode ? { hl: input.languageCode } : {}),
     ...(input.locationName ? { location: input.locationName } : {}),
     device: input.device ?? "desktop",
-    pages: pagesForDepth(input.depth ?? SERP_ANALYSIS_DEPTH),
+    pages,
+    // Past page three Cloro needs a Google search mode. Mode 54 can
+    // return a successful but empty response on mobile.
+    ...(pages > 3 ? { udm: input.device === "mobile" ? 57 : 54 } : {}),
   };
 }
 
@@ -81,13 +85,13 @@ function buildCloroGooglePayload(input: SerpQuery) {
 
 export async function fetchCloroLiveSerp(
   input: SerpQuery,
-  timeoutMs?: number,
+  options?: { timeoutMs?: number; signal?: AbortSignal },
 ): Promise<DataforseoApiResponse<SerpLiveItem[]>> {
   return monitorCloro(
     "google",
     buildCloroGooglePayload(input),
     mapCloroGoogleResultToSerpItems,
-    { timeoutMs },
+    { ...options, retryFor: CloroLiveSearch.Serp },
   );
 }
 

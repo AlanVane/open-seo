@@ -46,6 +46,10 @@ vi.mock("@/server/email/onboarding-drip", () => ({
 const projectId = "project";
 const workflowStatus = (status: string) =>
   workflow.get.mockResolvedValue({ status: async () => ({ status }) });
+const scheduledCloroPercent = (value: number) =>
+  getNumberValue.mockImplementation(async (key: string) =>
+    key === "cloro-ai-scheduled-traffic-percent" ? value : 0,
+  );
 
 beforeEach(async () => {
   await testDb.seedProject();
@@ -59,6 +63,44 @@ beforeEach(async () => {
   hosted.mockResolvedValue(false);
   getNumberValue.mockResolvedValue(0);
   credits.mockResolvedValue({ monthlyRemaining: 0, topupRemaining: 0 });
+});
+
+describe("AI visibility checks of excluded prompts", () => {
+  it("collects excluded prompts and preserves the setting used at the start of the run", async () => {
+    const { id, text } = (await getTracker({ projectId })).prompts[0];
+    await saveTracker({
+      projectId,
+      prompts: [{ id, text, excludeFromMetrics: true }],
+    });
+    const run = await runCheck({ projectId, maxCostUsd: 1 }, customer);
+    expect(run.expected).toBe(2);
+    await saveTracker({
+      projectId,
+      prompts: [{ id, text, excludeFromMetrics: false }],
+    });
+    const collected = await repo.getObservations([run.id]);
+    expect(collected.find((o) => o.promptId === id)).toMatchObject({
+      excludeFromMetrics: true,
+    });
+  });
+
+  it("keeps the last measured run when checking an excluded prompt on its own", async () => {
+    const input = { projectId, maxCostUsd: 1 };
+    const first = await runCheck(input, customer);
+    await repo.updateRun(first.id, {
+      status: "completed",
+      createdAt: "2026-09-01T12:00:00.000Z",
+    });
+    const { id, text } = (await getTracker({ projectId })).prompts[0];
+    await saveTracker({
+      projectId,
+      prompts: [{ id, text, excludeFromMetrics: true }],
+    });
+    const latest = await runCheck({ ...input, promptIds: [id] }, customer);
+    const state = await getTracker({ projectId });
+    expect(state.recentRuns[0].id).toBe(latest.id);
+    expect(state.previousMetricsRunId).toBe(first.id);
+  });
 });
 
 describe("AI visibility checks", () => {
@@ -146,6 +188,50 @@ describe("AI visibility checks", () => {
     });
     expect((await estimateCost({ projectId })).baselineCostUsd).toBeNull();
   });
+
+  it.each(["manual", "baseline"] as const)(
+    "starts a large %s check at its scheduled quote and provider during a partial rollout",
+    async (trigger) => {
+      hosted.mockResolvedValue(true);
+      credits.mockResolvedValue({ monthlyRemaining: 1000, topupRemaining: 0 });
+      // This project's first draw is 68%: Cloro at 75%, DataForSEO at 50%.
+      scheduledCloroPercent(50);
+      await saveTracker({
+        projectId,
+        prompts: Array.from({ length: 99 }, (_, i) => ({
+          text: `Prompt ${i}`,
+        })),
+      });
+      // 101 answers in two batches at $0.0012 each and 28% markup. Live, they
+      // would cost $0.004 each.
+      const dataforseo = await estimateCost({ projectId });
+      expect(dataforseo).toMatchObject({
+        runNowCostUsd: 0.156,
+        baselineCostUsd: 0.156,
+      });
+      scheduledCloroPercent(75);
+      const { runNowCostUsd } = await estimateCost({ projectId });
+      expect(runNowCostUsd).toBeGreaterThan(dataforseo.runNowCostUsd);
+
+      const start = (max: number) =>
+        trigger === "manual"
+          ? runCheck({ projectId, maxCostUsd: max }, customer)
+          : setSchedule(
+              { projectId, enabled: true, maxBaselineCostUsd: max },
+              customer,
+            ).then(({ run }) => run);
+      await expect(start(dataforseo.runNowCostUsd)).rejects.toMatchObject({
+        reason: "COST_LIMIT_EXCEEDED",
+      });
+      expect(await start(runNowCostUsd)).toMatchObject({
+        trigger,
+        pollAfterSeconds: 20,
+      });
+      expect(workflow.create.mock.calls[0][0]).toMatchObject({
+        params: { provider: "cloro", balances: [1000, 0] },
+      });
+    },
+  );
 
   it("requires a live quote when editing an enabled schedule before its first check", async () => {
     const update = {

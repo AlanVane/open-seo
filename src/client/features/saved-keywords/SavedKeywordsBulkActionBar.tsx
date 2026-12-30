@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { CopyIcon, TagIcon, TrashIcon } from "@phosphor-icons/react";
 import {
   copyLines,
@@ -27,13 +28,16 @@ export function SavedKeywordsDock({
   onClear: () => void;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const count = selectedRows.length;
   return (
     <SelectionDock count={count} total={pageCount} onClear={onClear}>
-      <button type="button" className="o-btn o-btn-quiet" onClick={onTag}>
-        <TagIcon aria-hidden />
-        <span className="o-t">{t("saved.tag")}</span>
-      </button>
+      {!readOnly && (
+        <button type="button" className="o-btn o-btn-quiet" onClick={onTag}>
+          <TagIcon aria-hidden />
+          <span className="o-t">{t("saved.tag")}</span>
+        </button>
+      )}
       <ExportMenu
         trigger="dock"
         label={t("saved.exportSelected", {
@@ -50,15 +54,19 @@ export function SavedKeywordsDock({
         <CopyIcon aria-hidden />
         <span className="o-t">{t("saved.copy")}</span>
       </button>
-      <span className="o-bar-sep" aria-hidden />
-      <button
-        type="button"
-        className="o-btn o-btn-quiet o-btn-danger"
-        onClick={onDelete}
-      >
-        <TrashIcon aria-hidden />
-        <span className="o-t">{t("saved.delete")}</span>
-      </button>
+      {!readOnly && (
+        <>
+          <span className="o-bar-sep" aria-hidden />
+          <button
+            type="button"
+            className="o-btn o-btn-quiet o-btn-danger"
+            onClick={onDelete}
+          >
+            <TrashIcon aria-hidden />
+            <span className="o-t">{t("saved.delete")}</span>
+          </button>
+        </>
+      )}
     </SelectionDock>
   );
 }

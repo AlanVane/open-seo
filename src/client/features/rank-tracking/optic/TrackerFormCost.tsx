@@ -51,7 +51,9 @@ export function buildTrackerFormDefaults({
       : existingConfig?.locationName
         ? "local"
         : "national",
-    locationName: existingConfig?.locationName ?? undefined,
+    locationNames: existingConfig?.locationName
+      ? [existingConfig.locationName]
+      : [],
     devices: existingConfig?.devices ?? sourceConfig?.devices ?? "mobile",
     schedule:
       existingConfig?.scheduleInterval ??
@@ -154,7 +156,7 @@ export function CopyKeywordsRow({
       <Checkbox label={label} checked={checked} onChange={onChange} />
       <span>
         <b>{label}</b>
-        <small>{t("rank.form.copyHelp")}</small>
+        <small>Keep pins and get local search volumes for each location.</small>
       </span>
     </div>
   );
@@ -163,11 +165,13 @@ export function CopyKeywordsRow({
 export function CostEstimate({
   schedule,
   knownCount,
+  locationCount,
   ...input
 }: Pick<FormValues, "devices" | "serpDepth" | "schedule" | "locationCode"> & {
   projectId: string;
   configId?: string;
   knownCount: number;
+  locationCount: number;
 }) {
   const t = useT();
   const { data, isError, isPaused } = useQuery({
@@ -182,7 +186,7 @@ export function CostEstimate({
       return usd == null
         ? t("rank.form.cost.estimating")
         : t("rank.form.cost.upTo", {
-            cost: formatRankCheckCost(usd * checks),
+            cost: formatRankCheckCost(usd * checks * locationCount),
           });
     }
     // A cached preview or a plain-keyword example is only an approximation.
@@ -194,11 +198,14 @@ export function CostEstimate({
         input.serpDepth,
       ).costUsd;
     return t("rank.form.cost.approx", {
-      cost: formatRankCheckCost(approx * checks),
+      cost: formatRankCheckCost(approx * checks * locationCount),
     });
   }
   return (
     <dl className="rt-cost rt-cost-form">
+      {locationCount > 1 ? (
+        <p>Estimated total for {locationCount} locations</p>
+      ) : null}
       <div>
         <dt>
           {count

@@ -38,9 +38,11 @@ export function ResultsBody({
   status,
   filtered,
   spamHidden,
+  spamText,
   onShowSpam,
   noun,
   isEmpty,
+  hasMore = false,
   onClearFilters,
   children,
 }: {
@@ -49,13 +51,19 @@ export function ResultsBody({
   filtered: boolean;
   /** Links only: likely spam is hidden, so an empty list may not be the whole story. */
   spamHidden: boolean;
+  /** What counts as likely spam, for the message when it hides every row. */
+  spamText?: string;
   onShowSpam: () => void;
   noun: { one: string; many: string };
   isEmpty: boolean;
+  hasMore?: boolean;
   onClearFilters: () => void;
   children: ReactNode;
 }) {
   const t = useT();
+  const spamMessage =
+    spamText ??
+    t("bl.spamNote", { threshold: DEFAULT_BACKLINKS_SPAM_THRESHOLD });
   if (status.budgetError) {
     return (
       <Message
@@ -108,11 +116,18 @@ export function ResultsBody({
     );
   }
   if (isEmpty && !status.errorMessage) {
+    const rows = hasMore ? `loaded ${noun.many}` : noun.many;
     return filtered ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={t("bl.noMatch", { noun: noun.many })}
-        text={t("bl.widen")}
+        title={
+          hasMore
+            ? `No ${rows} match these filters`
+            : t("bl.noMatch", { noun: noun.many })
+        }
+        text={
+          hasMore ? "Load more results or adjust your filters." : t("bl.widen")
+        }
         actions={
           <>
             <button
@@ -135,10 +150,16 @@ export function ResultsBody({
     ) : spamHidden ? (
       <Message
         icon={MagnifyingGlassMinusIcon}
-        title={t("bl.noWithoutSpam", { noun: noun.many })}
-        text={t("bl.spamNote", {
-          threshold: DEFAULT_BACKLINKS_SPAM_THRESHOLD,
-        })}
+        title={
+          hasMore
+            ? `No ${rows} without likely spam`
+            : t("bl.noWithoutSpam", { noun: noun.many })
+        }
+        text={
+          hasMore
+            ? `${spamMessage} Load more results or show likely spam.`
+            : spamMessage
+        }
         actions={
           <button
             type="button"

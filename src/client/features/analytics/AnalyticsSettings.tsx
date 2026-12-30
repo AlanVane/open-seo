@@ -1,5 +1,4 @@
-/* eslint-disable max-lines -- analytics provider list, connection cards and dialogs share one settings module */
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import {
   queryOptions,
   useMutation,
@@ -9,31 +8,29 @@ import {
 import {
   ArrowsLeftRightIcon,
   CaretRightIcon,
-  ChartLineIcon,
   CheckCircleIcon,
-  DotsThreeIcon,
   PlugsIcon,
-  PlusIcon,
 } from "@phosphor-icons/react";
 import { toast } from "sonner";
+import { Btn, ConfirmAction, GlassDialog } from "@/client/components/optic";
 import {
-  Btn,
-  ConfirmAction,
-  DataGrid,
-  GlassDialog,
-  SectionMessage,
-  type GridColumn,
-} from "@/client/components/optic";
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/client/components/ui/collapsible";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuTrigger,
 } from "@/client/components/ui/dropdown-menu";
 import { AnalyticsProviderCard } from "@/client/features/analytics/AnalyticsProviderCard";
 import { ANALYTICS_PROVIDERS } from "@/client/features/analytics/analyticsProviders";
 import { useT } from "@/client/i18n/I18nProvider";
+import { getGoogleLinkError } from "@/client/features/integrations/googleLinkError";
+import {
+  IntegrationMenu,
+  IntegrationRow,
+} from "@/client/features/integrations/IntegrationRow";
+import { useGoogleConnect } from "@/client/features/integrations/useGoogleConnect";
 import { googlePickerPending } from "@/client/features/integrations/useGooglePickerResume";
 import {
   GhostRows,
@@ -53,11 +50,8 @@ import {
 type Sources = Awaited<ReturnType<typeof getProjectAnalyticsSources>>;
 type ConnectedSource = Sources["connected"][number];
 
-/**
- * What the connect dialog shows: the provider choice (no provider yet), a
- * provider's setup, or a change to a saved connection.
- */
-type DialogState = { provider: AnalyticsProvider | null; editing: boolean };
+/** A provider's setup, or a change to its saved connection. */
+type DialogState = { provider: AnalyticsProvider; editing: boolean };
 
 export const analyticsSourcesOptions = (projectId: string) =>
   queryOptions({
@@ -66,18 +60,18 @@ export const analyticsSourcesOptions = (projectId: string) =>
   });
 
 /**
- * The project's connected analytics providers and which one is active, the
- * one the dashboard and agents read. Connecting and changing a provider happen
- * in a dialog.
+ * The project's connected analytics providers, what they read, and which one is
+ * active: the one the dashboard and agents read. The rest stay folded away once
+ * one is connected.
  */
 export function AnalyticsSettings({ projectId }: { projectId: string }) {
   const queryClient = useQueryClient();
   const t = useT();
   const sourcesQuery = useQuery(analyticsSourcesOptions(projectId));
   // Back from Google's consent screen: reopen GA4's setup so its property
-  // picker resumes.
+  // picker resumes, or says what went wrong.
   const [dialog, setDialog] = useState<DialogState | null>(() =>
-    googlePickerPending("ga4", projectId)
+    googlePickerPending("ga4", projectId) || getGoogleLinkError("ga4")
       ? { provider: AnalyticsProvider.GoogleAnalytics, editing: false }
       : null,
   );
@@ -125,87 +119,108 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
   });
 
   const sources = sourcesQuery.data;
-  const unconnected = ANALYTICS_PROVIDER_ORDER.filter(
+  const openSetup = (provider: AnalyticsProvider) =>
+    setDialog({ provider, editing: false });
+  const googleAnalytics = useGoogleConnect("ga4", projectId, () =>
+    openSetup(AnalyticsProvider.GoogleAnalytics),
+  );
+
+  const others = ANALYTICS_PROVIDER_ORDER.filter(
     (provider) => !sources?.connected.some((s) => s.provider === provider),
   );
-  // With one provider left there is nothing to choose.
-  const openConnect = () =>
-    setDialog({
-      provider: unconnected.length === 1 ? unconnected[0] : null,
-      editing: false,
-    });
-  const connectButton = (
-    <Btn size="sm" icon={<PlusIcon aria-hidden />} onClick={openConnect}>
-      {t("analytics.connectProvider")}
-    </Btn>
-  );
+  const otherRows = others.map((provider) => {
+    const { name, Logo } = ANALYTICS_PROVIDERS[provider];
+    const isGoogle = provider === AnalyticsProvider.GoogleAnalytics;
+    return (
+      <IntegrationRow key={provider} logo={<Logo aria-hidden />} name={name}>
+        {sources?.canManage ? (
+          <Btn
+            size="sm"
+            aria-label={t("int.connectTitle", { provider: name })}
+            pending={isGoogle && googleAnalytics.connecting}
+            onClick={() =>
+              isGoogle ? googleAnalytics.connect() : openSetup(provider)
+            }
+          >
+            {t("int.connect")}
+          </Btn>
+        ) : (
+          <span className="o-ws-status">{t("int.notConnected")}</span>
+        )}
+      </IntegrationRow>
+    );
+  });
 
   return (
     <Section
       id="analytics"
       title={t("analytics.title")}
+      description="Organic traffic and conversions for your dashboard and agents."
       flush
-      className="o-ws-analytics"
-      actions={
-        sources?.canManage &&
-        sources.connected.length > 0 &&
-        unconnected.length > 0
-          ? connectButton
-          : null
-      }
     >
       {sourcesQuery.isPending ? (
+        // As tall as one connected provider and the toggle under it.
         <GhostRows rows={2} label={t("analytics.loading")} />
-      ) : sourcesQuery.isError ? (
+      ) : !sources ? (
         <LoadError
           error={sourcesQuery.error}
           fallback={t("analytics.loadError")}
           onRetry={() => void sourcesQuery.refetch()}
           retrying={sourcesQuery.isFetching}
         />
-      ) : sourcesQuery.data.connected.length === 0 ? (
-        <SectionMessage
-          compact
-          icon={ChartLineIcon}
-          title={t("analytics.emptyTitle")}
-          actions={sourcesQuery.data.canManage ? connectButton : null}
-        >
-          {t("analytics.emptyBody")}
-        </SectionMessage>
       ) : (
-        <DataGrid
-          label={t("analytics.providersLabel")}
-          columns={providerColumns(sourcesQuery.data.active, t)}
-          rows={sourcesQuery.data.connected}
-          getRowId={(row) => row.provider}
-          actionsWidth="48px"
-          actionsVisible
-          rowActions={(row) =>
-            sourcesQuery.data.canManage ? (
-              <ProviderMenu
-                source={row}
-                active={sourcesQuery.data.active === row.provider}
-                activating={activate.isPending}
-                onActivate={() => activate.mutate(row.provider)}
-                onChange={() =>
-                  setDialog({ provider: row.provider, editing: true })
-                }
-                onDisconnect={() => {
-                  disconnect.reset();
-                  setDisconnecting(row.provider);
-                }}
-              />
-            ) : null
-          }
-        />
+        <>
+          {sources.connected.map((source) => {
+            const { provider } = source;
+            const { name, Logo } = ANALYTICS_PROVIDERS[provider];
+            const active = sources.active === provider;
+            return (
+              <IntegrationRow
+                key={provider}
+                logo={<Logo aria-hidden />}
+                name={name}
+                detail={source.name}
+              >
+                <span
+                  className="o-ws-status"
+                  data-tone={active ? "ok" : undefined}
+                >
+                  {active ? t("projects.active") : t("int.connected")}
+                </span>
+                {sources.canManage ? (
+                  <ProviderMenu
+                    source={source}
+                    active={active}
+                    activating={activate.isPending}
+                    onActivate={() => activate.mutate(provider)}
+                    onChange={() => setDialog({ provider, editing: true })}
+                    onDisconnect={() => {
+                      disconnect.reset();
+                      setDisconnecting(provider);
+                    }}
+                  />
+                ) : null}
+              </IntegrationRow>
+            );
+          })}
+          {sources.connected.length === 0 ? (
+            otherRows
+          ) : others.length > 0 ? (
+            <Collapsible>
+              <CollapsibleTrigger className="o-ws-int-more">
+                <CaretRightIcon aria-hidden />
+                See all providers
+              </CollapsibleTrigger>
+              <CollapsibleContent>{otherRows}</CollapsibleContent>
+            </Collapsible>
+          ) : null}
+        </>
       )}
       {dialog ? (
         <ConnectDialog
           projectId={projectId}
           state={dialog}
           sources={sources}
-          choices={unconnected}
-          onChange={setDialog}
           onClose={() => setDialog(null)}
         />
       ) : null}
@@ -233,44 +248,6 @@ export function AnalyticsSettings({ projectId }: { projectId: string }) {
   );
 }
 
-function providerColumns(
-  active: AnalyticsProvider | null,
-  t: ReturnType<typeof useT>,
-): GridColumn<ConnectedSource>[] {
-  return [
-    {
-      id: "provider",
-      header: t("analytics.colProvider"),
-      width: "minmax(200px, 1fr)",
-      cell: ({ provider, name: connectedTo }) => {
-        const { name, Logo } = ANALYTICS_PROVIDERS[provider];
-        return (
-          <span className="o-an-provider">
-            <Logo className="o-an-provider-logo" aria-hidden />
-            <span className="o-an-provider-text">
-              <span className="o-an-provider-name">{name}</span>
-              <span className="o-an-provider-detail">{connectedTo}</span>
-            </span>
-          </span>
-        );
-      },
-    },
-    {
-      id: "status",
-      header: t("team.colStatus"),
-      width: "104px",
-      cell: ({ provider }) =>
-        active === provider ? (
-          <span className="o-ws-status" data-tone="ok">
-            {t("projects.active")}
-          </span>
-        ) : (
-          <span className="o-ws-status">{t("int.connected")}</span>
-        ),
-    },
-  ];
-}
-
 function ProviderMenu({
   source,
   active,
@@ -290,123 +267,68 @@ function ProviderMenu({
   const t = useT();
   const { name, changeLabel } = ANALYTICS_PROVIDERS[source.provider];
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        render={
-          <button
-            type="button"
-            className="o-btn o-btn-quiet o-sm o-icon-btn"
-            aria-label={t("analytics.providerActionsAria", { provider: name })}
-          />
-        }
-      >
-        <DotsThreeIcon aria-hidden />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-auto min-w-44">
-        {active ? null : (
-          <DropdownMenuItem disabled={activating} onClick={onActivate}>
-            <CheckCircleIcon />
-            {t("analytics.makeActive")}
-          </DropdownMenuItem>
-        )}
-        <DropdownMenuItem onClick={onChange}>
-          <ArrowsLeftRightIcon />
-          {t(changeLabel)}
+    <IntegrationMenu name={name}>
+      {active ? null : (
+        <DropdownMenuItem disabled={activating} onClick={onActivate}>
+          <CheckCircleIcon />
+          {t("analytics.makeActive")}
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={onDisconnect}>
-          <PlugsIcon />
-          {t("int.disconnect")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+      )}
+      <DropdownMenuItem onClick={onChange}>
+        <ArrowsLeftRightIcon />
+        {t(changeLabel)}
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
+      <DropdownMenuItem variant="destructive" onClick={onDisconnect}>
+        <PlugsIcon />
+        {t("int.disconnect")}
+      </DropdownMenuItem>
+    </IntegrationMenu>
   );
 }
 
 function ConnectDialog({
   projectId,
-  state,
+  state: { provider, editing },
   sources,
-  choices,
-  onChange,
   onClose,
 }: {
   projectId: string;
   state: DialogState;
   sources: Sources | undefined;
-  /** The providers not yet connected. */
-  choices: AnalyticsProvider[];
-  onChange: (state: DialogState) => void;
   onClose: () => void;
 }) {
   const t = useT();
-  const { provider, editing } = state;
-  const config = provider ? ANALYTICS_PROVIDERS[provider] : null;
+  const { name, changeLabel } = ANALYTICS_PROVIDERS[provider];
   const connectedTo = sources?.connected.find(
     (s) => s.provider === provider,
   )?.name;
-  // Setup reached from the choice goes back to it; otherwise it closes.
-  const backToChoice = !editing && choices.length > 1;
-  let body: ReactNode;
-  if (provider) {
-    body = (
-      <AnalyticsProviderCard
-        key={`${provider}:${editing}`}
-        bare
-        provider={provider}
-        projectId={projectId}
-        editing={editing}
-        onBack={() =>
-          backToChoice
-            ? onChange({ provider: null, editing: false })
-            : onClose()
-        }
-        backLabel={backToChoice ? t("common.back") : t("common.cancel")}
-        onDone={onClose}
-      />
-    );
-  } else {
-    body = (
-      <div className="o-an-choices">
-        {choices.map((choice) => {
-          const { name, Logo } = ANALYTICS_PROVIDERS[choice];
-          return (
-            <button
-              key={choice}
-              type="button"
-              className="o-an-choice"
-              onClick={() => onChange({ provider: choice, editing: false })}
-            >
-              <Logo className="o-an-provider-logo" aria-hidden />
-              <span>{name}</span>
-              <CaretRightIcon className="o-an-choice-caret" aria-hidden />
-            </button>
-          );
-        })}
-      </div>
-    );
-  }
   return (
     <GlassDialog
       title={
-        !config
-          ? t("analytics.connectDialogTitle")
-          : editing
-            ? t("analytics.editDialogTitle", {
-                provider: config.name,
-                action: t(config.changeLabel).toLowerCase(),
-              })
-            : t("int.connectTitle", { provider: config.name })
+        editing
+          ? t("analytics.editDialogTitle", {
+              provider: name,
+              action: t(changeLabel).toLowerCase(),
+            })
+          : t("int.connectTitle", { provider: name })
       }
       description={
         editing
           ? t("analytics.nowReading", { name: String(connectedTo) })
           : undefined
       }
-      closeButton={!provider}
       onClose={onClose}
     >
-      {body}
+      <AnalyticsProviderCard
+        bare
+        provider={provider}
+        projectId={projectId}
+        editing={editing}
+        onBack={onClose}
+        backLabel={t("common.cancel")}
+        onDone={onClose}
+      />
     </GlassDialog>
   );
 }

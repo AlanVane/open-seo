@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { ExportMenu, SelectionDock } from "@/client/components/optic";
 import { useT } from "@/client/i18n/I18nProvider";
 import type { RankTrackingRow } from "@/types/schemas/rank-tracking";
@@ -162,6 +163,7 @@ export function KeywordDock({
   onRemove: () => void;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const count = selectedRows.length;
   return (
     <SelectionDock
@@ -189,14 +191,16 @@ export function KeywordDock({
           if (format !== "excel") onExport(format);
         }}
       />
-      <button
-        type="button"
-        className="o-btn o-btn-quiet rt-danger-quiet"
-        onClick={onRemove}
-      >
-        <TrashIcon aria-hidden />
-        <span className="o-t">{t("rank.parts.remove")}</span>
-      </button>
+      {!readOnly && (
+        <button
+          type="button"
+          className="o-btn o-btn-quiet rt-danger-quiet"
+          onClick={onRemove}
+        >
+          <TrashIcon aria-hidden />
+          <span className="o-t">{t("rank.parts.remove")}</span>
+        </button>
+      )}
     </SelectionDock>
   );
 }

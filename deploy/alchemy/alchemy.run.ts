@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import { Redacted } from "effect";
 import { unstable_readConfig } from "wrangler";
 import { z } from "zod";
+import { CLORO_SCHEDULED_CONCURRENCY } from "../../src/server/lib/cloro/queueLimits.ts";
 import {
   emailAccessGate,
   HOSTED_PROD_STAGE,
@@ -129,7 +130,14 @@ const makeResources = (stage: string, usesD1: boolean) => {
     // in the Cloudflare dashboard: a managed Flag resource would push its
     // declared state back over a flip made during an outage whenever a deploy
     // updated it.
-    ...(prod ? { FLAGS: Cloudflare.Flagship.App("FLAGS", {}).pipe(keep) } : {}),
+    ...(prod
+      ? {
+          FLAGS: Cloudflare.Flagship.App("FLAGS", {}).pipe(keep),
+          CLORO_SLOTS: Cloudflare.DurableObject("CLORO_SLOTS", {
+            className: "CloroSlots",
+          }),
+        }
+      : {}),
   };
 };
 
@@ -166,6 +174,11 @@ const readCustomDomain = (prod: boolean) =>
     }
     return domain;
   });
+
+/** The address of our staff's site (src/server/features/staff). It answers 403
+ *  until its Cloudflare Access settings are in place. */
+const readStaffHost = (prod: boolean) =>
+  prod ? optionalVar("STAFF_HOST") : Effect.succeed("");
 
 const optionalSecret = (name: string) =>
   Config.redacted(name).pipe(
@@ -369,6 +382,7 @@ const dataEnv = {
   DATAFORSEO_API_KEY: optionalSecret("DATAFORSEO_API_KEY"),
   TREG_API_TOKEN: optionalSecret("TREG_API_TOKEN"),
   CLORO_API_KEY: optionalSecret("CLORO_API_KEY"),
+  MOZ_API_TOKEN: optionalSecret("MOZ_API_TOKEN"),
   SERP_PROVIDER: optionalVar("SERP_PROVIDER"),
   AI_VISIBILITY_PROVIDER: optionalVar("AI_VISIBILITY_PROVIDER"),
   BYPASS_EMAIL_VERIFICATION: optionalVar("BYPASS_EMAIL_VERIFICATION"),
@@ -393,6 +407,7 @@ const dataEnv = {
     "STRIPE_PROJECTS_SIGNING_SECRET",
   ),
   STRIPE_PROJECTS_API_KEY: optionalSecret("STRIPE_PROJECTS_API_KEY"),
+  STAFF_ACCESS_AUD: optionalVar("STAFF_ACCESS_AUD"),
   META_PIXEL_ID: optionalVar("META_PIXEL_ID"),
   META_CONVERSIONS_API_TOKEN: optionalSecret("META_CONVERSIONS_API_TOKEN"),
   LOOPS_API_KEY: optionalSecret("LOOPS_API_KEY"),
@@ -408,6 +423,9 @@ const dataEnv = {
   LOOPS_PRODUCT_UPDATES_LIST_ID: optionalVar("LOOPS_PRODUCT_UPDATES_LIST_ID"),
   LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID: optionalVar(
     "LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID",
+  ),
+  LOOPS_TRANSACTIONAL_ACCOUNT_KEPT_ID: optionalVar(
+    "LOOPS_TRANSACTIONAL_ACCOUNT_KEPT_ID",
   ),
   LOOPS_WEEKLY_REPORT_EVENT_NAME: optionalVar("LOOPS_WEEKLY_REPORT_EVENT_NAME"),
   LOOPS_WEBHOOK_SECRET: optionalSecret("LOOPS_WEBHOOK_SECRET"),
@@ -481,6 +499,7 @@ export default Alchemy.Stack(
     yield* requireDataForSeoCredentials(prod);
     const workersSubdomain = yield* readWorkersSubdomain({ required: false });
     const customDomain = yield* readCustomDomain(prod);
+    const staffHost = yield* readStaffHost(prod);
 
     // Auth needs an absolute BETTER_AUTH_URL. Prod sets it explicitly;
     // previews derive it from the worker name and WORKERS_SUBDOMAIN.
@@ -609,11 +628,18 @@ export default Alchemy.Stack(
       yield* auditWorker.bind("hyperdrive", hyperdriveBinding(hyperdriveId));
     }
 
+    const queues: { SCHEDULED_CLORO?: Cloudflare.Queues.Queue } = prod
+      ? {
+          SCHEDULED_CLORO: yield* Cloudflare.Queues.Queue("scheduled-cloro", {
+            name: "open-seo-scheduled-cloro",
+          }).pipe(Alchemy.RemovalPolicy.retain(prod)),
+        }
+      : {};
     const app = yield* Cloudflare.Worker("open-seo", {
       name: workerName(stage),
       // Prod serves the real domains; the zone is inferred from the hostname.
       domain: prod
-        ? ["app.openseo.so", "www.app.openseo.so"]
+        ? ["app.openseo.so", "www.app.openseo.so", staffHost].filter(Boolean)
         : customDomain || undefined,
       // Prebuilt worker from `vite build` (@cloudflare/vite-plugin). The entry
       // exports the DO + WorkflowEntrypoint classes (re-exported by
@@ -648,6 +674,7 @@ export default Alchemy.Stack(
       crons: wrangler.triggers.crons,
       env: {
         ...resources,
+        ...queues,
         ...dataEnv,
         AUTH_MODE: authMode,
         DATABASE_PROVIDER: databaseProvider || "d1",
@@ -659,6 +686,7 @@ export default Alchemy.Stack(
         // The audit worker above always binds BROWSER; the app worker checks
         // this before it offers "Render JavaScript".
         AUDIT_BROWSER_RENDERING: "true",
+        STAFF_HOST: staffHost,
         TEAM_DOMAIN: access.teamDomain,
         POLICY_AUD: access.policyAud,
 
@@ -751,6 +779,20 @@ export default Alchemy.Stack(
 
     if (prod) {
       yield* app.bind("hyperdrive", hyperdriveBinding(hyperdriveId));
+    }
+    if (queues.SCHEDULED_CLORO) {
+      // One message occupies a consumer until its Cloro task is terminal.
+      // Manual and scheduled rank checks share this pool with scheduled AI.
+      yield* Cloudflare.Queues.Consumer("scheduled-cloro-consumer", {
+        queueId: queues.SCHEDULED_CLORO.queueId,
+        scriptName: app.workerName,
+        settings: {
+          batchSize: 1,
+          maxConcurrency: CLORO_SCHEDULED_CONCURRENCY,
+          maxRetries: 10,
+          retryDelay: 60,
+        },
+      });
     }
 
     return { url: app.url.as<string>() };

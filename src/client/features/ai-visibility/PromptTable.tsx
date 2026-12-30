@@ -1,10 +1,11 @@
-import { useRef, useState } from "react";
+/* eslint-disable max-lines -- prompt table rows, filters and archive dialog share one component */
+import { useMemo, useRef, useState } from "react";
 import {
   ArrowDownIcon,
   MagnifyingGlassIcon,
   XIcon,
 } from "@phosphor-icons/react";
-import { sort as sortList } from "remeda";
+import { groupByProp, sort as sortList } from "remeda";
 import {
   AI_ENGINE_LABELS,
   type AiEngine,
@@ -34,6 +35,7 @@ export enum BrandedFilter {
   All = "all",
   NonBranded = "neutral",
   Branded = "branded",
+  Excluded = "excluded",
 }
 
 type SortField = "mentioned" | "cited" | "competitors";
@@ -44,8 +46,10 @@ export function promptMatches(
   branded: BrandedFilter,
 ) {
   return (
-    (branded === BrandedFilter.All ||
-      prompt.branded === (branded === BrandedFilter.Branded)) &&
+    (branded === BrandedFilter.Excluded
+      ? prompt.excludeFromMetrics
+      : branded === BrandedFilter.All ||
+        prompt.branded === (branded === BrandedFilter.Branded)) &&
     (!search ||
       prompt.text.toLocaleLowerCase().includes(search.toLocaleLowerCase()))
   );
@@ -87,7 +91,7 @@ export function PromptFilters({
         ) : null}
       </label>
       <Seg
-        label={t("aiVis.brandedFilter")}
+        label="Filter prompts"
         value={branded}
         onChange={onBranded}
         options={[
@@ -97,6 +101,7 @@ export function PromptFilters({
             label: t("aiVis.nonBranded"),
           },
           { value: BrandedFilter.Branded, label: t("aiVis.branded") },
+          { value: BrandedFilter.Excluded, label: "Excluded" },
         ]}
       />
     </>
@@ -109,6 +114,8 @@ export function PromptFilters({
  * the rates and the competitors named sum the row up.
  */
 export function PromptTable({
+  projectId,
+  onOpen,
   edit,
   prompts,
   topics,
@@ -116,12 +123,14 @@ export function PromptTable({
   branded,
   engines,
   rows,
+  metricRows,
   loading,
+  metricsLoading,
   onClearFilters,
 }: {
+  projectId?: string;
+  onOpen?: (prompt: AiPrompt) => void;
   edit?: {
-    projectId: string;
-    onOpen: (prompt: AiPrompt) => void;
     scheduled: boolean;
     pending: boolean;
     onEdit: (prompt: AiPrompt) => void;
@@ -135,6 +144,8 @@ export function PromptTable({
   branded: BrandedFilter;
   engines: AiEngine[];
   rows: AiObservationRow[] | undefined;
+  metricRows: AiObservationRow[] | undefined;
+  metricsLoading: boolean;
   /** The run's answers are still loading; prompts show before their rates. */
   loading: boolean;
   onClearFilters: () => void;
@@ -150,8 +161,13 @@ export function PromptTable({
   const [renaming, setRenaming] = useState<string | null>(null);
 
   const matches = (prompt: AiPrompt) => promptMatches(prompt, search, branded);
+  // One lookup per prompt: a full run is 4,000 rows for 1,000 prompts.
+  const rowsByPrompt = useMemo(
+    () => groupByProp(rows ?? [], "promptId"),
+    [rows],
+  );
   const rowsFor = (ids: string[]) =>
-    rows?.filter((row) => ids.includes(row.promptId)) ?? [];
+    ids.flatMap((id) => rowsByPrompt[id] ?? []);
   // null: no answers to rate, which sorts last either way.
   const sortValue = (prompt: AiPrompt) => {
     if (!sort) return 0;
@@ -172,6 +188,10 @@ export function PromptTable({
   const actions: RowActions | undefined = edit && {
     scheduled: edit.scheduled,
     pending: edit.pending,
+    onToggleMetrics: ({ id, text, excludeFromMetrics }) =>
+      edit.onReduce({
+        prompts: [{ id, text, excludeFromMetrics: !excludeFromMetrics }],
+      }),
     // Resuming adds answers, so it goes through a cost review; pausing doesn't.
     onTogglePause: (targets, paused) => {
       const patch = {
@@ -195,7 +215,7 @@ export function PromptTable({
   const columns: PromptColumns = {
     engines,
     cited: width >= 560,
-    competitors: Boolean(edit) && width >= 760,
+    competitors: Boolean(projectId) && width >= 760,
   };
   const tracks = [
     // The prompt takes the spare width, so the table ends at its last column.
@@ -329,8 +349,14 @@ export function PromptTable({
                 topic={topic}
                 prompts={topicPrompts}
                 shownCount={shown.length}
-                rows={rowsFor(shown.map((prompt) => prompt.id))}
-                loading={loading}
+                rows={
+                  metricRows?.filter(
+                    (row) =>
+                      !row.excludeFromMetrics &&
+                      shown.some((prompt) => prompt.id === row.promptId),
+                  ) ?? []
+                }
+                loading={metricsLoading}
                 open={open}
                 onToggle={() =>
                   setCollapsed((names) =>
@@ -347,11 +373,10 @@ export function PromptTable({
                 ? ordered.map((prompt) => (
                     <PromptRow
                       key={prompt.id}
-                      projectId={edit?.projectId}
-                      onOpen={edit?.onOpen}
+                      projectId={projectId}
+                      onOpen={onOpen}
                       prompt={prompt}
                       rows={rowsFor([prompt.id])}
-                      allRows={rows}
                       loading={loading}
                       columns={columns}
                       actions={actions}

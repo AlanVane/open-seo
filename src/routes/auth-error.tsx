@@ -1,12 +1,14 @@
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { z } from "zod";
 import { cn } from "cn";
 import { btnClass } from "@/client/components/optic";
 import { AuthPageCard, AuthPageShell } from "@/client/features/auth/AuthPage";
+import { KeepAccountCard } from "@/client/features/auth/KeepAccountCard";
 import { googleAuthErrorCopy } from "@/client/features/integrations/googleAuthErrorCopy";
 import { wordmarkPreloadLinks } from "@/client/components/Wordmark";
 import { pageHeadKey } from "@/client/lib/pageHead";
 import { useT } from "@/client/i18n/I18nProvider";
+import { ACCOUNT_DELETION_KEEPABLE_ERROR } from "@/shared/account-deletion";
 
 const authErrorSearchSchema = z.object({
   error: z.string().optional(),
@@ -31,8 +33,19 @@ export const Route = createFileRoute("/auth-error")({
 function AuthErrorPage() {
   const t = useT();
   const { error } = Route.useSearch();
-  const copy = googleAuthErrorCopy(error ?? "unknown", undefined, t);
+  const navigate = useNavigate();
+  if (error === ACCOUNT_DELETION_KEEPABLE_ERROR) {
+    return (
+      <AuthPageShell>
+        <KeepAccountCard
+          description="You asked us to delete this account. It will be deleted 14 days after you asked."
+          onSignIn={() => void navigate({ to: "/sign-in" })}
+        />
+      </AuthPageShell>
+    );
+  }
 
+  const copy = googleAuthErrorCopy(error ?? "unknown", undefined, t);
   return (
     <AuthPageShell>
       <AuthPageCard

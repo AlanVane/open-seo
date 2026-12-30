@@ -3,11 +3,13 @@ import { z } from "zod";
 import { Btn, Panel } from "@/client/components/optic";
 import { Wordmark } from "@/client/components/Wordmark";
 import { OpticFinish } from "@/client/features/optic/OpticFinish";
+import { authClient } from "@/lib/auth-client";
 import {
   getCurrentAuthRedirect,
   getOAuthSignedQuery,
 } from "@/lib/auth-redirect";
 import { isHostedClientAuthMode, usesBetterAuthClient } from "@/lib/auth-mode";
+import { CHATGPT_PROVIDER_ID } from "@/shared/chatgpt-sign-in";
 import { PRIVACY_URL, TERMS_URL } from "@/shared/terms";
 import { useT } from "@/client/i18n/I18nProvider";
 import { LocaleToggle } from "@/client/i18n/LocaleSwitcher";
@@ -108,6 +110,10 @@ export function AuthMethodChooser({
 }) {
   const t = useT();
   const anyBusy = google.isStarting || chatGpt?.isStarting;
+  const lastMethod = authClient.getLastUsedLoginMethod();
+  const lastUsed = (
+    <span className="o-badge o-auth-last-used">{t("settings.lastUsed")}</span>
+  );
   // Google's button is white and ChatGPT's black in both themes, so the two
   // read as different providers at a glance. Both are formats their owners
   // approve.
@@ -124,6 +130,7 @@ export function AuthMethodChooser({
         icon={<GoogleLogo />}
       >
         {google.isStarting ? t("auth.openingGoogle") : googleLabel}
+        {lastMethod === "google" ? lastUsed : null}
       </Btn>
 
       {chatGpt ? (
@@ -144,6 +151,7 @@ export function AuthMethodChooser({
           {chatGpt.isStarting
             ? t("auth.openingChatGpt")
             : t("auth.continueWithChatGpt")}
+          {lastMethod === CHATGPT_PROVIDER_ID ? lastUsed : null}
         </Btn>
       ) : null}
 

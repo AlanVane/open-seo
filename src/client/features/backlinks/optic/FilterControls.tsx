@@ -17,8 +17,7 @@ import type { MessageKey } from "@/shared/i18n/messages";
  * Applied filters as chips, and the Filter button that edits them in a sheet;
  * the caller places the two, so the button never moves as chips come and go.
  * The sheet edits a draft and applies when it closes, so the table never
- * changes under it. Filters run on the provider, so there is no live count;
- * instead the sheet keeps the request within the provider's condition budget.
+ * changes under it. Only server-side filters have a condition budget.
  */
 export function FilterControls<T extends Record<string, string>>({
   nounKey,
@@ -26,6 +25,7 @@ export function FilterControls<T extends Record<string, string>>({
   values,
   empty,
   limit,
+  spamThreshold = DEFAULT_BACKLINKS_SPAM_THRESHOLD,
   spamHidden,
   onApply,
   children,
@@ -37,21 +37,22 @@ export function FilterControls<T extends Record<string, string>>({
   values: T;
   empty: T;
   /** The most conditions one request can carry, given the spam switch. */
-  limit: (spamHidden: boolean) => number;
-  /** Links only: whether likely spam is hidden. */
+  limit?: (spamHidden: boolean) => number;
+  spamThreshold?: number;
   spamHidden?: boolean;
   onApply: (next: T, spamHidden: boolean) => void;
   /** Lays out the Filter button and the applied filters' chips. */
   children: (parts: { button: ReactNode; chips: ReactNode }) => ReactNode;
 }) {
   const t = useT();
+  const id = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<T>(values);
   const [draftSpam, setDraftSpam] = useState(spamHidden ?? false);
   const chips = filterChips(groups, values, t);
   const used = countFilterConditions(draft);
-  const max = limit(draftSpam);
-  const over = used - max;
+  const max = limit?.(draftSpam);
+  const over = max === undefined ? 0 : used - max;
   const changed =
     draftSpam !== (spamHidden ?? false) ||
     Object.keys(empty).some((key) => draft[key] !== values[key]);
@@ -76,6 +77,16 @@ export function FilterControls<T extends Record<string, string>>({
   const patch = (next: Record<string, string>) =>
     setDraft((current) => ({ ...current, ...next }));
 
+  const spam =
+    spamHidden === undefined ? null : (
+      <ToggleRow
+        id={id}
+        label={t("bl.hideSpam")}
+        help={t("bl.spamThreshold", { threshold: spamThreshold })}
+        checked={draftSpam}
+        onChange={setDraftSpam}
+      />
+    );
   const button = (
     <FilterSheet
       open={open}
@@ -86,7 +97,6 @@ export function FilterControls<T extends Record<string, string>>({
     >
       <div className="o-pop-h">
         <b>{t("bl.filterTitle", { noun: t(nounKey) })}</b>
-        <span>{t("bl.appliesClose")}</span>
       </div>
       <div className="o-filter-body">
         {groups.map((group) => (
@@ -95,13 +105,15 @@ export function FilterControls<T extends Record<string, string>>({
             group={group}
             draft={draft}
             patch={patch}
-            spam={
-              spamHidden === undefined
-                ? undefined
-                : { hidden: draftSpam, onChange: setDraftSpam }
-            }
+            spam={spam}
           />
         ))}
+        {spam &&
+        !groups.some(
+          (group) => group.kind === "links" || group.kind === "follow",
+        ) ? (
+          <div className="o-fgroup">{spam}</div>
+        ) : null}
       </div>
       <div className="o-filter-foot">
         <button
@@ -115,7 +127,7 @@ export function FilterControls<T extends Record<string, string>>({
         >
           {t("bl.clearAll")}
         </button>
-        <BudgetNote used={used} max={max} />
+        {max !== undefined ? <BudgetNote used={used} max={max} /> : <span />}
         <button
           type="button"
           className="o-btn o-btn-primary o-sm"
@@ -196,7 +208,7 @@ function Group<T extends Record<string, string>>({
   group: FilterGroup<T>;
   draft: T;
   patch: (next: Record<string, string>) => void;
-  spam?: { hidden: boolean; onChange: (hidden: boolean) => void };
+  spam: ReactNode;
 }) {
   const t = useT();
   const id = useId();
@@ -287,35 +299,29 @@ function Group<T extends Record<string, string>>({
         ]}
       />
       <div className="bl-toggles">
-        {spam ? (
-          <ToggleRow
-            id={`${id}-spam`}
-            label={t("bl.hideSpam")}
-            help={t("bl.spamThreshold", {
-              threshold: DEFAULT_BACKLINKS_SPAM_THRESHOLD,
-            })}
-            checked={spam.hidden}
-            onChange={spam.onChange}
-          />
+        {spam}
+        {group.kind === "links" ? (
+          <>
+            <ToggleRow
+              id={`${id}-lost`}
+              label={t("bl.hideLost")}
+              help={t("bl.hideLostHelp")}
+              checked={draft[group.hideLost] === "true"}
+              onChange={(checked) =>
+                patch({ [group.hideLost]: checked ? "true" : "" })
+              }
+            />
+            <ToggleRow
+              id={`${id}-broken`}
+              label={t("bl.hideBroken")}
+              help={t("bl.hideBrokenHelp")}
+              checked={draft[group.hideBroken] === "true"}
+              onChange={(checked) =>
+                patch({ [group.hideBroken]: checked ? "true" : "" })
+              }
+            />
+          </>
         ) : null}
-        <ToggleRow
-          id={`${id}-lost`}
-          label={t("bl.hideLost")}
-          help={t("bl.hideLostHelp")}
-          checked={draft[group.hideLost] === "true"}
-          onChange={(checked) =>
-            patch({ [group.hideLost]: checked ? "true" : "" })
-          }
-        />
-        <ToggleRow
-          id={`${id}-broken`}
-          label={t("bl.hideBroken")}
-          help={t("bl.hideBrokenHelp")}
-          checked={draft[group.hideBroken] === "true"}
-          onChange={(checked) =>
-            patch({ [group.hideBroken]: checked ? "true" : "" })
-          }
-        />
       </div>
     </div>
   );

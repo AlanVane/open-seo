@@ -1,6 +1,7 @@
 import {
   ArchiveIcon,
   DotsThreeIcon,
+  ChartBarIcon,
   PauseIcon,
   PencilSimpleIcon,
   PlayIcon,
@@ -22,6 +23,8 @@ export function PromptActionsMenu({
   pending,
   onEdit,
   onTogglePause,
+  excludeFromMetrics,
+  onToggleMetrics,
   onArchive,
 }: {
   label: string;
@@ -32,6 +35,8 @@ export function PromptActionsMenu({
   pending: boolean;
   onEdit?: () => void;
   onTogglePause: () => void;
+  excludeFromMetrics?: boolean;
+  onToggleMetrics?: () => void;
   onArchive: () => void;
 }) {
   const t = useT();
@@ -56,6 +61,12 @@ export function PromptActionsMenu({
           <DropdownMenuItem onClick={onEdit}>
             <PencilSimpleIcon />
             {t(kind === "topic" ? "aiVis.renameTopic" : "aiVis.editPrompt")}
+          </DropdownMenuItem>
+        )}
+        {onToggleMetrics && (
+          <DropdownMenuItem disabled={pending} onClick={onToggleMetrics}>
+            <ChartBarIcon />
+            {excludeFromMetrics ? "Include in metrics" : "Exclude from metrics"}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem

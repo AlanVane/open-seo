@@ -16,6 +16,7 @@ const mocks = vi.hoisted(() => ({
 }));
 
 vi.mock("cloudflare:workers", () => ({
+  env: {},
   waitUntil: vi.fn(),
 }));
 
@@ -47,13 +48,19 @@ beforeEach(() => {
 });
 
 describe("cloro SERP metering", () => {
-  it("retries a busy live SERP on the same hold and bills only the result", async () => {
+  it("retries a live SERP after a gateway timeout and a busy response on one hold", async () => {
     mocks.reserveUsageCredits.mockResolvedValueOnce({
       holds: [{ lockId: "live", callIndexes: [0] }],
       refusedCalls: [],
     });
     const request = vi
       .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        new Response("Gateway timeout", {
+          status: 524,
+          headers: { "Retry-After": "3" },
+        }),
+      )
       .mockResolvedValueOnce(
         Response.json(
           { error: { code: "CONCURRENCY_LIMIT_EXCEEDED" } },
@@ -74,9 +81,14 @@ describe("cloro SERP metering", () => {
       ]);
       await vi.advanceTimersByTimeAsync(2999);
       expect(request).toHaveBeenCalledOnce();
+      await vi.advanceTimersByTimeAsync(3000);
+      expect(request).toHaveBeenCalledTimes(2);
       await vi.runAllTimersAsync();
       expect(await results).toEqual([{ status: "fulfilled", value: [] }]);
-      expect(request).toHaveBeenCalledTimes(2);
+      expect(request).toHaveBeenCalledTimes(3);
+      expect(request.mock.calls[2][1]?.signal).toBe(
+        request.mock.calls[0][1]?.signal,
+      );
       expect(mocks.reserveUsageCredits).toHaveBeenCalledOnce();
       expect(mocks.settleUsageCredits).toHaveBeenCalledExactlyOnceWith(
         expect.objectContaining({
@@ -87,6 +99,7 @@ describe("cloro SERP metering", () => {
       );
     } finally {
       vi.useRealTimers();
+      vi.unstubAllGlobals();
     }
   });
 
@@ -197,7 +210,7 @@ describe("cloro SERP metering", () => {
       ],
     });
 
-    resolveSlow(new Response("boom", { status: 500 }));
+    resolveSlow(new Response("boom", { status: 400 }));
     const settled = await batchPromise;
     expect(onBilled.mock.calls).toEqual([[5 * CLORO_USD_PER_CREDIT]]);
 
@@ -356,6 +369,8 @@ describe("cloro SERP metering", () => {
 
   it("allows two reads and one URL conversion after rounding each batch", () => {
     expect(estimateCloroRankCheckCredits(1, "desktop", 10).costCredits).toBe(6);
-    expect(estimateCloroRankCheckCredits(1, "desktop", 50).costCredits).toBe(8);
+    expect(estimateCloroRankCheckCredits(1, "desktop", 50).costCredits).toBe(
+      12,
+    );
   });
 });

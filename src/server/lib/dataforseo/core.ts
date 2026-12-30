@@ -5,6 +5,7 @@ import { AppError } from "@/server/lib/errors";
 import type { ErrorCode } from "@/shared/error-codes";
 import { DATAFORSEO_NOT_SET_UP_MESSAGE } from "@/shared/gateway-setup-messages";
 import { getDataforseoFetch } from "@/server/lib/provider-access";
+import { applyTregLiveCost } from "@/server/lib/dataforseo/treg";
 import {
   ProviderLimit,
   ProviderLimitError,
@@ -25,6 +26,8 @@ const API_BASE = "https://api.dataforseo.com";
 const MAX_DATAFORSEO_ERROR_PAYLOAD_LENGTH = 1600;
 // Safety ceiling on any live call (Lighthouse is the slowest, ~tens of seconds).
 const DATAFORSEO_REQUEST_TIMEOUT_MS = 60_000;
+// Leave 10 seconds for Google Ads to respond after a retry.
+const GOOGLE_ADS_RETRY_WINDOW_MS = DATAFORSEO_REQUEST_TIMEOUT_MS - 10_000;
 // Retry idempotent reads on transient 5xx. Total attempts = retries + 1; the
 // shared request-timeout signal still caps overall wall time.
 const DATAFORSEO_MAX_RETRIES = 2;
@@ -324,16 +327,21 @@ async function requestDataforseo<TTask extends DataforseoTaskLike>(
       if (text === "") return null;
       // oxlint-disable-next-line typescript/no-unsafe-type-assertion -- the task type is the caller's claim about the payload; billing metadata and item fields are validated downstream (envelope.ts + section Zod schemas)
       const parsed = JSON.parse(text) as DataforseoResponseLike<TTask>;
+      applyTregLiveCost(response, parsed);
       if (options.retryLimits) checkLimit(parsed, path, response.headers);
       warnIfUpstreamResponseFailed(parsed, operation);
       return parsed;
     }
     if (!options.retryLimits) return send();
-    return withProviderBackoff(
-      signal,
-      send,
-      options.retryLimits === true ? undefined : options.retryLimits,
-    );
+    return withProviderBackoff(signal, send, {
+      takeRetry: options.retryLimits === true ? undefined : options.retryLimits,
+      // Google Ads Live has been observed to reset its quota on the clock minute.
+      minuteRetryDeadline:
+        operation.startsWith("/v3/keywords_data/google_ads/") &&
+        operation.endsWith("/live")
+          ? Date.now() + GOOGLE_ADS_RETRY_WINDOW_MS
+          : undefined,
+    });
   });
 }
 

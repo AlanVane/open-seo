@@ -7,6 +7,7 @@ export enum ProviderLimit {
 }
 
 const MAX_ATTEMPTS = 4;
+const MINUTE_MS = 60_000;
 
 // Only an explicit refusal with no reported charge can be replayed.
 export class ProviderLimitError extends AppError {
@@ -26,7 +27,7 @@ export class ProviderLimitError extends AppError {
   }
 }
 
-async function wait(ms: number, signal: AbortSignal) {
+export async function waitForProviderRetry(ms: number, signal: AbortSignal) {
   if (signal.aborted) return;
   await new Promise<void>((resolve) => {
     const timer = setTimeout(finish, ms);
@@ -43,7 +44,9 @@ async function wait(ms: number, signal: AbortSignal) {
 export async function withProviderBackoff<T>(
   signal: AbortSignal,
   run: () => Promise<T>,
-  takeRetry?: () => boolean,
+  budget:
+    | { untilDeadline: true }
+    | { takeRetry?: () => boolean; minuteRetryDeadline?: number },
 ): Promise<T> {
   let last: ProviderLimitError | undefined;
   for (let attempt = 1; ; attempt++) {
@@ -54,22 +57,33 @@ export async function withProviderBackoff<T>(
       return result;
     } catch (error) {
       if (!(error instanceof ProviderLimitError)) throw error;
-      const base = error.limit === ProviderLimit.PerMinute ? 5000 : 1000;
+      const perMinute = error.limit === ProviderLimit.PerMinute;
+      const retryBy =
+        perMinute && "minuteRetryDeadline" in budget
+          ? budget.minuteRetryDeadline
+          : undefined;
+      const now = Date.now();
+      const base = perMinute ? 5000 : 1000;
+      const backoff =
+        retryBy === undefined
+          ? base * 2 ** Math.min(attempt - 1, 2)
+          : MINUTE_MS - (now % MINUTE_MS);
       const delayMs =
-        Math.max(error.retryAfterMs, base * 2 ** (attempt - 1)) +
-        Math.floor(Math.random() * 500);
+        Math.max(error.retryAfterMs, backoff) + Math.floor(Math.random() * 500);
       const details = { ...error.details, attempt, limit: error.limit };
       if (
-        attempt >= MAX_ATTEMPTS ||
         signal.aborted ||
-        (takeRetry && !takeRetry())
+        (retryBy !== undefined && now + delayMs > retryBy) ||
+        (!("untilDeadline" in budget) &&
+          (attempt >= MAX_ATTEMPTS || budget.takeRetry?.() === false))
       ) {
         console.warn("provider.limit-exhausted", details);
         throw error;
       }
       console.warn("provider.limit-retry", { ...details, delayMs });
-      await wait(delayMs, signal);
-      if (signal.aborted) throw error;
+      await waitForProviderRetry(delayMs, signal);
+      if (signal.aborted || (retryBy !== undefined && Date.now() > retryBy))
+        throw error;
       last = error;
     }
   }

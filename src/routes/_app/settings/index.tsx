@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { MonitorIcon, MoonIcon, SunIcon } from "@phosphor-icons/react";
@@ -9,6 +10,7 @@ import { everyAppAccountQueryOptions } from "@/client/features/every-app/everyAp
 import { DeleteAccountSettings } from "@/client/features/settings/DeleteAccountSettings";
 import { McpConnectionsSettings } from "@/client/features/settings/McpConnectionsSettings";
 import { PrivacySettings } from "@/client/features/settings/PrivacySettings";
+import { ProfileSettings } from "@/client/features/settings/ProfileSettings";
 import { Row, Section } from "@/client/features/settings/optic/layout";
 import { LocaleSetting } from "@/client/features/settings/LocaleSetting";
 import { useT } from "@/client/i18n/I18nProvider";
@@ -27,12 +29,15 @@ export const Route = createFileRoute("/_app/settings/")({
 
 function PersonalSettings() {
   const t = useT();
+  const readOnly = useReadOnly();
   const isHosted = isHostedClientAuthMode();
-  // API keys need Better Auth accounts (hosted or the standalone Docker
-  // edition); the analytics choices only exist on hosted.
+  // A name and API keys need Better Auth accounts (hosted or the standalone
+  // Docker edition); the analytics choices only exist on hosted.
   const hasAccounts = usesBetterAuthClient();
   return (
     <>
+      {hasAccounts ? <ProfileSettings /> : null}
+
       <Section title={t("settings.appearance")}>
         <Row label={t("settings.theme")}>
           <ThemeSeg />
@@ -44,9 +49,9 @@ function PersonalSettings() {
 
       {isEveryAppClientAuthMode() ? <EveryAppSettings /> : null}
 
-      {isHosted ? <McpConnectionsSettings /> : null}
+      {isHosted && !readOnly ? <McpConnectionsSettings /> : null}
 
-      {hasAccounts ? <ApiKeySettings /> : null}
+      {hasAccounts && !readOnly ? <ApiKeySettings /> : null}
 
       {isHosted ? (
         <PrivacySettings />

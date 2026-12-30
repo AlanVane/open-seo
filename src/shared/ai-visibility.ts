@@ -1,3 +1,4 @@
+import { normalizeAiSuggestion } from "@/shared/ai-prompt-suggestions";
 import {
   getIsoCountryCode,
   LOCATION_OPTIONS,
@@ -37,7 +38,7 @@ export function aiEngineUsesModelApi(
  */
 export const AI_RECORD_COST_USD = 0.0012;
 /**
- * Raw DataForSEO USD for one live answer, used by manual runs. AI Overviews is
+ * Raw DataForSEO USD for one live answer, used by small runs. AI Overviews is
  * one live organic SERP page ($0.002) plus the async overview load ($0.002).
  * AI Mode is one live AI Mode SERP task.
  */
@@ -47,28 +48,65 @@ export type AiObservationStatus = "pending" | "completed" | "failed";
 /** Prompts without a chosen topic are grouped here. */
 export const AI_DEFAULT_TOPIC = "General";
 /** Unarchived prompts one project can track. */
-export const AI_PROMPT_LIMIT = 300;
+export const AI_PROMPT_LIMIT = 1000;
+/** The limit with Claude or Perplexity on, whose answers cost far more. */
+export const AI_MODEL_API_PROMPT_LIMIT = 300;
+
+export function aiPromptLimit(engines: readonly AiEngine[]) {
+  return engines.some(aiEngineUsesModelApi)
+    ? AI_MODEL_API_PROMPT_LIMIT
+    : AI_PROMPT_LIMIT;
+}
 /**
  * Live answers per workflow step. A Worker holds 6 connections open at once,
  * so a larger step only queues calls behind the first 6.
  */
 export const AI_LIVE_ANSWERS_PER_STEP = 6;
 export const AI_SEARCH_ATTEMPTS = 3;
-/** A hosted live step usually takes 20-30 seconds (Nov 2026). */
-const AI_LIVE_STEP_SECONDS = 25;
 
-/** How long a Run now check takes, in words. Its steps run one at a time. */
-export function aiLiveRunDuration(answers: number) {
-  const minutes =
-    (Math.ceil(answers / AI_LIVE_ANSWERS_PER_STEP) * AI_LIVE_STEP_SECONDS) / 60;
-  if (minutes <= 5) return "a few minutes";
-  if (minutes < 90) return `about ${Math.ceil(minutes / 10) * 10} minutes`;
-  return `about ${Math.round(minutes / 60)} hours`;
+/**
+ * A run with more answers than this collects through the cheaper standard
+ * queue, like every scheduled one. In December 2026, live runs of 101-200
+ * answers took 37 minutes at the median and 68 at the 90th percentile; queued
+ * ones took 13 and 32. The gap widens with size, and a live run of thousands
+ * of answers can reach the 12-hour cutoff.
+ */
+const AI_LIVE_RUN_ANSWERS = 100;
+
+/** Whether a run collects through the standard queue instead of live. */
+export function aiRunIsQueued(trigger: AiRun["trigger"], answers: number) {
+  return trigger === "scheduled" || answers > AI_LIVE_RUN_ANSWERS;
+}
+
+/** Answers the normal 30-minute collection window has time for. */
+const AI_QUEUED_WINDOW_ANSWERS = 600;
+/** The slowest pace a larger queued run is given time for. */
+const AI_QUEUED_ANSWERS_PER_MINUTE = 20;
+
+/** Extra collection time for a large queued run. */
+export function aiQueuedExtraMinutes(answers: number) {
+  return Math.ceil(
+    Math.max(0, answers - AI_QUEUED_WINDOW_ANSWERS) /
+      AI_QUEUED_ANSWERS_PER_MINUTE,
+  );
+}
+
+/**
+ * How long a Run now or first check takes, in words. Nine in ten finished within this in
+ * December 2026, live or queued. No run then had over 1,200 answers, so above
+ * that it is the time a run is allowed.
+ */
+export function aiCheckDuration(answers: number) {
+  if (answers <= 60) return "a few minutes";
+  if (answers <= AI_QUEUED_WINDOW_ANSWERS) return "up to 40 minutes";
+  if (answers <= 1200) return "about an hour";
+  return `up to ${Math.ceil(1 + aiQueuedExtraMinutes(answers) / 60)} hours`;
 }
 export interface AiPrompt {
   id: string;
   text: string;
   topic: string;
+  excludeFromMetrics: boolean;
   paused: boolean;
   archived: boolean;
   branded: boolean;
@@ -144,9 +182,20 @@ export interface AiTrackerState {
   brands: AiBrand[];
   engines: AiEngine[];
   capabilities: AiCapability[];
+  /** Only set when the newest check contains exclusively excluded prompts. */
+  previousMetricsRunId?: string;
   recentRuns: AiRun[];
   providerConfigured: boolean;
 }
+
+export function trackedPromptTexts(prompts: AiPrompt[]) {
+  return new Set(
+    prompts
+      .filter((prompt) => !prompt.archived)
+      .map((prompt) => normalizeAiSuggestion(prompt.text)),
+  );
+}
+
 export interface AiResearchedPrompt {
   text: string;
   /** Near-duplicate prompts merged into this one. */
@@ -162,6 +211,7 @@ export interface AiResearchedPrompt {
   tracked: boolean;
 }
 export enum PromptResearchStage {
+  Queued = "queued",
   Researching = "researching",
   Collecting = "collecting",
   Reviewing = "reviewing",
@@ -191,10 +241,13 @@ export interface AiCostEstimate {
   providerCostUsd: number;
   costUsd: number;
   costCredits: number;
-  /** A one-off Run now check collects live answers, at the live price. */
+  /** A one-off Run now check, at the live or scheduled price (aiRunIsQueued). */
   runNowCostUsd: number;
   runNowCostCredits: number;
-  /** Live check triggered immediately by enabling this tracker's first schedule. */
+  /**
+   * First check triggered immediately by enabling this tracker's first
+   * schedule, at the Run now price. Null when enabling it starts no check.
+   */
   baselineCostUsd: number | null;
   scheduleInterval: AiScheduleInterval;
   checksPerMonth: number;
@@ -218,6 +271,7 @@ export interface AiObservationRow {
   prompt: string;
   topic: string;
   branded: boolean;
+  excludeFromMetrics: boolean;
   engine: AiEngine;
   status: AiObservationStatus;
   answerStatus: "answered" | "no_answer" | null;

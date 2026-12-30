@@ -29,8 +29,10 @@ function formatRole(role: string) {
   return role
     .split(",")
     .map((name) => {
-      const key = ROLE_KEYS[name.trim()];
-      return key ? t(key) : name.trim();
+      const trimmed = name.trim();
+      const key = ROLE_KEYS[trimmed];
+      if (key) return t(key);
+      return trimmed === "viewer" ? "Read only" : trimmed;
     })
     .join(", ");
 }
@@ -121,7 +123,7 @@ export function teamColumns(
     {
       id: "member",
       header: t("team.colMember"),
-      width: "minmax(240px, 1fr)",
+      width: "minmax(0, 1fr)",
       cell: (row) => {
         if (row.kind === "invitation") {
           const { invitation } = row;
@@ -155,7 +157,7 @@ export function teamColumns(
     {
       id: "role",
       header: t("team.colRole"),
-      width: "120px",
+      width: "96px",
       cell: (row) => (
         <span className="o-ws-tag">
           {formatRole(
