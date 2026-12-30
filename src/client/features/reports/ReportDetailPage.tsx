@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import {
   useCallback,
   useEffect,
@@ -39,11 +40,7 @@ import { captureClientEvent } from "@/client/lib/posthog";
 import { formatRelativeTime } from "@/client/lib/relative-time";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
-import {
-  getReport,
-  type listReports,
-  type ReportListItem,
-} from "@/serverFunctions/reports";
+import { getReport, type ReportListItem } from "@/serverFunctions/reports";
 import { DeleteReportDialog, ShareReportDialog } from "./dialogs";
 import { fullDate, reportKind } from "./format";
 import { OutdatedSkillsNote } from "./OutdatedSkillsNote";
@@ -81,7 +78,8 @@ export function ReportDetailPage({
   // Share links need Better Auth accounts (see shareAccess.ts), so an Access
   // or no-auth self-hosted deployment keeps Export as its primary action
   // rather than a button the server refuses.
-  const canShare = usesBetterAuthClient();
+  const readOnly = useReadOnly();
+  const canShare = !readOnly && usesBetterAuthClient();
   const navigate = useNavigate();
   const [showDelete, setShowDelete] = useState(false);
   const [showShare, setShowShare] = useState(false);
@@ -93,12 +91,15 @@ export function ReportDetailPage({
     // A report opened from this project's list can start loading its sheet
     // while the metadata refreshes. The sandboxed /r route authorizes every
     // document request independently. Never cache the document here.
-    placeholderData: () =>
-      queryClient
-        .getQueryData<Awaited<ReturnType<typeof listReports>>>(
-          reportsQueryKey(projectId),
-        )
-        ?.reports.find((item) => item.id === reportId),
+    placeholderData: () => {
+      const pages = queryClient.getQueriesData<{ reports: ReportListItem[] }>({
+        queryKey: reportsQueryKey(projectId),
+      });
+      for (const [, page] of pages) {
+        const report = page?.reports.find((item) => item.id === reportId);
+        if (report) return report;
+      }
+    },
     // The report may have been replaced by an agent seconds ago; the app-wide
     // 5-minute staleTime would show the previous metadata as current.
     staleTime: 0,
@@ -261,23 +262,25 @@ export function ReportDetailPage({
             <FileArrowDownIcon aria-hidden />
             <span className="o-rd-label">{t("reports.exportPdf")}</span>
           </button>
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              className="o-btn o-btn-quiet o-icon-btn"
-              aria-label={t("reports.actionsAria")}
-            >
-              <DotsThreeIcon aria-hidden />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44">
-              <DropdownMenuItem
-                variant="destructive"
-                onClick={() => setShowDelete(true)}
+          {!readOnly && (
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className="o-btn o-btn-quiet o-icon-btn"
+                aria-label={t("reports.actionsAria")}
               >
-                <TrashIcon />
-                {t("reports.deleteMenu")}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <DotsThreeIcon aria-hidden />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem
+                  variant="destructive"
+                  onClick={() => setShowDelete(true)}
+                >
+                  <TrashIcon />
+                  {t("reports.deleteMenu")}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </>
       }
     >
@@ -321,17 +324,17 @@ export function ReportDetailPage({
             />
           </div>
         ) : null}
-        {report.skillsOutdated ? <OutdatedSkillsNote /> : null}
+        {!readOnly && report.skillsOutdated ? <OutdatedSkillsNote /> : null}
         <ReportViewer src={`/r/${report.id}`} title={report.title} />
       </Panel>
 
-      {showShare ? (
+      {canShare && showShare ? (
         <ShareReportDialog
           report={report}
           onClose={() => setShowShare(false)}
         />
       ) : null}
-      {showDelete ? (
+      {!readOnly && showDelete ? (
         <DeleteReportDialog
           title={report.title}
           pending={deleteMutation.isPending}

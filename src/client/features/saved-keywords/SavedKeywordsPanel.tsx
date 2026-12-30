@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useEffect, useMemo, useRef } from "react";
 import { useWidth } from "@/client/hooks/useWidth";
 import { Link } from "@tanstack/react-router";
@@ -73,6 +74,7 @@ type Props = {
 /** The saved keywords: tags, filters, the table, and its pages. */
 export function SavedKeywordsPanel(props: Props) {
   const t = useT();
+  const readOnly = useReadOnly();
   const money = useMoney();
   const panelRef = useRef<HTMLElement>(null);
   const width = useWidth(panelRef);
@@ -91,26 +93,28 @@ export function SavedKeywordsPanel(props: Props) {
           size="page"
           title={t("saved.emptyTitle")}
           actions={
-            <>
-              <Link
-                to="/p/$projectId/keywords"
-                params={{ projectId: props.projectId }}
-                className="o-btn o-btn-primary"
-              >
-                {t("saved.openResearch")}
-              </Link>
-              <button
-                type="button"
-                className="o-btn o-btn-secondary"
-                onClick={props.onImport}
-              >
-                <UploadSimpleIcon aria-hidden />
-                {t("saved.import")}
-              </button>
-            </>
+            !readOnly && (
+              <>
+                <Link
+                  to="/p/$projectId/keywords"
+                  params={{ projectId: props.projectId }}
+                  className="o-btn o-btn-primary"
+                >
+                  {t("saved.openResearch")}
+                </Link>
+                <button
+                  type="button"
+                  className="o-btn o-btn-secondary"
+                  onClick={props.onImport}
+                >
+                  <UploadSimpleIcon aria-hidden />
+                  {t("saved.import")}
+                </button>
+              </>
+            )
           }
         >
-          {t("saved.emptyBody")}
+          {!readOnly && <>{t("saved.emptyBody")}</>}
         </SectionMessage>
       </section>
     );
@@ -170,14 +174,14 @@ export function SavedKeywordsPanel(props: Props) {
           selectedIds={props.selectedTagIds}
           total={total}
           onChange={props.onTagsChange}
-          onManage={props.onManageTags}
+          onManage={readOnly ? undefined : props.onManageTags}
         />
       ) : null}
       {loading ? (
         <SavedKeywordsTable
           money={money}
           loading={10}
-          projectId={props.projectId}
+          projectId={readOnly ? undefined : props.projectId}
           rows={[]}
           sort={props.sort}
           onSort={props.onSort}
@@ -213,7 +217,7 @@ export function SavedKeywordsPanel(props: Props) {
             <>
               <SavedKeywordsTable
                 money={money}
-                projectId={props.projectId}
+                projectId={readOnly ? undefined : props.projectId}
                 rows={rows}
                 sort={props.sort}
                 onSort={props.onSort}

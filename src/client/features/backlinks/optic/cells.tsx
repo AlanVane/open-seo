@@ -1,8 +1,9 @@
+import { CaretRightIcon } from "@phosphor-icons/react";
 import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
-import { fmtInt } from "@/client/components/optic";
+import { fmtInt, Favicon } from "@/client/components/optic";
 import { useI18n, useT } from "@/client/i18n/I18nProvider";
 
-/** DataForSEO's authority scores are 0–100; the meter shows where on that scale. */
+/** Both providers report authority on a 0–100 scale. */
 export function Authority({
   value,
   label,
@@ -178,4 +179,75 @@ export function PageText({
   } catch {
     return <>{url}</>;
   }
+}
+
+export function LinkSource({
+  domain,
+  url,
+  child,
+  expanded,
+  onToggle,
+  lost,
+  broken,
+  loadedOnly,
+}: {
+  domain: string;
+  url: string | null;
+  child: boolean;
+  expanded: boolean;
+  onToggle?: () => void;
+  lost: boolean;
+  broken?: boolean;
+  loadedOnly?: boolean;
+}) {
+  const t = useT();
+  if (child) {
+    return (
+      <span className="bl-src bl-child" title={url ?? undefined}>
+        <span className="bl-path">{url ? <PathText url={url} /> : "–"}</span>
+      </span>
+    );
+  }
+  return (
+    <span className="bl-src">
+      {onToggle ? (
+        <button
+          type="button"
+          className="bl-chev"
+          aria-expanded={expanded}
+          aria-label={
+            loadedOnly
+              ? `${expanded ? "Hide" : "Show"} loaded links from ${domain}`
+              : t(expanded ? "bl.hideAllLinks" : "bl.showAllLinks", {
+                  domain,
+                })
+          }
+          tabIndex={-1}
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggle();
+          }}
+        >
+          <CaretRightIcon aria-hidden />
+        </button>
+      ) : null}
+      <Favicon domain={domain} />
+      <span className="bl-src-text" title={url ?? undefined}>
+        <b>{domain || "–"}</b>
+        {url ? (
+          <span className="bl-path">
+            <PathText url={url} />
+          </span>
+        ) : null}
+      </span>
+      {lost ? (
+        <span className="bl-flag bl-flag-bad">{t("bl.lostFlag")}</span>
+      ) : null}
+      {broken ? (
+        <span className="bl-flag" title={t("bl.brokenLinkTitle")}>
+          {t("bl.brokenFlag")}
+        </span>
+      ) : null}
+    </span>
+  );
 }

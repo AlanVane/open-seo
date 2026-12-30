@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
@@ -60,6 +61,7 @@ export function SiteHealthPanel({
   onRetry: () => void;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const queryClient = useQueryClient();
   const scan = useMutation({
     mutationFn: () =>
@@ -88,6 +90,15 @@ export function SiteHealthPanel({
           retrying={retrying}
           onRetry={onRetry}
         />
+      </DashPanel>
+    );
+
+  if (!audit && readOnly)
+    return (
+      <DashPanel id="health" title={t("dashboard.health.title")} icon={icon}>
+        <div className="o-msg o-dash-fill">
+          <h3>No site audits yet</h3>
+        </div>
       </DashPanel>
     );
 

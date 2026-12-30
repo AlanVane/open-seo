@@ -1,12 +1,24 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import { isHostedClientAuthMode } from "@/lib/auth-mode";
-import { WarningIcon, PlayIcon } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  PlayIcon,
+  ChatCenteredTextIcon,
+  PlusIcon,
+} from "@phosphor-icons/react";
 import { GetCreditsButton } from "@/client/features/billing/InsufficientCreditsError";
-import { JobMeter, Notice, PageFrame } from "@/client/components/optic";
+import {
+  JobMeter,
+  Notice,
+  PageFrame,
+  Panel,
+  SectionMessage,
+} from "@/client/components/optic";
 import {
   AI_ENGINE_LABELS,
-  aiLiveRunDuration,
+  aiCheckDuration,
   type AiRun,
   type AiScheduleInterval,
   type AiTrackerState,
@@ -88,15 +100,12 @@ export function StatusLine({
   // While a run collects, the head's meter shows its progress; this line
   // only says when the answers should be in.
   if (run && isRunPending(run)) {
-    const left = Math.max(run.expected - run.completed - run.failed, 1);
     return (
       <span className="av-status" role="status">
         <span>{t("aiVis.collecting")}</span>
-        {run.trigger === "manual" && isHostedClientAuthMode() ? (
+        {run.trigger !== "scheduled" && isHostedClientAuthMode() ? (
           <span className="av-status-dim av-then">
-            {t("aiVis.readyIn", {
-              duration: aiLiveRunDuration(left),
-            })}
+            usually takes {aiCheckDuration(run.expected)}
           </span>
         ) : null}
       </span>
@@ -203,6 +212,60 @@ export function TrackingSkeleton() {
   );
 }
 
+export function TrackingStart({ onAdd }: { onAdd: () => void }) {
+  const t = useT();
+  const readOnly = useReadOnly();
+  return (
+    <Panel>
+      <SectionMessage
+        icon={ChatCenteredTextIcon}
+        title={readOnly ? "No tracked prompts yet" : t("aiVis.addQuestions")}
+        actions={
+          !readOnly && (
+            <button
+              type="button"
+              className="o-btn o-btn-primary"
+              onClick={onAdd}
+            >
+              <PlusIcon aria-hidden />
+              {t("aiVis.addPrompts")}
+            </button>
+          )
+        }
+      >
+        {!readOnly && t("aiVis.weRunSchedule")}
+      </SectionMessage>
+    </Panel>
+  );
+}
+
+export function NoAnswers({
+  state,
+  count,
+}: {
+  state: AiTrackerState;
+  count: number;
+}) {
+  const t = useT();
+  const readOnly = useReadOnly();
+  return (
+    <Panel>
+      <SectionMessage
+        icon={ChatCenteredTextIcon}
+        title={t("aiVis.noAnswersTitle")}
+      >
+        {readOnly
+          ? "Answers will appear here after the first check."
+          : t("aiVis.noAnswersBody", {
+              engines: engineList(state),
+              count,
+              prompts: t("aiVis.tab.prompts"),
+            })}
+      </SectionMessage>
+    </Panel>
+  );
+}
+
 export function RunFailureNotice({ run }: { run: AiRun }) {
   const notice = run.failureNotice;
   if (!notice) return null;
@@ -224,6 +287,7 @@ export function RunNotices({
   skipReason: string | null;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   return (
     <>
       {error ? (
@@ -242,7 +306,9 @@ export function RunNotices({
               : t("aiVis.skipTitleOther")
           }
           action={
-            skipReason === "INSUFFICIENT_CREDITS" ? <GetCreditsButton /> : null
+            !readOnly && skipReason === "INSUFFICIENT_CREDITS" ? (
+              <GetCreditsButton />
+            ) : null
           }
         >
           {skipReason === "INSUFFICIENT_CREDITS"

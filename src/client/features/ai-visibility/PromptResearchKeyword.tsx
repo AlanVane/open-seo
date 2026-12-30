@@ -12,10 +12,12 @@ import {
   Spinner,
 } from "@/client/components/optic";
 import { exportRows } from "@/client/lib/exportRows";
+import { paidSearchOptions } from "@/client/lib/paidSearchOptions";
 import { researchAiVisibilityPrompts } from "@/serverFunctions/ai-visibility";
 import { normalizeAiSuggestion } from "@/shared/ai-prompt-suggestions";
 import {
   PromptResearchStage,
+  trackedPromptTexts,
   type AiPromptResearchResult,
   type AiResearchedPrompt,
   type AiTrackerState,
@@ -24,7 +26,7 @@ import { useWidth } from "./marks";
 import { ResearchRow, Th } from "./ResearchRow";
 import { TopicField } from "./TopicField";
 import { TrackerPatchReview } from "./TrackerPatchReview";
-import { AiLoadFailed, aiVisibilityKey } from "./shared";
+import { AiLoadFailed, AiLoading, aiVisibilityKey } from "./shared";
 import { getClientT } from "@/client/i18n/getClientT";
 import { useT } from "@/client/i18n/I18nProvider";
 
@@ -83,15 +85,9 @@ export function PromptResearchKeyword({
     prompts: string[];
     topic: string;
   } | null>(null);
-  // The tracked prompts refresh tracked flags after any tracker edit. The
-  // server reuses its cached provider response, so this costs no extra credits.
+  // Tracker edits must not start a new paid query or retry a failed one.
   const research = useQuery({
-    queryKey: [
-      ...aiVisibilityKey(projectId),
-      "research",
-      keyword,
-      state.prompts.filter((prompt) => !prompt.archived).map(({ id }) => id),
-    ],
+    queryKey: [...aiVisibilityKey(projectId), "research", keyword],
     queryFn: ({ client, queryKey }) => {
       const previous = client.getQueryData<AiPromptResearchResult>(queryKey);
       return researchAiVisibilityPrompts({
@@ -108,12 +104,15 @@ export function PromptResearchKeyword({
       query.state.status === "success" && query.state.data?.running
         ? Math.max(1, Math.min(5000, query.state.data.remainingMs ?? 5000))
         : false,
-    retry: false,
+    ...paidSearchOptions(true),
     staleTime: (query) =>
       query.state.data?.partial ? 15 * 60 * 1000 : 60 * 60 * 1000,
-    refetchOnWindowFocus: false,
   });
-  const prompts = research.data?.prompts ?? [];
+  const tracked = trackedPromptTexts(state.prompts);
+  const prompts = (research.data?.prompts ?? []).map((prompt) => ({
+    ...prompt,
+    tracked: tracked.has(normalizeAiSuggestion(prompt.text)),
+  }));
   const selectable = prompts.filter((prompt) => !prompt.tracked);
   // Table order, so the review lists prompts as the user sees them.
   const chosen = selectable
@@ -142,10 +141,19 @@ export function PromptResearchKeyword({
   const trackedCount = prompts.length - selectable.length;
 
   let body: ReactNode;
-  if (
-    research.isPending ||
-    (research.data?.running && !prompts.length && !research.isError)
+  if (research.isPending) body = <AiLoading label="Loading prompts" />;
+  else if (
+    research.isSuccess &&
+    research.data.stage === PromptResearchStage.Queued
   )
+    body = (
+      <ResearchProgress
+        current={0}
+        steps={["Waiting to start"]}
+        note="Research takes up to a minute once it starts."
+      />
+    );
+  else if (research.data?.running && !prompts.length && !research.isError)
     body = (
       <ResearchProgress
         current={Object.keys(researchSteps).indexOf(
@@ -160,6 +168,7 @@ export function PromptResearchKeyword({
       <div className="av-divider">
         <AiLoadFailed
           title={t("aiRes.researchError")}
+          retryAfterTopUp
           error={research.error}
           retry={() => void research.refetch()}
           retrying={research.isFetching}
@@ -221,7 +230,7 @@ export function PromptResearchKeyword({
               columns={columns}
               key={prompt.text}
               prompt={prompt}
-              checked={selected.has(prompt.text)}
+              checked={chosen.includes(prompt.text)}
               onCheck={(on) => toggle(prompt.text, on)}
               expanded={expanded === prompt.text}
               onToggle={() =>
@@ -307,6 +316,7 @@ export function PromptResearchKeyword({
           {research.isError && prompts.length > 0 && (
             <AiLoadFailed
               title="Couldn’t refresh the remaining answers"
+              retryAfterTopUp
               error={research.error}
               retry={() => void research.refetch()}
               retrying={research.isFetching}

@@ -47,6 +47,10 @@ export const freeToolsZh: Record<
     name: "垃圾分检查工具",
     shortDescription: "域名的外链垃圾分，以及指向它的垃圾信号最强的外链。",
   },
+  "da-pa-checker": {
+    name: "DA PA 检查工具",
+    shortDescription: "并排查看域名和单个页面的外链强度评分。",
+  },
   "domain-age-checker": {
     name: "域名年龄检查工具",
     shortDescription: "查域名什么时候注册、什么时候到期、用哪家注册商。",
@@ -576,6 +580,56 @@ const seoReport: FreeToolPageCopy = {
   },
 };
 
+const daPaChecker: FreeToolPageCopy = {
+  head: {
+    title: "免费 DA PA 检查工具：域名权重和页面权重",
+    description: "按 0–100 分检查域名和单个页面的外链强度。无需注册。",
+  },
+  heading: "DA PA 检查工具",
+  subhead: "查看域名权重和页面权重——两项衡量外链强度的 0–100 分指标。",
+  highlights: [
+    {
+      title: "域名权重",
+      description: "看这个网站外链画像在其页面上的整体强度。",
+    },
+    {
+      title: "页面权重",
+      description:
+        "检查指向单个 URL 的链接强度。新文章即使在知名网站上分数也可能不高。",
+    },
+    {
+      title: "检查的确切地址",
+      description: "连结尾斜杠都可能改变页面分数。",
+    },
+  ],
+  faqs: [
+    {
+      question: "这和 Moz 的 DA 和 PA 一样吗？",
+      answer:
+        "不一样。Moz 用自家链接索引计算 Domain Authority（DA）和 Page Authority（PA）。这个工具用的是 DataForSEO 的 Domain Rank 和 Page Rank。",
+    },
+    {
+      question: "域名或页面分数多少算好？",
+      answer: "用和你目标关键词排名相近的网站或页面做参照。",
+    },
+    {
+      question: "页面权重为 0 是不是没有数据？",
+      answer:
+        "不是。0 是最低的页面权重。缺少分数会显示“暂无数据”。请检查重定向后的最终 URL，包括 www 和结尾斜杠。",
+    },
+    {
+      question: "工具会把哪些地址发给 DataForSEO？",
+      answer:
+        "我们会发送域名和页面 URL，包括查询参数。如果只输入域名或子域名，例如 blog.example.com，我们会用它的 HTTPS 首页。如果 www 是子域名，我们只在页面 URL 中保留它。",
+    },
+  ],
+  cta: {
+    heading: "看看哪些页面在吸引外链",
+    body: "查看每个页面的引用域名和锚文本。",
+    featureLabel: "了解外链功能",
+  },
+};
+
 export const freeToolPagesZh: Record<FreeToolSlug, FreeToolPageCopy> = {
   "backlink-checker": backlinkChecker,
   "website-traffic-checker": websiteTrafficChecker,
@@ -583,6 +637,7 @@ export const freeToolPagesZh: Record<FreeToolSlug, FreeToolPageCopy> = {
   "competitor-keyword-finder": competitorKeywordFinder,
   "keyword-generator": keywordGenerator,
   "spam-score-checker": spamScoreChecker,
+  "da-pa-checker": daPaChecker,
   "domain-age-checker": domainAgeChecker,
   "serp-simulator": serpSimulator,
   "seo-report": seoReport,

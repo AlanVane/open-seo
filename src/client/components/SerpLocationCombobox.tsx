@@ -37,10 +37,8 @@ function useDebounce<T>(value: T, delayMs: number): T {
   return debounced;
 }
 
-function useSerpLocationSearch(
-  countryCode: string,
-  t: ReturnType<typeof useT>,
-) {
+export function useSerpLocationSearch(countryCode: string) {
+  const t = useT();
   const [query, setQuery] = useState("");
   const trimmed = query.trim();
   const debounced = useDebounce(trimmed, 350);
@@ -65,28 +63,38 @@ function useSerpLocationSearch(
         ? t("ui.locationsLoadError")
         : t("ui.noLocationsFound", { query: trimmed });
 
-  return { setQuery, searching, results, emptyMessage };
+  return { query, setQuery, searching, results, emptyMessage };
 }
 
-function selectedItem(value: string | undefined): LocationItem | null {
-  return value
-    ? { locationName: value, displayLabel: formatLocationLabel(value) }
-    : null;
+export function selectedItem(locationName: string): LocationItem {
+  return { locationName, displayLabel: formatLocationLabel(locationName) };
 }
 
-function LocationResults() {
+export function LocationResults({ tracked }: { tracked?: Set<string> }) {
   return (
     <ComboboxList>
-      {(item: LocationItem) => (
-        <ComboboxItem key={item.locationName} value={item}>
-          <span className="truncate">{item.displayLabel}</span>
-          {item.locationType ? (
-            <span className="ml-auto text-xs text-muted-foreground">
-              {item.locationType}
+      {(item: LocationItem) => {
+        const disabled = tracked?.has(item.locationName);
+        const detail = disabled ? "Already tracked" : item.locationType;
+        return (
+          <ComboboxItem
+            key={item.locationName}
+            value={item}
+            disabled={disabled}
+          >
+            <span className="truncate" title={item.displayLabel}>
+              {tracked
+                ? formatLocationLabel(item.locationName, 2)
+                : item.displayLabel}
             </span>
-          ) : null}
-        </ComboboxItem>
-      )}
+            {detail ? (
+              <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                {detail}
+              </span>
+            ) : null}
+          </ComboboxItem>
+        );
+      }}
     </ComboboxList>
   );
 }
@@ -110,16 +118,14 @@ export function SerpLocationChip({
   renderClear: (props: { onClick: () => void; label: string }) => ReactNode;
 }) {
   const t = useT();
-  const { setQuery, searching, results, emptyMessage } = useSerpLocationSearch(
-    countryCode,
-    t,
-  );
+  const { setQuery, searching, results, emptyMessage } =
+    useSerpLocationSearch(countryCode);
 
   return (
     <div className="flex min-w-0">
       <Combobox
         items={results}
-        value={selectedItem(value)}
+        value={value ? selectedItem(value) : null}
         // The server already matched the query.
         filter={null}
         itemToStringLabel={(item: LocationItem) => item.displayLabel}

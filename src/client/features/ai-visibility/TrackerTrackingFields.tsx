@@ -19,6 +19,7 @@ export type TrackerDraft = {
   locationCode: number;
   languageCode: string;
   engines: AiEngine[];
+  excludeFromMetrics: boolean;
   topic: { name: string; prompts: string[] };
 };
 

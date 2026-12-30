@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlugsIcon, WarningIcon } from "@phosphor-icons/react";
@@ -93,6 +94,7 @@ export function AnalyticsCard({
   };
 
   // No provider yet: the connect card asks which one and runs its setup.
+  const readOnly = useReadOnly();
   if (!provider) return <AnalyticsConnectCard projectId={projectId} />;
 
   // The active provider can change between the activation and report reads.
@@ -109,7 +111,11 @@ export function AnalyticsCard({
       title={t("dashboard.ga4.title")}
       icon={<Logo className="size-4" />}
       meta={<MetaParts parts={[name, t("dashboard.ga4.last28")]} />}
-      action={<PanelLink {...manage}>{t("dashboard.ga4.manage")}</PanelLink>}
+      action={
+        !readOnly && (
+          <PanelLink {...manage}>{t("dashboard.ga4.manage")}</PanelLink>
+        )
+      }
     >
       {reportQuery.isError ? (
         <PanelError
@@ -139,9 +145,11 @@ export function AnalyticsCard({
           tone="warn"
           title={t("analytics.connectionRejectedTitle", { provider: name })}
           actions={
-            <Link {...manage} className={btnClass("secondary", "sm")}>
-              {t("analytics.reconnectInSettings")}
-            </Link>
+            !readOnly && (
+              <Link {...manage} className={btnClass("secondary", "sm")}>
+                {t("analytics.reconnectInSettings")}
+              </Link>
+            )
           }
         />
       ) : !report.headline ? (

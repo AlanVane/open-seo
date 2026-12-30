@@ -66,6 +66,12 @@ export const aiTrackerPatchSchema = z.object({
           .describe(
             "Topic name that groups the prompt. New prompts default to General; edits without a topic keep the saved topic. Set it on an existing prompt to move the prompt; to rename a topic, move every prompt in it.",
           ),
+        excludeFromMetrics: z
+          .boolean()
+          .optional()
+          .describe(
+            "Collect answers at the usual cost but exclude them from visibility scores and rankings. Applies to future checks only.",
+          ),
         paused: z.boolean().optional(),
       }),
     )
@@ -94,7 +100,7 @@ export const setAiScheduleSchema = aiProjectSchema.extend({
     .nonnegative()
     .optional()
     .describe(
-      "Required if enabling or changing the schedule starts a live check. Pass the approved baselineCostUsd from estimate_ai_visibility_cost. Defaults to 0.",
+      "Required if enabling or changing the schedule starts a first check. Pass the approved baselineCostUsd from estimate_ai_visibility_cost. Defaults to 0.",
     ),
   scheduleInterval: scheduleIntervalSchema
     .optional()

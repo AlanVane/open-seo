@@ -64,43 +64,80 @@ beforeEach(() => {
   });
 });
 
-it("keeps Cloro citations, skips concurrency retries and settles confirmed spend once", async () => {
+function citedCloroAnswer() {
+  return Response.json(
+    {
+      success: true,
+      result: {
+        markdown: "Try OpenSEO",
+        sources: [{ url: "https://openseo.so/" }],
+      },
+    },
+    { headers: { "X-Credits-Charged": "7" } },
+  );
+}
+
+it("keeps partial Prompt Research results without replaying a gateway timeout", async () => {
+  using request = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValueOnce(citedCloroAnswer())
+    .mockResolvedValueOnce(new Response(null, { status: 524 }))
+    .mockRejectedValue(new Error("Unexpected retry"));
+  const result = await collectAnswers(
+    {
+      questions: questions.slice(0, 2),
+      runId: "cloro-partial",
+      deadline: Date.now() + 60_000,
+      provider: "cloro",
+    },
+    customer,
+  );
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(result.partial).toBe(true);
+});
+
+it("waits through repeated free Cloro refusals on the original research deadline and settles once", async () => {
+  const busy = { error: { code: "CONCURRENCY_LIMIT_EXCEEDED" } };
   const request = vi
     .fn<typeof fetch>()
+    .mockResolvedValueOnce(citedCloroAnswer())
+    .mockResolvedValueOnce(Response.json(busy, { status: 429 }))
     .mockResolvedValueOnce(
-      Response.json(
-        {
-          success: true,
-          result: {
-            markdown: "Try OpenSEO",
-            sources: [{ url: "https://openseo.so/" }],
-          },
-        },
-        { headers: { "X-Credits-Charged": "7" } },
-      ),
-    )
-    .mockResolvedValueOnce(
-      Response.json(
-        { error: { code: "CONCURRENCY_LIMIT_EXCEEDED" } },
-        { status: 429 },
-      ),
+      Response.json(busy, {
+        status: 429,
+        headers: { "X-Credits-Charged": "2" },
+      }),
     )
     .mockResolvedValueOnce(
       Response.json(
         { error: { code: "UPSTREAM_ERROR" } },
         { status: 503, headers: { "X-Credits-Charged": "2" } },
       ),
-    );
+    )
+    .mockResolvedValueOnce(Response.json(busy, { status: 429 }))
+    .mockResolvedValueOnce(Response.json(busy, { status: 429 }))
+    .mockResolvedValueOnce(Response.json(busy, { status: 429 }))
+    .mockResolvedValueOnce(citedCloroAnswer());
+  vi.useFakeTimers();
   vi.stubGlobal("fetch", request);
   try {
-    const result = await collectAnswers(
-      questions.slice(0, 3),
+    const run = collectAnswers(
+      {
+        questions: questions.slice(0, 4),
+        runId: "cloro-run",
+        deadline: Date.now() + 60_000,
+        provider: "cloro",
+      },
       customer,
-      "cloro-run",
-      Date.now() + 60_000,
-      "cloro",
     );
-    expect(request).toHaveBeenCalledTimes(3);
+    await vi.runAllTimersAsync();
+    const result = await run;
+    expect(request).toHaveBeenCalledTimes(8);
+    const refused = request.mock.calls[1][1];
+    for (const [, retry] of request.mock.calls.slice(4)) {
+      expect(retry?.body).toBe(refused?.body);
+      expect(retry?.signal).toBe(refused?.signal);
+    }
     expect(request.mock.calls[0][1]?.body).toContain(
       '"disableWebSearch":false',
     );
@@ -109,14 +146,16 @@ it("keeps Cloro citations, skips concurrency retries and settles confirmed spend
       partial: true,
       answers: [
         { question: questions[0], sources: [{ domain: "openseo.so" }] },
+        { question: questions[1], sources: [{ domain: "openseo.so" }] },
       ],
     });
     expect(billResearchSpend).toHaveBeenCalledTimes(1);
     const [charge] = billResearchSpend.mock.calls[0][1];
     expect(charge.provider).toBe("cloro");
-    expect(charge.costUsd).toBeCloseTo(9 * CLORO_USD_PER_CREDIT, 8);
+    expect(charge.costUsd).toBeCloseTo(18 * CLORO_USD_PER_CREDIT, 8);
   } finally {
     vi.unstubAllGlobals();
+    vi.useRealTimers();
   }
 });
 
@@ -140,11 +179,13 @@ it("reports a polling deadline separately from a failed batch", async () => {
       },
     });
     const run = collectAnswers(
-      questions.slice(0, 5),
+      {
+        questions: questions.slice(0, 5),
+        runId: "slow",
+        deadline: Date.now() + 1000,
+        provider: "dataforseo",
+      },
       customer,
-      "slow",
-      Date.now() + 1000,
-      "dataforseo",
     );
     await vi.advanceTimersByTimeAsync(1000);
     expect((await run).partial).toBe(false);
@@ -193,7 +234,10 @@ it("ends a provider outage after one wave and settles only reported costs", asyn
         }),
       );
     const failed = expect(
-      collectAnswers(questions, customer, "outage", deadline, "dataforseo"),
+      collectAnswers(
+        { questions, runId: "outage", deadline, provider: "dataforseo" },
+        customer,
+      ),
     ).rejects.toMatchObject({ code: "UPSTREAM_UNAVAILABLE" });
     await vi.advanceTimersByTimeAsync(60_000);
     await failed;
@@ -265,11 +309,13 @@ it("shows early citations while all five groups are working and keeps the final 
     },
   }));
   const run = collectAnswers(
-    questions,
+    {
+      questions,
+      runId: "prompt-research",
+      deadline: Date.now() + 60_000,
+      provider: "dataforseo",
+    },
     customer,
-    "prompt-research",
-    Date.now() + 60_000,
-    "dataforseo",
   );
   await vi.waitFor(() => expect(calls).toBe(20));
   await vi.waitFor(() =>

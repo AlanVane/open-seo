@@ -12,6 +12,13 @@ declare namespace Cloudflare {
     // blocked, and the only renderer on Docker.
     CONTEXT_API_KEY?: string;
     OAUTH_KV: KVNamespace;
+    // Hosted rank checks and scheduled AI visibility share a consumer pool.
+    // oxlint-disable-next-line typescript-eslint/consistent-type-imports
+    SCHEDULED_CLORO?: Queue<import("./server/lib/cloro/scheduled").CloroJob>;
+    CLORO_SLOTS?: DurableObjectNamespace<
+      // oxlint-disable-next-line typescript-eslint/consistent-type-imports
+      import("./server/lib/cloro/CloroSlots").CloroSlots
+    >;
 
     AGENT_TURN: DurableObjectNamespace<
       // oxlint-disable-next-line typescript-eslint/consistent-type-imports
@@ -84,6 +91,11 @@ declare namespace Cloudflare {
     // Where the public keys come from. Only set in local testing; defaults to
     // https://api.stripe.com.
     STRIPE_PROJECTS_API_BASE_URL?: string;
+    // Our staff's site (hosted only; src/server/features/staff). The address,
+    // and the audience tag of the Cloudflare Access application in front of it.
+    // Also needs TEAM_DOMAIN.
+    STAFF_HOST?: string;
+    STAFF_ACCESS_AUD?: string;
     DATABASE_PROVIDER?: "d1" | "postgres";
     HYPERDRIVE?: {
       connectionString: string;
@@ -118,6 +130,9 @@ declare namespace Cloudflare {
     // POSTHOG_API_HOST is PostHog's app host (e.g. https://eu.posthog.com),
     // read only when POSTHOG_HOST is a reverse proxy; unset means US cloud.
     LOOPS_TRANSACTIONAL_ACCOUNT_DELETION_ID?: string;
+    // Tells the owner a scheduled deletion was undone. Unset turns "Keep my
+    // account" off.
+    LOOPS_TRANSACTIONAL_ACCOUNT_KEPT_ID?: string;
     // The weekly Search Console report (hosted only). Unset sends nothing.
     LOOPS_WEEKLY_REPORT_EVENT_NAME?: string;
     // Loops webhook signing secret (`whsec_...`, hosted only). Unset rejects

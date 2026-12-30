@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useRef, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { UsersIcon } from "@phosphor-icons/react";
@@ -42,6 +43,7 @@ export function CompetitorsView({
   views: ReactNode;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const [selected, setSelected] = useState<AiEngine[] | null>(null);
   const engines = selected ?? state.engines;
   // Narrow panels drop the per-model columns, then citations and position.
@@ -88,13 +90,15 @@ export function CompetitorsView({
               )
             : t("aiVis.noCompetitorsSaved")}
         </h3>
-        <p>
-          {competitors.length
-            ? t("aiVis.competitorListBody", {
-                names: competitors.map((brand) => brand.name).join(", "),
-              })
-            : t("aiVis.addBrands")}
-        </p>
+        {!readOnly && (
+          <p>
+            {competitors.length
+              ? t("aiVis.competitorListBody", {
+                  names: competitors.map((brand) => brand.name).join(", "),
+                })
+              : t("aiVis.addBrands")}
+          </p>
+        )}
       </div>
     );
   } else if (error) {
@@ -112,7 +116,9 @@ export function CompetitorsView({
           {collecting ? t("aiVis.collecting") : t("aiVis.noAnswersMatch")}
         </h3>
         <p>
-          {collecting ? t("aiVis.brandsAppear") : t("aiVis.chooseMoreModels")}
+          {collecting
+            ? t("aiVis.brandsAppear")
+            : "Choose more AI models or check that you have non-branded prompts included in metrics."}
         </p>
       </div>
     );
@@ -177,13 +183,15 @@ export function CompetitorsView({
         </h2>
         {views}
         <span className="o-grow" />
-        <Link
-          to="/p/$projectId/settings/context"
-          params={{ projectId }}
-          className="o-btn o-btn-secondary o-sm"
-        >
-          {t("aiVis.manageCompetitors")}
-        </Link>
+        {!readOnly && (
+          <Link
+            to="/p/$projectId/settings/context"
+            params={{ projectId }}
+            className="o-btn o-btn-secondary o-sm"
+          >
+            {t("aiVis.manageCompetitors")}
+          </Link>
+        )}
       </header>
       {runId && state.engines.length > 1 ? (
         <div className="av-toolbar">
@@ -193,11 +201,13 @@ export function CompetitorsView({
             value={engines}
             onChange={setSelected}
           />
-          <span className="av-toolbar-note">{t("aiVis.nonBrandedLatest")}</span>
+          <span className="av-toolbar-note">
+            Non-branded prompts in the latest measured run
+          </span>
         </div>
       ) : null}
       <div ref={boxRef}>{body}</div>
-      {runId ? (
+      {!readOnly && runId ? (
         <SuggestedCompetitors
           projectId={projectId}
           state={state}

@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
 import {
@@ -96,6 +97,7 @@ type OpenDialog = "import" | "tag" | "delete" | "manage" | null;
 
 function SavedKeywordsPage() {
   const t = useT();
+  const readOnly = useReadOnly();
   const { projectId } = Route.useParams();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
@@ -286,17 +288,18 @@ function SavedKeywordsPage() {
     }
   };
 
+  const browseDescription = "Browse and export this project’s saved keywords.";
   return (
     <div className="o-area-saved-keywords o-sk-page">
       <PageFrame
         head={
           <ToolPageHead
             tool={Tool.Keywords}
-            description={t("saved.description")}
+            description={readOnly ? browseDescription : t("saved.description")}
             actions={
               // Shown while the count loads, so phones don't push the panel
               // down when it arrives; an empty project has its own actions.
-              total !== 0 && !totalFailed ? (
+              !readOnly && total !== 0 && !totalFailed ? (
                 <SavedKeywordsHeadActions
                   total={total}
                   refreshing={refreshMetricsMutation.isPending}

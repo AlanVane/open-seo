@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const GOAL_INTRO = "How can OpenSEO help me reach my SEO goal?";
 export const CHAT_PAGE_SIZE = 20;
+export const LOOKUP_CREDITS = 2000;
 
 export enum StarterSkill {
   AiPromptResearch = "ai-prompt-research",
@@ -89,6 +90,19 @@ export type ChatRequest = Pick<SendInput, "text" | "skill"> & {
   replyTo?: ChatReference;
 };
 
+/** A source the agent can suggest connecting. */
+export enum ProjectConnection {
+  SearchConsole = "search_console",
+  Analytics = "analytics",
+  Website = "website",
+}
+
+export const PROJECT_CONNECTION_NAMES: Record<ProjectConnection, string> = {
+  [ProjectConnection.SearchConsole]: "Google Search Console",
+  [ProjectConnection.Analytics]: "analytics",
+  [ProjectConnection.Website]: "your website",
+};
+
 export const activitySchema = z.object({
   title: z.string(),
   detail: z.string().optional(),
@@ -100,6 +114,9 @@ export const activitySchema = z.object({
   recommendedSkill: z.enum(StarterSkill).optional(),
   loadedSkill: z.enum(StarterSkill).optional(),
   url: z.string().optional(),
+  /** A change to the user's website, shown as a card under the reply. */
+  websiteChangeId: z.string().optional(),
+  suggestedConnection: z.enum(ProjectConnection).optional(),
   failed: z.boolean().optional(),
   startedAt: z.number().optional(),
 });

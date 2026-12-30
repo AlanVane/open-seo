@@ -1,3 +1,4 @@
+import type { BacklinksProvider } from "@/shared/dataProviders";
 import { useLayoutEffect, useRef } from "react";
 import { useT } from "@/client/i18n/I18nProvider";
 import { XIcon } from "@phosphor-icons/react";
@@ -11,6 +12,7 @@ import { useLozenge } from "./controls";
  */
 export function SearchTabs({
   projectId,
+  backlinksProvider,
   tabs,
   activeTabId,
   onSelect,
@@ -18,6 +20,7 @@ export function SearchTabs({
   onViewed,
 }: {
   projectId: string;
+  backlinksProvider?: BacklinksProvider;
   tabs: SearchTab[];
   activeTabId: string | null;
   onSelect: (tab: SearchTab) => void;
@@ -86,6 +89,7 @@ export function SearchTabs({
             >
               <span className="o-tab-status">
                 <SearchTabStatus
+                  backlinksProvider={backlinksProvider}
                   tab={tab}
                   projectId={projectId}
                   active={active}

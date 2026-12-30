@@ -9,14 +9,19 @@ import { useT } from "@/client/i18n/I18nProvider";
 export function LoadingOverview({
   target,
   scope,
+  pageHistory,
   preview,
 }: {
   target: string;
   scope: ResearchScope;
+  pageHistory: boolean;
   preview: ReactNode;
 }) {
   const t = useT();
-  const charts = scope === "domain" || scope === "subdomains";
+  const charts =
+    scope === "domain" ||
+    scope === "subdomains" ||
+    (scope === "exact_url" && pageHistory);
   return (
     <>
       {!preview ? (

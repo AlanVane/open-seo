@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import * as React from "react";
 import { projectsQueryOptions } from "@/client/features/projects/projectQueries";
 import { Link, useRouter } from "@tanstack/react-router";
@@ -69,6 +70,7 @@ export function ProjectSwitcher({
   const { locale } = useI18n();
   const router = useRouter();
   const [creating, setCreating] = React.useState(false);
+  const readOnly = useReadOnly();
   const canCreateProject = useOrgPermission({ project: ["create"] });
   const canManageProjects = !useIsLimitedToPickedProjects();
   const [open, setOpen] = React.useState(false);
@@ -188,7 +190,8 @@ export function ProjectSwitcher({
               </ComboboxItem>
             )}
           </ComboboxList>
-          {activeProject || canCreateProject || canManageProjects ? (
+          {!readOnly &&
+          (activeProject || canCreateProject || canManageProjects) ? (
             <>
               <ComboboxSeparator className="mx-0 my-0" />
               <div className="grid gap-0.5 p-1">

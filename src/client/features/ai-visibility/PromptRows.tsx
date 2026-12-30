@@ -31,6 +31,7 @@ export type PromptColumns = {
 export type RowActions = {
   scheduled: boolean;
   pending: boolean;
+  onToggleMetrics: (prompt: AiPrompt) => void;
   onTogglePause: (prompts: AiPrompt[], paused: boolean) => void;
   onArchive: (kind: "prompt" | "topic", name: string, ids: string[]) => void;
 };
@@ -164,7 +165,6 @@ export function PromptRow({
   onOpen,
   prompt,
   rows,
-  allRows,
   loading,
   columns,
   actions,
@@ -175,15 +175,13 @@ export function PromptRow({
   prompt: AiPrompt;
   /** This prompt's answers in the run. */
   rows: AiObservationRow[];
-  /** The whole run, to tell whether this prompt has any answer yet. */
-  allRows: AiObservationRow[] | undefined;
   loading: boolean;
   columns: PromptColumns;
   actions?: RowActions;
   onEdit: () => void;
 }) {
   const t = useT();
-  const ready = promptHasResults(prompt, allRows);
+  const ready = promptHasResults(prompt, rows);
   const running = !ready && rows.some((row) => row.status === "pending");
   const canOpen = ready && onOpen && projectId;
   return (
@@ -212,6 +210,7 @@ export function PromptRow({
           </span>
         )}
         <PromptTags
+          excludeFromMetrics={prompt.excludeFromMetrics}
           branded={prompt.branded}
           paused={prompt.paused}
           notRun={!ready && !running}
@@ -252,6 +251,8 @@ export function PromptRow({
           <PromptActionsMenu
             label={t("aiVis.actionsPrompt", { prompt: prompt.text })}
             kind="prompt"
+            excludeFromMetrics={prompt.excludeFromMetrics}
+            onToggleMetrics={() => actions.onToggleMetrics(prompt)}
             paused={prompt.paused}
             scheduled={actions.scheduled}
             pending={actions.pending}
@@ -271,10 +272,12 @@ export function PromptRow({
 
 /** Only states worth a word: the default (active, non-branded) has none. */
 function PromptTags({
+  excludeFromMetrics,
   branded,
   paused,
   notRun,
 }: {
+  excludeFromMetrics: boolean;
   branded: boolean;
   paused: boolean;
   notRun: boolean;
@@ -292,6 +295,16 @@ function PromptTags({
     tags.push(
       <span key="paused" className="av-pill">
         {t("aiVis.paused")}
+      </span>,
+    );
+  if (excludeFromMetrics)
+    tags.push(
+      <span
+        key="excluded"
+        className="av-pill"
+        title="Excluded from metrics on future checks"
+      >
+        Excluded
       </span>,
     );
   if (branded)

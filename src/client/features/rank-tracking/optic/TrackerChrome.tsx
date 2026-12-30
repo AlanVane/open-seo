@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { shortDate } from "./positions";
 import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
@@ -53,6 +54,7 @@ export function TrackerHead({
   onAddLocation: () => void;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const active = configs.filter((other) => other.isActive);
 
   return (
@@ -65,26 +67,32 @@ export function TrackerHead({
           activeConfigs={active}
           projectId={projectId}
           search={search}
-          onAddLocation={onAddLocation}
+          onAddLocation={readOnly ? undefined : onAddLocation}
         />
       }
       actions={
-        <div className="rt-head-actions">
-          <button type="button" className="o-btn o-btn-quiet" onClick={onEdit}>
-            <GearSixIcon aria-hidden />
-            <span className="rt-t">{t("rank.chrome.configure")}</span>
-          </button>
-          {onAdd ? (
+        !readOnly && (
+          <div className="rt-head-actions">
             <button
               type="button"
-              className="o-btn o-btn-primary"
-              onClick={onAdd}
+              className="o-btn o-btn-quiet"
+              onClick={onEdit}
             >
-              <PlusIcon aria-hidden />
-              <span className="rt-t">{t("rank.chrome.addKeywords")}</span>
+              <GearSixIcon aria-hidden />
+              <span className="rt-t">{t("rank.chrome.configure")}</span>
             </button>
-          ) : null}
-        </div>
+            {onAdd ? (
+              <button
+                type="button"
+                className="o-btn o-btn-primary"
+                onClick={onAdd}
+              >
+                <PlusIcon aria-hidden />
+                <span className="rt-t">{t("rank.chrome.addKeywords")}</span>
+              </button>
+            ) : null}
+          </div>
+        )
       }
     />
   );

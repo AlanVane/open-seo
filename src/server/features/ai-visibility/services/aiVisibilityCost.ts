@@ -8,6 +8,7 @@ import {
 } from "@/server/lib/runtime-env";
 import {
   aiEngineUsesModelApi,
+  aiRunIsQueued,
   AI_ENGINE_LABELS,
   AI_LIVE_RECORD_COST_USD,
   AI_RECORD_COST_USD,
@@ -74,14 +75,16 @@ export async function aiProvider(
   engines: AiEngine[],
   market: Market,
   mode: Mode,
+  { scheduledRun = false } = {},
 ): Promise<SearchProvider> {
   const percent = await cloroPercent(engines, market, mode);
   if (percent === 0) return "dataforseo";
   if (percent === 100) return "cloro";
-  if (mode === "queued")
+  // Nobody approves a price before a scheduled run.
+  if (scheduledRun)
     return Math.random() * 100 < percent ? "cloro" : "dataforseo";
-  // The preview and start share the same draw until a live run starts.
-  const previous = await repo.latestLiveRunId(market.projectId);
+  // The preview and start share the same draw until such a run starts.
+  const previous = await repo.latestQuotedRunId(market.projectId);
   const hash = await sha256Hex(
     `ai-visibility:live:${previous ?? market.projectId}`,
   );
@@ -89,7 +92,11 @@ export async function aiProvider(
   return draw * 100 < percent ? "cloro" : "dataforseo";
 }
 
-function aiAnswerUsd(engine: AiEngine, mode: Mode, provider: SearchProvider) {
+export function aiAnswerUsd(
+  engine: AiEngine,
+  mode: Mode,
+  provider: SearchProvider,
+) {
   if (aiEngineUsesModelApi(engine)) return llmResponseUsd(engine, true);
   if (provider === "cloro") return cloroAiUsd(engine, mode);
   return mode === "live" ? AI_LIVE_RECORD_COST_USD : AI_RECORD_COST_USD;
@@ -144,7 +151,13 @@ export async function estimateCost(
     config.tracker,
     "queued",
   );
-  const live = await aiProvider(scope.engines, config.tracker, "live");
+  const observations = scope.prompts.length * scope.engines.length;
+  const runNowMode = aiRunIsQueued("manual", observations) ? "queued" : "live";
+  const runNowProvider = await aiProvider(
+    scope.engines,
+    config.tracker,
+    runNowMode,
+  );
   const scheduledCost = (provider: SearchProvider) =>
     aiCostForAnswers(
       scope.engines,
@@ -169,16 +182,14 @@ export async function estimateCost(
     scope.engines,
     scope.prompts.length,
     hosted,
-    "live",
-    live,
+    runNowMode,
+    runNowProvider,
   );
-  const baselineCostUsd =
+  const startsFirstCheck =
     current &&
     !input.promptIds &&
     scope.prompts.length &&
-    !(await repo.getLatestScheduledRun(input.projectId))
-      ? runNow.costUsd
-      : null;
+    !(await repo.getLatestScheduledRun(input.projectId));
   const liveEngines = scope.engines.filter(aiEngineUsesModelApi);
   const scheduleInterval =
     input.scheduleInterval ?? current?.tracker.scheduleInterval ?? "weekly";
@@ -186,9 +197,9 @@ export async function estimateCost(
   return {
     promptCount: scope.prompts.length,
     engineCount: scope.engines.length,
-    observations: scope.prompts.length * scope.engines.length,
+    observations,
     ...cost,
-    baselineCostUsd,
+    baselineCostUsd: startsFirstCheck ? runNow.costUsd : null,
     runNowCostUsd: runNow.costUsd,
     runNowCostCredits: runNow.costCredits,
     scheduleInterval,
@@ -198,7 +209,7 @@ export async function estimateCost(
     warnings: [
       hosted
         ? "Credits include the service markup. Provider charges apply even if an answer never arrives."
-        : scheduledPercent > 0 || live === "cloro"
+        : scheduledPercent > 0 || runNowProvider === "cloro"
           ? "Cloro estimates use Enterprise rates. Your plan may differ."
           : "Self-hosted: cost estimates your own DataForSEO account charges. OpenSEO credits are not used.",
       `One fresh answer per prompt and engine. The ${scheduleInterval} estimate assumes ${checksPerMonth} ${checksPerMonth === 1 ? "check" : "checks"} per month.`,

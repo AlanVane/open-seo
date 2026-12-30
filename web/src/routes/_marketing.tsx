@@ -8,6 +8,9 @@ import { chromeCopy } from "@/lib/site-copy";
 import { localeFromPath, siteHref, type SiteLocale } from "@/lib/site-i18n";
 
 export const Route = createFileRoute("/_marketing")({
+  // A missing layout chunk can replace any prerendered marketing page
+  // with the router's error screen. Bundle the layout with the entry script.
+  codeSplitGroupings: [],
   // Fetch once at SSR/prerender time, not once per visitor.
   loader: async () => ({ githubStarCount: await loadGithubStarCount() }),
   // The value is fixed per build; never refetch it on client navigation.

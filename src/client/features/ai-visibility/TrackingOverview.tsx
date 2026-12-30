@@ -124,7 +124,10 @@ export function TrackingOverview<K extends readonly unknown[]>({
                 change={trend?.citations}
                 compared={compared}
               />
-              <div className="o-metric" title={t("aiVis.shareOfVoiceHelp")}>
+              <div
+                className="o-metric"
+                title="Your share of every tracked brand's mentions in the latest run with prompts included in metrics. Only non-branded prompts count."
+              >
                 <dt>{t("aiVis.shareOfVoice")}</dt>
                 <dd>
                   {share === undefined ? (
@@ -133,10 +136,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
                     <>
                       <span className="o-v">{share.share}%</span>
                       <span className="o-u">
-                        {t("aiVis.latestRun", {
-                          rank: share.rank,
-                          brands: share.brands,
-                        })}
+                        #{share.rank} of {share.brands}
                       </span>
                     </>
                   ) : (
@@ -216,7 +216,7 @@ export function TrackingOverview<K extends readonly unknown[]>({
             <div className="o-chart-empty av-chart-empty">
               {collecting
                 ? t("aiVis.firstPoints")
-                : t("aiVis.noFinishedRuns", { days })}
+                : `No non-branded prompts counted toward metrics in the last ${days} days.`}
             </div>
           )}
         </div>

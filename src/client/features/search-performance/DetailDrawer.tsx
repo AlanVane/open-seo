@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
@@ -222,6 +223,7 @@ function QueryActions({
 }) {
   const t = useT();
   const save = useSaveQueriesAsKeywords(projectId);
+  if (useReadOnly()) return null;
   return (
     <footer className="sp-drawer-foot">
       <button

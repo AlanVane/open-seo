@@ -640,7 +640,26 @@ const trafficCheckerZh: typeof trafficCheckerEn = {
     "免费检查展示每个域名的前 5 个关键词和页面。OpenSEO 里可以浏览更多关键词和页面、筛选结果，并把关键词保存进排名跟踪。",
 };
 
+const daPaCheckerEn = {
+  srLabel: "Public domain or page URL",
+  placeholder: "Domain or public page URL",
+  idle: "Check both ranks",
+  domainRank: "Domain Rank",
+  pageRank: "Page Rank",
+  noData: "No data",
+};
+
+const daPaCheckerZh: typeof daPaCheckerEn = {
+  srLabel: "公开域名或页面 URL",
+  placeholder: "域名或公开页面 URL",
+  idle: "查询两个分数",
+  domainRank: "域名权重",
+  pageRank: "页面权重",
+  noData: "暂无数据",
+};
+
 const toolComponentEn = {
+  daPaChecker: daPaCheckerEn,
   keywordDiscovery: keywordDiscoveryEn,
   backlinkChecker: backlinkCheckerEn,
   competitorAnalysis: competitorAnalysisEn,
@@ -652,6 +671,7 @@ const toolComponentEn = {
 };
 
 const toolComponentZh = {
+  daPaChecker: daPaCheckerZh,
   keywordDiscovery: keywordDiscoveryZh,
   backlinkChecker: backlinkCheckerZh,
   competitorAnalysis: competitorAnalysisZh,

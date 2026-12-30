@@ -94,6 +94,11 @@ export function LocalKeywordMap({
     );
   // Points are in row-major order around an odd-width grid.
   const middle = points[Math.floor(points.length / 2)];
+  const moved =
+    scanData &&
+    middle &&
+    (middle.latitude !== Number(tracker.latitude.toFixed(7)) ||
+      middle.longitude !== Number(tracker.longitude.toFixed(7)));
   const point = points.find((row) => row.id === search.point) ?? middle;
   const preview = !scanData;
   const summary = selectedScan?.summary;
@@ -183,9 +188,11 @@ export function LocalKeywordMap({
         <div className="o-ls-map-sec">
           <div className="o-sub-head">
             <h3 className="o-sub-title">
-              {preview && !selectedScan
-                ? t("ls.map.searchPoints", { count: points.length })
-                : t("ls.map.rankAtPoint")}
+              {moved
+                ? `Previous center · ${middle.latitude}, ${middle.longitude}`
+                : selectedScan
+                  ? t("ls.map.rankAtPoint")
+                  : t("ls.map.searchPoints", { count: points.length })}
             </h3>
             {preview && !selectedScan ? null : (
               <RankLegend points={preview ? [] : points} />

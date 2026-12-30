@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useMemo, useState } from "react";
 import { PencilSimpleIcon } from "@phosphor-icons/react";
 import { sort } from "remeda";
@@ -72,6 +73,7 @@ export function LocalKeywordsTable({
   onManage: (() => void) | null;
 }) {
   const t = useT();
+  const readOnly = useReadOnly();
   const { keywords, scans } = data;
   const rows = useMemo(
     () =>
@@ -113,16 +115,18 @@ export function LocalKeywordsTable({
         ) : null}
         <span className="o-grow" />
         {/* Disabled, not hidden, while a check runs, so the header stays put. */}
-        <button
-          type="button"
-          className="o-btn o-btn-secondary o-sm"
-          disabled={!onManage}
-          title={onManage ? undefined : t("ls.detail.waitCheck")}
-          onClick={() => onManage?.()}
-        >
-          <PencilSimpleIcon aria-hidden />
-          {t("ls.keywords.editTitle")}
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            className="o-btn o-btn-secondary o-sm"
+            disabled={!onManage}
+            title={onManage ? undefined : t("ls.detail.waitCheck")}
+            onClick={() => onManage?.()}
+          >
+            <PencilSimpleIcon aria-hidden />
+            {t("ls.keywords.editTitle")}
+          </button>
+        )}
       </header>
       {history ? (
         <HistoryMatrix

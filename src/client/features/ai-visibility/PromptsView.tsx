@@ -1,3 +1,4 @@
+import { useReadOnly } from "@/client/features/team/readOnly";
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useMutation } from "@tanstack/react-query";
@@ -24,12 +25,21 @@ import {
 import { AiQueryError, aiDate } from "./shared";
 import { useT } from "@/client/i18n/I18nProvider";
 
+type ResultsQuery = {
+  data: AiObservationRow[] | undefined;
+  isLoading: boolean;
+  isFetching: boolean;
+  error: unknown;
+  refetch: () => void;
+};
+
 /** The Prompts view of the tracking page's main panel. */
 export function PromptsView({
   projectId,
   state,
   currentRun,
   results,
+  metrics,
   collecting,
   views,
   onSetup,
@@ -41,13 +51,8 @@ export function PromptsView({
   projectId: string;
   state: AiTrackerState;
   currentRun: AiRun | null;
-  results: {
-    data: AiObservationRow[] | undefined;
-    isLoading: boolean;
-    isFetching: boolean;
-    error: unknown;
-    refetch: () => void;
-  };
+  metrics: ResultsQuery;
+  results: ResultsQuery;
   collecting: boolean;
   /** The view switch, in the title's place. */
   views: ReactNode;
@@ -59,7 +64,9 @@ export function PromptsView({
 }) {
   const t = useT();
   const navigate = useNavigate();
+  const failed = results.error ? results : metrics;
   const [search, setSearch] = useState("");
+  const readOnly = useReadOnly();
   const [branded, setBranded] = useState<BrandedFilter>(BrandedFilter.All);
   // Archiving keeps a prompt's history for when it is added back; archived
   // prompts are not listed.
@@ -79,14 +86,16 @@ export function PromptsView({
         {currentRun ? (
           <ExportAnswersMenu projectId={projectId} runId={currentRun.id} />
         ) : null}
-        <button
-          type="button"
-          className="o-btn o-btn-secondary o-sm"
-          onClick={onSetup}
-        >
-          <PlusIcon aria-hidden />
-          {t("aiVis.addPrompts")}
-        </button>
+        {!readOnly && (
+          <button
+            type="button"
+            className="o-btn o-btn-secondary o-sm"
+            onClick={onSetup}
+          >
+            <PlusIcon aria-hidden />
+            {t("aiVis.addPrompts")}
+          </button>
+        )}
       </header>
       <div className="av-toolbar">
         <PromptFilters
@@ -96,35 +105,42 @@ export function PromptsView({
           onBranded={setBranded}
         />
       </div>
-      {results.error ? (
+      {failed.error ? (
         <div className="av-strip">
           <AiQueryError
-            error={results.error}
-            retry={() => results.refetch()}
-            retrying={results.isFetching}
+            error={failed.error}
+            retry={() => failed.refetch()}
+            retrying={failed.isFetching}
           />
         </div>
       ) : null}
       <PromptTable
-        edit={{
-          projectId,
-          scheduled: Boolean(state.tracker?.enabled),
-          pending: reducePending,
-          onEdit,
-          onReduce,
-          onReview,
-          onOpen: (prompt) =>
-            void navigate({
-              to: "/p/$projectId/ai-visibility/prompts/$promptId",
-              params: { projectId, promptId: prompt.id },
-            }),
-        }}
+        projectId={projectId}
+        edit={
+          readOnly
+            ? undefined
+            : {
+                scheduled: Boolean(state.tracker?.enabled),
+                pending: reducePending,
+                onEdit,
+                onReduce,
+                onReview,
+              }
+        }
+        onOpen={(prompt) =>
+          void navigate({
+            to: "/p/$projectId/ai-visibility/prompts/$promptId",
+            params: { projectId, promptId: prompt.id },
+          })
+        }
         prompts={prompts}
         topics={state.topics}
         search={search}
         branded={branded}
         engines={state.engines}
         rows={results.data}
+        metricRows={metrics.data}
+        metricsLoading={metrics.isLoading}
         loading={results.isLoading}
         onClearFilters={() => {
           setSearch("");

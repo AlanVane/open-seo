@@ -1,70 +1,36 @@
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId } from "react";
 import { Link } from "@tanstack/react-router";
+import { PaperPlaneTiltIcon } from "@phosphor-icons/react";
+import { Btn, btnClass, GlassDialog } from "@/client/components/optic";
+import { IntegrationRow } from "@/client/features/integrations/IntegrationRow";
 import {
-  CaretRightIcon,
-  CheckCircleIcon,
-  XCircleIcon,
-  DownloadSimpleIcon,
-  ArrowClockwiseIcon,
-} from "@phosphor-icons/react";
-import { toast } from "sonner";
-import { z } from "zod";
-import { revalidateLogic } from "@tanstack/react-form";
-import { useAppForm } from "@/client/components/form/useAppForm";
-import { SafeExternalLink } from "@/client/components/SafeExternalLink";
-import {
-  Collapsible,
-  CollapsibleContent,
-  CollapsibleTrigger,
-} from "@/client/components/ui/collapsible";
+  IndexNowSteps,
+  isKeyFileProblem,
+  isVerified,
+  type KeyFileHost,
+} from "@/client/features/settings/IndexNowSteps";
+import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
   checkIndexNowKeyFiles,
   getIndexNowSetup,
   setUpIndexNow,
-  submitIndexNowUrls,
 } from "@/serverFunctions/indexnow";
-import { Step } from "@/client/features/every-app/Step";
-import { getFieldError } from "@/client/lib/forms";
-import { Btn, btnClass, CopyButton } from "@/client/components/optic";
-import { LoadError, Row, Section } from "./optic/layout";
 import { useT } from "@/client/i18n/I18nProvider";
-import type { MessageKey } from "@/shared/i18n/messages";
 
-function splitUrls(value: string) {
-  return value
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
+/** The key file's state in one line, for the row. */
+function keyFileSummary(hosts: KeyFileHost[] | undefined) {
+  if (!hosts) return "Couldn't check your key file";
+  if (hosts.some((host) => host.status === "missing"))
+    return "Key file not found on your site";
+  if (hosts.some((host) => isKeyFileProblem(host.status)))
+    return "Key file isn't set up correctly";
+  return isVerified(hosts) ? "Key file found" : "Couldn't check your key file";
 }
 
-type KeyFileHost = Awaited<
-  ReturnType<typeof checkIndexNowKeyFiles>
->["hosts"][number];
+const PITCH = "Tell Bing about new and updated pages as soon as you publish.";
 
-const KEY_FILE_LABELS: Record<KeyFileHost["status"], MessageKey> = {
-  found: "settings.keyStatus.found",
-  missing: "settings.keyStatus.missing",
-  wrong_content: "settings.keyStatus.wrongContent",
-  redirects: "settings.keyStatus.redirects",
-  moved: "settings.keyStatus.moved",
-  unreachable: "settings.keyStatus.unreachable",
-  unknown: "settings.keyStatus.unknown",
-};
-
-// A host that forwards to another one or doesn't load has no pages to
-// submit, so it doesn't need the file.
-const isUnused = (host: KeyFileHost) =>
-  host.status === "moved" || host.status === "unreachable";
-
-function downloadKeyFile(key: string) {
-  const url = URL.createObjectURL(new Blob([key], { type: "text/plain" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `${key}.txt`;
-  link.click();
-  URL.revokeObjectURL(url);
-}
+const indexNowSetupKey = (projectId: string) => ["indexnow-setup", projectId];
 
 /**
  * IndexNow tells Bing and the other participating engines which pages
@@ -72,330 +38,121 @@ function downloadKeyFile(key: string) {
  */
 export function IndexNowSettings({ projectId }: { projectId: string }) {
   const t = useT();
-  const urlsSchema = z.object({
-    urls: z
-      .string()
-      .refine(
-        (value) => splitUrls(value).length > 0,
-        t("settings.enterAtLeastOneUrl"),
-      ),
-  });
-  const agentPrompt = t("settings.agentPrompt");
   const queryClient = useQueryClient();
-  const urlsId = useId();
-  const setupQueryKey = ["indexnow-setup", projectId];
+  const [open, setOpen] = useState(false);
   const setupQuery = useQuery({
-    queryKey: setupQueryKey,
+    queryKey: indexNowSetupKey(projectId),
     queryFn: () => getIndexNowSetup({ data: { projectId } }),
     // Website edits elsewhere don't invalidate this, so refetch on each visit.
     staleTime: 0,
   });
-
   const setUpMutation = useMutation({
     mutationFn: () => setUpIndexNow({ data: { projectId } }),
-    onSuccess: (setup) => queryClient.setQueryData(setupQueryKey, setup),
-  });
-
-  const keyFilesQueryKey = ["indexnow-key-files", projectId];
-  const hasKey = Boolean(setupQuery.data?.domain && setupQuery.data.key);
-  const keyFilesQuery = useQuery({
-    queryKey: keyFilesQueryKey,
-    queryFn: () => checkIndexNowKeyFiles({ data: { projectId } }),
-    enabled: hasKey,
-  });
-
-  const submitMutation = useMutation({
-    mutationFn: (urls: string[]) =>
-      submitIndexNowUrls({ data: { projectId, urls } }),
-  });
-
-  const form = useAppForm({
-    defaultValues: { urls: "" },
-    validationLogic: revalidateLogic(),
-    validators: { onDynamic: urlsSchema },
-    onSubmit: async ({ value, formApi }) => {
-      const result = await submitMutation.mutateAsync(splitUrls(value.urls));
-      const failed = result.hosts.filter((host) => host.status === "failed");
-      const sent = result.hosts
-        .filter((host) => host.status === "submitted")
-        .reduce((count, host) => count + host.urlCount, 0);
-
-      failed.forEach(() => {
-        toast.error(t("settings.indexNowSubmitError"), {
-          description: t("settings.indexNowSubmitErrorBody"),
-          duration: 10_000,
-        });
-      });
-      if (sent > 0)
-        toast.success(t("settings.submittedCount", { count: sent }));
-      if (result.skipped.length > 0) {
-        toast.warning(
-          t("settings.skippedCount", {
-            count: result.skipped.length,
-            domain: setupQuery.data?.domain ?? "",
-          }),
-        );
-      }
-      if (failed.length > 0) {
-        void queryClient.invalidateQueries({ queryKey: keyFilesQueryKey });
-      }
-      if (failed.length === 0 && sent > 0) formApi.reset();
+    onSuccess: (setup) => {
+      queryClient.setQueryData(indexNowSetupKey(projectId), setup);
+      setOpen(true);
     },
   });
 
-  const description = t("settings.indexNowDescription");
+  const setup = setupQuery.data;
+  const hasKey = Boolean(setup?.domain && setup.key);
+  const keyFilesQuery = useQuery({
+    queryKey: ["indexnow-key-files", projectId],
+    queryFn: () => checkIndexNowKeyFiles({ data: { projectId } }),
+    enabled: hasKey,
+  });
+  const hosts = keyFilesQuery.data?.hosts;
 
-  if (setupQuery.isError) {
+  const row = {
+    id: "indexnow",
+    logo: <PaperPlaneTiltIcon aria-hidden />,
+    name: "IndexNow",
+  };
+  if (!setup)
     return (
-      <Section id="indexnow" title="IndexNow" description={description}>
-        <LoadError
-          error={setupQuery.error}
-          fallback={t("settings.indexNowLoadError")}
-          onRetry={() => void setupQuery.refetch()}
-          retrying={setupQuery.isFetching}
-        />
-      </Section>
-    );
-  }
-  // The section and a ghost of the "Set up IndexNow" row hold its place while
-  // it loads, so Crawler access below doesn't jump when it lands. That row is
-  // the common case: a project that hasn't set up IndexNow yet.
-  if (!setupQuery.data)
-    return (
-      <Section id="indexnow" title="IndexNow" description={description}>
-        <div role="status" aria-label={t("settings.loadingIndexNow")}>
-          <Row
-            label={
-              <span className="o-ws-ghost-line">
-                <span className="o-ghost" style={{ width: 110 }} />
-              </span>
-            }
-            description={
-              <span className="o-ws-ghost-line">
-                <span className="o-ghost" style={{ width: 240 }} />
-              </span>
-            }
-          >
-            <span
-              className="o-ghost"
-              style={{ width: 124, height: 28, borderRadius: 6 }}
-            />
-          </Row>
-        </div>
-      </Section>
-    );
-  const { domain, key } = setupQuery.data;
-
-  return (
-    <Section id="indexnow" title="IndexNow" description={description}>
-      {!domain ? (
-        <Row label={t("settings.addWebsiteFirst")}>
-          <Link
-            to="/p/$projectId/settings"
-            params={{ projectId }}
-            className={btnClass("secondary", "sm")}
-          >
-            {t("settings.generalSettings")}
-          </Link>
-        </Row>
-      ) : !key ? (
-        <Row
-          label={t("settings.setUpIndexNow")}
-          description={t("settings.setUpIndexNowDescription", { domain })}
+      <IntegrationRow
+        {...row}
+        loading={setupQuery.isPending}
+        problem={setupQuery.isError}
+        detail={
+          setupQuery.isError
+            ? getStandardErrorMessage(
+                setupQuery.error,
+                t("settings.indexNowLoadError"),
+              )
+            : PITCH
+        }
+      >
+        <Btn
+          size="sm"
+          pending={setupQuery.isFetching}
+          onClick={() => void setupQuery.refetch()}
         >
-          <Btn
-            size="sm"
-            pending={setUpMutation.isPending}
-            onClick={() => setUpMutation.mutate()}
-          >
-            {t("settings.setUpIndexNow")}
-          </Btn>
-        </Row>
-      ) : (
-        <ol className="o-ws-steps o-ws-indexnow">
-          <KeyFileStep
+          Retry
+        </Btn>
+      </IntegrationRow>
+    );
+  const { domain, key } = setup;
+  if (!domain)
+    return (
+      <IntegrationRow {...row} detail={t("settings.addWebsiteFirst")}>
+        <Link
+          to="/p/$projectId/settings"
+          params={{ projectId }}
+          className={btnClass("secondary", "sm")}
+        >
+          {t("settings.generalSettings")}
+        </Link>
+      </IntegrationRow>
+    );
+  if (!key)
+    return (
+      <IntegrationRow {...row} detail={PITCH}>
+        <Btn
+          size="sm"
+          pending={setUpMutation.isPending}
+          onClick={() => setUpMutation.mutate()}
+        >
+          {t("settings.setUpIndexNow")}
+        </Btn>
+      </IntegrationRow>
+    );
+
+  const problem = Boolean(hosts?.some((host) => isKeyFileProblem(host.status)));
+  return (
+    <>
+      <IntegrationRow
+        {...row}
+        loading={keyFilesQuery.isPending}
+        problem={problem}
+        detail={
+          keyFilesQuery.isPending
+            ? "Checking your key file…"
+            : keyFileSummary(hosts)
+        }
+      >
+        <Btn size="sm" onClick={() => setOpen(true)}>
+          {problem ? "Finish setup" : "Submit pages"}
+        </Btn>
+      </IntegrationRow>
+      {open ? (
+        <GlassDialog
+          title="IndexNow"
+          description={t("settings.indexNowDescription")}
+          size="lg"
+          closeButton
+          onClose={() => setOpen(false)}
+        >
+          <IndexNowSteps
+            projectId={projectId}
             domain={domain}
             indexNowKey={key}
-            hosts={keyFilesQuery.data?.hosts}
+            hosts={hosts}
             isChecking={keyFilesQuery.isFetching}
             onCheck={() => void keyFilesQuery.refetch()}
           />
-          <Step title={t("settings.submitIndexNow")}>
-            <p>{t("settings.submitUrlsHelp")}</p>
-            <form.AppForm>
-              <form.Form className="o-ws-indexnow-form">
-                <form.Field name="urls">
-                  {(field) => {
-                    const error = getFieldError(field.state.meta.errors);
-                    return (
-                      <div className="o-ws-stack">
-                        <label htmlFor={urlsId} className="o-ws-faint">
-                          {t("settings.urlsOnePerLine")}
-                        </label>
-                        <textarea
-                          id={urlsId}
-                          data-slot="textarea"
-                          className="o-ws-mono"
-                          name={field.name}
-                          rows={4}
-                          value={field.state.value}
-                          onChange={(event) =>
-                            field.handleChange(event.target.value)
-                          }
-                          onBlur={field.handleBlur}
-                          placeholder={`https://${domain}/new-page`}
-                          aria-invalid={error ? true : undefined}
-                          aria-describedby={
-                            error ? `${urlsId}-error` : undefined
-                          }
-                        />
-                        {error ? (
-                          <p
-                            id={`${urlsId}-error`}
-                            className="o-ws-hint o-ws-error"
-                            role="alert"
-                          >
-                            {error}
-                          </p>
-                        ) : null}
-                      </div>
-                    );
-                  }}
-                </form.Field>
-                <form.Subscribe selector={(state) => state.isSubmitting}>
-                  {(isSubmitting) => (
-                    <Btn
-                      type="submit"
-                      variant="primary"
-                      size="sm"
-                      className="o-ws-fit"
-                      pending={isSubmitting}
-                    >
-                      {t("settings.submitIndexNow")}
-                    </Btn>
-                  )}
-                </form.Subscribe>
-              </form.Form>
-            </form.AppForm>
-            <div className="o-ws-agent-tip">
-              <div>
-                <p>{t("settings.agentTip", { prompt: agentPrompt })}</p>
-                <p className="o-ws-faint">{t("settings.agentCanAdd")}</p>
-              </div>
-              <CopyButton
-                value={agentPrompt}
-                successMessage={t("settings.promptCopied")}
-                label={t("settings.copyPrompt")}
-                variant="quiet"
-                iconOnly
-              />
-            </div>
-          </Step>
-        </ol>
-      )}
-    </Section>
-  );
-}
-
-function KeyFileStep({
-  domain,
-  indexNowKey,
-  hosts,
-  isChecking,
-  onCheck,
-}: {
-  domain: string;
-  indexNowKey: string;
-  hosts: KeyFileHost[] | undefined;
-  isChecking: boolean;
-  onCheck: () => void;
-}) {
-  const t = useT();
-  const used = hosts?.filter((host) => !isUnused(host)) ?? [];
-  // Until the check answers, list both addresses without a status.
-  const shown: { host: string; status?: KeyFileHost["status"] }[] = !hosts
-    ? [{ host: domain }, { host: `www.${domain}` }]
-    : used.length > 0
-      ? used
-      : hosts;
-  const verified =
-    used.length > 0 && used.every((host) => host.status === "found");
-
-  return (
-    <Step
-      done={verified}
-      title={t(verified ? "settings.keyFileVerified" : "settings.addKeyFile")}
-    >
-      {verified ? null : (
-        <>
-          <Btn
-            size="sm"
-            className="o-ws-fit"
-            icon={<DownloadSimpleIcon aria-hidden />}
-            onClick={() => downloadKeyFile(indexNowKey)}
-          >
-            {t("settings.downloadKeyFile")}
-          </Btn>
-          <p>{t("settings.putAtRoot")}</p>
-        </>
-      )}
-      <ul className="o-ws-keyfiles">
-        {shown.map((host) => (
-          <li key={host.host}>
-            <SafeExternalLink
-              url={`https://${host.host}/${indexNowKey}.txt`}
-              label={`https://${host.host}/${indexNowKey}.txt`}
-              className="o-ws-ext o-ws-mono"
-            />
-            {host.status ? <KeyFileStatus status={host.status} /> : null}
-          </li>
-        ))}
-      </ul>
-      <Btn
-        size="sm"
-        variant="quiet"
-        className="o-ws-fit o-ws-tight"
-        icon={<ArrowClockwiseIcon aria-hidden />}
-        pending={isChecking}
-        onClick={onCheck}
-      >
-        {t("settings.checkAgain")}
-      </Btn>
-      {verified ? null : (
-        <Collapsible>
-          <CollapsibleTrigger className="o-ws-disclose">
-            <CaretRightIcon aria-hidden />
-            {t("settings.howAddFile")}
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <ul className="o-ws-bullets o-ws-disclosed">
-              <li>{t("settings.help.siteCode")}</li>
-              <li>{t("settings.help.wordpress")}</li>
-              <li>{t("settings.help.cloudflare")}</li>
-              <li>{t("settings.help.builders")}</li>
-            </ul>
-          </CollapsibleContent>
-        </Collapsible>
-      )}
-    </Step>
-  );
-}
-
-function KeyFileStatus({ status }: { status: KeyFileHost["status"] }) {
-  const t = useT();
-  const problem =
-    status === "missing" ||
-    status === "wrong_content" ||
-    status === "redirects";
-  const Icon =
-    status === "found" ? CheckCircleIcon : problem ? XCircleIcon : undefined;
-  return (
-    <span
-      className="o-ws-keystatus"
-      data-tone={status === "found" ? "ok" : problem ? "bad" : undefined}
-    >
-      {Icon ? <Icon aria-hidden /> : null}
-      {t(KEY_FILE_LABELS[status])}
-    </span>
+        </GlassDialog>
+      ) : null}
+    </>
   );
 }

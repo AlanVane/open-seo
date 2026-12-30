@@ -1,4 +1,5 @@
 import {
+  formatLocationLabel,
   localizedLanguageLabel,
   SERP_LANGUAGE_OPTIONS,
 } from "@/shared/keyword-locations";
@@ -7,9 +8,9 @@ import { MAX_ORGANIC_DEPTH, pagesToDepth } from "@/shared/rank-tracking";
 import { domainField } from "@/types/schemas/domain";
 import { useId, type ReactNode } from "react";
 import type { MessageKey } from "@/shared/i18n/messages";
-import { GlobeIcon, XIcon } from "@phosphor-icons/react";
+import { GlobeIcon } from "@phosphor-icons/react";
 import { Seg } from "@/client/components/optic";
-import { SerpLocationChip } from "@/client/components/SerpLocationCombobox";
+import { TrackerLocationSelect } from "./TrackerLocationSelect";
 import { usePrewarmSerpLocations } from "@/client/components/usePrewarmSerpLocations";
 import {
   Select,
@@ -48,16 +49,41 @@ export function depthItems(t: ReturnType<typeof useT>) {
   );
 }
 
-export function validate(values: FormValues, t: ReturnType<typeof useT>) {
+export function trackedLocations(
+  values: FormValues,
+  configs: RankTrackingConfig[],
+) {
+  const domain = domainField.safeParse(values.domain).data;
+  return new Set(
+    configs.flatMap((config) =>
+      config.domain === domain &&
+      config.locationCode === values.locationCode &&
+      config.languageCode === values.languageCode &&
+      config.locationName
+        ? [config.locationName]
+        : [],
+    ),
+  );
+}
+
+export function validate(
+  values: FormValues,
+  t: ReturnType<typeof useT>,
+  configs: RankTrackingConfig[],
+) {
   const fields: Partial<Record<keyof FormValues, string>> = {};
   if (!values.domain.trim()) {
     fields.domain = t("rank.form.domainRequired");
   } else if (!domainField.safeParse(values.domain).success) {
     fields.domain = t("rank.form.domainInvalid");
   }
-  if (values.targetingMode === "local" && !values.locationName) {
-    fields.locationName = t("rank.form.cityRequired");
+  if (values.targetingMode === "local" && !values.locationNames.length) {
+    fields.locationNames = t("rank.form.cityRequired");
   }
+  const tracked = trackedLocations(values, configs);
+  const duplicate = values.locationNames.find((name) => tracked.has(name));
+  if (duplicate)
+    fields.locationNames = `${formatLocationLabel(duplicate)} is already tracked in this language. Remove it to continue.`;
   return Object.keys(fields).length > 0 ? { fields } : undefined;
 }
 
@@ -121,15 +147,17 @@ export function FieldRow({
 export function TargetingField({
   mode,
   onMode,
-  locationName,
-  onLocationName,
+  locationNames,
+  onLocationNames,
+  tracked,
   countryCode,
   error,
 }: {
   mode: "national" | "local";
   onMode: (mode: "national" | "local") => void;
-  locationName: string | undefined;
-  onLocationName: (locationName: string | undefined) => void;
+  locationNames: string[];
+  onLocationNames: (names: string[]) => void;
+  tracked: Set<string>;
   countryCode: string;
   error?: string;
 }) {
@@ -149,37 +177,48 @@ export function TargetingField({
           onChange={onMode}
           options={[
             { value: "national", label: t("rank.form.wholeCountry") },
-            { value: "local", label: t("rank.form.cityRegion") },
+            { value: "local", label: "Cities or regions" },
           ]}
         />
         {mode === "local" ? (
-          <div className="rt-city" data-set={locationName ? "" : undefined}>
-            <SerpLocationChip
-              value={locationName}
-              onChange={onLocationName}
-              countryCode={countryCode}
-              label={t("rank.form.cityRegionLabel")}
-              trigger={
-                <button
-                  type="button"
-                  className="rt-select-btn"
-                  aria-invalid={error ? true : undefined}
-                />
-              }
-              renderClear={({ onClick, label }) => (
-                <button
-                  type="button"
-                  className="rt-field-clear"
-                  aria-label={label}
-                  onClick={onClick}
-                >
-                  <XIcon aria-hidden />
-                </button>
-              )}
-            />
-          </div>
+          <TrackerLocationSelect
+            key={countryCode}
+            value={locationNames}
+            onChange={onLocationNames}
+            countryCode={countryCode}
+            tracked={tracked}
+            error={error}
+          />
         ) : null}
       </div>
+    </FieldRow>
+  );
+}
+
+export function DevicesRow({
+  value,
+  onChange,
+}: {
+  value: FormValues["devices"];
+  onChange: (devices: FormValues["devices"]) => void;
+}) {
+  const t = useT();
+  return (
+    <FieldRow
+      label={t("rank.form.devices")}
+      hint={value === "both" ? t("rank.form.devicesBothHelp") : undefined}
+    >
+      <Seg
+        block
+        label={t("rank.form.devices")}
+        value={value}
+        onChange={onChange}
+        options={[
+          { value: "mobile", label: t("rank.form.devicesMobile") },
+          { value: "desktop", label: t("rank.form.devicesDesktop") },
+          { value: "both", label: t("rank.form.both") },
+        ]}
+      />
     </FieldRow>
   );
 }

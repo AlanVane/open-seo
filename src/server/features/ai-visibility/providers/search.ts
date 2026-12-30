@@ -37,16 +37,24 @@ export interface AiRunMarket {
   locationCode: number;
   languageCode: string;
 }
-type AiTask = { tag: string; prompt: string; attempts?: number };
-export interface AiTaskBatch {
+/**
+ * A task as a workflow step returns it. The prompt text stays in the database:
+ * with it, a large run would pass the 1 MiB one step can return. Tasks saved by
+ * older workflows still carry it.
+ */
+export type AiTaskRef = { tag: string; prompt?: string; attempts?: number };
+type AiTask = AiTaskRef & { prompt: string };
+export interface AiTaskBatch<Task extends AiTaskRef = AiTask> {
   engine: AiEngine;
-  tasks: AiTask[];
+  tasks: Task[];
   /** A retry can spend only from its original batch in this workflow. */
   holdLockId?: string;
 }
-export type AiLiveTask = AiTask & { engine: AiEngine };
+export type AiLiveTask<Task extends AiTaskRef = AiTask> = Task & {
+  engine: AiEngine;
+};
 export type AiPendingTask = PostedAiTrackingTask &
-  AiLiveTask & {
+  AiLiveTask<AiTaskRef> & {
     attempts: number;
     provider?: SearchProvider;
     holdLockId?: string;
@@ -79,8 +87,8 @@ export interface AiSearchProvider {
     customer: BillingCustomerContext,
     market: AiRunMarket,
     tasks: AiLiveTask[],
+    research: PromptResearchCheck | undefined,
     retryConcurrency: (index: number) => boolean,
-    research?: PromptResearchCheck,
   ) => Promise<PromiseSettledResult<Answer>[]>;
   submit: (
     customer: BillingCustomerContext,
@@ -199,9 +207,14 @@ function retryFailure(
   return retry;
 }
 
-export type LiveBatchInput = AiLiveTask[] | AiTaskBatch;
+export type LiveBatchInput<Task extends AiTaskRef = AiTask> =
+  | AiLiveTask<Task>[]
+  | AiTaskBatch<Task>;
 
-export type PromptResearchCheck = ResearchMeter & { deadline: number };
+export type PromptResearchCheck = ResearchMeter & {
+  deadline: number;
+  finishCloro: (disconnected: boolean) => void;
+};
 
 /** One paid attempt. The workflow checkpoints the remaining prompts before retrying. */
 export async function searchLive(
@@ -232,7 +245,7 @@ export async function searchLive(
   };
   const retry: AiLiveTask[] = [];
   const tasks = Array.isArray(batch) ? batch : batch.tasks;
-  // Free refusals and workflow retries share one budget per prompt.
+  // DataForSEO counts free refusals and workflow retries against one budget.
   const used = tasks.map((task) => (task.attempts ?? 0) + 1);
   const retryConcurrency = (index: number) => {
     if (research || used[index] >= AI_SEARCH_ATTEMPTS) return false;
@@ -240,9 +253,12 @@ export async function searchLive(
     return true;
   };
   async function finish(task: AiLiveTask, result: Answer, attempts: number) {
+    // Cloro handles retries inside the original deadline and credit hold.
+    // A new workflow attempt would reset both.
+    const canRetry = !research && provider !== "cloro";
     if (
       result.status === "failed" &&
-      retryFailure({ ...context, attempt: attempts }, task, result, !research)
+      retryFailure({ ...context, attempt: attempts }, task, result, canRetry)
     )
       retry.push({ ...task, attempts });
     else await save(task, result);
@@ -254,8 +270,8 @@ export async function searchLive(
         customer,
         market,
         batch,
-        retryConcurrency,
         research,
+        retryConcurrency,
       );
     } catch (error) {
       results = batch.map(() => ({ status: "rejected", reason: error }));
@@ -352,7 +368,7 @@ export async function submitSearch(
     const task = { tag, prompt, attempts: attempts + 1 };
     if (receipt) {
       pending.push({
-        ...task,
+        attempts: task.attempts,
         ...receipt,
         engine,
         provider: market.provider,

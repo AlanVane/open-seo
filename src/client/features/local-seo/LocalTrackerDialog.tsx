@@ -16,7 +16,12 @@ import {
 } from "@/types/schemas/local-seo";
 import { createLocalTracker } from "@/serverFunctions/local-seo";
 import type { LocalScheduleInterval } from "@/shared/local-seo";
-import { AreaPicker, CenterField, KeywordList } from "./LocalFields";
+import {
+  AreaPicker,
+  CenterField,
+  GridNameField,
+  KeywordList,
+} from "./LocalFields";
 import type { Listing } from "./LocalListingChoices";
 import { ListingLookup } from "./LocalListingLookup";
 import {
@@ -82,6 +87,7 @@ function TrackerSettings({
   );
   const form = useAppForm({
     defaultValues: {
+      gridName: "",
       keywords: suggestedKeywords.length ? suggestedKeywords : [""],
       area: "town" as LocalArea,
       center: { latitude: business.latitude, longitude: business.longitude },
@@ -95,6 +101,7 @@ function TrackerSettings({
           projectId,
           // The tracker's coordinates are the grid's center.
           business: { ...business, ...value.center },
+          gridName: value.gridName,
           keywords: cleanKeywords(value.keywords),
           gridSize: area.gridSize,
           spacingKm: area.spacingKm,
@@ -198,6 +205,14 @@ function TrackerSettings({
             </form.Subscribe>
           </div>
           <div className="o-ls-setup-col">
+            <form.Field name="gridName">
+              {(field) => (
+                <GridNameField
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                />
+              )}
+            </form.Field>
             <form.Field name="area">
               {(field) => (
                 <AreaPicker

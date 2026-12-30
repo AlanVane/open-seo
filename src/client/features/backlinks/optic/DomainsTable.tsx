@@ -1,4 +1,3 @@
-import { MagnifyingGlassIcon } from "@phosphor-icons/react";
 import {
   DataGrid,
   fmtInt,
@@ -8,7 +7,7 @@ import {
 } from "@/client/components/optic";
 import type { ReferringDomainRow } from "../backlinksPageTypes";
 import { Authority, Count, SeenDate, SpamScore } from "./cells";
-import { OpenLink } from "./shared";
+import { LookUpButton, OpenLink } from "./shared";
 import { useT } from "@/client/i18n/I18nProvider";
 import { DEFAULT_BACKLINKS_SPAM_THRESHOLD } from "@/types/schemas/backlinks";
 
@@ -139,16 +138,7 @@ export function DomainsTable({
       rowActions={(row) =>
         row.domain ? (
           <>
-            <button
-              type="button"
-              className="o-btn o-btn-quiet o-sm o-icon-btn"
-              aria-label={t("bl.lookUpSiteLinks", { domain: row.domain })}
-              title={t("bl.lookUpSiteTitle")}
-              tabIndex={-1}
-              onClick={() => onLookUp(row.domain ?? "")}
-            >
-              <MagnifyingGlassIcon aria-hidden />
-            </button>
+            <LookUpButton domain={row.domain} onLookUp={onLookUp} />
             <OpenLink
               url={siteUrl(row.domain)}
               label={t("bl.openDomain", { domain: row.domain })}
